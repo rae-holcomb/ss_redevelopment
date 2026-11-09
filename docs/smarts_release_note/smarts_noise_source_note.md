@@ -40,13 +40,18 @@ dataset and searched each for periodic signals. Our findings:
   known-variable sources and 13 of 34 crowded-field sources, against a chance rate of
   about 15%. The 25 testable unexplained sources are recovered only at the chance rate,
   and periods ≥ 5 d could not be tested.
-- **The contaminating signal is often recovered instead of the injected rotation
-  period.** In a test sample of 1,000 SMARTS files, 51 of the 88 wrong periods
+- **The noise-source signal is often recovered instead of the injected rotation
+  period.** In a sample of 1,000 SMARTS files, 51 of the 88 wrong periods
   recovered by a rotation-period search equal the period of the file's noise light
   curve.
 
 We provide flags for every SMARTS file and every noise light curve, so that users can
 remove or separately score the affected files.
+
+Sections 1–3 describe how the light curves are built, the corrupted segments and the
+periodic noise sources. Section 4 documents the tables and how to use them. The
+appendices give the methods (A), the effect on period recovery (B) and the limitations
+(C).
 
 # 1. How SMARTS light curves are built
 
@@ -58,7 +63,19 @@ curve of a source classified as `EXTENDED` in the TESS Input Catalog (TIC). The
 reasoning was that galaxies are intrinsically constant, so they carry only
 systematics and noise. One noise light curve is drawn at random per simulation. There
 are 1,719 distinct noise light curves in total, each reused in 210–1,082 files.
-Our per-file table (Section 4) gives the noise source (`noise_tic`) of every file. The injection is multiplicative: (file flux) f = (noise flux) g × (simulated stellar flux) s.
+Our per-file table (Section 4) gives the noise source (`noise_tic`) of every file.
+
+The injection is multiplicative: (file flux) f = (noise flux) g × (simulated stellar
+flux) s. Claytor et al. (2022) describe the combination only as a convolution, so we
+checked it in the data, using files whose noise light curve has corrupted stretches
+(Section 2) where the noise flux departs from 1 by a median of more than 3 (168 files on
+14 noise sources). In those stretches the scatter of f − g is 6.2 times larger than in
+the clean parts of the same files, while the scatter of f/g − 1 is only 1.17 times
+larger. A multiplied stellar signal keeps its relative amplitude; an added one would not.
+
+We recover each noise light curve by taking, at each cadence, the median flux over a
+set of SMARTS files that share it. We call this the *A+B stack* (A and B are two
+disjoint halves of that set of files; Appendix A).
 
 # 2. Corrupted Segments
 
@@ -87,11 +104,15 @@ passes through 1 within a segment. The precomputed `WAVELET` images are affected
 one file we inspected with a corrupted orbit, the image is almost black because the
 outliers saturate its scale.
 
-![A noise light curve with two corrupted segments (TIC 10000441469; A+B stack of its member files; symmetric-log flux axis, linear for |flux| < 2). Outside the segments the flux stays close to 1 (dotted line).](figures/fig_corrupted_segments.png)
+![A noise light curve with two corrupted segments (TIC 10000441469; A+B stack; symmetric-log flux axis, linear for |flux| < 2). Outside the segments the flux stays close to 1 (dotted line).](figures/fig_corrupted_segments.png)
 
 # 3. Results: Variability Contamination
 
-We recovered each noise light curve by stacking the SMARTS files that share it, and classified each one by whether it carries a persistent periodic signal and what its surroundings look like. Appendix A gives the method and defines the classes. `P_ref` is the reference period of a periodic noise light curve.
+We classified each recovered noise light curve by whether it carries a periodic signal
+and what its surroundings look like. Appendix A gives the method and defines the
+classes. `P_ref` is the period of a periodic noise light curve: the period returned by
+our rotation-period search where it returns one, otherwise the highest Lomb–Scargle
+peak.
 
 Periodic sources are about four times as likely as quiet ones to have a Gaia variable neighbour, after allowing for the crowding near the LMC. For example, all five of the largest signals (1.5–5.5% amplitude, P = 0.2–1.6 d) sit next to Gaia eclipsing binaries or Cepheids. Several contaminants
 change amplitude from sector to sector, which is expected when a neighbour's light
@@ -162,7 +183,7 @@ light curve:
 | `ls_P1_d` | period of the highest LS peak, 0.1–60 d |
 | `ls_P1_power` | normalized LS power of that peak. Population median 0.015; 90th percentile 0.067 |
 | `ls_P1_amp_ppm` | sinusoid semi-amplitude at `ls_P1_d` (ppm) |
-| `ab_persistent` | True if the LS top peaks of the disjoint halves A and B agree within 2% |
+| `ab_persistent` | True if the LS top peaks of the disjoint halves A and B agree within 2%. This shows a peak is in the noise light curve, not that it is periodic: 93% of quiet sources pass (Appendix A) |
 | `ls_periodic` | `ab_persistent` and `ls_P1_power` ≥ 0.1 |
 | `search_detected` | True if the rotation-period search returned a period for the stack |
 | `search_P_d` | that period (d) |
@@ -218,7 +239,7 @@ We suggest the following practice.
 
 # Appendix A. Testing the noise light curves for periodicity
 
-This appendix contains detailed methdology for how noise light curves were recovered and analyzed.
+This appendix contains detailed methodology for how noise light curves were recovered and analyzed.
 
 **Recovering each noise light curve.** Each noise light curve is shared by hundreds of SMARTS files, its *member files*, into which
  different simulated stellar signals are injected. To recover the noise light curve, we did the following separately for each noise source:
@@ -252,7 +273,7 @@ only the file's own smooth stellar signal should remain.
   point-to-point scatter is 0.25 ppm. Because these files helped build the stack, this
   shows only that they agree with one another.
 
-**Periodicity and persistence.** We computed a Lomb–Scargle (LS) periodogram from 0.1
+**Periodicity.** We computed a Lomb–Scargle (LS) periodogram from 0.1
 to 60 d for stacks A, B and A+B. We also ran the rotation-period pipeline described
 below on the A+B stack, treating it exactly like a SMARTS star.
 
@@ -273,8 +294,14 @@ A source is **periodic** if:
 - the A+B LS top peak has power ≥ 0.1 *and* the top peaks of halves A and B agree
   within 2%.
 
-A signal present in both disjoint halves lives in the noise light curve, not in
-leftover injected stellar signal. The reference period `P_ref` is the period-search
+Because halves A and B share no files, a peak present in both independent halves of
+the member files lives in the noise light curve, not in leftover injected stellar
+signal. This check does not by itself show that a signal is periodic or lasts through
+the year: the halves cover the same cadences, and 93% of quiet sources (1,409 of
+1,513) also pass it. The power cut and the period search supply the periodicity test.
+As a separate check of persistence in time, the LS top peak recurs in both halves of
+the year for 57% of periodic sources (118 of 206), against 7% of quiet ones (101 of
+1,513). The reference period `P_ref` is the period-search
 result where there is one, else the LS top peak. Fig. 2 shows examples.
 
 **Common-mode test.** We took the top 8 principal components across all 1,719 stacks
@@ -313,7 +340,7 @@ spurious 13–15 d peaks "match" even for quiet sources, so 82 periodic sources 
 on 40 randomly chosen quiet sources, each assigned a period drawn from the periodic
 sources (26 of them testable).
 
-**Independent confirmation.** Table and Fig. 4 compare the confirmation rate of each
+**Independent confirmation.** The table below and Fig. 4 compare the confirmation rate of each
 class with the chance-match rate measured on quiet sources. The p-values come from a
 one-sided Fisher exact test against the controls.
 
@@ -329,13 +356,19 @@ one-sided Fisher exact test against the controls.
 - **Contamination by known variables is confirmed as a population.** Crowded-field
   candidates are confirmed at a lower but elevated rate.
 - **The `source_specific_unexplained` class is confirmed only at the chance rate.**
-  These signals are real in the SMARTS light curves: they persist in both disjoint
-  halves, are specific to one source, and change the recovered period (Appendix B). But
-  independent reductions of the same targets show no excess at those periods.
-  - The signals may therefore be specific to the reduction used to build the SMARTS
-    noise light curves, through the aperture or background treatment.
-  - Alternatively, they may be too faint to see in the other reductions.
-  - We cannot tell these apart with the data in hand.
+  These signals are present in the SMARTS noise light curves: they appear in both
+  independent halves of the member files, are specific to one source, and change the
+  recovered period (Appendix B). Independent reductions do not recover them above the
+  chance rate. Possible explanations:
+  - **Low signal-to-noise.** Confirmation depends strongly on amplitude: across all
+    testable sources it is 97% above 1,500 ppm but 26–43% below it. The testable
+    unexplained signals are mostly faint (median 357 ppm). Below 1,500 ppm, 14 of 35 known-variable
+    sources are confirmed, against 2 of 23 unexplained ones.
+  - **An unflagged neighbour.** A variable not flagged in Gaia DR3, or lying beyond
+    63″, whose light enters the SMARTS aperture but not the apertures of the other
+    reductions.
+  - **A spurious detection.** For `P_ref` ≥ 5 d the FFI test cannot help.
+  - We cannot distinguish these possibilities with the data in hand.
 - **The amplitudes differ widely between reductions at the same period.** For
   example, one source shows 12,244 ppm in SMARTS but 336 ppm in QLP. This is what a
   constant target with a reduction-dependent fraction of a neighbour's light predicts.
@@ -353,12 +386,17 @@ coherent signal in the noise light curve is therefore a second, unlabelled perio
 every file that uses it. It is often stronger than the injected spots, especially for
 low-activity or low-inclination stars.
 
-We measured the effect on a test sample of 1,000 SMARTS files, stratified in period
-from 0.1 to 180 d, using their
-full-year light curves and the same period search (Appendix A):
+We measured the effect on a sample of 1,000 SMARTS files, using their full-year light
+curves and the same period search (Appendix A). The sample was drawn in bins of
+injected period from 0.1 to 180 d, with equal numbers in each bin below 60 d, and
+balanced across expected spot amplitude and differential-rotation sign within each
+bin. All 1,000 files have `sim_id` ≥ 800,000. SMARTS draws the noise for simulations
+with `sim_id` < 800,000 and ≥ 800,000 from two sets of noise sources (1,001 and 719)
+that share only one source, so this sample covers only the second set.
 
 - **51 of the 88 wrong periods (58%) equal, within 10%, the period the same search
-  finds in the file's noise light curve alone.** If noise sources are shuffled among
+  finds in the file's noise light curve alone.** 13 of the 51 are on
+  `source_specific_unexplained` sources. If noise sources are shuffled among
   the files, the expected number of such coincidences is 0.4, and at most 3 in 200
   shuffles.
 - **Files on periodic noise sources return a wrong period 43% of the time (55/128),
@@ -368,8 +406,9 @@ full-year light curves and the same period search (Appendix A):
   "no detection" into a confident wrong answer.
 
 The method is not failing on these files. It correctly measures a signal that the
-labels do not contain. Any period-recovery method, or any model trained on SMARTS
-labels, will see the same thing.
+labels do not contain. Any method that reports the dominant periodic signal is
+exposed to the same effect; the size of the effect depends on the method, for example
+on how often it declines to return a period.
 
 ![Left: for test files whose noise light curve has a detectable period, the period recovered from the SMARTS file against the period found in the noise light curve alone. Most wrong answers (red) lie on the 1:1 line. Right: fraction of files with a wrong recovered period, by noise-source class.](figures/fig4_period_recovery.png)
 
@@ -377,7 +416,7 @@ labels, will see the same thing.
 
 - **Long periods are only partly tested.** For `P_ref` ≥ 5 d (82 of 206 periodic
   sources), the independent-FFI test is not possible with single sectors. Their
-  classification rests on the SMARTS light curves alone: A/B persistence, common-mode
+  classification rests on the SMARTS light curves alone: A/B agreement, common-mode
   test and neighbour lookups.
   - At 5–30 d, real signals sit on a red-noise continuum. The quiet population
     itself has LS peaks with typical amplitudes of 100–500 ppm there (Fig. 3).
@@ -405,17 +444,14 @@ labels, will see the same thing.
     also have a neighbour brighter than G = Tmag + 1.
 - **Weak signals are only partly separated.** The stacks are built from the members
   with the smallest expected injected amplitude. A residual stellar contribution could
-  remain at a level below the A/B persistence test. The member-minus-stack residuals
+  remain at a level below the A/B agreement test. The member-minus-stack residuals
   (68 ppm median rms for the stacked members) bound this.
 - **The near-LMC sources.** We note that 242 of the 1,719 noise sources lie within 4°
   of the LMC centre, in fields much more crowded than the rest of the sample, and that
   they are periodic about 2.6 times as often. Whether these targets fit the intended
   "constant galaxy" selection is a question for the dataset authors. We flag them
   (`near_lmc`) without making a recommendation.
-- **The unexplained class.** Appendix A explains why we cannot say whether these
-  signals are astrophysical or arise in the reduction. If they arise in the
-  reduction, a similar effect at lower amplitude may be present in other noise light
-  curves, below our detection threshold.
+- **The unexplained class.** We cannot say what produces these signals (Appendix A).
 
 # References
 
