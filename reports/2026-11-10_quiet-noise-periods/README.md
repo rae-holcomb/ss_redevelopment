@@ -96,4 +96,93 @@ $PY tools/audit/galaxy_phase2_analysis.py --outdir <scratch>   # rewrites noise_
 /opt/anaconda3/envs/codeastro/bin/python -I tools/audit/quiet_gaia_fetch.py reports/2026-10-21_t20-noise-sources-phase2/data/sources.csv /Volumes/Data_Vault/smarts_data/extracted/tic_lookup/gaia_xmatch.csv reports/2026-11-10_quiet-noise-periods/data/gaia
 $PY tools/audit/quiet_noise_periods.py --sources reports/2026-10-21_t20-noise-sources-phase2/data/sources.csv --per-star reports/2026-11-10_quiet-noise-periods/data/dev_medium_fullyear_v5_per_star.csv --gaia-dirs reports/2026-11-10_quiet-noise-periods/data/gaia <review worktree>/reports/2026-11-09_smarts-note-review/checks/gaia --outdir reports/2026-11-10_quiet-noise-periods/data
 $PY tools/run_notebook.py reports/2026-11-10_quiet-noise-periods/notebook.ipynb
+# addendum
+/opt/anaconda3/envs/codeastro/bin/python -I tools/audit/ffi_lc_check.py --select reports/2026-11-10_quiet-noise-periods/data/ffi_selection_lines.csv --outdir /Volumes/Data_Vault/smarts_data/extracted/ffi_check
+$PY tools/audit/ffi_lc_compare.py --ffi-dir /Volumes/Data_Vault/smarts_data/extracted/ffi_check --select reports/2026-11-10_quiet-noise-periods/data/ffi_selection_lines.csv --outdir reports/2026-11-10_quiet-noise-periods/data
+$PY tools/audit/eval_half_coherence.py --tables /Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/t10_dev_medium_fullyear --sources reports/2026-10-21_t20-noise-sources-phase2/data/sources.csv --outdir reports/2026-11-10_quiet-noise-periods/data --n-workers 2
+$PY reports/2026-11-10_quiet-noise-periods/addendum_figures.py
+$PY tools/build_noise_table.py
+$PY tools/rescore_noise.py --metrics benchmarks/baselines/dev_medium_fullyear_v5.json --tables benchmarks/baselines/dev_medium_fullyear_v5_tables --manifest datasets/dev_medium.csv --noise-table benchmarks/noise_sources_dev.csv --out benchmarks/baselines/dev_medium_fullyear_v5.json --out-tables benchmarks/baselines/dev_medium_fullyear_v5_tables   # same for assigned
 ```
+
+---
+
+## Addendum 2026-11-11: Rae's three follow-ups + noise-table re-baseline
+Branch `quiet-noise-followups` (cut from main 5893f34).
+
+### 1. Long-period common-mode quiet sources → `systematic_common_mode` (applied)
+- **Rule:** `galaxy_phase2_analysis.QUIET_CM_P_MIN` (non-periodic, P_ref ≥ 5 d, `cm_retained` < 0.5) → `systematic_common_mode`.
+- **Changes:** **435 sources, 263,140 files** (161 sources / 44,954 files in the ≥800k pool).
+- **Check:** I regenerated `noise_source_flags.csv.gz` on the drive (atomic write) and diffed it against a backup of the previous file. Only `classification` changed. `exclude_from_training` and `periodic` are identical on every row.
+- **New source counts:**
+
+  | class | sources |
+  |---|---|
+  | quiet | 1,044 |
+  | systematic_common_mode (8 original + 435) | 443 |
+  | contamination_known_variable | 90 |
+  | contamination_candidate_crowded | 63 |
+  | source_specific_unexplained | 44 |
+  | periodic_low_amplitude | 34 |
+  | misclassified_star | 1 |
+
+- The T20 report's class table is updated.
+
+### 2. Independent FFI check of the three line-like peaks: **not done, MAST unreachable**
+- `ffi_lc_check.py` timed out twice on the MAST portal (600 s each), and a direct 30-s probe of the MAST API also timed out.
+- The selection is ready: `data/ffi_selection_lines.csv`, covering TIC 10001638723 at 2.95 d, 10001717113 at 5.52 d and 10001695140 at 9.95 d. Rerun when MAST is back (commands in Reproduce).
+- Only the 2.95-d source is testable (P < 5 d in single sectors); the 5.52 d and 9.95 d sources will come out untestable by construction.
+- No reclassification is proposed.
+
+### 3. Coherence-across-halves feature (prototype)
+- **Function:** `ml_features.half_coherence_features(time, flux, P)` → `half_snr_min`, `half_snr_ratio`, `half_amp_ratio`.
+  - Light curve split at its median time; per half, LS power at 1/P over the median at 3–25% frequency offset, plus the LS amplitude.
+  - Documented in `FEATURE_DOCUMENTATION.txt`, with 2 new tests.
+  - Not wired into `build_feature_tables.py`, and no tables were rebuilt.
+- **Evaluation:** `tools/audit/eval_half_coherence.py`, run with 2 workers on all 24,129 candidates of `runs/t10_dev_medium_fullyear` (read-only).
+  - Candidate groups: success = correct/diffrot; noise_lure = wrong within 10% of its noise source's P_ref; alias = half/double.
+
+![half coherence](figures/half_coherence_feature.png)
+Look at red vs blue: noise lures and successes have nearly the same distribution.
+
+| feature | AUC success vs noise_lure | vs wrong_other | vs alias |
+|---|---|---|---|
+| half_snr_min | 0.543 | 0.674 | 0.637 |
+| half_snr_ratio | 0.513 | 0.512 | 0.504 |
+| half_amp_ratio | 0.499 | 0.516 | 0.512 |
+
+- **Within period bins**, success vs lure AUC for `half_snr_min` is 0.44–0.62, so its small overall edge is mostly period mix.
+- **Group medians** of `half_snr_min`: success 1.07, noise_lure 0.95, other wrongs 0.57, aliases 0.65.
+- **Correlation:** Spearman with `strength` 0.08 and with `mean_height_snr` 0.11, i.e. nearly independent of existing features.
+- **Why it fails on lures here although the stack test worked:**
+  - The stack test asked whether the noise light curve's *own* top peak is present in both halves. In a star file that peak sits under the injected signal plus the same noise.
+  - Most injected signals are weak, so success candidates are rarely strong in both halves either: the median success S/N is about 1.
+- **Recommendation:** include `half_snr_min` only in ranker v1, as a weak, cheap, uncorrelated "wrong-vs-right" feature (AUC 0.67 against generic wrongs). Don't expect it to fix noise lures. Drop the two ratio features.
+
+### 4. Noise table rebuilt from the flags; v5 baselines re-scored
+- **Build:** `tools/build_noise_table.py` now derives `noise_quiet_coherent` from class `periodic_low_amplitude`. The review's CSV is still available via `--coherent`.
+- **Table diff:** in the rebuilt `benchmarks/noise_sources_dev.csv`, only `noise_class` (260 stars: 24 → periodic_low_amplitude, 236 → systematic_common_mode), `noise_periodic` (24) and `noise_exclude` (24) changed.
+- **Re-scoring:** with the new `tools/rescore_noise.py`, which recomputes the noise columns from saved per-star rows. I didn't re-run the pipeline, to spare CPU.
+  - Sanity check: re-scoring against the *old* table reproduced both v5 baselines key for key (0 of 1,153 and 0 of 1,441 keys differ).
+- **What moved:** only `final.noise*`, `final.quiet_noise*` and `final.periodic_noise*` keys (244 keys full-year, 337 assigned); no pipeline-outcome key moved. `check_goals` against the pre-change file: PASS, all deltas 0.
+
+| key (full-year) | before | after |
+|---|---|---|
+| quiet_noise n / success / wrong | 872 / 0.251 / 0.038 | 621 / 0.261 / 0.031 |
+| quiet_noise_strict n | 850 | 621 (now identical to quiet_noise) |
+| periodic_noise n | 128 | 379 |
+| assigned quiet_noise success / wrong | 0.147 / 0.026 | 0.156 / 0.016 |
+
+- `quiet_noise` does **not** equal the old strict subset (850), because step 1 also moves 236 dev_medium stars out of `quiet`.
+- `periodic_noise` (the complement) now includes those 236 stars on *non-periodic* common-mode sources.
+
+### Open questions for Rae (addendum)
+5. **Subset semantics after step 1.**
+   - The scorecard (not edited: metric definitions are off-limits) defines quiet as `noise_class == quiet`. The judging subset therefore shrank to 621, and `periodic_noise` now mixes periodic and common-mode stars.
+   - Options:
+     - (a) keep this;
+     - (b) change `in_noise_subset`/`_v5_noise_breakdowns` to treat non-periodic `systematic_common_mode` as quiet (that would restore 850 = the old strict subset, success 0.254);
+     - (c) give the scorecard a separate `noise_common_mode` flag.
+   - Your call, and decide before goals are set on `quiet_noise*`.
+   - **The T10 strict-quiet training manifest** was built from the old flags. If it selects by class `quiet`, it would now lose the common-mode stars. Worth telling the ranker session.
+6. **FFI rerun** of the three peaks when MAST recovers (commands below; a few minutes).

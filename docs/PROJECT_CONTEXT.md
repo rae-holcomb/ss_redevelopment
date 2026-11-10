@@ -630,3 +630,10 @@ chats should know:
   quiet P_ref values look like red-noise/common-mode peaks of the fixed noise realization: dev_medium's 10 remaining
   quiet `noise_period` wrongs are 5× chance (null mean 2.0) but none of their sources is time-coherent or has a Gaia/FFI
   match. Weak injected signals let the pipeline lock onto the noise peak. Recommended: no further exclusions.
+- **2026-11-11 — quiet-noise follow-ups** (addendum in `reports/2026-11-10_quiet-noise-periods/`). 435 quiet sources
+  with P_ref ≥ 5 d and cm_retained < 0.5 → `systematic_common_mode` (kept in training; exclusions unchanged; flags
+  regenerated). `noise_sources_dev.csv` now built from the flags (`noise_quiet_coherent` = `periodic_low_amplitude`);
+  dev_medium v5 baselines re-scored via new `tools/rescore_noise.py` (pipeline keys identical; `quiet_noise` is now
+  621 stars, `periodic_noise` 379 incl. non-periodic common-mode; subset semantics open for Rae). Prototype feature
+  `ml_features.half_coherence_features` (not in tables): AUC 0.54 success-vs-noise-lure, 0.67 vs other wrongs.
+  FFI check of three line-like peaks blocked by a MAST outage.

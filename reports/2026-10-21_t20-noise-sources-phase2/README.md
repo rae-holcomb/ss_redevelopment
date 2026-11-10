@@ -9,6 +9,9 @@
 > `exclude_from_training`. New totals: **240 periodic sources, 141,056 files** (27,828 of the 200,000
 > ≥800k-pool files are excluded, was 23,595); quiet = 1,479 sources. The data tables and figures in this
 > folder are regenerated; the numbers in the text below are the original 2026-10-21 ones.
+> **Update 2026-11-11:** 435 more quiet sources (P_ref ≥ 5 d whose LS power at P_ref is mostly
+> common-mode, `cm_retained` < 0.5) are now `systematic_common_mode`. They are still kept in training
+> (`exclude_from_training` unchanged) and still `periodic = False`. Quiet is now 1,044 sources.
 
 ## TL;DR
 - **Rae's suspicion is confirmed, and it explains most of the "confident wrong" answers.**
@@ -110,6 +113,21 @@ Two sources per class, plus two random quiet ones. Middle column: halves A and B
 - **Left:** periodic sources (coloured) separate from the quiet red-noise cloud at P < 5 d. The short-period, high-amplitude end is dominated by known-variable contamination.
 - **Middle:** periodic sources' periods span 0.15–30 d.
 - **Right:** periodic sources are concentrated toward the LMC (dashed circle), but not exclusively.
+
+Current classes (regenerated 2026-11-11; the 2026-10-21 table is kept below it):
+
+| class | sources | files | sources in ≥800k pool | median P_ref (d) | median LS amp (ppm) | pipeline period on stack | near LMC | excluded |
+|---|---|---|---|---|---|---|---|---|
+| quiet | 1,044 | 595,804 | 457 | 12.8 | 223 | 0 | 130 | no |
+| systematic_common_mode, periodic (original) | 8 | 6,374 | 0 | 5.6 | 355 | 8 | 2 | no |
+| systematic_common_mode, from quiet (2026-11-11: P_ref ≥ 5 d, cm_retained < 0.5) | 435 | 263,140 | 161 | 19.5 | 230 | 0 | 38 | no |
+| periodic_low_amplitude (2026-11-10) | 34 | 19,554 | 15 | 0.58 | 278 | 0 | 12 | yes |
+| contamination_known_variable | 90 | 53,417 | 36 | 2.6 | 1015 | 79 | 53 | yes |
+| contamination_candidate_crowded | 63 | 35,369 | 29 | 4 | 420 | 60 | 6 | yes |
+| source_specific_unexplained | 44 | 26,043 | 19 | 4.4 | 543 | 41 | 0 | yes |
+| misclassified_star | 1 | 299 | 1 | 0.37 | 315 | 1 | 1 | no |
+
+Original (2026-10-21):
 
 | class | sources | files | sources in ≥800k pool | median P_ref (d) | median LS amp (ppm) | pipeline period on stack | near LMC |
 |---|---|---|---|---|---|---|---|

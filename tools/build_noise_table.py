@@ -17,10 +17,11 @@ so the scorecard never needs the external drive. Columns:
 
 `noise_quiet_coherent` marks the ~34 `quiet` sources that carry coherent short-period signals
 (0.1-2.2 d, ~300 ppm, S/N > 20 in both halves of the year) that T20's `periodic` cut misses.
-The list is `benchmarks/noise_quiet_coherent.csv`, copied verbatim from
-`reports/2026-11-09_smarts-note-review/checks/quiet_coherent.csv` on branch
-claude/smarts-note-review-2d28d8 (commit fd543bf, 2026-11-09; generator c07c_quiet_coherent.py).
-It is matched by TIC.
+Since 2026-11-11 it is read from the flags themselves: T20 class `periodic_low_amplitude`
+(Rae, 2026-11-10; the rule in galaxy_phase2_analysis.py reproduces the review's 34-source list
+exactly). Those sources are no longer `quiet` in noise_class, so the column now marks "was
+coherent-quiet". `--coherent <csv>` still accepts an explicit TIC list (the legacy
+`benchmarks/noise_quiet_coherent.csv`, verbatim from the 2026-11-09 note review).
 
 Usage
 -----
@@ -74,14 +75,17 @@ def main(argv=None):
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=os.environ.get("SMARTS_DATA_ROOT", DEFAULT_ROOT))
-    ap.add_argument("--coherent", type=Path, default=ROOT / "benchmarks" / "noise_quiet_coherent.csv")
+    ap.add_argument("--coherent", type=Path, default=None,
+                    help="CSV with a tic column; default: flags classification == periodic_low_amplitude")
     ap.add_argument("--out", type=Path, default=ROOT / "benchmarks" / "noise_sources_dev.csv")
     a = ap.parse_args(argv)
     flags_path = Path(a.root) / FLAGS_REL
     if not flags_path.exists():
         sys.exit(f"{flags_path} not found: plug in the Data_Vault drive (or pass --root / set SMARTS_DATA_ROOT).")
     flags = pd.read_csv(flags_path)
-    table = build(flags, pd.read_csv(a.coherent)["tic"],
+    coherent = (pd.read_csv(a.coherent)["tic"] if a.coherent is not None
+                else flags.loc[flags.classification == "periodic_low_amplitude", "tic"].unique())
+    table = build(flags, coherent,
                   {k: pd.read_csv(v) for k, v in MANIFESTS.items()})
     tmp = a.out.with_suffix(".tmp")
     table.to_csv(tmp, index=False)

@@ -27,4 +27,10 @@ reports a goal/guard on such a key as n/a against an old baseline, so the new gr
 `_v4` baseline is passed. The v3 keys are unchanged and still comparable across versions. The `_v4` files supersede the
 non-`_v4` dev_medium ones as the current baselines; the old ones stay for history.
 
+**Re-baselined 2026-11-11 (noise table only).** `noise_sources_dev.csv` is now built from the regenerated T20 flags.
+- `noise_quiet_coherent` = class `periodic_low_amplitude`. The 435 long-period common-mode sources leave `quiet` for `systematic_common_mode`.
+- `dev_medium_{fullyear,assigned}_v5.json` + `_v5_tables/per_star.csv` were re-scored with `tools/rescore_noise.py` (no pipeline run). Re-scoring with the old noise table reproduces the old files key for key.
+- Only `final.noise.*`, `final.quiet_noise*` and `final.periodic_noise.*` moved. `quiet_noise` and `quiet_noise_strict` are now the same 621 stars (were 872/850), and `periodic_noise` is the complementary 379 stars. That now includes 236 stars on non-periodic common-mode sources.
+- Full-year `quiet_noise`: success 0.261, wrong 0.031.
+
 **Scorecard v5 note (T24/T25).** `_v5` files supersede `_v4`. `check_goals.py` reports goals on the new `final.noise.*` / `final.quiet_noise*` keys as n/a against a `_v4` or older baseline. The noise join comes from `benchmarks/noise_sources_dev.csv` (dev_small + dev_medium only; built by `tools/build_noise_table.py`), so `synthetic:` runs and the holdout have no noise columns. `_v4_tables` pre-date the 0.7-baseline reach-cap fix, so their candidate-count columns differ from current runs (metrics and outcomes do not).

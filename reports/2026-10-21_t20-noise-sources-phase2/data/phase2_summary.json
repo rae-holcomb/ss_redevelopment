@@ -1,12 +1,12 @@
 {
  "n_sources": 1719,
  "classification": {
-  "quiet": 1479,
+  "quiet": 1044,
+  "systematic_common_mode": 443,
   "contamination_known_variable": 90,
   "contamination_candidate_crowded": 63,
   "source_specific_unexplained": 44,
   "periodic_low_amplitude": 34,
-  "systematic_common_mode": 8,
   "misclassified_star": 1
  },
  "n_periodic": 240,
@@ -293,12 +293,12 @@
    "wrong": 3
   },
   "quiet": {
-   "correct": 175,
-   "diffrot": 41,
-   "double": 1,
-   "half": 6,
-   "none": 597,
-   "wrong": 30
+   "correct": 135,
+   "diffrot": 27,
+   "double": 0,
+   "half": 5,
+   "none": 435,
+   "wrong": 19
   },
   "source_specific_unexplained": {
    "correct": 7,
@@ -307,6 +307,14 @@
    "half": 1,
    "none": 2,
    "wrong": 14
+  },
+  "systematic_common_mode": {
+   "correct": 40,
+   "diffrot": 14,
+   "double": 1,
+   "half": 1,
+   "none": 162,
+   "wrong": 11
   }
  },
  "devmedium": {

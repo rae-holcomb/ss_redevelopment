@@ -66,6 +66,10 @@ EXCLUDE_FROM_TRAINING = ("contamination_known_variable", "contamination_candidat
 TSPLIT_T_SPLIT = 182.5
 TSPLIT_SNR_MIN = 20.0
 TSPLIT_P_MAX = 5.0
+# Rae (2026-11-11): a non-periodic source whose P_ref >= QUIET_CM_P_MIN loses most of its LS power at
+# P_ref (cm_retained < 0.5) when the common modes are projected out is labelled systematic_common_mode
+# (kept in training; flag only). See reports/2026-11-10_quiet-noise-periods/.
+QUIET_CM_P_MIN = 5.0
 N_PCS = 8
 
 
@@ -340,13 +344,16 @@ def main():
     src["star_like_center"] = star_like.fillna(False)
     src["tess_timescale"] = [any(abs(p - q) / q < 0.03 for q in (TESS_ORBIT_D, 2 * TESS_ORBIT_D, 1.0))
                              if pd.notna(p) else False for p in src.P_ref]
+    quiet_cm = ~periodic & (src.P_ref >= QUIET_CM_P_MIN) & (src.cm_retained < 0.5)
+    src["quiet_common_mode"] = quiet_cm
     cond = [low_amp,
+            quiet_cm,
             ~periodic,
             ~src.cm_survives.fillna(False).astype(bool),
             src.star_like_center,
             var_nb.fillna(False),
             crowded.fillna(False)]
-    names = ["periodic_low_amplitude", "quiet", "systematic_common_mode", "misclassified_star", "contamination_known_variable",
+    names = ["periodic_low_amplitude", "systematic_common_mode", "quiet", "systematic_common_mode", "misclassified_star", "contamination_known_variable",
              "contamination_candidate_crowded"]
     src["classification"] = np.select(cond, names, default="source_specific_unexplained")
     src["exclude_from_training"] = src.classification.isin(EXCLUDE_FROM_TRAINING)
