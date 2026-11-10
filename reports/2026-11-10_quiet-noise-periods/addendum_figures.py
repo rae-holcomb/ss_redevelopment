@@ -19,3 +19,33 @@ ax.set(xscale="log", xlabel="half_snr_min at the candidate period", ylabel="dens
        title="Coherence-across-halves feature, dev_medium full-year T10 candidates")
 ax.legend(fontsize=8)
 fig.tight_layout(); fig.savefig(R / "figures/half_coherence_feature.png", dpi=120)
+
+# --- common-mode relabel: cm_retained vs P_ref with the cut
+import json
+s = pd.read_csv(R.parents[1] / "reports/2026-10-21_t20-noise-sources-phase2/data/sources.csv")
+fig, ax = plt.subplots(figsize=(7, 4.5))
+for cls, col in (("quiet", "0.6"), ("systematic_common_mode", "C4"), ("periodic_low_amplitude", "C0")):
+    d = s[(s.classification == cls) & ~s.periodic.astype(bool) | ((s.classification == cls) & (cls == "periodic_low_amplitude"))]
+    ax.scatter(d.P_ref, d.cm_retained, s=5, c=col, label=f"{cls} (n={len(d)})")
+ax.axhline(0.5, c="k", ls="--", lw=1); ax.axvline(5, c="k", ls="--", lw=1)
+ax.text(6, 0.02, "relabelled: P_ref >= 5 d & cm_retained < 0.5", fontsize=8)
+ax.set(xscale="log", yscale="log", xlabel="P_ref (d)", ylabel="cm_retained", title="Non-periodic noise sources: common-mode retention at P_ref")
+ax.legend(fontsize=8); fig.tight_layout(); fig.savefig(R / "figures/common_mode_relabel.png", dpi=120); plt.close(fig)
+
+# --- v5 key changes before/after
+keys = [("quiet_noise", "success"), ("quiet_noise", "wrong"), ("quiet_noise_strict", "success"), ("quiet_noise_strict", "wrong"),
+        ("periodic_noise", "success"), ("periodic_noise", "wrong")]
+fig, axs = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+for ax, c in zip(axs, ("fullyear", "assigned")):
+    b = json.loads((R / f"data/v5_before_{c}.json").read_text())["final"]
+    a = json.loads((R.parents[1] / f"benchmarks/baselines/dev_medium_{c}_v5.json").read_text())["final"]
+    lab = [f"{k}.{m}" for k, m in keys]
+    x = np.arange(len(keys))
+    ax.bar(x - 0.2, [b[k]["overall"][m] for k, m in keys], 0.4, label="before (5893f34)", color="0.6")
+    ax.bar(x + 0.2, [a[k]["overall"][m] for k, m in keys], 0.4, label="after", color="C0")
+    for i, (k, m) in enumerate(keys):
+        ax.text(i, max(b[k]["overall"][m], a[k]["overall"][m]) + 0.01,
+                f"n {b[k]['overall']['n']}→{a[k]['overall']['n']}", ha="center", fontsize=6)
+    ax.set_xticks(x); ax.set_xticklabels(lab, rotation=45, ha="right", fontsize=7); ax.set_title(f"dev_medium {c} v5")
+axs[0].set_ylabel("fraction"); axs[0].legend(fontsize=8)
+fig.tight_layout(); fig.savefig(R / "figures/v5_rescore_before_after.png", dpi=120); plt.close(fig)

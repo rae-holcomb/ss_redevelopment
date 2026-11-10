@@ -128,6 +128,9 @@ Branch `quiet-noise-followups` (cut from main 5893f34).
 
 - The T20 report's class table is updated.
 
+![common-mode relabel](figures/common_mode_relabel.png)
+Purple = relabelled (bottom-right box). The 34 periodic_low_amplitude sources (blue) keep their power (cm_retained ≈ 1), so the two new classes don't overlap.
+
 ### 2. Independent FFI check of the three line-like peaks: **not done, MAST unreachable**
 - `ffi_lc_check.py` timed out twice on the MAST portal (600 s each), and a direct 30-s probe of the MAST API also timed out.
 - The selection is ready: `data/ffi_selection_lines.csv`, covering TIC 10001638723 at 2.95 d, 10001717113 at 5.52 d and 10001695140 at 9.95 d. Rerun when MAST is back (commands in Reproduce).
@@ -173,6 +176,9 @@ Look at red vs blue: noise lures and successes have nearly the same distribution
 | periodic_noise n | 128 | 379 |
 | assigned quiet_noise success / wrong | 0.147 / 0.026 | 0.156 / 0.016 |
 
+![v5 before/after](figures/v5_rescore_before_after.png)
+Look at `periodic_noise.wrong`: it drops from 0.43 to 0.18 (full-year) only because 236 stars on non-periodic common-mode sources join that subset. Pipeline outcomes are unchanged.
+
 - `quiet_noise` does **not** equal the old strict subset (850), because step 1 also moves 236 dev_medium stars out of `quiet`.
 - `periodic_noise` (the complement) now includes those 236 stars on *non-periodic* common-mode sources.
 
@@ -185,4 +191,4 @@ Look at red vs blue: noise lures and successes have nearly the same distribution
      - (c) give the scorecard a separate `noise_common_mode` flag.
    - Your call, and decide before goals are set on `quiet_noise*`.
    - **The T10 strict-quiet training manifest** was built from the old flags. If it selects by class `quiet`, it would now lose the common-mode stars. Worth telling the ranker session.
-6. **FFI rerun** of the three peaks when MAST recovers (commands below; a few minutes).
+6. **FFI rerun** of the three peaks when MAST recovers (still unreachable on a 2nd check after the drive remount; the FFI periodogram/fold figures come with that rerun) (commands below; a few minutes).
