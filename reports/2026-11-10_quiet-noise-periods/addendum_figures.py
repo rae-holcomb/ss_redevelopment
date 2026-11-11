@@ -39,13 +39,15 @@ fig, axs = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
 for ax, c in zip(axs, ("fullyear", "assigned")):
     b = json.loads((R / f"data/v5_before_{c}.json").read_text())["final"]
     a = json.loads((R.parents[1] / f"benchmarks/baselines/dev_medium_{c}_v5.json").read_text())["final"]
+    r = json.loads((R / f"data/v5_{c}_after_relabel.json").read_text())["final"]
     lab = [f"{k}.{m}" for k, m in keys]
     x = np.arange(len(keys))
-    ax.bar(x - 0.2, [b[k]["overall"][m] for k, m in keys], 0.4, label="before (5893f34)", color="0.6")
-    ax.bar(x + 0.2, [a[k]["overall"][m] for k, m in keys], 0.4, label="after", color="C0")
+    for off, d, l, col in ((-0.27, b, "before (5893f34)", "0.6"), (0, r, "after relabel (892e266)", "C4"),
+                           (0.27, a, "after (b): common-mode counts as quiet", "C0")):
+        ax.bar(x + off, [d[k]["overall"][m] for k, m in keys], 0.27, label=l, color=col)
     for i, (k, m) in enumerate(keys):
-        ax.text(i, max(b[k]["overall"][m], a[k]["overall"][m]) + 0.01,
-                f"n {b[k]['overall']['n']}→{a[k]['overall']['n']}", ha="center", fontsize=6)
+        ax.text(i, max(d[k]["overall"][m] for d in (b, r, a)) + 0.01,
+                f"n {b[k]['overall']['n']}→{r[k]['overall']['n']}→{a[k]['overall']['n']}", ha="center", fontsize=5.5)
     ax.set_xticks(x); ax.set_xticklabels(lab, rotation=45, ha="right", fontsize=7); ax.set_title(f"dev_medium {c} v5")
 axs[0].set_ylabel("fraction"); axs[0].legend(fontsize=8)
 fig.tight_layout(); fig.savefig(R / "figures/v5_rescore_before_after.png", dpi=120); plt.close(fig)

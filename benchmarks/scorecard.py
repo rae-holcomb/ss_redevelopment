@@ -358,14 +358,20 @@ def load_noise_table(path=None) -> dict:
     return {int(r["sim_id"]): r for r in t.to_dict("records")}
 
 
+# Noise classes that count as "quiet" for the subsets: T20 quiet, plus the non-periodic common-mode
+# sources split out of quiet on 2026-11-10 (Rae's decision (b), quiet-noise-periods addendum Q5).
+QUIET_NOISE_CLASSES = ("quiet", "systematic_common_mode")
+
+
 def in_noise_subset(noise: dict | None, subset: str) -> bool:
-    """Is a star (its `noise` task dict) in the named subset: 'quiet' = noise_class quiet, not periodic,
-    not excluded; 'quiet_strict' = quiet and not a coherent-quiet source (T25 / review of T20)."""
+    """Is a star (its `noise` task dict) in the named subset: 'quiet' = noise_class in
+    QUIET_NOISE_CLASSES, not periodic, not excluded; 'quiet_strict' = quiet and not a coherent-quiet
+    source (T25 / review of T20)."""
     if subset == "all":
         return True
     if not noise:
         return False
-    quiet = noise["noise_class"] == "quiet" and not noise["noise_periodic"] and not noise["noise_exclude"]
+    quiet = noise["noise_class"] in QUIET_NOISE_CLASSES and not noise["noise_periodic"] and not noise["noise_exclude"]
     return quiet and (subset == "quiet" or not noise["noise_quiet_coherent"])
 
 
@@ -704,13 +710,13 @@ def _v5_noise_breakdowns(per_star: pd.DataFrame) -> dict:
     final.noise.{overall,by_bin,by_noise_class}: _noise_block (the wrong split; `wrong` itself is
         unchanged in final.overall).
     final.quiet_noise / final.quiet_noise_strict / final.periodic_noise: _subset_block plus a `noise`
-        block, over stars on quiet noise sources / quiet minus coherent-quiet / non-quiet (noise_class
-        != quiet or periodic or excluded).
+        block, over stars on quiet noise sources (noise_class in QUIET_NOISE_CLASSES) / quiet minus
+        coherent-quiet / non-quiet (other noise_class, or periodic, or excluded).
     """
     if "noise_class" not in per_star.columns:
         return {}
     known = per_star[per_star["noise_class"].notna()]
-    quiet = known["noise_class"].eq("quiet") & ~known["noise_periodic"].astype(bool) & ~known["noise_exclude"].astype(bool)
+    quiet = known["noise_class"].isin(QUIET_NOISE_CLASSES) & ~known["noise_periodic"].astype(bool) & ~known["noise_exclude"].astype(bool)
     strict = quiet & ~known["noise_quiet_coherent"].astype(bool)
     out = {"noise": {"overall": _noise_block(known),
                      "by_bin": {str(b): _noise_block(g) for b, g in known.groupby("period_bin")},

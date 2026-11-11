@@ -169,21 +169,25 @@ Look at red vs blue: noise lures and successes have nearly the same distribution
   - Sanity check: re-scoring against the *old* table reproduced both v5 baselines key for key (0 of 1,153 and 0 of 1,441 keys differ).
 - **What moved:** only `final.noise*`, `final.quiet_noise*` and `final.periodic_noise*` keys (244 keys full-year, 337 assigned); no pipeline-outcome key moved. `check_goals` against the pre-change file: PASS, all deltas 0.
 
-| key (full-year) | before | after |
-|---|---|---|
-| quiet_noise n / success / wrong | 872 / 0.251 / 0.038 | 621 / 0.261 / 0.031 |
-| quiet_noise_strict n | 850 | 621 (now identical to quiet_noise) |
-| periodic_noise n | 128 | 379 |
-| assigned quiet_noise success / wrong | 0.147 / 0.026 | 0.156 / 0.016 |
+Three stages: before (5893f34), after the relabel alone (892e266), and after Rae's decision (b), where non-periodic `systematic_common_mode` sources count as quiet in the scorecard subsets (`scorecard.QUIET_NOISE_CLASSES`).
+
+| key | before | after relabel | after (b) |
+|---|---|---|---|
+| full-year quiet_noise n / success / wrong | 872 / 0.251 / 0.038 | 621 / 0.261 / 0.031 | **850 / 0.254 / 0.035** |
+| full-year quiet_noise_strict n | 850 | 621 | 850 (identical to quiet_noise) |
+| full-year periodic_noise n / success / wrong | 128 / 0.227 / 0.430 | 379 / 0.227 / 0.18 | **150 / 0.213 / 0.387** |
+| assigned quiet_noise success / wrong | 0.147 / 0.026 | 0.156 / 0.016 | **0.149 / 0.022** |
+| assigned periodic_noise success / wrong | 0.156 / 0.242 | 0.135 / 0.116 | **0.140 / 0.233** |
 
 ![v5 before/after](figures/v5_rescore_before_after.png)
-Look at `periodic_noise.wrong`: it drops from 0.43 to 0.18 (full-year) only because 236 stars on non-periodic common-mode sources join that subset. Pipeline outcomes are unchanged.
 
-- `quiet_noise` does **not** equal the old strict subset (850), because step 1 also moves 236 dev_medium stars out of `quiet`.
-- `periodic_noise` (the complement) now includes those 236 stars on *non-periodic* common-mode sources.
+- After (b), `quiet_noise` = `quiet_noise_strict` = the old strict subset (850 stars), because the 22 stars on the coherent sources are now class `periodic_low_amplitude` (excluded) rather than flagged quiet. `periodic_noise` is the 150 stars on periodic/excluded sources, so the dilution in the middle bars is gone.
+- (b) only moved `final.quiet_noise*` / `final.periodic_noise*` keys (221 full-year, 312 assigned); no non-noise key moved. `check_goals` against main's v5 baselines: PASS, 0 nonzero deltas, both coverages.
+- Tests: `test_common_mode_counts_as_quiet_unless_periodic_or_excluded` added; no existing assertion changed.
+- **`datasets/negatives_v0.csv`** (on main, from the non-rotator task) has a `source_class` column built before the relabel, so some rows say `quiet` where the flags now say `systematic_common_mode`. Membership is unaffected (it selects quiet OR common-mode, non-excluded), so I left the file alone.
 
 ### Open questions for Rae (addendum)
-5. **Subset semantics after step 1.**
+5. **Subset semantics after step 1. DECIDED (b), 2026-11-11, applied above.**
    - The scorecard (not edited: metric definitions are off-limits) defines quiet as `noise_class == quiet`. The judging subset therefore shrank to 621, and `periodic_noise` now mixes periodic and common-mode stars.
    - Options:
      - (a) keep this;

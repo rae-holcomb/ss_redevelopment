@@ -54,6 +54,19 @@ def test_in_noise_subset():
     assert scorecard.in_noise_subset(None, "all")
 
 
+def test_common_mode_counts_as_quiet_unless_periodic_or_excluded():
+    cm = _noise("systematic_common_mode")
+    assert scorecard.in_noise_subset(cm, "quiet") and scorecard.in_noise_subset(cm, "quiet_strict")
+    assert not scorecard.in_noise_subset(_noise("systematic_common_mode", periodic=True), "quiet")
+    assert not scorecard.in_noise_subset(_noise("systematic_common_mode", exclude=True), "quiet")
+    df = pd.DataFrame([dict(final_outcome=ev.WRONG, period_bin="1-3d", noise_class=c, noise_periodic=p,
+                            noise_exclude=False, noise_quiet_coherent=False, noise_period_match=False,
+                            noise_alias="", coverage_class="full")
+                       for c, p in (("systematic_common_mode", False), ("systematic_common_mode", True), ("quiet", False))])
+    out = scorecard._v5_noise_breakdowns(df)
+    assert out["quiet_noise"]["overall"]["n"] == 2 and out["periodic_noise"]["overall"]["n"] == 1
+
+
 def _per_star():
     rows = []
     def add(cls, outcome, match, coh=False, per=False, exc=False, b="1-3d"):
