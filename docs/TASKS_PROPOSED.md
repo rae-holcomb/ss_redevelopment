@@ -680,3 +680,16 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Why:** 430 star-tables are `searchable` but have no correct or alias candidate at all. No ranker can fix them. They concentrate at < 1 d (149) and > 30 d full-year (58), with ~40 per bin between.
 - **Do:** first check how many < 1 d cases remain after P31 and P32 (the rescued sub-day candidates are already in these tables). Then sample per bin and plot the light curves and method spectra with the true period marked. Classify why each method missed it (amplitude, harmonic structure, filtering, search range) and hand the top cause to a method task.
 - **Agent:** `method-improver`.
+- **Status (2026-11-22): diagnosed, report draft** (`reports/2026-11-22_p68-missing-candidates/`, branch `claude/p68-missing-candidates-1dd386`). 343 of 430 (80%) have no detectable signal at P, P/2, 2P or near P against a per-star null; a comb fit seeded at the true P passes for 0 of 430 (controls 55%); the pool is the low-amplitude tail. The remaining classes are at chance rates except 10 beyond reach. 149 < 1 d remain. No method task for the top cause: P69 (label) and P70 (small method task) below.
+
+### P69. A `detectable` flag next to `searchable` (from P68, 2026-11-22; Rae's decision)
+- **Proposed by:** P68 report.
+- **Why:** 343 of the 3,025 searchable dev star-tables (11%) carry no signal any method can see. Their contrast at P is indistinguishable from the star's own off-target null, and the comb fails even when seeded at the true P. They count as losses in every completeness number, so they deflate all methods by the same constant and hide real differences.
+- **Do:** define a truth-side `detectable` flag, e.g. P68's null test (contrast at P above the 95th percentile of 20 off-target nulls in any Stage-1 spectrum), or a calibrated cut on amplitude proxy / noise rms. Freeze it per star the way `searchable` is frozen. Report all-star, searchable and searchable+detectable metrics side by side. It changes `evaluation.py` and the scorecard denominators, so it needs Rae's OK before anyone builds it.
+- **Agent:** `data-auditor` (definition and calibration), then a scorecard change Rae approves.
+
+### P70. Near-miss periods: long-period grid resolution and the > 30 d short bias (from P68, 2026-11-22; low priority)
+- **Proposed by:** P68 report.
+- **Why:** 7 of the 58 > 30 d full-year missing star-tables have a significant peak at 0.78–0.87 P, just outside the window. Contributing factors: on a 356 d baseline, `guess_lombscargle` with `samples_per_peak=1` has grid points near 119 d and 89 d but none near 112 d; and fitted candidates at > 30 d leave the window to the short side twice as often as the long side (6.2% vs 3.0%). Expected yield is ≤ ~10 star-tables, and some of these peaks may be red noise.
+- **Do:** oversample the LS grid above ~30 d only (samples_per_peak 5 for P > B/10), and check whether the comb fit's short bias at > 30 d is a decay-envelope effect (cf. P53/P54). Judge by the two-set rule. Schedule after P66/P67.
+- **Agent:** `method-improver`.

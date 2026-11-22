@@ -1,0 +1,8 @@
+set,mode,star_id,label
+dev_medium,fullyear,smarts-tess-v1.0-000153,1_below_noise_lt1d
+dev_medium,fullyear,smarts-tess-v1.0-237739,2_below_noise_gt30d
+dev_medium,fullyear,smarts-tess-v1.0-010987,3_harmonic_only
+dev_medium_b,fullyear,smarts-tess-v1.0-620533,4_near_miss
+dev_medium_b,fullyear,smarts-tess-v1.0-036731,5_detected_at_P
+dev_medium,assigned,smarts-tess-v1.0-165646,6_beyond_reach
+dev_medium_b,assigned,smarts-tess-v1.0-048540,7_resolution_near_miss_labelled_below_noise
