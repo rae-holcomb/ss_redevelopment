@@ -1,0 +1,183 @@
+{
+ "picks": {
+  "v1": {
+   "direction_picks": [
+    0.86,
+    0.84
+   ],
+   "operating_point": 0.86,
+   "passes_all_four": [
+    0.86,
+    0.87,
+    0.88,
+    0.89,
+    0.9,
+    0.91,
+    0.92,
+    0.93,
+    0.94,
+    0.95,
+    0.96,
+    0.97,
+    0.98
+   ]
+  },
+  "p62": {
+   "direction_picks": [
+    0.85,
+    0.83
+   ],
+   "operating_point": 0.85,
+   "passes_all_four": [
+    0.85,
+    0.86,
+    0.87,
+    0.88,
+    0.89,
+    0.9,
+    0.91,
+    0.92,
+    0.93,
+    0.94,
+    0.95,
+    0.96,
+    0.97,
+    0.98
+   ]
+  },
+  "p62_keeppers": {
+   "direction_picks": [
+    0.85,
+    0.82
+   ],
+   "operating_point": 0.85,
+   "passes_all_four": [
+    0.85,
+    0.86,
+    0.87,
+    0.88,
+    0.89,
+    0.9,
+    0.91,
+    0.92,
+    0.93,
+    0.94,
+    0.95,
+    0.96,
+    0.97,
+    0.98
+   ]
+  }
+ },
+ "pick_rule": {
+  "v1": "head_perbin_p0.86",
+  "p62": "head_perbin_p0.85",
+  "p62_keeppers": "head_perbin_p0.85"
+ },
+ "runs": {
+  "v1": "/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/ranker_v1/nohalf",
+  "p62": "/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/ranker_p62/base",
+  "p62_keeppers": "/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/ranker_p62/keeppers"
+ },
+ "config": {
+  "v1": {
+   "n_rot": 3000,
+   "n_neg_train": 2100,
+   "n_neg_sources": 700,
+   "n_persistent_sources": 43,
+   "n_neg_full": 743,
+   "n_features": 138,
+   "half": false,
+   "neg_per_rot_train": 0.7,
+   "r": 1.0,
+   "half_in_features": [],
+   "seconds": 49.24221639195457
+  },
+  "p62": {
+   "n_rot": 4000,
+   "n_neg_train": 2100,
+   "n_neg_sources": 700,
+   "n_persistent_sources": 43,
+   "n_neg_full": 700,
+   "n_features": 138,
+   "r": 1.0,
+   "n_rot_full": 1000,
+   "p62": true,
+   "keep_persistent": false,
+   "neg_per_rot_train_assigned": 0.7,
+   "neg_per_rot_train_fullyear": 0.7,
+   "seconds": 61.709899884066544
+  },
+  "p62_keeppers": {
+   "n_rot": 4000,
+   "n_neg_train": 2229,
+   "n_neg_sources": 743,
+   "n_persistent_sources": 43,
+   "n_neg_full": 743,
+   "n_features": 138,
+   "r": 1.0,
+   "n_rot_full": 1000,
+   "p62": true,
+   "keep_persistent": true,
+   "neg_per_rot_train_assigned": 0.743,
+   "neg_per_rot_train_fullyear": 0.743,
+   "seconds": 62.93989765702281
+  }
+ },
+ "thresholds": {
+  "v1": {
+   "pick": {
+    "<1d": 0.49236515164375305,
+    "1-3d": 0.4790034294128418,
+    "3-10d": 0.6645410656929016,
+    "10-30d": 0.6129521131515503,
+    ">30d": 0.7385467886924744,
+    "none": Infinity
+   },
+   "v1_pick_0.86": {
+    "<1d": 0.49236515164375305,
+    "1-3d": 0.4790034294128418,
+    "3-10d": 0.6645410656929016,
+    "10-30d": 0.6129521131515503,
+    ">30d": 0.7385467886924744,
+    "none": Infinity
+   }
+  },
+  "p62": {
+   "pick": {
+    "<1d": 0.49964725971221924,
+    "1-3d": 0.450574666261673,
+    "3-10d": 0.5910295844078064,
+    "10-30d": 0.5898008346557617,
+    ">30d": 0.7217831611633301,
+    "none": Infinity
+   },
+   "v1_pick_0.86": {
+    "<1d": 0.5653536915779114,
+    "1-3d": 0.5111986398696899,
+    "3-10d": 0.6138198375701904,
+    "10-30d": 0.5990718603134155,
+    ">30d": 0.7411726117134094,
+    "none": Infinity
+   }
+  },
+  "p62_keeppers": {
+   "pick": {
+    "<1d": 0.5309441089630127,
+    "1-3d": 0.4858793020248413,
+    "3-10d": 0.5749329328536987,
+    "10-30d": 0.5840778946876526,
+    ">30d": 0.7414730191230774,
+    "none": Infinity
+   },
+   "v1_pick_0.86": {
+    "<1d": 0.5524912476539612,
+    "1-3d": 0.5085724592208862,
+    "3-10d": 0.6054146885871887,
+    "10-30d": 0.6114059090614319,
+    ">30d": 0.7542216181755066,
+    "none": Infinity
+   }
+  }
+ }
+}

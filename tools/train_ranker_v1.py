@@ -23,6 +23,12 @@ only scored):
    matched to hand arbitration's training precision in that bin), and a target grid
    ``head_perbin_p{0.80..0.98}`` for the two-set tuning in the report.
 
+P62 (``--train-full <table>``, opt-in; without it v1 is reproduced byte-for-byte): adds a
+full-year rotator table (``train_1k_fullyear``; star_ids get a ``-full`` suffix and keep their
+noise_tic, so folds are unchanged) to both models, and trains the decline model on the full-year
+negative draws too (minus persistent sources unless ``--keep-persistent``). Training OOF is then
+summarized per mode (``train_oof`` assigned / fullyear).
+
 Outputs (``--outdir``): ``models/``, ``oof_top1.csv`` (training stars incl. negatives),
 ``dev_top1_<set>_<mode>.csv``, ``thresholds.json``, ``summary.csv`` (rule x set x mode x bin),
 ``curves/``, ``config.json``.
@@ -30,6 +36,8 @@ Outputs (``--outdir``): ``models/``, ``oof_top1.csv`` (training stars incl. nega
 Usage::
 
     nice -n 15 python tools/train_ranker_v1.py --outdir <main>/runs/ranker_v1/nohalf
+    nice -n 15 python tools/train_ranker_v1.py --outdir <main>/runs/ranker_p62/base \
+        --train-full <main>/runs/p31_l0x_train_tables/train_1k_fullyear
 """
 from __future__ import annotations
 
@@ -61,6 +69,7 @@ RANK_PARAMS = dict(objective="rank:ndcg", max_depth=3, eta=0.1, min_child_weight
 RANK_ROUNDS = 150
 PREC_GRID = [round(x, 2) for x in np.arange(0.80, 0.985, 0.01)]
 BINS = list(ev.PERIOD_BIN_LABELS)
+FULL_SUFFIX = "-full"  # P62: full-year copies of train rotators (same noise_tic, so same fold)
 
 
 def load(table_dir: str) -> tuple:
@@ -104,6 +113,9 @@ def main(argv=None):
     ap.add_argument("--neg-flags", default=f"{TT}/neg_source_flags.csv",
                     help="flags rows (tic, P_ref, tsplit_min_snr) for the negative sources")
     ap.add_argument("--keep-persistent", action="store_true", help="ablation: keep persistent-period sources")
+    ap.add_argument("--train-full", default=None,
+                    help="P62: full-year rotator table (nested_1k). Its star_ids get a '-full' suffix; "
+                         "the full-year negative draws (minus persistent sources) are then trained on too")
     ap.add_argument("--r", type=float, default=1.0, help="negatives per rotator in the precision")
     ap.add_argument("--n-threads", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
@@ -114,6 +126,14 @@ def main(argv=None):
 
     # ---------------------------------------------------------------- data
     rot = load(args.train)
+    p62 = args.train_full is not None
+    n_rot_full = 0
+    if p62:
+        rf = load(args.train_full)
+        rf[0]["star_id"] = rf[0]["star_id"] + FULL_SUFFIX
+        rf[1]["star_id"] = rf[1]["star_id"] + FULL_SUFFIX
+        n_rot_full = len(rf[1])
+        rot = concat(rot, rf)
     neg = load(args.neg_train)
     flags = pd.read_csv(args.neg_flags).set_index("tic")
     pers_tics = set(flags.index[rm.persistent_weak_period(flags["P_ref"], flags["tsplit_min_snr"])])
@@ -122,15 +142,21 @@ def main(argv=None):
     pers = ns["noise_tic"].isin(pers_tics).to_numpy()
     keep = ~pers | args.keep_persistent
     neg_tr = subset(neg, ~full & keep)                    # trained on
-    neg_full = subset(neg, full)                          # FP only (OOF)
-    neg_pers = subset(neg, ~full & pers)                  # dropped; scored OOF for the record
-    train = concat(rot, neg_tr)
+    if p62:
+        neg_full = subset(neg, full & keep)               # trained on (P62)
+        neg_pers = subset(neg, pers)                      # persistent sources, both modes; scored OOF for the record
+    else:
+        neg_full = subset(neg, full)                      # FP only (OOF)
+        neg_pers = subset(neg, ~full & pers)              # dropped; scored OOF for the record
+    trained = ["rot", "neg_tr"] + (["neg_full"] if p62 else [])
     cols = rm.feature_matrix(rot[0])[1]
     ndraw_src = neg_tr[1]["noise_tic"].nunique()
     info = dict(n_rot=len(rot[1]), n_neg_train=len(neg_tr[1]), n_neg_sources=int(ndraw_src),
                 n_persistent_sources=int(neg[1].loc[pers, "noise_tic"].nunique()),
-                n_neg_full=len(neg_full[1]), n_features=len(cols),
-                neg_per_rot_train=len(neg_tr[1]) / len(rot[1]), r=args.r)
+                n_neg_full=len(neg_full[1]), n_features=len(cols), r=args.r,
+                n_rot_full=n_rot_full, p62=p62, keep_persistent=bool(args.keep_persistent),
+                neg_per_rot_train_assigned=len(neg_tr[1]) / (len(rot[1]) - n_rot_full),
+                neg_per_rot_train_fullyear=(len(neg_full[1]) / n_rot_full) if p62 else 0.0)
     print(info, flush=True)
 
     # ---------------------------------------------------------------- folds (by noise_tic over everything)
@@ -171,12 +197,13 @@ def main(argv=None):
         return top, H
 
     T = {k: tops_and_H(k) for k in tabs}
-    top_tr = pd.concat([T["rot"][0], T["neg_tr"][0]], ignore_index=True)
-    H_tr = pd.concat([T["rot"][1], T["neg_tr"][1]], ignore_index=True)
+    top_tr = pd.concat([T[k][0] for k in trained], ignore_index=True)
+    H_tr = pd.concat([T[k][1] for k in trained], ignore_index=True)
     lab = pd.Series(rm._success(top_tr["top_outcome"]) & top_tr["is_rotator"].to_numpy(bool),
                     index=top_tr["star_id"])
     y_h = lab.loc[H_tr["star_id"]].to_numpy(float)
     tic_of = pd.concat([t[1].set_index("star_id")["noise_tic"] for t in tabs.values()])
+    tic_of = tic_of[~tic_of.index.duplicated()]  # neg_pers overlaps the trained sets under --keep-persistent
     hfold = H_tr["star_id"].map(tic_of).map(fold_tic).to_numpy()
     heads = []
     p_oof = {k: pd.Series(np.nan, index=T[k][1]["star_id"]) for k in tabs}
@@ -194,11 +221,11 @@ def main(argv=None):
         T[name][0]["set"] = name
     oof = pd.concat([T[k][0] for k in tabs], ignore_index=True)
     oof.to_csv(os.path.join(args.outdir, "oof_top1.csv"), index=False)
-    cal = oof[oof["set"].isin(["rot", "neg_tr"])].reset_index(drop=True)
+    cal = oof[oof["set"].isin(trained)].reset_index(drop=True)
     print(f"head CV done {time.perf_counter() - t_start:.0f}s", flush=True)
 
     # ---------------------------------------------------------------- thresholds on OOF
-    cal_stars = pd.concat([rot[1], neg_tr[1]], ignore_index=True)
+    cal_stars = pd.concat([tabs[k][1] for k in trained], ignore_index=True)
     hand_p = rm.hand_precision(cal_stars, args.r)
     hand_pb = rm.hand_precision(cal_stars, args.r, bins=BINS)
     hand_pb = {b: (v if np.isfinite(v) else hand_p) for b, v in hand_pb.items()}
@@ -235,7 +262,12 @@ def main(argv=None):
 
     # OOF (training) summaries: rotators + kept negatives; plus full-year negatives' FP
     cal_hand = cal["star_id"].map(cal_stars.set_index("star_id")["final_outcome"]).to_numpy()
-    record(cal, "train_oof", "assigned", cal_hand)
+    if p62:  # per mode: assigned = 3k rotators + assigned draws; full-year = 1k rotators + full draws
+        is_full = cal["star_id"].str.endswith(FULL_SUFFIX).to_numpy() | cal["set"].eq("neg_full").to_numpy()
+        for mode, m in (("assigned", ~is_full), ("fullyear", is_full)):
+            record(cal[m].reset_index(drop=True), "train_oof", mode, cal_hand[m])
+    else:
+        record(cal, "train_oof", "assigned", cal_hand)
     nf = T["neg_full"][0]
     record(nf, "train_oof_negfull", "fullyear",
            nf["star_id"].map(neg_full[1].set_index("star_id")["final_outcome"]).to_numpy())
