@@ -1,10 +1,10 @@
 # Plan: what rotation signals can we recover when there is no noise?
 
-**Date:** 2026-12-14 · **Author:** Claude, with Rae · **Task:** P77 in `docs/TASKS_PROPOSED.md` · **Status:** draft for Rae to mark up; only the pilot has been run
+**Date:** 2026-12-14 · **Author:** Claude, with Rae · **Task:** P77 in `docs/TASKS_PROPOSED.md` · **Status:** draft for Rae to mark up; only small pilots have been run
 
 ## In short
 - **Goal:** simulate spotted stars with known physics, run them through the pipeline, and learn which failures come from the star, which from the coverage, and which from our method.
-- **Size:** about 6,200 pipeline runs on about 2,700 simulated stars. Roughly 30 min of pipeline time at 3 workers, plus simulation time.
+- **Size:** about 6,600 pipeline runs on about 3,200 simulated stars. Roughly 30 min of pipeline time at 3 workers, plus simulation time.
 - **Generators:** butterpy as the main one, our own `synthetic.py` as a second spot model, and fleck to check the light curve physics.
 - **These stars are for diagnosis only.** We don't tune thresholds or train on them.
 
@@ -33,27 +33,42 @@ Eight stars per group is a hint, not a measurement. Reproduce with `pilot.py` (~
 
 ## Design
 
-**Standard star.** Everything varies around this: 13 sectors, inclination 70°, shear +0.1, spot decay time 5 rotations, spot latitudes 10–40°, solar activity, no noise. Each experiment is repeated at P = 1, 5, 15 and 40 d.
+**Standard star.** Everything varies around this: 13 sectors, inclination 70°, shear +0.1, spot decay time 5 rotations, spot latitudes 10–40°, solar activity, no noise. Stages A and B are repeated at P = 0.3, 1, 5, 15 and 40 d (Rae added 0.3 d).
 
 | Stage | What | Stars | Runs |
 |---|---|---|---|
 | **0. Check the tools** | The same spots through butterpy, fleck and `synthetic.py` | ~20 | 0 |
-| **A. One knob at a time** | Decay time 0.5, 1, 2, 3, 5, 10 rotations; shear −0.3, 0, 0.1, 0.3, 0.6; inclination 10, 30, 50, 70, 90°; activity 0.1, 1, 3, 10; latitudes low, middle, high. 19 settings × 4 periods × 20 random spot histories | 1,520 | 1,520 |
-| **B. Hand-placed spots** | 10 patterns × 4 periods × 5 random orientations: one spot; two opposite; two at 90°; three or six evenly spaced; a polar spot; two latitudes with shear; one long-lived plus many short-lived; a single spot that dies; spots reappearing at the same longitude | 200 | 200 |
+| **A. One knob at a time** | Decay time 0.5, 1, 2, 3, 5, 10 rotations; shear −0.3, 0, 0.1, 0.3, 0.6; inclination 10, 30, 50, 70, 90°; activity 0.1, 1, 3, 10; latitudes low, middle, high. 19 settings × 5 periods × 20 random spot histories | 1,900 | 1,900 |
+| **B. Hand-placed spots** | 10 patterns × 5 periods × 5 random orientations: one spot; two opposite; two at 90°; three or six evenly spaced; a polar spot; two latitudes with shear; one long-lived plus many short-lived; a single spot that dies; spots reappearing at the same longitude | 250 | 250 |
 | **C. Coverage** | 200 stars from stage A, each through 8 real TESS sector patterns and 6 gap-free baselines (0.5 to 10 rotations) | reuses A | 2,800 |
 | **D. Everything varied at once** | 1,000 stars spread evenly over the full parameter space, half of them from `synthetic.py`'s spot model | 1,000 | 1,000 |
 | **E. Noise ladder** | 225 stars from stage A at three white-noise levels (1%, 10%, 50% of the spot amplitude, per 30-min point) | reuses A | 675 |
-| **Total** | | **~2,700 scored, plus checks** | **~6,200** |
+| **Total** | | **~3,150 scored, plus checks** | **~6,600** |
 
-Twenty repeats pins a 50% success rate to about ±22 points (95%). That shows big effects in stage A. Pooling over the four periods tightens it to about ±11.
+Twenty repeats pins a 50% success rate to about ±22 points (95%). That shows big effects in stage A. Pooling over the five periods tightens it to about ±10.
 
 Stage E stays small. It shows where noise-free conclusions stop holding. It isn't a model of TESS noise.
 
 ### Two truths per star
 1. **Equatorial period,** the label SMARTS uses.
-2. **Visible-spot period:** the average of the spots' own periods, weighted by how much each one modulates the light curve during the observed times. We also store the spread.
+2. **Visible-spot period,** with the range of periods the visible spots cover.
 
-The second is the fair target for the method. The first is what gyrochronology wants. The gap between them is a result in itself, because no light curve method can close it.
+We compute the second from the simulation's inputs, never by searching the light curve, so it can't inherit our method's mistakes:
+- **Period of each spot.** We know its latitude and the shear, so its period is exact.
+- **Weight of each spot.** This is the power it adds to the rotational signal at the times we observed: its area squared, times how strongly its brightness varies over one turn at that latitude and inclination. Spots that live in a gap or never set count for little or nothing.
+- **Average.** The weighted mean rotation rate, turned back into a period.
+- **Range.** The periods holding the middle 90% of the weight.
+
+![visible period](figures/fig_visible_period.png)
+
+A trial on 32 noise-free stars (`visible_period.py`) shows why we need both the average and the range:
+- **Shear +0.3:** all 6 answers fall inside the range.
+- **Shear +0.1:** only 1 of 8 does. The range is narrow, so these errors (up to 7% from the average) come from something other than the spread in spot periods.
+- **Shear +0.6:** the range spans about 10 to 14 d and the average is near 11 d, but 5 of the 6 answers sit at 9.7–10.4 d, close to the fastest spots. They are about 10% off the average but near the edge of the range: one is inside, and four are 1–4% below it.
+
+**Proposed headline:** the signed error from the visible-spot average, plus how far the answer falls outside the range (zero if inside). The equatorial error is always shown beside them. Where the range is wide, judge by the range.
+
+**Limit:** this describes where the spots are, not how their signals add up. Spots growing, fading and overlapping can shift the apparent period even without shear, as the pilot shows. That leftover shift is one of the things we want to measure.
 
 ### What we measure
 - **Candidates:** for each method, whether the visible-spot period is proposed, and at what rank.
@@ -77,17 +92,19 @@ Things the build must handle:
 - **The star starts with no spots.** Simulate at least 3 decay times before the observations begin.
 - **Activity cycles start at minimum,** so year one is nearly spotless. Keep emergence steady here and leave cycles for multi-year work.
 - **It uses numpy's global random generator,** so seed it for every star.
+- **Spots peak on whole days.** Add a random fraction of a day, which matters at P = 0.3 d.
 - **Its flux sum is single precision.** We sum the spots ourselves in double precision.
 
-**fleck 1.1.3** is not installed yet. From its source code, it treats spots the same way butterpy does: small, foreshortened, with no overlap. **So it's a narrower check than I first suggested.** Its value is in two tests:
-- With limb darkening off, it should match butterpy almost exactly. That validates our setup.
-- With limb darkening on, it shows whether leaving that out (as butterpy and SMARTS do) changes the recovered periods.
+**fleck 1.1.3** is installed, with `shapely` 2.2.0. Numpy, scipy and astropy did not change. It treats spots the same way butterpy does: small, foreshortened, with no overlap. I gave both tools the same 12 evolving, differentially rotating spots (`fleck_check.py`):
+- **Limb darkening off:** they agree to 3 parts in 10¹³ of the signal. butterpy's light curve formula and our handling of it are right.
+- **Limb darkening on** (quadratic, 0.4 and 0.2): the signal is 14% larger, and the two light curves correlate at 0.990. Stage 0 will check whether the recovered periods change.
+- **Spot evolution works** by giving fleck a size and position for every spot at every time. It runs quickly, so fleck can be used on many stars, not just a few.
 
-fleck has no spot evolution of its own. Its formula looks like it would accept spot sizes that change with time, but I haven't tested that. Neither tool handles large spots that overlap or cross the limb.
+Neither tool handles large spots that overlap or cross the limb, so fleck doesn't test that.
 
 ## Figures the report must include
 1. ACF drift against peak number, by decay time and by shear.
-2. Signed period error against each stage A knob, for both truths.
+2. Signed period error against each stage A knob, for both truths, with the visible-spot range drawn.
 3. Success rate by method and knob (heat map).
 4. Stage B gallery: star map, light curve, ACF and periodogram for every pattern.
 5. Success against ACF reach ÷ P and decay time ÷ P (2D map).
@@ -114,7 +131,7 @@ Any pipeline change still has to prove itself on the SMARTS dev sets.
 
 The work touches only new files, so it can run beside the Roman work. Only the full run competes for the machine.
 
-## Questions for Rae
-1. **OK to install fleck?** It adds `fleck` 1.1.3 and `shapely` 2.2.0. A dry run shows no change to numpy, scipy or astropy.
-2. **Which truth should headline the results?** I recommend the visible-spot period, with the equatorial period always shown beside it.
-3. **Are P = 1, 5, 15 and 40 d the right four periods?** 40 d probes the long-period problem. Adding 0.3 d would cover the fastest rotators, for about 25% more runs in stages A and B.
+## Decisions
+- **fleck:** approved and installed (Rae, 2026-12-14).
+- **Periods:** 0.3 d added to 1, 5, 15 and 40 d (Rae, 2026-12-14).
+- **Open:** the headline truth. See the proposal under "Two truths per star".

@@ -738,10 +738,11 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Seed:** `reports/2026-12-14_p73-pixel-check/pixel_check.py` maps which pixels follow a light curve's periodic part. It separated two on-sky signals from one absent from the sky.
 
 ### P77. Noise-free simulation experiment: what can the method recover when there is no noise? (Rae, 2026-12-14)
-- **Status: plan drafted, waiting for Rae's mark-up** → `reports/2026-12-14_noise-free-experiment-plan/`. Nothing run except a 16-star pilot.
+- **Owner: the side session that wrote the plan (Rae, 2026-12-14), not the coordinator.** Follow-up task numbers P80-P89 are reserved for it.
+- **Status: plan drafted, headline truth still open with Rae** → `reports/2026-12-14_noise-free-experiment-plan/`. Only small pilots run (16 and 32 stars).
 - **Why:** separate failures caused by the star (spot pattern, evolution, differential rotation), by the coverage, and by our method.
 - **Rae's decisions (2026-12-14):** use fleck; adopt the design changes (small noise ladder, two truths per star, paired one-knob tests, stage-by-stage scoring); butterpy install approved
-  (1.1.0 is in `ss_openblas`, see `environment.yml`). starry is not used.
+  (1.1.0 is in `ss_openblas`, see `environment.yml`); fleck 1.1.3 installed; periods 0.3, 1, 5, 15, 40 d. starry is not used.
 - **Pilot:** ACF peaks drift with no noise and no shear. At a spot decay time of 5 rotations, 8/8 fitted periods were short (median -3.8%, worst -7.4%); all pass the 10% tolerance.
 - **Diagnosis only:** no threshold tuning or training on these stars.
 - **Agent:** build + rehearsal, then Rae's local run, then analysis. Can run beside the Roman track.

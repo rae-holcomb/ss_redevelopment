@@ -77,3 +77,5 @@ dependencies:
       # butterpy 1.1.0 (P77 simulations, Rae OK 2026-12-14): install by hand WITHOUT dependencies, because it
       # lists cartopy (map plots only):
       #   pip install --no-deps "git+https://github.com/zclaytor/butterpy@v1.1.0"
+      - fleck==1.1.3            # P77 simulations (Rae OK 2026-12-14); sdist only, installed with -c numpy/scipy/astropy pins
+      - shapely==2.2.0          # fleck dependency
