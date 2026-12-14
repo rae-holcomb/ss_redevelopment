@@ -9,16 +9,28 @@
 - **These stars are for diagnosis only.** We don't tune thresholds or train on them.
 
 ## Why it's worth doing: the pilot
-Sixteen noise-free stars, all with a true period of 10 d at every latitude (no differential rotation), full-year TESS-like coverage. Only the random spot history differs.
+**Correction (2026-12-14).** The first pilot had 8 stars per group and suggested that short-lived spots make periods about 4% short. **With 40 stars per group, that bias is gone.** The coordinator flagged that SMARTS doesn't show it, which prompted the rerun.
+
+![bias check](figures/fig_bias_check.png)
+
+All stars here have no differential rotation. The simulated ones have no noise and a true period of 10 d.
+
+| Spot decay time | Simulated: median error | Simulated: scatter (std) | SMARTS: median error | SMARTS: scatter (std) |
+|---|---|---|---|---|
+| ~5 rotations (SMARTS: 3–7) | −0.2% (−1.2 to +1.1) | 2.9% | 0.0% (−0.4 to +0.5) | 3.0% |
+| ~10 rotations (SMARTS: 7–10) | −0.6% (−0.8 to −0.1) | 1.5% | −0.1% (−0.6 to +0.3) | 1.7% |
+
+Brackets are 95% ranges on the median. Simulated rows use the SMARTS growth rule and 38 and 39 stars; SMARTS rows use 76 and 39 answered dev stars. Stars more than 15% off (P/2 answers, for example) are left out of both.
+
+- **Spot growth time is not the cause.** On the same stars, butterpy's fast growth and SMARTS's slow growth give medians within 0.3 points of each other. The first 8 stars were an unlucky draw: they come out short under both rules.
+- **The scatter is real, and matches SMARTS.** Noise-free stars scatter about as much as SMARTS stars with noise. That suggests random spot evolution, not noise, sets the precision when the pipeline gets the period right.
+- **ACF peaks still drift in individual stars** with no noise and no shear (below), in either direction.
+- **Lesson for the design:** 20 repeats per setting can't show a bias under about 2%. We report a range on every median and don't read trends from single cells.
 
 ![pilot](figures/fig_pilot_drift.png)
+The original 16 stars. Each line is one star; leaving zero means its ACF peaks are not at multiples of 10 d. Jumps near ±4.5 d only mean the peak left the search window. Don't read a bias from the right-hand panel.
 
-- **ACF peaks drift with no noise and no differential rotation.** Left and middle: each line is one star. A line that leaves zero means its ACF peaks are not at multiples of 10 d. Sudden jumps near ±4.5 d only mean the peak left the search window.
-- **Short-lived spots bias the period short.** With a spot decay time of 5 rotations, all 8 fitted periods are short (median −3.8%, worst −7.4%). At 10 rotations the median is −0.8%, with scatter from −5.4% to +3.1%.
-- **Our usual scoring hides this.** All 16 count as "correct", because the tolerance is ±10%.
-- Simple theory (a cosine under butterpy's decay curve) predicts only about −0.5% at 5 rotations. So most of the drift comes from something else. Chance overlap of the spots that happen to be present is my guess, and the experiment should test it.
-
-Eight stars per group is a hint, not a measurement. Reproduce with `pilot.py` (~30 s).
+Scripts: `pilot.py`, `pilot_growth.py`, `smarts_bias_check.py`.
 
 ## Questions and what I expect
 
@@ -68,12 +80,12 @@ A trial on 32 noise-free stars (`visible_period.py`) shows why we need both the 
 
 **Proposed headline:** the signed error from the visible-spot average, plus how far the answer falls outside the range (zero if inside). The equatorial error is always shown beside them. Where the range is wide, judge by the range.
 
-**Limit:** this describes where the spots are, not how their signals add up. Spots growing, fading and overlapping can shift the apparent period even without shear, as the pilot shows. That leftover shift is one of the things we want to measure.
+**Limit:** this describes where the spots are, not how their signals add up. Spots growing, fading and overlapping can shift one star's apparent period by several percent even without shear, as the pilot shows. That leftover shift is one of the things we want to measure.
 
 ### What we measure
 - **Candidates:** for each method, whether the visible-spot period is proposed, and at what rank.
 - **Comb fit:** whether a fit started at the true period passes the gates, and which gate fails.
-- **Final answer:** signed error in percent against both truths, as well as our usual outcomes (correct, P/2, 2P, wrong, declined). The signed error is essential, as the pilot shows.
+- **Final answer:** signed error in percent against both truths, as well as our usual outcomes (correct, P/2, 2P, wrong, declined). The scatter matters as much as the median, as the pilot shows.
 - **ACF drift:** peak lag minus n × P for each peak.
 - **Signal descriptors:** amplitude, strength of the P/2 harmonic against P, and how long the signal stays in phase.
 
@@ -88,7 +100,7 @@ Run every star twice, with the current grid (`samples_per_peak=1`) and a 5× fin
 
 Things the build must handle:
 - **Steady emergence with random latitudes crashes** (`vary_emergence=False, butterfly=False`). Use the butterfly option, or place the regions ourselves.
-- **Spot growth time differs from SMARTS.** Version 1.1.0 uses min(2 d, decay time / 10). SMARTS used max(2 d, decay time / 5). I'd use the SMARTS rule, so results carry over to our training set.
+- **Spot growth time differs from SMARTS.** Version 1.1.0 uses min(2 d, decay time / 10). SMARTS used max(2 d, decay time / 5). We use the SMARTS rule, so results carry over to our training set. The pilot found little difference between them.
 - **The star starts with no spots.** Simulate at least 3 decay times before the observations begin.
 - **Activity cycles start at minimum,** so year one is nearly spotless. Keep emergence steady here and leave cycles for multi-year work.
 - **It uses numpy's global random generator,** so seed it for every star.
@@ -116,7 +128,7 @@ Neither tool handles large spots that overlap or cross the limb, so fleck doesn'
 
 | If we find | Then |
 |---|---|
-| A period bias set by spot lifetime | Correct for it, or report a larger uncertainty. Links to the open question of short periods above 30 d (P75) |
+| Scatter set by spot lifetime, as the pilot suggests | Report an uncertainty that grows as spot lifetime shrinks, if lifetime can be estimated from the ACF |
 | Stars undetectable without noise | A hard completeness limit to quote, separate from noise |
 | One method wins for a type of star | A ranker feature that identifies that type |
 | The finer LS grid ranks the truth higher | Test it on the dev sets with the usual two-set rule |

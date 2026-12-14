@@ -743,7 +743,8 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Why:** separate failures caused by the star (spot pattern, evolution, differential rotation), by the coverage, and by our method.
 - **Rae's decisions (2026-12-14):** use fleck; adopt the design changes (small noise ladder, two truths per star, paired one-knob tests, stage-by-stage scoring); butterpy install approved
   (1.1.0 is in `ss_openblas`, see `environment.yml`); fleck 1.1.3 installed; periods 0.3, 1, 5, 15, 40 d. starry is not used.
-- **Pilot:** ACF peaks drift with no noise and no shear. At a spot decay time of 5 rotations, 8/8 fitted periods were short (median -3.8%, worst -7.4%); all pass the 10% tolerance.
+- **Pilot (corrected):** ACF peaks drift in single stars with no noise and no shear, but there is no overall bias. The first pilot's 4% short bias (8 stars) vanished with 40 stars, under both spot growth rules.
+  Scatter is ~3% at a decay time of 5 rotations and ~1.5% at 10, the same as no-shear SMARTS stars.
 - **Diagnosis only:** no threshold tuning or training on these stars.
 - **Agent:** build + rehearsal, then Rae's local run, then analysis. Can run beside the Roman track.
 

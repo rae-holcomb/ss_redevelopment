@@ -724,6 +724,8 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   0.272 / 0.018 full-year, 0.157 / 0.022 assigned; ranker 0.338 / 0.012, 0.214 / 0.016. The 0.85 pick holds. v1 files kept as history; `goals.json` names v2 (Rae). Hint: hand's wrong rate is higher on common-mode noise (8/229 vs 7/621 full-year).
 - **2026-12-14: new ideas from Rae logged.** Noise-free simulation experiment (P77, plan in `reports/2026-12-14_noise-free-experiment-plan/`), a "circle back" finer LS pass for long periods (P78), and TARS
   as a comparison catalogue (P79). Training-set decisions are in D3: clusters validate, they don't train. butterpy 1.1.0 installed. Pilot: noise-free stars with no shear still show ACF drift, and
-  periods come out ~4% short when spots decay in 5 rotations.
+  periods come out ~4% short when spots decay in 5 rotations. **(The 4% bias was wrong: a fluke of 8 stars. See the next-but-one entry.)**
 - **2026-12-14: ownership split.** The coordinator takes all of Rae's new ideas (`docs/HANDOFF_IDEAS.md`) except the noise-free experiment (P77), which its own session runs. fleck 1.1.3 installed;
   it matches butterpy to 3e-13 for identical spots.
+- **2026-12-14: correction to the noise-free pilot (P77).** No short-period bias: with 40 stars per group the median error is -0.2% (decay time 5 rotations) and -0.6% (10). Spot growth time doesn't
+  matter much. The period scatter (2.9% / 1.5%) matches no-shear SMARTS stars with noise (3.0% / 1.7%), so spot evolution, not noise, probably sets the precision of correct answers.

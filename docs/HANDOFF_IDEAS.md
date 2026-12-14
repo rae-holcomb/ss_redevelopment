@@ -58,5 +58,5 @@ Rae hasn't confirmed this. It should feed the roadmap rewrite.
 - **Task numbers:** it uses **P80–P89**. Start yours at P90.
 - **Compute:** the rule of one heavy job at a time covers both sessions. Its full run (under an hour of pipeline time) is Rae's local job, so agree on a slot.
 - **Environment:** butterpy 1.1.0, fleck 1.1.3 and shapely 2.2.0 were added to `ss_openblas` with Rae's OK. Numpy, scipy and astropy are unchanged.
-- **Results it will send you:** the LS grid test (for P78), any period bias from spot lifetime (for P75), coverage aliases, and which signals can't be recovered even without noise.
-- **Already worth knowing:** noise-free stars whose spots decay in 5 rotations come out with periods about 4% short (8 stars). Our ±10% tolerance counts them all as correct.
+- **Results it will send you:** the LS grid test (for P78), how period scatter depends on spot lifetime, coverage aliases, and which signals can't be recovered even without noise.
+- **Already worth knowing:** **correction:** an earlier version said short-lived spots make periods about 4% short. That was a small-sample fluke (8 stars); with 40 there is no bias. The scatter is real (about 3% when spots decay in 5 rotations) and matches SMARTS.
