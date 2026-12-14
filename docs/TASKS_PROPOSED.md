@@ -603,6 +603,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   derives the new baselines from the `_v9` tables. Dropping the 22 stars moves hand to 0.272 / 0.018 full-year and 0.157 / 0.022 assigned, and the
   ranker (P62, per-bin 0.85) to 0.338 / 0.012 and 0.214 / 0.016. The two-set pick stays 0.85 (0.84 fails assigned, 0.0235 > 0.0223).
   Independent of P61, which needs a threshold re-tune; they can share a `_v10` or not. Needs the drive for the noise table.
+- **Status: in review 2026-12-14** (Rae: do it now). `reports/2026-12-14_p58-noise-refresh/`, branch `claude/p58-noise-refresh`. Open: repoint `goals.json` (Rae's file).
 
 ### P59. Lag-0 tooth out of `n_peaks` and `frac_positive_heights` too (from P44, 2026-11-20)
 - **Proposed by:** P44 report. With `lag0_tooth="exclude"` the rejection now keeps the lag-0 tooth, so it is an

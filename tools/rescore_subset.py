@@ -11,6 +11,10 @@ The output metrics.json keeps the source config, with `dataset` rewritten for th
 `config.rescored_from` (source run) and `config.rescored_with` (this tool + date). Run-level wall time is
 not recomputed (`config.wall_seconds` is dropped); per-star runtime metrics are recomputed.
 
+`--refresh-noise` replaces the per-star noise descriptors (class, periodic, exclude, coherent) with the current
+`benchmarks/noise_sources_dev.csv` values first, so the final.*noise* breakdowns use the refreshed classes (P58).
+It refuses if tic or P_ref differ, because the noise-period match would then need recomputing.
+
 Usage
 -----
     python tools/rescore_subset.py RUN_DIR_OR_TABLES --manifest datasets/dev_medium_clean.csv \\
@@ -24,6 +28,7 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +45,21 @@ def subset_dataset_string(dataset: str, old_manifest: str, new_manifest: str) ->
     return new_manifest + sep + rest
 
 
-def rescore(tables: Path, manifest: Path, source_metrics: Path) -> tuple:
+NOISE_COLS = ("noise_class", "noise_periodic", "noise_exclude", "noise_quiet_coherent")
+
+
+def refresh_noise(ps: pd.DataFrame, manifest: Path, noise_table: Path = sc.NOISE_TABLE) -> pd.DataFrame:
+    """per_star with NOISE_COLS taken from the current noise table (joined star_id -> sim_id via the manifest)."""
+    sim = pd.read_csv(manifest).set_index("star_id")["sim_id"]
+    noise = pd.read_csv(noise_table).set_index("sim_id").loc[sim.loc[ps["star_id"]].to_numpy()]
+    if not (noise["tic"].to_numpy() == ps["noise_tic"].to_numpy()).all():
+        raise SystemExit("noise table tic differs from the run's noise_tic")
+    if not np.allclose(noise["noise_P_ref"], ps["noise_P_ref"], rtol=1e-9, equal_nan=True):
+        raise SystemExit("noise table P_ref differs from the run's: noise_period_match would be stale")
+    return ps.assign(**{c: noise[c].to_numpy() for c in NOISE_COLS})
+
+
+def rescore(tables: Path, manifest: Path, source_metrics: Path, refresh: bool = False) -> tuple:
     """(metrics dict, per_star subset, per_method subset)."""
     ps = pd.read_csv(tables / "per_star.csv")
     pm = pd.read_csv(tables / "per_method.csv")
@@ -50,6 +69,8 @@ def rescore(tables: Path, manifest: Path, source_metrics: Path) -> tuple:
         raise SystemExit(f"{len(missing)} manifest stars are not in {tables}/per_star.csv")
     ps = ps[ps["star_id"].astype(str).isin(keep)].reset_index(drop=True)
     pm = pm[pm["star_id"].astype(str).isin(keep)].reset_index(drop=True)
+    if refresh:
+        ps = refresh_noise(ps, manifest)
     src = json.loads(source_metrics.read_text())
     cfg = dict(src["config"])
     metrics = sc.compute_metrics(ps, pm, cfg.get("rel_tol", sc.ev.REL_TOL))
@@ -71,8 +92,11 @@ def main(argv=None) -> int:
     p.add_argument("--source-metrics", type=Path, required=True, help="the run's metrics.json (for its config)")
     p.add_argument("--out", type=Path, required=True, help="metrics.json path to write")
     p.add_argument("--tables-out", type=Path, default=None, help="also write the subset per_star/per_method here")
+    p.add_argument("--refresh-noise", action="store_true", help="take the noise descriptors from the current noise table")
     args = p.parse_args(argv)
-    metrics, ps, pm = rescore(args.tables, args.manifest, args.source_metrics)
+    metrics, ps, pm = rescore(args.tables, args.manifest, args.source_metrics, args.refresh_noise)
+    if args.refresh_noise:
+        metrics["config"]["rescored_with"] += " --refresh-noise"
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_suffix(".tmp")
     tmp.write_text(json.dumps(metrics, indent=2, default=float))

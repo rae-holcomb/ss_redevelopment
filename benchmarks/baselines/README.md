@@ -1,5 +1,10 @@
 # Benchmark baselines
 
+**Judge dev_medium on `dev_medium_clean_v2_{fullyear,assigned}_v9.json`** (P58, 2026-12-14): the `_v9` runs below restricted to
+the 852 stars of `datasets/dev_medium_clean_v2.csv`, with refreshed noise classes (`tools/rescore_subset.py --refresh-noise`; no
+rerun). Success / wrong: 0.272 / 0.018 full-year, 0.157 / 0.022 assigned. `dev_medium_b_clean_*_v9` is unchanged. The
+`final.quiet_noise*` blocks use new classes, so don't compare them with older files.
+
 **Judge on the `_v9` files `dev_medium_clean_{fullyear,assigned}_v9.json`** (Rae, 2026-11-20: default comb fit
 `local_tol_trim_l0x`, P44: lag-0 tooth out of rejection and the SNR gate, cutoff 1.02). Fresh runs on main after the P44
 merge + default flip. dev_medium_clean full-year 0.270 / 0.019, assigned 0.154 / 0.030; dev_medium_b_clean full-year
