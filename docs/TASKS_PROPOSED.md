@@ -417,7 +417,6 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   fraction of windows whose free local vertex was accepted, or the scatter of vertices about the fitted line, and a
   robust (soft-L1 / Huber) per-window height fit. Then rescore. This could make `local` the fast default without the extra wrongs.
 
-
 ### P41. Skeptical reviewer of the methodology (Rae, 2026-11-13; logged, not scheduled)
 - **Proposed by:** Rae.
 - **Idea:** a standing skeptical reviewer of the *methodology*, not of one branch (the existing `reviewer` agent checks a
@@ -682,6 +681,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Why:** 430 star-tables are `searchable` but have no correct or alias candidate at all. No ranker can fix them. They concentrate at < 1 d (149) and > 30 d full-year (58), with ~40 per bin between.
 - **Do:** first check how many < 1 d cases remain after P31 and P32 (the rescued sub-day candidates are already in these tables). Then sample per bin and plot the light curves and method spectra with the true period marked. Classify why each method missed it (amplitude, harmonic structure, filtering, search range) and hand the top cause to a method task.
 - **Agent:** `method-improver`.
+- **Status (2026-11-22): diagnosed, report draft** (`reports/2026-11-22_p68-missing-candidates/`, branch `claude/p68-missing-candidates-1dd386`). 343 of 430 (80%) have no detectable signal at P, P/2, 2P or near P against a per-star null; a comb fit seeded at the true P passes for 0 of 430 (controls 55%); the pool is the low-amplitude tail. The remaining classes are at chance rates except 10 beyond reach. 149 < 1 d remain. No method task for the top cause: P74 (label) and P75 (small method task) below.
 
 ### P69. Per-coverage-mode decline thresholds (from P62, 2026-11-22)
 - **Status: not now (Rae, 2026-12-14).** Keep as proposed.
@@ -709,8 +709,6 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 ### P73. FFI check of the P65 offender sources (from P65, 2026-11-22)
 - **Proposed by:** P65 report. TIC 10001742265 (0.975 d line), 10001638867 (1.37-1.41 d hump, evolving), 10002408980 (1.409 d), 10001514155 (0.95 d hump): run T20's `ffi_lc_compare.py` to see whether a neighbour star produces each signal. Cheap (4 sources, small drive read; not during another drive job).
 - **Agent:** `data-auditor`.
-
-- **Status (2026-11-22): diagnosed, report draft** (`reports/2026-11-22_p68-missing-candidates/`, branch `claude/p68-missing-candidates-1dd386`). 343 of 430 (80%) have no detectable signal at P, P/2, 2P or near P against a per-star null; a comb fit seeded at the true P passes for 0 of 430 (controls 55%); the pool is the low-amplitude tail. The remaining classes are at chance rates except 10 beyond reach. 149 < 1 d remain. No method task for the top cause: P74 (label) and P75 (small method task) below.
 
 ### P74. A `detectable` flag next to `searchable` (from P68, 2026-11-22; Rae's decision)
 - **Proposed by:** P68 report.
