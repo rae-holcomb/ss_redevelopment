@@ -1,6 +1,6 @@
 # P62: full-year training rows for the ranker v1 decline model
 
-**Date:** 2026-11-22 · **Author:** Claude (ranking-model-builder session) · **Branch:** `claude/p62-fullyear-train-b86f0e` · **Status:** adopted by Rae 2026-12-14 (persistent-cut question open)
+**Date:** 2026-11-22 · **Author:** Claude (ranking-model-builder session) · **Branch:** `claude/p62-fullyear-train-b86f0e` · **Status:** adopted by Rae 2026-12-14
 
 ## TL;DR
 - **Training on 1,000 full-year rotators and the full-year negatives raises success over v1 on all four dev tables (+0.009 to +0.022). Wrong stays within +0.002 of v1 and under hand. It passes the two-set rule at per-bin target 0.85.**
@@ -168,10 +168,10 @@ At its own two-set pick (0.85), the no-cut run gives the following success / wro
 - **Declined-right at > 30 d full-year:** extra training rows recover only 5–10 stars per table. The score overlap in `fig_long_period_scores` is the reason.
 
 ## Open questions for Rae
-Answered by Rae on 2026-12-14, except question 2.
+All answered by Rae on 2026-12-14.
 1. **Adopt P62 at per-bin target 0.85: yes.** `--train-full` is now the trainer's default; `--train-full none` gives v1.
    - Caveat, as for v1: 0.85 passes on all four tables, but tuning on dev_medium_b alone picks 0.83, which fails dev_medium. So 0.85 was chosen using both dev sets, and neither is a fully independent test of it.
-2. **Persistent-source cut: keep or drop? Still open.** It makes no measurable difference (above). I'd keep it, as decided for v1.
+2. **Persistent-source cut: keep.** It makes no measurable difference (above), and the reason for it (likely mislabelled negatives) still holds.
 3. **Training-pool FP rates rose** (full-year 1.6% → 2.3%, assigned 1.4% → 1.8%), while dev_medium full-year fell (6 → 4) and dev_medium assigned rose (12 → 15). A likely but untested cause is that both modes share one set of thresholds. **Rae: accept for now;** per-mode thresholds stay proposed as P69.
 4. **The remaining > 30 d full-year declined-right pool (59 and 61 stars).** **Rae: not now;** the learning curve stays proposed as P70, and the pool belongs with P67.
 
