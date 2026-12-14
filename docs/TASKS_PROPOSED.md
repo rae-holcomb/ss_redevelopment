@@ -330,6 +330,8 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   (T28 decisions), so start with a short scoping pass on where those come from.
 - **Status:** scoping + prototype merged 2026-11-19 (`reports/2026-11-13_p34-roman-rotators/`). Recommends a celerite2 GP
   generator (`tools/make_roman_rotators.py`) as `romrot_v0` (build ~1.6–2.8 CPU-h, Rae's local job).
+  **2026-12-14: generator, star table and scorecard strings built** (`reports/2026-12-14_romrot-v0-build/`, branch `claude/p34-romrot-v0`, in review).
+  Left: Rae's full scorecard run (~20 min); `pop_weight` once Zach's population arrives.
 - **Rae's answers (2026-11-19) to the report's open questions:**
   - Q4 giants: **keep the stratum.** The OGLE giants will be saturated, but the GBTDS will have many unsaturated giants.
   - Q2 long periods: **both, single season first** (P46).

@@ -732,3 +732,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-14: P64, first real-TESS test of the ranker** (`reports/2026-12-14_p64-ranker-tess/`; merged, Rae). Frozen model, unlocked 70%. SAP rotators (n=190): ranker 48 right / 28 wrong,
   hand 47 / 18; the SMARTS gain does not transfer. PDCSAP (n=130): 64 / 8 vs 58 / 11. Cause: orbit-locked ramps (~13.7 d), mostly on QLP-only stars, absent from SMARTS noise. Fix P90 approved (real TESS noise for training), third in the order.
   `build_feature_tables.py` now takes `tessval_v1_*`.
+- **2026-12-14: P34, `romrot_v0` generator and star table** (`reports/2026-12-14_romrot-v0-build/`; branch `claude/p34-romrot-v0`, in review). 3,375 simulated Roman rotators (2,700 dev / 675 holdout),
+  each at F146 17/19/21, regenerated from `datasets/romrot_v0.csv`; strings `romrot_v0_m*`, `romrot_quick_v0_m*`, `romrot_beyond_v0_m*`. Blending from Penny+2019 star counts. Rehearsal (150 star-seasons) clean.
+  Even noise-free, 9% of reachable stars' own seasons give a period outside the success window (few rotations, short-lived spots). Full run pending (Rae, ~20 min).

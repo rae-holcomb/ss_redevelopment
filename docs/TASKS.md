@@ -29,7 +29,7 @@ low-20s d. Check this against the current survey design (T28).
 
 **Current order (agreed with Rae, 2026-12-14, reordered the same day after the real-TESS test; replaces the sequence below):**
 1. **Done: ranker on the real TESS validation stars** (P64). The SMARTS gain does not carry over to SAP flux, because of ~13.7 d orbit systematics.
-2. **Roman rotator set `romrot_v0`** (P34). Write the generator; the build is Rae's local run. Not affected by TESS's orbit.
+2. **Roman rotator set `romrot_v0`** (P34). Generator and star table built 2026-12-14 (in review); the full scorecard run (~20 min) is Rae's. Not affected by TESS's orbit.
 3. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside `tess_validation_v1`. TARS (P79) helps choose quiet stars.
 4. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
 5. **Largest ranker losses:** right answer ranked too low (P66) or declined (P67), after recomputing them on the current model.
