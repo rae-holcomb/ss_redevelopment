@@ -122,7 +122,7 @@ The same lure appears across v1's loss categories: 25% of answered aliases and 8
      - (ii) keep these sources in training but give the ranker the information: the injected star does not have the line, and a real TESS star may well have a blended neighbour;
      - (iii) leave them.
    - I lean to (ii), because real light curves carry exactly this contamination. If you choose (i), note that it also changes the clean dev sets.
-   - Proposed as P69 (flag) and P70 (feature).
+   - Proposed as P71 (flag) and P72 (feature).
 3. **Is TIC 10001638867's 1.37–1.41 d hump a contaminating spotted star?** It is broad and evolves between halves. If it is, it is a genuine blend, and "wrong" is arguably a correct detection of the wrong star. An FFI check (T20's `ffi_lc_compare.py`) on the 4 offender sources is cheap.
 4. **The 23 wrong answers with no noise match** are the remaining true method errors, and P66 should start from them.
 
