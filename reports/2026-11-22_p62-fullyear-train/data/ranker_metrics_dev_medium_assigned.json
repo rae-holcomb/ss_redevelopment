@@ -1,0 +1,193 @@
+{
+ "final": {
+  "overall": {
+   "n": 874,
+   "correct": 0.15331807780320367,
+   "diffrot": 0.057208237986270026,
+   "half": 0.0011441647597254005,
+   "double": 0.0011441647597254005,
+   "wrong": 0.02631578947368421,
+   "none": 0.7608695652173914,
+   "success": 0.2105263157894737,
+   "alias": 0.002288329519450801
+  },
+  "by_bin": {
+   "<1d": {
+    "n": 148,
+    "correct": 0.19594594594594594,
+    "diffrot": 0.0945945945945946,
+    "half": 0.0,
+    "double": 0.006756756756756757,
+    "wrong": 0.013513513513513514,
+    "none": 0.6891891891891891,
+    "success": 0.29054054054054057,
+    "alias": 0.006756756756756757
+   },
+   "1-3d": {
+    "n": 149,
+    "correct": 0.2550335570469799,
+    "diffrot": 0.053691275167785234,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.020134228187919462,
+    "none": 0.6711409395973155,
+    "success": 0.3087248322147651,
+    "alias": 0.0
+   },
+   "3-10d": {
+    "n": 151,
+    "correct": 0.2251655629139073,
+    "diffrot": 0.08609271523178808,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.0,
+    "none": 0.6887417218543046,
+    "success": 0.3112582781456954,
+    "alias": 0.0
+   },
+   "10-30d": {
+    "n": 151,
+    "correct": 0.1390728476821192,
+    "diffrot": 0.06622516556291391,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.039735099337748346,
+    "none": 0.7549668874172185,
+    "success": 0.2052980132450331,
+    "alias": 0.0
+   },
+   ">30d": {
+    "n": 275,
+    "correct": 0.04363636363636364,
+    "diffrot": 0.01818181818181818,
+    "half": 0.0036363636363636364,
+    "double": 0.0,
+    "wrong": 0.04363636363636364,
+    "none": 0.8909090909090909,
+    "success": 0.06181818181818182,
+    "alias": 0.0036363636363636364
+   }
+  },
+  "by_coverage_class": {
+   "consecutive-2": {
+    "n": 109,
+    "correct": 0.08256880733944955,
+    "diffrot": 0.01834862385321101,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.009174311926605505,
+    "none": 0.8899082568807339,
+    "success": 0.10091743119266056,
+    "alias": 0.0
+   },
+   "consecutive-3-5": {
+    "n": 109,
+    "correct": 0.14678899082568808,
+    "diffrot": 0.06422018348623854,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.027522935779816515,
+    "none": 0.7614678899082569,
+    "success": 0.21100917431192662,
+    "alias": 0.0
+   },
+   "consecutive-6-12": {
+    "n": 111,
+    "correct": 0.24324324324324326,
+    "diffrot": 0.07207207207207207,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.009009009009009009,
+    "none": 0.6756756756756757,
+    "success": 0.3153153153153153,
+    "alias": 0.0
+   },
+   "full": {
+    "n": 109,
+    "correct": 0.23853211009174313,
+    "diffrot": 0.11926605504587157,
+    "half": 0.009174311926605505,
+    "double": 0.0,
+    "wrong": 0.009174311926605505,
+    "none": 0.6238532110091743,
+    "success": 0.3577981651376147,
+    "alias": 0.009174311926605505
+   },
+   "gapped-2": {
+    "n": 108,
+    "correct": 0.1111111111111111,
+    "diffrot": 0.0,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.046296296296296294,
+    "none": 0.8425925925925926,
+    "success": 0.1111111111111111,
+    "alias": 0.0
+   },
+   "gapped-3-5": {
+    "n": 110,
+    "correct": 0.19090909090909092,
+    "diffrot": 0.06363636363636363,
+    "half": 0.0,
+    "double": 0.00909090909090909,
+    "wrong": 0.045454545454545456,
+    "none": 0.6909090909090909,
+    "success": 0.2545454545454545,
+    "alias": 0.00909090909090909
+   },
+   "gapped-6-12": {
+    "n": 110,
+    "correct": 0.17272727272727273,
+    "diffrot": 0.05454545454545454,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.03636363636363636,
+    "none": 0.7363636363636363,
+    "success": 0.22727272727272727,
+    "alias": 0.0
+   },
+   "single": {
+    "n": 108,
+    "correct": 0.037037037037037035,
+    "diffrot": 0.06481481481481481,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.027777777777777776,
+    "none": 0.8703703703703703,
+    "success": 0.10185185185185185,
+    "alias": 0.0
+   }
+  }
+ },
+ "config": {
+  "scorecard_version": 6,
+  "git_commit": "3fa7835",
+  "rel_tol": 0.1,
+  "dataset": "datasets/dev_medium_clean.csv,data_root=data/smarts_dev,sectors=manifest",
+  "coverage": {
+   "spec": "full",
+   "seed": 0,
+   "weighting": "frequency",
+   "library": "datasets/coverage/all_cycles_patterns.csv"
+  },
+  "data_root": "data/smarts_dev",
+  "ignore_manifest_sectors": false,
+  "detectable_threshold": 5.0,
+  "detectability_table": "benchmarks/detectability_dev.csv",
+  "pipeline_methods": [
+   "pairwise_histogram",
+   "lombscargle",
+   "acf_fft"
+  ],
+  "n_guesses_default": 10,
+  "n_guesses_overrides": {
+   "acf_fft_highpass": 5
+  },
+  "comb_variant": "local_tol_trim_l0x",
+  "cwt_variant": "lean",
+  "wall_seconds": 153.94193315505981,
+  "created": "2026-11-20 15:00:51",
+  "system": "ranker P62 (head_perbin_p0.85)",
+  "run": "/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/ranker_p62/base"
+ }
+}

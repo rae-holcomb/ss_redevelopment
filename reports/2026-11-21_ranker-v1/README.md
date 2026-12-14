@@ -75,7 +75,7 @@ targeted. G9–G11 are graded below for information.
 
 ```bash
 PY=/opt/anaconda3/envs/ss_openblas/bin/python
-nice -n 15 $PY tools/train_ranker_v1.py --outdir /Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/ranker_v1/nohalf   # ~50 s
+nice -n 15 $PY tools/train_ranker_v1.py --train-full none --outdir /Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/ranker_v1/nohalf   # ~50 s
 nice -n 15 $PY reports/2026-11-21_ranker-v1/analysis.py --run /Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/ranker_v1/nohalf  # ~6 min (permutation importance)
 $PY reports/2026-11-21_ranker-v1/figures.py
 ```
@@ -248,7 +248,7 @@ PY=/opt/anaconda3/envs/ss_openblas/bin/python
 # one-time: copy the three training/negative tables from the drive (candidates/stars/config only)
 #   /Volumes/Data_Vault/smarts_data/extracted/p31_tables_l0x/{train_3k,neg_train,neg_dev_medium}
 #   -> <main>/runs/p31_l0x_train_tables/, plus neg_source_flags.csv (negative TICs' rows of noise_source_flags)
-nice -n 15 $PY tools/train_ranker_v1.py --outdir <main>/runs/ranker_v1/nohalf
+nice -n 15 $PY tools/train_ranker_v1.py --train-full none --outdir <main>/runs/ranker_v1/nohalf
 nice -n 15 $PY reports/2026-11-21_ranker-v1/analysis.py --run <main>/runs/ranker_v1/nohalf
 # half_snr_min ablation: the code is deleted; check out 5a049ee for build_half_coherence_table.py and --half.
 # data/ablation_*.csv and fig_ablation_half regenerate from the two saved runs:

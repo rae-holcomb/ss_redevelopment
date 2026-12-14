@@ -1,0 +1,15 @@
+run,set,mode,n_neg,n_answered,fp_rate
+v1,dev_medium,fullyear,434,6,0.013824884792626729
+hand,dev_medium,fullyear,434,1,0.002304147465437788
+v1,dev_medium,assigned,1302,12,0.009216589861751152
+hand,dev_medium,assigned,1302,35,0.026881720430107527
+v1,train_oof,assigned,2100,29,0.01380952380952381
+v1,train_oof,fullyear,743,12,0.016150740242261104
+p62,dev_medium,fullyear,434,4,0.009216589861751152
+p62,dev_medium,assigned,1302,15,0.01152073732718894
+p62,train_oof,assigned,2100,37,0.017619047619047618
+p62,train_oof,fullyear,700,16,0.022857142857142857
+p62_keeppers,dev_medium,fullyear,434,4,0.009216589861751152
+p62_keeppers,dev_medium,assigned,1302,14,0.010752688172043012
+p62_keeppers,train_oof,assigned,2229,41,0.018393898609241812
+p62_keeppers,train_oof,fullyear,743,18,0.024226110363391656

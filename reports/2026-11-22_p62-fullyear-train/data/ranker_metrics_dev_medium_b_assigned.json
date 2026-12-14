@@ -1,0 +1,193 @@
+{
+ "final": {
+  "overall": {
+   "n": 1000,
+   "correct": 0.154,
+   "diffrot": 0.073,
+   "half": 0.001,
+   "double": 0.0,
+   "wrong": 0.013,
+   "none": 0.759,
+   "success": 0.22699999999999998,
+   "alias": 0.001
+  },
+  "by_bin": {
+   "<1d": {
+    "n": 172,
+    "correct": 0.19186046511627908,
+    "diffrot": 0.1744186046511628,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.005813953488372093,
+    "none": 0.627906976744186,
+    "success": 0.36627906976744184,
+    "alias": 0.0
+   },
+   "1-3d": {
+    "n": 172,
+    "correct": 0.25,
+    "diffrot": 0.05813953488372093,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.011627906976744186,
+    "none": 0.6802325581395349,
+    "success": 0.3081395348837209,
+    "alias": 0.0
+   },
+   "3-10d": {
+    "n": 171,
+    "correct": 0.19883040935672514,
+    "diffrot": 0.09941520467836257,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.011695906432748537,
+    "none": 0.6900584795321637,
+    "success": 0.2982456140350877,
+    "alias": 0.0
+   },
+   "10-30d": {
+    "n": 171,
+    "correct": 0.19883040935672514,
+    "diffrot": 0.07602339181286549,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.005847953216374269,
+    "none": 0.7192982456140351,
+    "success": 0.27485380116959063,
+    "alias": 0.0
+   },
+   ">30d": {
+    "n": 314,
+    "correct": 0.03184713375796178,
+    "diffrot": 0.009554140127388535,
+    "half": 0.0031847133757961785,
+    "double": 0.0,
+    "wrong": 0.022292993630573247,
+    "none": 0.9331210191082803,
+    "success": 0.041401273885350316,
+    "alias": 0.0031847133757961785
+   }
+  },
+  "by_coverage_class": {
+   "consecutive-2": {
+    "n": 125,
+    "correct": 0.096,
+    "diffrot": 0.064,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.0,
+    "none": 0.84,
+    "success": 0.16,
+    "alias": 0.0
+   },
+   "consecutive-3-5": {
+    "n": 124,
+    "correct": 0.1532258064516129,
+    "diffrot": 0.07258064516129033,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.024193548387096774,
+    "none": 0.75,
+    "success": 0.22580645161290325,
+    "alias": 0.0
+   },
+   "consecutive-6-12": {
+    "n": 125,
+    "correct": 0.224,
+    "diffrot": 0.112,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.016,
+    "none": 0.648,
+    "success": 0.336,
+    "alias": 0.0
+   },
+   "full": {
+    "n": 124,
+    "correct": 0.25,
+    "diffrot": 0.08870967741935484,
+    "half": 0.008064516129032258,
+    "double": 0.0,
+    "wrong": 0.024193548387096774,
+    "none": 0.6290322580645161,
+    "success": 0.33870967741935487,
+    "alias": 0.008064516129032258
+   },
+   "gapped-2": {
+    "n": 125,
+    "correct": 0.112,
+    "diffrot": 0.04,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.008,
+    "none": 0.84,
+    "success": 0.152,
+    "alias": 0.0
+   },
+   "gapped-3-5": {
+    "n": 125,
+    "correct": 0.144,
+    "diffrot": 0.08,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.008,
+    "none": 0.768,
+    "success": 0.22399999999999998,
+    "alias": 0.0
+   },
+   "gapped-6-12": {
+    "n": 127,
+    "correct": 0.18110236220472442,
+    "diffrot": 0.07086614173228346,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.007874015748031496,
+    "none": 0.7401574803149606,
+    "success": 0.25196850393700787,
+    "alias": 0.0
+   },
+   "single": {
+    "n": 125,
+    "correct": 0.072,
+    "diffrot": 0.056,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.016,
+    "none": 0.856,
+    "success": 0.128,
+    "alias": 0.0
+   }
+  }
+ },
+ "config": {
+  "scorecard_version": 6,
+  "git_commit": "3fa7835",
+  "rel_tol": 0.1,
+  "dataset": "datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest",
+  "coverage": {
+   "spec": "full",
+   "seed": 0,
+   "weighting": "frequency",
+   "library": "datasets/coverage/all_cycles_patterns.csv"
+  },
+  "data_root": "data/smarts_dev",
+  "ignore_manifest_sectors": false,
+  "detectable_threshold": 5.0,
+  "detectability_table": "benchmarks/detectability_dev.csv",
+  "pipeline_methods": [
+   "pairwise_histogram",
+   "lombscargle",
+   "acf_fft"
+  ],
+  "n_guesses_default": 10,
+  "n_guesses_overrides": {
+   "acf_fft_highpass": 5
+  },
+  "comb_variant": "local_tol_trim_l0x",
+  "cwt_variant": "lean",
+  "wall_seconds": 206.56597113609314,
+  "created": "2026-11-20 15:12:12",
+  "system": "ranker P62 (head_perbin_p0.85)",
+  "run": "/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/ranker_p62/base"
+ }
+}
