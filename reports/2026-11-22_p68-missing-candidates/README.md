@@ -7,7 +7,7 @@
 - **A comb fit seeded at the exact true P passes its gates for 0 of 430** (controls: 55%). The pool is the low-amplitude tail: amplitude proxy median 0.16 against 2.08.
 - The other classes (harmonic-only 48, near-miss 20, peak at P 9) sit at chance rates. Beyond comb reach: 10.
 - 149 < 1 d cases remain after P31/P32.
-- No method task recovers the 343. I propose P69, a detectability label (your call: it touches `evaluation.py`), and P70, a low-priority method task (≤ ~10 star-tables).
+- No method task recovers the 343. I propose P74, a detectability label (your call: it touches `evaluation.py`), and P75, a low-priority method task (≤ ~10 star-tables).
 
 ## Question / goal
 P68 in `docs/TASKS_PROPOSED.md`: the ranker v1 loss audit (`reports/2026-11-21_ranker-v1/loss_categories.py`) found 430 star-tables
@@ -105,8 +105,8 @@ The other six sheets were classified automatically only.
 - The fixed-width (±10%) success window hides near misses, which looked like "below noise" in the high-amplitude spot checks. Adding the 0.75–1.33 P annulus caught 20, but the 95% null is still conservative for 2-sector, P/B > 10% stars (example 7).
 
 ## Open questions for Rae
-1. **Should "searchable" also require a detectable signal (P69)?** About 80% of this pool has no recoverable signal: 343 star-tables, 11% of the 3,025 searchable dev star-tables. Counting them as losses deflates completeness by the same constant in every method comparison. A truth-side `detectable` flag is one option: the per-star null test here, or a calibrated amplitude-proxy / noise-rms cut. It would change `evaluation.py` and the scorecard denominators, so it is your decision. I made no change.
-2. **Is it worth scheduling P70 (near-miss / long-period resolution)?** Expected yield is ≤ ~10 star-tables of the 3,748 dev star-tables. That is mostly the 7 > 30 d full-year near misses, and some may be red-noise peaks. I would not schedule it before P66/P67, which address 818 and 580 star-tables.
+1. **Should "searchable" also require a detectable signal (P74)?** About 80% of this pool has no recoverable signal: 343 star-tables, 11% of the 3,025 searchable dev star-tables. Counting them as losses deflates completeness by the same constant in every method comparison. A truth-side `detectable` flag is one option: the per-star null test here, or a calibrated amplitude-proxy / noise-rms cut. It would change `evaluation.py` and the scorecard denominators, so it is your decision. I made no change.
+2. **Is it worth scheduling P75 (near-miss / long-period resolution)?** Expected yield is ≤ ~10 star-tables of the 3,748 dev star-tables. That is mostly the 7 > 30 d full-year near misses, and some may be red-noise peaks. I would not schedule it before P66/P67, which address 818 and 580 star-tables.
 3. **The 10% tolerance versus frequency resolution.** On 2-sector coverage at 5–10 d, P/B is 10–20%, so a correctly detected signal can't be measured to 10% (example 7). This is a metric question, not a method one, and I flag it only.
 4. **The alias candidates in this pool (319 stars) are mostly chance.** Only 52 of them have a detectable P/2 or 2P peak. This matters for P66: treating "has a half/double candidate" as evidence of signal would mislead the ranker analysis.
 5. The data tables (`data/causes.csv`, `data/spectral_*.csv`, ~3 MB) are committed so the figures regenerate without the cache. Tell me if you'd rather keep only the slim `causes.csv`.
