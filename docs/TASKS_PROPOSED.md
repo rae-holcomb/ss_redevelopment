@@ -643,11 +643,6 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** at the next table rebuild, compute `half_coherence_features` inside `tools/build_feature_tables.py`. It costs ~0.13 s per star on full-year light curves with astropy `fast`. Then drop the side-table step.
 - **Status: dropped (Rae, 2026-11-21).** The ablation found no gain. A split in time conflates baseline with spot lifetime, so the feature means different things in full-year and assigned coverage. Don't add time-split candidate features without normalizing for the baseline.
 
-### P64. Ranker v1 on the TESS validation 70% (from ranker v1, 2026-11-21)
-- **Proposed by:** ranker v1 report. This was optional in the brief and was not cheap: it needs feature tables for the validation stars, not just scorecard runs.
-- **Idea:** build T10-style tables for the unlocked 70% (`TESS_VALIDATION_ROOT`, local, ~8 min of pipeline plus features). Score v1 at the 0.86 per-bin pick, and compare with `runs/tessval_v1_l0x_*`. This is the first real-data check of the decline model's transfer.
-- **Status: in review 2026-12-14** (`reports/2026-12-14_p64-ranker-tess/`, branch `claude/p64-ranker-tess`). SAP: ranker 48 right / 28 wrong vs hand 47 / 18 (n=190); PDCSAP 64 / 8 vs 58 / 11 (n=130). Most bad SAP answers are ~13.7 d orbit systematics on QLP-only stars.
-
 ### P65. Noise-source periods behind wrong answers: second signals and the P58 refresh (from ranker v1 loss audit, 2026-11-21)
 - **Proposed by:** ranker v1 loss audit (`reports/2026-11-21_ranker-v1/loss_categories.py` → `data/loss_categories.csv`). Rae asked for it, 2026-11-21.
 - **Why:** at the v1 pick, 31% of the 64 answered-wrong star-tables report the noise source's own period (`P_ref`, or ½× or 2× it), against 3% by chance. 14 of the 64 come from the 22 `periodic_low_amplitude` stars that `dev_medium_clean` still keeps under its old flags; the P58 refresh would remove them.
@@ -773,3 +768,4 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Options:** (a) recommended: real quiet TESS stars, SPOC and QLP, as training negatives and as injection noise (with D3); (b) an orbit-locked feature (ramp resets at orbit boundaries,
   narrow ACF spike at ~13 d); (c) QLP `SYS_RM_FLUX` instead of `SAP_FLUX`. Not a blanket period cut. Trends differ from star to star, so one common-trend correction is unlikely to work.
 - **Rule:** develop on stars outside `tess_validation_v1`; judge on the validation split, and on the locked 30% only with Rae's word.
+- **Rae (2026-12-14): approved, option (a); third in the order, after `romrot_v0`.**

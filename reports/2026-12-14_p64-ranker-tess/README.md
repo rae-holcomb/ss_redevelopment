@@ -1,6 +1,6 @@
 # The ranker on real TESS stars
 
-**Date:** 2026-12-14 · **Author:** coordinator #4 · **Branch:** `claude/p64-ranker-tess` · **Status:** draft
+**Date:** 2026-12-14 · **Author:** coordinator #4 · **Branch:** `claude/p64-ranker-tess` · **Status:** reviewed, merged
 
 ## TL;DR
 - **On SAP flux the ranker's gains don't carry over to real stars.** It gets 48 of 190 rotators right against 47 for hand arbitration, and 28 wrong against 18.
@@ -60,7 +60,7 @@ Each point is a star's top pick; those above the black line are answered. For QL
 I tested whether unrelated stars in the Kepler field vary together, as they would if every star carried the same systematic. They don't: the median correlation is 0.04 for pairs that both got a 12.5-16.5 d answer, and 0.02 for pairs where neither did. The ramps differ in shape and sign from star to star, so subtracting one common trend is unlikely to fix them.
 
 ## Open questions for Rae
-1. **How to handle orbit systematics (proposed as P90).** Recommended: teach the ranker, using real quiet TESS stars from both SPOC and QLP as non-rotators and as noise for injected signals. That moves step 5 of the agreed order (our own injections) ahead of the general ranking work. Also worth testing: a feature for "period tied to the orbit", and QLP's systematics-removed column (`SYS_RM_FLUX`), which the files already contain. A blanket ban on 13-15 d would also remove real rotators.
+1. **How to handle orbit systematics (P90). Answered: as recommended** (Rae, 2026-12-14), after `romrot_v0`: teach the ranker, using real quiet TESS stars from both SPOC and QLP as non-rotators and as noise for injected signals. That moves step 5 of the agreed order (our own injections) ahead of the general ranking work. Also worth testing: a feature for "period tied to the orbit", and QLP's systematics-removed column (`SYS_RM_FLUX`), which the files already contain. A blanket ban on 13-15 d would also remove real rotators.
 2. **PDCSAP as the default for SPOC stars?** On the same 130 stars, the ranker gets 64 right with PDCSAP and 44 with SAP, with 8 wrong in both. The whole gain is below 10 d (57 against 37); from 10 to 20 d both get 7 of 27. PDCSAP can suppress slow rotation, and neither flux recovers periods above 20 d here.
 3. **Don't wire the ranker into the main pipeline for TESS SAP data yet.**
 
