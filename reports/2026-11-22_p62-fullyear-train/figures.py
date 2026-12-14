@@ -189,7 +189,7 @@ def long_period_scores():
         d = f[(f.set == s) & (f["mode"] == "fullyear") & (f.period_bin == ">30d") & f.is_rotator.astype(bool)]
         for run, col_s, col_t, tb in (("v1", "score_v1run", "top_v1", "top_bin_v1"),
                                       ("p62", "score_p62", "top_p62", "top_bin_p62")):
-            ok = d[col_t].isin(["correct"])
+            ok = d[col_t].isin(["correct", "diffrot"])  # evaluation.SUCCESS_OUTCOMES
             bins = np.linspace(0, 1, 26)
             ax.hist(d.loc[ok, col_s], bins=bins, histtype="step", lw=2, color=COL[run],
                     label=f"{LAB[run]}: top-1 right (n={ok.sum()})")

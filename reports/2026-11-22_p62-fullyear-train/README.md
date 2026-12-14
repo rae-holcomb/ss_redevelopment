@@ -1,6 +1,6 @@
 # P62: full-year training rows for the ranker v1 decline model
 
-**Date:** 2026-11-22 · **Author:** Claude (ranking-model-builder session) · **Branch:** `claude/p62-fullyear-train-b86f0e` · **Status:** draft
+**Date:** 2026-11-22 · **Author:** Claude (ranking-model-builder session) · **Branch:** `claude/p62-fullyear-train-b86f0e` · **Status:** adopted by Rae 2026-12-14 (persistent-cut question open)
 
 ## TL;DR
 - **Training on 1,000 full-year rotators and the full-year negatives raises success over v1 on all four dev tables (+0.009 to +0.022). Wrong stays within +0.002 of v1 and under hand. It passes the two-set rule at per-bin target 0.85.**
@@ -15,7 +15,7 @@
 - **> 30 d full-year now beats hand:** 0.233 / 0.201 vs 0.211 / 0.185 (v1: 0.207 / 0.172).
 - **Non-rotator FPs, dev_medium full-year:** 6 → 4 of 434 (hand: 1). On full-year *training* negatives (OOF) the rate rises, 1.6% → 2.3%.
 - **Declined-right at > 30 d full-year** barely moves (64 → 59, 71 → 61): those scores overlap wrong top-1s.
-- **The persistent-source cut makes no measurable difference.** For Rae: adopt P62 at 0.85?
+- **The persistent-source cut makes no measurable difference.** Rae adopted P62 at 0.85 (2026-12-14).
 
 ## Question / goal
 P62 in `docs/TASKS_PROPOSED.md`, Rae's P24 fallback, approved 2026-11-21. Ranker v1 (`reports/2026-11-21_ranker-v1/`) was trained only on assigned coverage, and had two full-year weak spots:
@@ -31,7 +31,7 @@ The task: build a full-year table for `nested_1k`, retrain with full-year rotato
    - It took **17 min** (~1 s/star) for 1,000 stars and 22,939 candidate rows, with 0 errors and no drive drops.
    - The table was copied once to `<main>/runs/p31_l0x_train_tables/train_1k_fullyear/`.
    - Full-year means 9–13 sectors (mean 11.9), against 1–13 (mean 5.0) for the same stars assigned.
-2. **Trainer change** (`tools/train_ranker_v1.py --train-full <table>`). It is opt-in: without the flag the trainer reproduces v1 bit-for-bit (`summary.csv` and `thresholds.json` are byte-identical).
+2. **Trainer change** (`tools/train_ranker_v1.py --train-full <table>`). It became the default on adoption; `--train-full none` reproduces v1 bit-for-bit (`summary.csv` and `thresholds.json` are byte-identical).
    - **Rotators.** Full-year rotators get a `-full` star_id suffix. They keep their `noise_tic`, so v1's `GroupKFold` folds are unchanged, and a star's assigned and full-year copies always share a fold.
    - **Ranker.** Trained on 3,000 assigned + 1,000 full-year rotators.
    - **Decline model.** Trained on those plus the negatives: 2,100 assigned draws and the **700 full-year draws** (one per kept source), minus the 43 persistent-period sources as in v1.
@@ -40,7 +40,7 @@ The task: build a full-year table for `nested_1k`, retrain with full-year rotato
    - **Ablation run:** `--keep-persistent` trains on all 743 sources in both modes.
 3. **Judging** on `dev_medium_clean` and `dev_medium_b_clean`, full-year and assigned (`runs/p31_l0x_dev_*` tables), with the dev_medium negatives (`neg_dev_medium`).
    - Two-set rule (`analysis.tuning`): each direction picks the target that maximizes the tuning set's success with wrong ≤ hand in both modes, then judges on the other set.
-   - The operating point is the loosest target that passes on all four tables (Rae's v1 rule: a pick must pass in both directions).
+   - The operating point is the loosest target that passes on all four tables (how v1's 0.86 was chosen under Rae's rule).
 4. **v1's full-year training OOF** comes from v1's fold models: each full-year copy is scored by the fold model that never saw its noise source. So the "train OOF full-year" panels compare like with like.
 
 No holdout, no TESS validation stars.
@@ -49,7 +49,7 @@ No holdout, no TESS validation stars.
 
 ### Two-set rule
 ![tuning](figures/fig_tuning.png)
-Wrong (bottom row) against the per-bin target. P62 (green) crosses each hand line (dashed blue) at about the same place as v1 (orange), while its success (top row) sits above v1 at every target.
+Wrong (bottom row) against the per-bin target. P62 (green) crosses each hand line (dashed blue) at about the same place as v1 (orange), while its success (top row) sits above v1 at nearly every target up to 0.97.
 
 | run | tuned on → judged on | pick | judged full-year success / wrong (hand) | judged assigned success / wrong (hand) | passes |
 |---|---|---|---|---|---|
@@ -91,12 +91,12 @@ Star by star (dev rotators, P62 at 0.85 vs v1 at 0.86):
 
 | table | P62 gains | P62 loses |
 |---|---|---|
-| dev_medium full-year | 16 | 4 |
-| dev_medium assigned | 9 | 2 |
-| dev_medium_b full-year | 16 | 3 |
-| dev_medium_b assigned | 8 | 4 |
+| dev_medium full-year | 22 | 3 |
+| dev_medium assigned | 11 | 3 |
+| dev_medium_b full-year | 19 | 1 |
+| dev_medium_b assigned | 13 | 4 |
 
-Of the 13 losses, 7 are now declined and 5 are now answered `diffrot`.
+Of the 11 losses, 10 are now declined and 1 is now answered wrong.
 
 `check_goals.py` on P62's pick (ranker answers as the scorecard's `final` block, `data/ranker_metrics_*.json`) against `_v9`. All four tables PASS the regression guard:
 ```
@@ -108,7 +108,7 @@ G11 (< 1 d success ≥ 0.30) now passes; v1 missed it by 0.003. G9 still misses.
 
 ### Purity–completeness
 ![purity-completeness](figures/fig_purity_completeness.png)
-- **Dev and full-year OOF panels:** the P62 curve (green) lies on or above v1's (orange) on all four dev panels and on full-year training OOF.
+- **Dev and full-year OOF panels:** the P62 curve (green) lies on or above v1's (orange) almost everywhere. The curves touch or cross briefly near answer rates of 0.2–0.25 on dev_medium assigned and 0.35 on full-year OOF.
 - **Train OOF assigned:** the two curves overlap.
 - **Largest gap:** dev_medium full-year, at answer rates of 0.3–0.5.
 - **Diamonds** mark each run's operating point; P62's sits to the right of v1's on every panel.
@@ -129,9 +129,10 @@ G11 (< 1 d success ≥ 0.30) now passes; v1 missed it by 0.003. G9 still misses.
 - **Full-year training OOF:** > 30 d goes 57 → 60. The ranker now puts more right periods at top-1, and some of them land in the declined pool.
 
 ![long-period scores](figures/fig_long_period_scores.png)
-**The failure mode that remains.** For > 30 d full-year rotators whose top-1 is right (solid lines), the decline score spreads from 0.2 to 0.8 in both v1 and P62. Over that whole range they overlap the wrong top-1s (dashed).
-- P62 moves only the > 30 d threshold (dotted, 0.739 → 0.722), not the overlap.
-- So the remaining declined-right stars are not a calibration problem the training rows could fix. The decline model has no feature that tells them apart. That is P67's territory.
+**The failure mode that remains.** For > 30 d full-year rotators whose top-1 is right (solid lines), many still get low decline scores, mixed in with the not-right top-1s (dashed).
+- Between scores of 0.2 and the 0.72 threshold, P62 has 45 right and 55 not-right top-1s on dev_medium, and 44 and 66 on dev_medium_b.
+- P62 separates the two groups only slightly better than v1: AUC 0.848 → 0.868 and 0.839 → 0.850.
+- So lowering the threshold would admit about as many bad answers as good ones. Better separation probably needs new features (P67); whether more full-year rows would also help is untested (P70).
 
 ### Non-rotator false positives by mode
 ![fp](figures/fig_fp_by_mode.png)
@@ -167,18 +168,14 @@ At its own two-set pick (0.85), the no-cut run gives the following success / wro
 - **Declined-right at > 30 d full-year:** extra training rows recover only 5–10 stars per table. The score overlap in `fig_long_period_scores` is the reason.
 
 ## Open questions for Rae
-1. **Adopt P62 as the shipped model (ranker v2) at per-bin target 0.85?**
-   - It passes the two-set rule in both directions, and beats v1 and hand on all four tables.
-   - At v1's 0.86 it beats v1 on success *and* wrong everywhere, if you prefer the stricter point. That gives up 0.006–0.014 success against 0.85.
-   - My recommendation is 0.85, the rule's pick.
-   - If adopted, `--train-full` should become the trainer's default in a follow-up commit. It is opt-in now, so that v1 stays reproducible for this comparison.
-2. **Persistent-source cut: keep or drop?** It makes no measurable difference (above). I'd keep it as v1 decided; dropping it is equally defensible.
-3. **Training-pool FP rates rose** (full-year 1.6% → 2.3%, assigned 1.4% → 1.8%), while dev_medium full-year fell (6 → 4) and dev_medium assigned rose (12 → 15).
-   - One cause is that the per-bin thresholds are shared between modes.
-   - Per-coverage-mode thresholds (proposed as P69) would let each mode meet its own precision target, at the cost of fewer stars per threshold.
-   - Worth doing, or accept as is?
-4. **The remaining > 30 d full-year declined-right pool (59 and 61 stars) isn't a training-data problem.** Its decline scores overlap the wrong top-1s across 0.2–0.8. I'd fold it into P67 (now re-measurable on P62) rather than add more full-year rows.
-   - A learning curve over 250 / 500 / 1,000 full-year rotators would tell whether the other 2,000 `train_3k` stars are worth a ~35-min drive build (P70).
+Answered by Rae on 2026-12-14, except question 2.
+1. **Adopt P62 at per-bin target 0.85: yes.** `--train-full` is now the trainer's default; `--train-full none` gives v1.
+   - Caveat, as for v1: 0.85 passes on all four tables, but tuning on dev_medium_b alone picks 0.83, which fails dev_medium. So 0.85 was chosen using both dev sets, and neither is a fully independent test of it.
+2. **Persistent-source cut: keep or drop? Still open.** It makes no measurable difference (above). I'd keep it, as decided for v1.
+3. **Training-pool FP rates rose** (full-year 1.6% → 2.3%, assigned 1.4% → 1.8%), while dev_medium full-year fell (6 → 4) and dev_medium assigned rose (12 → 15). A likely but untested cause is that both modes share one set of thresholds. **Rae: accept for now;** per-mode thresholds stay proposed as P69.
+4. **The remaining > 30 d full-year declined-right pool (59 and 61 stars).** **Rae: not now;** the learning curve stays proposed as P70, and the pool belongs with P67.
+
+**Correction (2026-12-14).** The first version of the star-by-star table and of `fig_long_period_scores` counted only `correct` as right and left out `diffrot`, which the project counts as success. Both are fixed. Headline, per-bin, declined-right and FP numbers always used the right definition.
 
 ## Reproduce
 ```bash
@@ -191,7 +188,7 @@ nice -n 15 $PY tools/build_feature_tables.py --manifest datasets/train_v0.csv --
 F=$MAIN/runs/p31_l0x_train_tables/train_1k_fullyear
 nice -n 15 $PY tools/train_ranker_v1.py --train-full $F --outdir $MAIN/runs/ranker_p62/base                    # ~60 s
 nice -n 15 $PY tools/train_ranker_v1.py --train-full $F --keep-persistent --outdir $MAIN/runs/ranker_p62/keeppers
-nice -n 15 $PY tools/train_ranker_v1.py --outdir $MAIN/runs/ranker_p62/v1_repro   # byte-identical to runs/ranker_v1/nohalf
+nice -n 15 $PY tools/train_ranker_v1.py --train-full none --outdir $MAIN/runs/ranker_p62/v1_repro   # byte-identical to runs/ranker_v1/nohalf
 nice -n 15 $PY reports/2026-11-22_p62-fullyear-train/analysis.py --v1 $MAIN/runs/ranker_v1/nohalf \
     --p62 $MAIN/runs/ranker_p62/base --p62kp $MAIN/runs/ranker_p62/keeppers
 $PY reports/2026-11-22_p62-fullyear-train/figures.py

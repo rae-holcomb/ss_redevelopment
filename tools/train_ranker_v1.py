@@ -6,8 +6,8 @@ only scored):
 
 1. **Data.** Rotators: ``train_3k`` (assigned coverage). Negatives: the T27 train-pool
    noise stacks, all three assigned draws per source, minus sources with a persistent weak
-   period (``ranking_model.persistent_weak_period``). Their full-year draws are never
-   trained on (no full-year rotators in training) but are scored out-of-fold for the FP rate.
+   period (``ranking_model.persistent_weak_period``). In v1 their full-year draws are never
+   trained on, only scored out-of-fold for the FP rate; P62 (below) trains on them.
 2. **Folds.** 5-fold ``GroupKFold`` on ``noise_tic`` over rotators *and* negatives (728 train
    negatives share a noise source with a train rotator), so no noise light curve sits on both
    sides of any split.
@@ -23,7 +23,8 @@ only scored):
    matched to hand arbitration's training precision in that bin), and a target grid
    ``head_perbin_p{0.80..0.98}`` for the two-set tuning in the report.
 
-P62 (``--train-full <table>``, opt-in; without it v1 is reproduced byte-for-byte): adds a
+P62 (``--train-full <table>``, the default since Rae adopted it, 2026-12-14; ``--train-full none``
+reproduces v1 byte-for-byte; shipped per-bin target 0.85, rule ``head_perbin_p0.85``): adds a
 full-year rotator table (``train_1k_fullyear``; star_ids get a ``-full`` suffix and keep their
 noise_tic, so folds are unchanged) to both models, and trains the decline model on the full-year
 negative draws too (minus persistent sources unless ``--keep-persistent``). Training OOF is then
@@ -35,9 +36,8 @@ Outputs (``--outdir``): ``models/``, ``oof_top1.csv`` (training stars incl. nega
 
 Usage::
 
-    nice -n 15 python tools/train_ranker_v1.py --outdir <main>/runs/ranker_v1/nohalf
-    nice -n 15 python tools/train_ranker_v1.py --outdir <main>/runs/ranker_p62/base \
-        --train-full <main>/runs/p31_l0x_train_tables/train_1k_fullyear
+    nice -n 15 python tools/train_ranker_v1.py --outdir <main>/runs/ranker_p62/base
+    nice -n 15 python tools/train_ranker_v1.py --train-full none --outdir <main>/runs/ranker_v1/nohalf  # v1
 """
 from __future__ import annotations
 
@@ -113,8 +113,8 @@ def main(argv=None):
     ap.add_argument("--neg-flags", default=f"{TT}/neg_source_flags.csv",
                     help="flags rows (tic, P_ref, tsplit_min_snr) for the negative sources")
     ap.add_argument("--keep-persistent", action="store_true", help="ablation: keep persistent-period sources")
-    ap.add_argument("--train-full", default=None,
-                    help="P62: full-year rotator table (nested_1k). Its star_ids get a '-full' suffix; "
+    ap.add_argument("--train-full", default=f"{TT}/train_1k_fullyear",
+                    help="P62: full-year rotator table (nested_1k), or 'none' for ranker v1. Its star_ids get a '-full' suffix; "
                          "the full-year negative draws (minus persistent sources) are then trained on too")
     ap.add_argument("--r", type=float, default=1.0, help="negatives per rotator in the precision")
     ap.add_argument("--n-threads", type=int, default=3)
@@ -126,7 +126,7 @@ def main(argv=None):
 
     # ---------------------------------------------------------------- data
     rot = load(args.train)
-    p62 = args.train_full is not None
+    p62 = args.train_full.lower() != "none"
     n_rot_full = 0
     if p62:
         rf = load(args.train_full)

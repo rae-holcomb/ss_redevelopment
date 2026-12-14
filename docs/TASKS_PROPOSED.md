@@ -645,7 +645,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   - Training is assigned-coverage only, so the decline model has never seen a full-year rotator. For the same reason it was never trained on full-year negatives.
   - It also answers on 6/434 full-year dev non-rotators, against hand's 1.
 - **Idea:** this is Rae's P24 fallback. Build a full-year table for the `nested_1k` subset (drive, 1 worker). Retrain with the full-year rotators *and* the full-year train negatives, which already exist in `neg_train`. Judge > 30 d full-year and the full-year FP rate under the two-set rule.
-- **Status: done, awaiting Rae (2026-11-22)** → `reports/2026-11-22_p62-fullyear-train/`. Passes the two-set rule at per-bin 0.85: success +0.009 to +0.022 over v1 on all four tables; > 30 d full-year now above hand; dev full-year FPs 6 → 4/434; declined-right barely moves. Proposed P69, P70.
+- **Status: done; adopted by Rae (2026-12-14)** → `reports/2026-11-22_p62-fullyear-train/`. Passes the two-set rule at per-bin 0.85: success +0.009 to +0.022 over v1 on all four tables; > 30 d full-year now above hand; dev full-year FPs 6 → 4/434; declined-right barely moves. Proposed P69, P70.
 
 ### P63. Make `half_snr_min` a built-in feature-table column (from ranker v1, 2026-11-21)
 - **Proposed by:** ranker v1 report.
@@ -683,12 +683,14 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `method-improver`.
 
 ### P69. Per-coverage-mode decline thresholds (from P62, 2026-11-22)
+- **Status: not now (Rae, 2026-12-14).** Keep as proposed.
 - **Proposed by:** P62 report (open question 3).
 - **Why:** P62 calibrates one set of per-bin thresholds on a pooled training OOF of assigned and full-year rows. Its full-year training-OOF precision at the pick is 0.849 against v1's 0.880, and the training-pool FP rates rose (full-year 1.6% → 2.3%, assigned 1.4% → 1.8%). A shared threshold lets one mode's easy rotators buy the other mode's FPs.
 - **Idea:** thresholds per (reported-period bin × mode), where mode is full-year vs assigned, or the coverage class grouped coarsely. Each cell then meets the target on its own rotators and negatives. Judge with the two-set rule. Watch the cell sizes: > 30 d full-year has ~60 answered training stars.
 - **Agent:** `ranking-model-builder`.
 
 ### P70. Learning curve in full-year training rows (from P62, 2026-11-22)
+- **Status: not now (Rae, 2026-12-14).** Keep as proposed.
 - **Proposed by:** P62 report (open question 4).
 - **Why:** P62 used 1,000 of the 3,000 `train_3k` stars full-year. Before building the other 2,000 (about 35 min on the drive at 1 worker), check whether more rows would help.
 - **Idea:** retrain with 250 / 500 / 1,000 full-year rotators (stratified prefixes of `train_order`, negatives scaled at 0.7 per rotator). Plot dev success and wrong at the two-set pick against n. Build the rest only if the curve is still rising at 1,000.
