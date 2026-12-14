@@ -1,6 +1,6 @@
 # Noise-source periods behind wrong answers
 
-**Date:** 2026-11-22 · **Author:** data-auditor session (P65) · **Branch:** `claude/p65-noise-periods-c39360` · **Status:** draft
+**Date:** 2026-11-22 · **Author:** data-auditor session (P65) · **Branch:** `claude/p65-noise-periods-c39360` · **Status:** reviewed by Rae 2026-12-14
 
 ## TL;DR
 - **34 of ranker v1's 64 wrong answers sit on a coherent signal in their own noise light curve** (time-split S/N ≥ 5; 1.8 expected from shuffled sources).
@@ -113,6 +113,9 @@ The same lure appears across v1's loss categories: 25% of answered aliases and 8
 - **Exact-period S/N alone.** It underrates sharp lines when the reported period is 0.4% off the line, for example 0.971 vs 0.975 d. The final score also takes any listed stack peak within 2%. The shuffled-source null uses the same score.
 
 ## Open questions for Rae
+**Rae's answers (2026-12-14):** 1. P58 timing open; she asked for the trade-offs of now vs later (costs in `docs/TASKS_PROPOSED.md` P58). 2. Option (ii): keep the sources, add a
+ranker feature (P72). 3. Yes, checked: the 1.4 d hump is not a blended neighbour (`reports/2026-12-14_p73-pixel-check/`). 4. Goes to P66.
+
 1. **P58: I recommend doing it at the next baseline change, as you planned, and not leaving it later.** The 22 stars hold 36–41% of v1's dev_medium wrong answers, and they are a class v1 never trains on. While they stay, dev_medium_clean judges v1 partly on stars that the training-set policy calls out of scope.
    - The change lowers both methods' wrong rates (v1 0.016 → 0.011 full-year, 0.025 → 0.015 assigned; hand 0.019 → 0.018, 0.030 → 0.022). Success moves by < 0.004.
    - It would also make dev_medium_clean consistent with dev_medium_b_clean, which already excludes this class.

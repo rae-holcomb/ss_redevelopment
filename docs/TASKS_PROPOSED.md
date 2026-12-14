@@ -599,6 +599,10 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Do (if Rae wants it):** rebuild the table without `--keep-existing`, write `dev_{small,medium}_clean_v2.csv`
   (never edit the frozen files), rerun the `_v8` baselines on them. Needs Rae's OK: it changes the judging set.
 - **Rae (2026-11-20): deferred** to the next baseline-changing batch (not before P44).
+- **2026-12-14, cost and effect checked** (decision open; Rae asked for the trade-offs of now vs later). No pipeline rerun needed: `tools/rescore_subset.py`
+  derives the new baselines from the `_v9` tables. Dropping the 22 stars moves hand to 0.272 / 0.018 full-year and 0.157 / 0.022 assigned, and the
+  ranker (P62, per-bin 0.85) to 0.338 / 0.012 and 0.214 / 0.016. The two-set pick stays 0.85 (0.84 fails assigned, 0.0235 > 0.0223).
+  Independent of P61, which needs a threshold re-tune; they can share a `_v10` or not. Needs the drive for the noise table.
 
 ### P59. Lag-0 tooth out of `n_peaks` and `frac_positive_heights` too (from P44, 2026-11-20)
 - **Proposed by:** P44 report. With `lag0_tooth="exclude"` the rejection now keeps the lag-0 tooth, so it is an
@@ -663,6 +667,8 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Do:** (a) look for secondary periodic signals in the noise stacks: the top N LS peaks, or the time-split S/N at each peak. Report how many "quiet" sources carry one and whether they explain the repeat offenders. Plot the offenders' stacks and periodograms. (b) Report hand's and v1's wrong rates on dev_medium_clean with and without the 22 stars. That gives Rae what she needs to decide on P58, which changes the judging set and so needs her OK.
 - **Agent:** `data-auditor`.
 - **Status (2026-11-22): done, report draft** (`reports/2026-11-22_p65-noise-periods/`, branch `claude/p65-noise-periods-c39360`). 34 of 64 v1 wrong answers sit on a coherent noise-stack signal (S/N >= 5; null 1.8): 13 at `P_ref`, 21 at a *secondary* signal (all three repeat offenders). 69 kept-class sources carry one at S/N >= 20. Without the 22 stars, dev_medium_clean wrong: v1 0.016 -> 0.011 fy / 0.025 -> 0.015 as; hand 0.019 -> 0.018 / 0.030 -> 0.022. Recommends P58 at the next baseline change; proposes P71-P73.
+- **Merged; Rae's answers (2026-12-14):** keep the second-signal sources in training and give the ranker a feature for them (P72); run the 1.4 d neighbour
+  check (P73, done); keep watching these real-signal wrong answers (P76).
 
 ### P66. Ranking misses: the correct candidate exists but is not the top-1 (from ranker v1 loss audit, 2026-11-21)
 - **Proposed by:** ranker v1 loss audit. Rae asked for it, 2026-11-21.
@@ -682,6 +688,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Do:** first check how many < 1 d cases remain after P31 and P32 (the rescued sub-day candidates are already in these tables). Then sample per bin and plot the light curves and method spectra with the true period marked. Classify why each method missed it (amplitude, harmonic structure, filtering, search range) and hand the top cause to a method task.
 - **Agent:** `method-improver`.
 - **Status (2026-11-22): diagnosed, report draft** (`reports/2026-11-22_p68-missing-candidates/`, branch `claude/p68-missing-candidates-1dd386`). 343 of 430 (80%) have no detectable signal at P, P/2, 2P or near P against a per-star null; a comb fit seeded at the true P passes for 0 of 430 (controls 55%); the pool is the low-amplitude tail. The remaining classes are at chance rates except 10 beyond reach. 149 < 1 d remain. No method task for the top cause: P74 (label) and P75 (small method task) below.
+- **Merged; Rae's answers (2026-12-14):** keep a `detectable` flag but leave the stars in the scoring denominators (P74); near-miss fix (P75) waits for P66 and P67.
 
 ### P69. Per-coverage-mode decline thresholds (from P62, 2026-11-22)
 - **Status: not now (Rae, 2026-12-14).** Keep as proposed.
@@ -701,23 +708,44 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Proposed by:** P65 report. The 2026-11-10 `periodic_low_amplitude` rule tests only the stack's top peak (`P_ref`). Applied to any peak at P < 5 d (min-half S/N > 20, `tools/audit/noise_secondary_peaks.py`), it catches 69 more `quiet` / `systematic_common_mode` sources (42k files; 172 `train_v0` rotators, 232 `negatives_v0`). On the dev sets, v1 answers wrong on 18% of answered stars on those sources vs 3% elsewhere.
 - **Do (needs Rae's choice):** add a `secondary_periodic` flag column (with `P_secondary`, `snr_secondary`) to `noise_source_flags` via `galaxy_phase2_analysis.py`; whether it also excludes from training is Rae's call (P65 open question 2). Excluding changes the clean dev sets, so bundle it with P58 if chosen.
 - **Agent:** `data-auditor`.
+- **Rae (2026-12-14): don't exclude these sources; give the ranker a feature instead (P72).** A flag column for bookkeeping is optional and goes with P58's table rebuild.
 
 ### P72. Coherent-blend feature for the ranker (from P65, 2026-11-22)
 - **Proposed by:** P65 report. Half of v1's wrong answers are coherent signals of the noise light curve, i.e. a blended neighbour, which real TESS stars also have. The injected spot signal evolves and drifts in period; a contaminating pulsator/EB line does not. Candidate features: line width of the candidate's periodogram peak relative to the resolution, phase stability of a fixed-period sinusoid across sectors/halves, amplitude constancy. Test whether they separate the 34 noise-lure answers from successes.
 - **Agent:** `feature-researcher`. After P62.
+- **Status: approved by Rae (2026-12-14), not started.** P73 found the sources are mixed: some signals are on the sky at the target, at least one is only in the
+  SMARTS light curve. The feature sees the light curve only, so it should target coherence, not cause.
 
 ### P73. FFI check of the P65 offender sources (from P65, 2026-11-22)
 - **Proposed by:** P65 report. TIC 10001742265 (0.975 d line), 10001638867 (1.37-1.41 d hump, evolving), 10002408980 (1.409 d), 10001514155 (0.95 d hump): run T20's `ffi_lc_compare.py` to see whether a neighbour star produces each signal. Cheap (4 sources, small drive read; not during another drive job).
 - **Agent:** `data-auditor`.
+- **Status: done (2026-12-14)** → `reports/2026-12-14_p73-pixel-check/` (TESS pixel cutouts instead of FFI light curves). The 1.4 d hump of 10001638867 is **not** a
+  blended neighbour: the pixels recover none of it and nothing in 16' carries enough signal, so it most likely entered in the SMARTS processing (not shown how).
+  10001742265 (0.975 d) and 10002408980 (1.409 d) are real sources within ~10" of the target. 10001514155 (0.95 d) not recovered.
 
 ### P74. A `detectable` flag next to `searchable` (from P68, 2026-11-22; Rae's decision)
 - **Proposed by:** P68 report.
 - **Why:** 343 of the 3,025 searchable dev star-tables (11%) carry no signal any method can see. Their contrast at P is indistinguishable from the star's own off-target null, and the comb fails even when seeded at the true P. They count as losses in every completeness number, so they deflate all methods by the same constant and hide real differences.
 - **Do:** define a truth-side `detectable` flag, e.g. P68's null test (contrast at P above the 95th percentile of 20 off-target nulls in any Stage-1 spectrum), or a calibrated cut on amplitude proxy / noise rms. Freeze it per star the way `searchable` is frozen. Report all-star, searchable and searchable+detectable metrics side by side. It changes `evaluation.py` and the scorecard denominators, so it needs Rae's OK before anyone builds it.
 - **Agent:** `data-auditor` (definition and calibration), then a scorecard change Rae approves.
+- **Rae (2026-12-14): flag the stars, but keep them in the scoring denominators.** Methodology may improve, so they must not be excluded early.
+- **Already built.** The scorecard has had this since v6 (T26/P26, 2026-11-10), which P68 missed: per-star `detectability` / `detectable` (band S/N x sqrt(cycles) >= 5,
+  from the injected signal), with `final.detectable.*` / `final.undetectable.*` beside the unchanged all-star numbers. It agrees with P68's test:
+  148 of 167 `below_noise` star-tables on dev_medium are flagged undetectable. No `evaluation.py` change needed.
+- **Left to do (needs the drive, ~6 min at 2 workers):** `dev_medium_b` has no values yet. `tools/build_detectability_table.py` now lists `dev_medium_b_clean`;
+  run it and commit `benchmarks/detectability_dev.csv`. Existing rows must not change.
 
 ### P75. Near-miss periods: long-period grid resolution and the > 30 d short bias (from P68, 2026-11-22; low priority)
 - **Proposed by:** P68 report.
 - **Why:** 7 of the 58 > 30 d full-year missing star-tables have a significant peak at 0.78–0.87 P, just outside the window. Contributing factors: on a 356 d baseline, `guess_lombscargle` with `samples_per_peak=1` has grid points near 119 d and 89 d but none near 112 d; and fitted candidates at > 30 d leave the window to the short side twice as often as the long side (6.2% vs 3.0%). Expected yield is ≤ ~10 star-tables, and some of these peaks may be red noise.
 - **Do:** oversample the LS grid above ~30 d only (samples_per_peak 5 for P > B/10), and check whether the comb fit's short bias at > 30 d is a decay-envelope effect (cf. P53/P54). Judge by the two-set rule. Schedule after P66/P67.
 - **Agent:** `method-improver`.
+- **Rae (2026-12-14): deferred** until after P66 and P67.
+
+### P76. Source check for reported rotators: is the period real, and from this star? (Rae, 2026-12-14; idea, not scheduled)
+- **Why:** over half of ranker v1's wrong answers were real signals in the noise light curve (P65). Real TESS targets have blended neighbours too. Rae wants the
+  main pipeline to keep depending only on the input light curve file, and a light curve alone can't say which star a signal comes from.
+- **Idea:** a stand-alone tool run only on reported rotators, after the pipeline. It would use pixel data (TPFs / FFI cutouts) and neighbour catalogues to
+  estimate the probability that the period is real and from the intended star.
+- **Trigger:** build it if this proves a persistent problem on more real TESS light curves. Track the share of wrong answers of this kind at each TESS scoring (P64).
+- **Seed:** `reports/2026-12-14_p73-pixel-check/pixel_check.py` maps which pixels follow a light curve's periodic part. It separated two on-sky signals from one absent from the sky.

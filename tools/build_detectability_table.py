@@ -1,6 +1,6 @@
 """Build the committed per-star detectability table the scorecard joins (v6 `detectable` flag; T26/P26).
 
-For each dev manifest (dev_small, dev_medium) and each coverage mode the scorecard can run it in
+For each dev manifest (dev_small, dev_medium, dev_medium_b_clean) and each coverage mode the scorecard can run it in
 (full-year = all native sectors; assigned = the manifest's `sectors` column), computes the T26
 detectability statistic ``snr_rot = D_band * sqrt(N_cyc)`` with ``tools/audit/detectability.py``.
 That needs the T20 noise stacks on the Data_Vault drive (read-only) and the local dev files.
@@ -37,7 +37,7 @@ import detectability as det  # noqa: E402
 import smarts_data as sd  # noqa: E402
 
 OUT = REPO / "benchmarks" / "detectability_dev.csv"
-MANIFESTS = ("dev_small", "dev_medium")
+MANIFESTS = ("dev_small", "dev_medium", "dev_medium_b_clean")
 MODES = ("fullyear", "assigned")
 COLUMNS = ["star_id", "sim_id", "sectors", "modes", "snr_rot", "D_band", "n_cycles_obs", "D_peak",
            "noise_tic", "stack_which"]

@@ -1,6 +1,6 @@
 # P68: why no method proposes the true period (missing-candidate pool)
 
-**Date:** 2026-11-22 · **Author:** p68-missing-candidates session (method-improver, diagnosis only) · **Branch:** `claude/p68-missing-candidates-1dd386` · **Status:** draft
+**Date:** 2026-11-22 · **Author:** p68-missing-candidates session (method-improver, diagnosis only) · **Branch:** `claude/p68-missing-candidates-1dd386` · **Status:** reviewed by Rae 2026-12-14
 
 ## TL;DR
 - **The top cause is a signal below the noise, not a method failure: 343 of 430 star-tables (80%).** No spectrum shows more contrast at P than the star's own null at random off-target periods. Mean percentile at P: pool 0.42, pure noise 0.5, answered-right controls 0.94.
@@ -105,6 +105,9 @@ The other six sheets were classified automatically only.
 - The fixed-width (±10%) success window hides near misses, which looked like "below noise" in the high-amplitude spot checks. Adding the 0.75–1.33 P annulus caught 20, but the 95% null is still conservative for 2-sector, P/B > 10% stars (example 7).
 
 ## Open questions for Rae
+**Rae's answers (2026-12-14):** 1. Flag these stars but keep them in the denominators. The scorecard already does this (v6 `detectable`, T26), which this report missed;
+only `dev_medium_b` still needs values (P74). 2. Agreed: P75 waits for P66 and P67.
+
 1. **Should "searchable" also require a detectable signal (P74)?** About 80% of this pool has no recoverable signal: 343 star-tables, 11% of the 3,025 searchable dev star-tables. Counting them as losses deflates completeness by the same constant in every method comparison. A truth-side `detectable` flag is one option: the per-star null test here, or a calibrated amplitude-proxy / noise-rms cut. It would change `evaluation.py` and the scorecard denominators, so it is your decision. I made no change.
 2. **Is it worth scheduling P75 (near-miss / long-period resolution)?** Expected yield is ≤ ~10 star-tables of the 3,748 dev star-tables. That is mostly the 7 > 30 d full-year near misses, and some may be red-noise peaks. I would not schedule it before P66/P67, which address 818 and 580 star-tables.
 3. **The 10% tolerance versus frequency resolution.** On 2-sector coverage at 5–10 d, P/B is 10–20%, so a correctly detected signal can't be measured to 10% (example 7). This is a metric question, not a method one, and I flag it only.

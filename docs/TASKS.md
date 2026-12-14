@@ -27,6 +27,9 @@ Critical path: **ranker → Roman training data → Roman validation**. TESS mul
 off the critical path: one GBTDS season is essentially one contiguous ~70 d batch, so per-season P_max = R/2 ≈
 low-20s d. Check this against the current survey design (T28).
 
+**Status 2026-12-14:** steps 1 and 2 are done (the ranker beats hand arbitration on both dev sets); step 3 has the WG6 loader and scoping, and `romrot_v0` is
+not built. Rae and coordinator #4 are to revisit this roadmap.
+
 **Sequence:**
 1. **Close the SMARTS detour cheaply:** T24 + T25 + **T26** (detectability ceiling). Gives one honest SMARTS
    number. dev_medium full-year is at success 0.25 / wrong 0.09 / declined 0.65, and we can't yet tell how many
