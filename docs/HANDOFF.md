@@ -20,11 +20,12 @@ Rae wants to work with you on **medium-term tasks and goals, including new ideas
   | dev_medium_b_clean assigned | 0.168 / 0.019 | 0.227 / 0.013 |
 
 - **Caveat:** 0.85 was chosen using both dev sets, so neither is a fully independent test of it. The holdout is untouched.
-- **Real TESS:** only hand arbitration has been scored on the unlocked 70% (P52). The ranker has not (P64).
+- **Real TESS (P64, unlocked 70%):** on SAP the ranker gets 48 of 190 rotators right and 28 wrong (hand 47 / 18); on PDCSAP 64 / 8 of 130 (hand 58 / 11). Bad SAP answers are mostly ~13.7 d orbit systematics on QLP-only stars. Fix: P90.
 - **What limits the score** (v1 loss audit; not recomputed on the current model): 818 star-tables with the right candidate ranked too low, 580 with the right answer declined, 430 with no candidate (80% of those undetectable), 64 wrong. Over half of the 64 are real signals in the noise light curve.
 
 ## Decisions pending with Rae
-- **Larger tasks on hold (Rae, 2026-12-14):** Rae is sorting ideas with a side agent and will bring them to the coordinator first. The noise-flag refresh (P58) is done and merged.
+- **Order of work:** agreed 2026-12-14, in the Roadmap of `docs/TASKS.md`. Next is `romrot_v0` (P34). Ideas from Rae's side session are in `docs/HANDOFF_IDEAS.md`.
+- **PDCSAP as the default for SPOC stars?** (P64 report, question 2.)
 - **Zach questions:** how the noise light curves were detrended for TIC 10001638867 (P73), his vetted star subset (P27 Q7), his GBTDS synthetic population (P34 Q3). Ask Rae whether she has heard back.
 - **Roman noise survey Q5 / Q6** (`reports/2026-11-19_roman-noise-survey/`): contact the RGES-PIT about systematics plans; whether low-cadence seasons matter.
 - **Goals-proposal thresholds** (`reports/2026-11-10_goals-proposal/`, `benchmarks/goals_proposed.json`).
@@ -40,7 +41,6 @@ Approved by Rae:
 
 Proposed, and Rae asked for the investigation:
 - **P66** (ranked too low) and **P67** (declined right answers). First recompute the loss categories on the current model with `reports/2026-11-21_ranker-v1/loss_categories.py`.
-- **P64:** the ranker on the TESS validation 70%. The first real-data test of the ranker.
 
 Logged, not scheduled: **P76** (Rae's idea: a stand-alone pixel/catalogue source check for reported rotators), P69, P70, P75, P41, P42, P46-P48.
 

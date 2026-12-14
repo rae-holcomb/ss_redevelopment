@@ -729,3 +729,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   it matches butterpy to 3e-13 for identical spots.
 - **2026-12-14: correction to the noise-free pilot (P77).** No short-period bias: with 40 stars per group the median error is -0.2% (decay time 5 rotations) and -0.6% (10). Spot growth time doesn't
   matter much. The period scatter (2.9% / 1.5%) matches no-shear SMARTS stars with noise (3.0% / 1.7%), so spot evolution, not noise, probably sets the precision of correct answers.
+- **2026-12-14: P64, first real-TESS test of the ranker** (`reports/2026-12-14_p64-ranker-tess/`; merged, Rae). Frozen model, unlocked 70%. SAP rotators (n=190): ranker 48 right / 28 wrong,
+  hand 47 / 18; the SMARTS gain does not transfer. PDCSAP (n=130): 64 / 8 vs 58 / 11. Cause: orbit-locked ramps (~13.7 d), mostly on QLP-only stars, absent from SMARTS noise. Fix P90 approved (real TESS noise for training), third in the order.
+  `build_feature_tables.py` now takes `tessval_v1_*`.
