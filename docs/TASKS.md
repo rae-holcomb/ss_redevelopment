@@ -27,10 +27,20 @@ Critical path: **ranker → Roman training data → Roman validation**. TESS mul
 off the critical path: one GBTDS season is essentially one contiguous ~70 d batch, so per-season P_max = R/2 ≈
 low-20s d. Check this against the current survey design (T28).
 
+**Current order (agreed with Rae, 2026-12-14; replaces the sequence below):**
+1. **Ranker on the real TESS validation stars** (P64, unlocked 70%), split by SPOC and QLP. Decides whether ranker work goes to systematics or to ranking.
+2. **Roman rotator set `romrot_v0`** (P34). The generator can be written alongside 1; the build is Rae's local run.
+3. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
+4. **Largest ranker losses:** right answer ranked too low (P66) or declined (P67), after recomputing them on the current model.
+5. **Our own TESS injections** (D3), designed from 1, 3 and the noise-free experiment. TARS (P79) helps choose quiet stars.
+
+Waiting: the finer long-period search (P78 with P75) on the noise-free grid test; wiring the ranker into `fit_rotation_period` on step 1.
+The noise-free experiment (P77) belongs to a side session; only one heavy job at a time across sessions.
+
 **Status 2026-12-14:** steps 1 and 2 are done (the ranker beats hand arbitration on both dev sets); step 3 has the WG6 loader and scoping, and `romrot_v0` is
 not built. Rae and coordinator #4 are to revisit this roadmap.
 
-**Sequence:**
+**Original sequence (2026-11-09, history):**
 1. **Close the SMARTS detour cheaply:** T24 + T25 + **T26** (detectability ceiling). Gives one honest SMARTS
    number. dev_medium full-year is at success 0.25 / wrong 0.09 / declined 0.65, and we can't yet tell how many
    of those declines are correct (undetectable stars).
