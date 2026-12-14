@@ -4,7 +4,7 @@
 
 ## In short
 - **Goal:** simulate spotted stars with known physics, run them through the pipeline, and learn which failures come from the star, which from the coverage, and which from our method.
-- **Size:** about 6,600 pipeline runs on about 3,200 simulated stars. Roughly 30 min of pipeline time at 3 workers, plus simulation time.
+- **Size:** about 7,400 pipeline runs on about 3,150 simulated stars, about an hour at 3 workers.
 - **Generators:** butterpy as the main one, our own `synthetic.py` as a second spot model, and fleck to check the light curve physics.
 - **These stars are for diagnosis only.** We don't tune thresholds or train on them.
 
@@ -45,17 +45,18 @@ Scripts: `pilot.py`, `pilot_growth.py`, `smarts_bias_check.py`.
 
 ## Design
 
-**Standard star.** Everything varies around this: 13 sectors, inclination 70°, shear +0.1, spot decay time 5 rotations, spot latitudes 10–40°, solar activity, no noise. Stages A and B are repeated at P = 0.3, 1, 5, 15 and 40 d (Rae added 0.3 d).
+**Standard star.** Everything varies around this: 13 sectors, inclination 70°, shear +0.1, spot decay time 5 rotations, spot latitudes 10–40°, 20 spots present at once, no noise. **The number of spots is the same at every period** (Rae, 2026-12-14; the first version used a fixed daily rate, which gave slow rotators far more spots). Stages A and B are repeated at P = 0.3, 1, 5, 15 and 40 d (Rae added 0.3 d).
 
 | Stage | What | Stars | Runs |
 |---|---|---|---|
 | **0. Check the tools** | The same spots through butterpy, fleck and `synthetic.py` | ~20 | 0 |
-| **A. One knob at a time** | Decay time 0.5, 1, 2, 3, 5, 10 rotations; shear −0.3, 0, 0.1, 0.3, 0.6; inclination 10, 30, 50, 70, 90°; activity 0.1, 1, 3, 10; latitudes low, middle, high. 19 settings × 5 periods × 20 random spot histories | 1,900 | 1,900 |
+| **A. One knob at a time** | Decay time 0.5, 1, 2, 3, 5, 10 rotations; shear −0.3, 0, 0.1, 0.3, 0.6; inclination 10, 30, 50, 70, 90°; spots at once 2, 20, 60, 200; latitudes low, middle, high. 19 settings × 5 periods × 20 random spot histories | 1,900 | 1,900 |
 | **B. Hand-placed spots** | 10 patterns × 5 periods × 5 random orientations: one spot; two opposite; two at 90°; three or six evenly spaced; a polar spot; two latitudes with shear; one long-lived plus many short-lived; a single spot that dies; spots reappearing at the same longitude | 250 | 250 |
 | **C. Coverage** | 200 stars from stage A, each through 8 real TESS sector patterns and 6 gap-free baselines (0.5 to 10 rotations) | reuses A | 2,800 |
 | **D. Everything varied at once** | 1,000 stars spread evenly over the full parameter space, half of them from `synthetic.py`'s spot model | 1,000 | 1,000 |
 | **E. Noise ladder** | 225 stars from stage A at three white-noise levels (1%, 10%, 50% of the spot amplitude, per 30-min point) | reuses A | 675 |
-| **Total** | | **~3,150 scored, plus checks** | **~6,600** |
+| **F. Detrending** (added) | Every stage A star at 15 and 40 d again, with a cubic removed | reuses A | 760 |
+| **Total** | | **3,150** | **7,405** |
 
 Twenty repeats pins a 50% success rate to about ±22 points (95%). That shows big effects in stage A. Pooling over the five periods tightens it to about ±10.
 
@@ -146,4 +147,5 @@ The work touches only new files, so it can run beside the Roman work. Only the f
 ## Decisions
 - **fleck:** approved and installed (Rae, 2026-12-14).
 - **Periods:** 0.3 d added to 1, 5, 15 and 40 d (Rae, 2026-12-14).
+- **Spot count independent of period; detrending test added** (Rae, 2026-12-14).
 - **Open:** the headline truth. See the proposal under "Two truths per star".

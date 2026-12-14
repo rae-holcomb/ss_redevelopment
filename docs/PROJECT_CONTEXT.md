@@ -731,3 +731,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   matter much. The period scatter (2.9% / 1.5%) matches no-shear SMARTS stars with noise (3.0% / 1.7%), so spot evolution, not noise, probably sets the precision of correct answers.
 - **2026-12-14: noise-free experiment built and rehearsed** (P77, `reports/2026-12-14_noise-free-build/`). `claude_files/spot_sim.py` (spots to light curve, visible-spot period; matches butterpy and
   fleck) and `tools/run_noise_free.py` (3,150 stars, 6,645 runs, resumable). Full run not started. Lead (P80): slow brightness trends may cause declines at 40 d; 8 stars only.
+- **2026-12-14: spot counts made independent of rotation period in the noise-free simulator** (Rae; P77). `spots_at_once` replaces activity; covering fraction is recorded; stars get a burn-in of 3 spot decay times; detrending stage added
+  (7,405 runs). **SMARTS itself has the flaw** (P81): median spots at once ~3 below 1 d, ~350 beyond 90 d, and amplitude grows with period at fixed activity.

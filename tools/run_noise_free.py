@@ -19,7 +19,9 @@ Stages
   C  stage A stars seen through real TESS sector patterns, and as gap-free stretches of N rotations
   D  everything varied at once (Latin hypercube), half with each emergence model
   E  stage A stars with white noise
-One star is simulated once and reused by every run that needs it, so C, E and 0 are paired with A.
+  F  every stage A star at 15 and 40 d again, with a cubic trend removed (do slow trends cause declines?)
+The number of spots present at once is a knob of its own, the same at every period and spot lifetime.
+One star is simulated once and reused by every run that needs it, so C, E, F and 0 are paired with A.
 Within a period, repeat r uses the same random seed for every setting, so settings are paired too; different
 periods use different seeds, so pooling over periods is fair.
 """
@@ -56,12 +58,12 @@ from synthetic import CADENCE_DAYS, _apply_sector_pattern, tess_like_time_grid  
 PERIODS = (0.3, 1.0, 5.0, 15.0, 40.0)
 N_REPEATS = 20
 N_SECTORS = 13
-STANDARD = dict(decay_rot=5.0, shear=0.1, incl_deg=70.0, activity=1.0, minlat_deg=10.0, maxlat_deg=40.0)
+STANDARD = dict(decay_rot=5.0, shear=0.1, incl_deg=70.0, spots_at_once=ss.SPOTS_AT_ONCE, minlat_deg=10.0, maxlat_deg=40.0)
 KNOBS = {
     "decay_rot": (0.5, 1.0, 2.0, 3.0, 5.0, 10.0),
     "shear": (-0.3, 0.0, 0.1, 0.3, 0.6),
     "incl_deg": (10.0, 30.0, 50.0, 70.0, 90.0),
-    "activity": (0.1, 1.0, 3.0, 10.0),
+    "spots_at_once": (2.0, 20.0, 60.0, 200.0),
     "lat_band": ((0.0, 20.0), (10.0, 40.0), (40.0, 70.0)),
 }
 PATTERNS = ("one_spot", "two_opposite", "two_at_90", "three_even", "six_even", "polar", "two_latitudes_shear",
@@ -72,6 +74,7 @@ COVERAGE = ("single", "consecutive-2", "gapped-2", "consecutive-3-5", "gapped-3-
 BASELINE_ROTATIONS = (1, 2, 3, 4, 6, 10)  # gap-free lengths; the plan said 0.5-10, but nothing below 1 can be tested
 NOISE_LEVELS = (0.01, 0.1, 0.5)  # white noise per 30-min point / peak-to-peak signal
 LIMB_DARKENING = (0.4, 0.2)
+DETREND_PERIODS, DETREND_DEGREE = (15.0, 40.0), 3  # stage F
 N_RANDOM = 1000
 DRIFT_PEAKS = 8
 LS_OVERSAMPLING = (1, 5)
@@ -103,7 +106,7 @@ def coverage_patterns() -> dict:
 
 
 def _full(stage, **kw):
-    return dict(stage=stage, view="full", noise=0.0, limb_darkening=False, **kw)
+    return dict(stage=stage, view="full", noise=0.0, limb_darkening=False, detrend=0, **kw)
 
 
 def build_design() -> list:
@@ -117,12 +120,12 @@ def build_design() -> list:
                 if label == "standard" and rep < 4:
                     runs.append(dict(_full("0"), limb_darkening=True))
                 if rep < 5 and (label == "standard" or label.startswith("decay_rot") or label in ("shear=0.3", "shear=0.6")):
-                    runs += [dict(stage="C", view="sectors:" + cov.format_pattern(p), view_name=n, noise=0.0,
-                                  limb_darkening=False) for n, p in pats.items()]
-                    runs += [dict(stage="C", view=f"rotations:{n}", view_name=f"{n} rotations", noise=0.0,
-                                  limb_darkening=False) for n in BASELINE_ROTATIONS]
+                    runs += [dict(_full("C"), view="sectors:" + cov.format_pattern(p), view_name=n) for n, p in pats.items()]
+                    runs += [dict(_full("C"), view=f"rotations:{n}", view_name=f"{n} rotations") for n in BASELINE_ROTATIONS]
                 if rep < 9 and label in ("standard", "decay_rot=1", "decay_rot=3", "decay_rot=10", "shear=0.3"):
                     runs += [dict(_full("E"), noise=x) for x in NOISE_LEVELS]
+                if P in DETREND_PERIODS:
+                    runs.append(dict(_full("F"), detrend=DETREND_DEGREE))
                 stars[sid] = dict(sim_id=sid, model="butterpy", setting=label, period=P, butterfly=False,
                                   seed=1000 * ip + rep, runs=runs, **par)
         for j, pat in enumerate(PATTERNS):
@@ -140,14 +143,15 @@ def build_design() -> list:
         stars[sid] = dict(sim_id=sid, model="butterpy" if butterpy_model else "synthetic", setting="random",
                           period=float(0.3 * (80 / 0.3) ** x[0]), decay_rot=float(0.5 * 20 ** x[1]),
                           shear=float(-0.6 + 1.2 * x[2]), incl_deg=float(np.degrees(np.arccos(x[3]))),
-                          activity=float(0.1 * 100 ** x[4]), minlat_deg=float(minlat),
+                          spots_at_once=float(2.0 * 100 ** x[4]), minlat_deg=float(minlat),
                           maxlat_deg=float(minlat + 5 + (75 - minlat) * x[6]), butterfly=butterpy_model and i % 4 == 0,
                           seed=900_000 + i, runs=[_full("D")])
     out = list(stars.values())
     for s in out:
         for r in s["runs"]:
             r.setdefault("view_name", r["view"])
-            r["run_id"] = "|".join([s["sim_id"], r["stage"], r["view"], f"noise{r['noise']:g}", f"ld{int(r['limb_darkening'])}"])
+            r["run_id"] = "|".join([s["sim_id"], r["stage"], r["view"], f"noise{r['noise']:g}", f"ld{int(r['limb_darkening'])}",
+                                     f"trend{r['detrend']}"])
     return out
 
 
@@ -157,7 +161,7 @@ def rehearsal(design: list) -> list:
     for i, label in enumerate(knob_settings()):
         s = dict(by_id[f"A_P{PERIODS[(i + 2) % 5]:g}_{label}_r00"])
         if label not in ("standard", "shear=0.3"):  # C, E and 0 on two stars are enough for a rehearsal
-            s["runs"] = [r for r in s["runs"] if r["stage"] == "A"]
+            s["runs"] = [r for r in s["runs"] if r["stage"] in "AF"]
         out.append(s)
     out += [by_id[f"B_P{PERIODS[i % 5]:g}_{p}_r0"] for i, p in enumerate(PATTERNS)]
     return out + [by_id[f"D_{i:04d}"] for i in range(4)]
@@ -201,12 +205,18 @@ def simulate(star: dict) -> tuple:
     if star["model"] == "hand":
         spots, incl = hand_placed(star["setting"], star["period"], duration, np.random.default_rng(star["seed"]))
     elif star["model"] == "butterpy":
-        spots = ss.butterpy_spots(star["period"], duration, star["seed"], activity=star["activity"],
+        spots = ss.butterpy_spots(star["period"], duration, star["seed"], spots_at_once=star["spots_at_once"],
                                   butterfly=star["butterfly"], **par)
     else:
         spots = ss.synthetic_spots(star["period"], duration, star["seed"],
-                                   spots_at_once=float(np.clip(6 * star["activity"], 1, 60)), **par)
+                                   spots_at_once=star["spots_at_once"], **par)
     return time, valid, orbits, spots, incl
+
+
+def remove_trend(t, f, degree: int) -> np.ndarray:
+    """f minus a polynomial fitted to its finite points."""
+    x, ok = (t - np.mean(t)) / np.ptp(t), np.isfinite(f)
+    return f - np.polyval(np.polyfit(x[ok], f[ok], degree), x)
 
 
 def observe(star, run, time, valid, orbits, spots, incl) -> tuple:
@@ -224,6 +234,8 @@ def observe(star, run, time, valid, orbits, spots, incl) -> tuple:
         return t, f
     f = f - np.mean(f[keep])
     f[~keep] = np.nan
+    if run.get("detrend"):
+        f = remove_trend(t, f, run["detrend"])
     return t, f
 
 
@@ -339,7 +351,10 @@ def run_star(star: dict) -> list:
                 vis = ss.visible_spot_period(spots, t[np.isfinite(f)], star["period"], star["shear"], incl)
                 band = None if star["model"] == "hand" else ev.active_band_period_range(
                     star["period"], star["shear"], star["minlat_deg"], star["maxlat_deg"])
-                rec.update(vis, spots_present=ss.spots_present(spots, t[np.isfinite(f)]))
+                seen = t[np.isfinite(f)]
+                cover = 100 * ss.covering_fraction(spots, seen[:: max(1, len(seen) // 300)])
+                rec.update(vis, spots_present=ss.spots_present(spots, seen), covering_pct=float(cover.mean()),
+                           covering_min_pct=float(cover.min()), covering_max_pct=float(cover.max()))
                 rec.update(analyze(t, f, star["period"], band, vis))
             except Exception:  # noqa: BLE001
                 rec["error"] = traceback.format_exc()[-1500:]
@@ -349,6 +364,14 @@ def run_star(star: dict) -> list:
 
 
 # ---------------------------------------------------------------- driver
+
+def n_spots_expected(star: dict) -> float:
+    """Rough number of spots to simulate, which sets the cost. Hand-placed stars are cheap."""
+    if star["model"] == "hand":
+        return 0.0
+    decay, grow = star["period"] * star["decay_rot"], ss.smarts_growth_days(star["period"], star["decay_rot"])
+    return ss.emergence_rate(star["spots_at_once"], grow, decay) * (366 + 3 * (decay + grow))
+
 
 def read_rows(path: Path) -> list:
     """Rows already on disk; a half-written last line (interrupted run) is dropped."""
@@ -365,7 +388,7 @@ def read_rows(path: Path) -> list:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--outdir", type=Path, required=True)
-    ap.add_argument("--stages", nargs="+", choices=list("0ABCDE"), help="only these runs (default: all)")
+    ap.add_argument("--stages", nargs="+", choices=list("0ABCDEF"), help="only these runs (default: all)")
     ap.add_argument("--rehearsal", action="store_true", help="about 30 stars touching every stage")
     ap.add_argument("--n-workers", type=int, default=min(3, determinism.default_n_workers()))
     ap.add_argument("--dry-run", action="store_true")
@@ -387,7 +410,7 @@ def main(argv=None) -> int:
     rows = {r["run_id"]: r for r in read_rows(rows_path)}
     todo = [s for s in design if any(r["run_id"] not in rows for r in s["runs"])]
     # longest simulations first, so the pool doesn't end on one slow star
-    todo.sort(key=lambda s: -(s["activity"] * (366 + 4 * s["period"] * s["decay_rot"]) if s["model"] == "butterpy" else 0))
+    todo.sort(key=lambda s: -n_spots_expected(s))
     runs.to_csv(args.outdir / "design.csv", index=False)
     print(f"{len(design) - len(todo)} stars already done, {len(todo)} to run on {args.n_workers} workers", flush=True)
     # start on a fresh line if an interrupted run left a partial one

@@ -18,7 +18,7 @@ def test_design_matches_the_plan():
     design = rnf.build_design()
     runs = [r for s in design for r in s["runs"]]
     assert len(design) == 3150
-    assert Counter(r["stage"] for r in runs) == {"0": 20, "A": 1900, "B": 250, "C": 2800, "D": 1000, "E": 675}
+    assert Counter(r["stage"] for r in runs) == {"0": 20, "A": 1900, "B": 250, "C": 2800, "D": 1000, "E": 675, "F": 760}
     assert len({r["run_id"] for r in runs}) == len(runs)
     assert len(rnf.knob_settings()) == 19
     json.dumps(design)  # everything survives the results file
@@ -38,7 +38,7 @@ def test_seeds_are_paired_across_settings_but_not_across_periods():
 def test_rehearsal_touches_every_stage_setting_and_pattern():
     stars = rnf.rehearsal(rnf.build_design())
     assert 25 <= len(stars) <= 35
-    assert {r["stage"] for s in stars for r in s["runs"]} == set("0ABCDE")
+    assert {r["stage"] for s in stars for r in s["runs"]} == set("0ABCDEF")
     assert set(rnf.knob_settings()) | set(rnf.PATTERNS) <= {s["setting"] for s in stars}
 
 
@@ -101,3 +101,18 @@ def test_harmonic_number():
     assert rnf.harmonic_number(5.0, 15.0) == 3 and rnf.harmonic_number(6.67, 40.0) == 6
     assert rnf.harmonic_number(15.2, 15.0) is None and rnf.harmonic_number(None, 15.0) is None
     assert rnf.harmonic_number(6.2, 15.0) is None
+
+
+def test_detrended_run_removes_a_cubic_and_nothing_else():
+    t = np.linspace(0, 360, 5000)
+    x, wave = t / 360, np.sin(2 * np.pi * t / 5)
+    f = wave + 4 * x ** 3 - 3 * x
+    f[1000:1500] = np.nan
+    out = rnf.remove_trend(t, f, 3)
+    ok = np.isfinite(f)
+    assert np.array_equal(np.isfinite(out), ok) and np.std((out - wave)[ok]) < 0.02
+
+
+def test_every_star_has_a_spot_count_that_ignores_its_period():
+    standard = [s for s in rnf.build_design() if s["sim_id"].startswith("A_") and s["setting"] == "standard"]
+    assert {s["spots_at_once"] for s in standard} == {20.0} and len({s["period"] for s in standard}) == 5

@@ -103,9 +103,9 @@ def test_butterpy_spots_reproducible_and_leaves_global_rng_alone(butterfly):
 
 def test_steady_emergence_is_steady_and_fills_the_latitude_band():
     pytest.importorskip("butterpy")
-    sp = ss.butterpy_spots(10.0, 3000.0, seed=1, decay_rot=1, minlat_deg=10, maxlat_deg=40)
-    inside = (sp.t_peak > 0) & (sp.t_peak < 3000)
-    counts = np.histogram(sp.t_peak[inside], bins=6, range=(0, 3000))[0]
+    sp = ss.butterpy_spots(10.0, 1500.0, seed=1, decay_rot=1, minlat_deg=10, maxlat_deg=40)
+    inside = (sp.t_peak > 0) & (sp.t_peak < 1500)
+    counts = np.histogram(sp.t_peak[inside], bins=6, range=(0, 1500))[0]
     assert counts.min() > 0.85 * counts.mean()
     lat = np.abs(np.degrees(sp.lat))
     assert lat.min() >= 9.99 and lat.max() <= 40.01
@@ -127,3 +127,33 @@ def test_spots_present_counts_equal_and_faded_spots():
     t = np.arange(0, 100, 0.1)
     assert ss.spots_present(_one([0.0, 0.0, 0.0], [0.0, 1.0, 2.0]), t) == pytest.approx(3)
     assert ss.spots_present(ss.SpotSet(np.zeros(1), 0.0, -500.0, 1e-3, 1.0, 1.0), t) == 0.0  # long gone
+
+
+@pytest.mark.parametrize("make", [ss.butterpy_spots, ss.synthetic_spots])
+@pytest.mark.parametrize("butterfly", [False, True])
+def test_spot_count_does_not_depend_on_period_or_lifetime(make, butterfly):
+    """The physics Rae asked for: a slow rotator has no more spots at once than a fast one."""
+    pytest.importorskip("butterpy")
+    if butterfly and make is ss.synthetic_spots:
+        pytest.skip("synthetic has no butterfly pattern")
+    kw = dict(butterfly=True) if butterfly else {}
+    for P, decay_rot in ((0.3, 5), (5, 0.5), (40, 5), (40, 10)):
+        counts, span = [], 3 * P * decay_rot + 10  # a few spot lifetimes
+        t = np.linspace(0, span, 60)
+        for seed in range(5):
+            sp = make(P, span, seed, decay_rot=decay_rot, spots_at_once=20, **kw)
+            counts.append(sum(sp.area_at(k, t).sum() / sp.area[k] for k in range(len(sp))) / len(t))
+        assert np.mean(counts) == pytest.approx(20, rel=0.2), (P, decay_rot)
+
+
+def test_covering_fraction_of_a_known_spot():
+    """A half-dark spot of radius 0.1 stellar radii covers pi 0.1^2 / (4 pi) of the sphere."""
+    sp = _one(area=0.5 * 0.1 ** 2)
+    assert ss.covering_fraction(sp, np.arange(3.0), contrast=0.5) == pytest.approx(0.1 ** 2 / 4)
+
+
+def test_covering_fraction_does_not_depend_on_period():
+    pytest.importorskip("butterpy")
+    cover = [np.mean([ss.covering_fraction(ss.butterpy_spots(P, 15 * P, s), np.linspace(0, 15 * P, 40)).mean()
+                      for s in range(8)]) for P in (0.3, 5.0, 40.0)]
+    assert max(cover) < 1.35 * min(cover) and max(cover) < 0.01

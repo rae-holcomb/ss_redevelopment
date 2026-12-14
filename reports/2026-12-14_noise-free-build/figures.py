@@ -132,11 +132,13 @@ def fig_long_period():
 def fig_trend():
     """One declined 40 d star before and after removing a cubic, and the tally for 8 stars per period."""
     d = pd.read_csv(HERE / "data" / "trend_check.csv")
-    t, f = light_curve("A_P40_standard_r02")
+    t, f = light_curve("A_P40_standard_r03")
     x, ok = (t - t.mean()) / np.ptp(t), np.isfinite(f)
     g = f - np.polyval(np.polyfit(x[ok], f[ok], 3), x)
+    p3 = d[(d.period == 40) & (d.rep == 3)].set_index("version").final_period
+    said = {v: "declined" if pd.isna(p3[v]) else f"{p3[v]:.1f} d" for v in p3.index}
     fig, (a, c, b) = plt.subplots(1, 3, figsize=(14, 3.8), gridspec_kw=dict(width_ratios=[1.4, 1, 0.9]))
-    for y, col, lab in ((f, BLUE, "as is: declined"), (g, ORANGE, "cubic removed: 39.6 d")):
+    for y, col, lab in ((f, BLUE, f"as is: {said['as is']}"), (g, ORANGE, f"cubic removed: {said['cubic removed']}")):
         a.plot(t, y, color=col, lw=1, label=lab)
         lags, acf = compute_acf(t, y)
         c.plot(lags, acf, color=col, lw=1.2)

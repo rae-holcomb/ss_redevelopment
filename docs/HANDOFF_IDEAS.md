@@ -59,4 +59,5 @@ Rae hasn't confirmed this. It should feed the roadmap rewrite.
 - **Compute:** the rule of one heavy job at a time covers both sessions. Its full run (under an hour of pipeline time) is Rae's local job, so agree on a slot.
 - **Environment:** butterpy 1.1.0, fleck 1.1.3 and shapely 2.2.0 were added to `ss_openblas` with Rae's OK. Numpy, scipy and astropy are unchanged.
 - **Results it will send you:** the LS grid test (for P78), how period scatter depends on spot lifetime, coverage aliases, and which signals can't be recovered even without noise.
+- **SMARTS spot counts grow with the rotation period (P81):** spots appear at a fixed daily rate but last a fixed number of rotations, so slow rotators have up to 100 times more spots and larger amplitudes. Check whether the ranker relies on this, and avoid it in our own butterpy training stars.
 - **Already worth knowing:** **correction:** an earlier version said short-lived spots make periods about 4% short. That was a small-sample fluke (8 stars); with 40 there is no bias. The scatter is real (about 3% when spots decay in 5 rotations) and matches SMARTS.

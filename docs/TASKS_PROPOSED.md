@@ -739,7 +739,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 
 ### P77. Noise-free simulation experiment: what can the method recover when there is no noise? (Rae, 2026-12-14)
 - **Owner: the side session that wrote the plan (Rae, 2026-12-14), not the coordinator.** Follow-up task numbers P80-P89 are reserved for it.
-- **Status: built and rehearsed (2026-12-14), waiting for Rae's review** (`reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). Next: full run (Rae's local job, ~40-60 min). Plan → `reports/2026-12-14_noise-free-experiment-plan/`. Only small pilots run (16 and 32 stars).
+- **Status: built and rehearsed (2026-12-14), waiting for Rae's review** (`reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). Spot counts now independent of period and detrending test added (Rae, 2026-12-14): 7,405 runs. Next: full run (Rae's local job, ~1 h). Plan → `reports/2026-12-14_noise-free-experiment-plan/`. Only small pilots run (16 and 32 stars).
 - **Why:** separate failures caused by the star (spot pattern, evolution, differential rotation), by the coverage, and by our method.
 - **Rae's decisions (2026-12-14):** use fleck; adopt the design changes (small noise ladder, two truths per star, paired one-knob tests, stage-by-stage scoring); butterpy install approved
   (1.1.0 is in `ss_openblas`, see `environment.yml`); fleck 1.1.3 installed; periods 0.3, 1, 5, 15, 40 d. starry is not used.
@@ -768,7 +768,16 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `data-auditor`.
 
 ### P80. Do slow brightness trends cause long-period declines? (from P77, 2026-12-14; lead, not established)
-- **Why:** 4 of 8 noise-free 40 d stars were declined (`half_lag_consistency`, `frac_vertex_tol`); removing a cubic recovered all 8. The slow change comes from many spots growing and fading, which tilts the ACF. But one declined star has a good-looking ACF even with the trend, so the two gates themselves may be too strict at long periods.
+- **Why:** 4 of 8 noise-free 40 d stars were declined (`half_lag_consistency`, `frac_vertex_tol`); removing a cubic recovered all 8. Repeated with spot counts fixed at 20 (the first version had ~160 at 40 d): 4 of 8 as is (3 declined, 1 P/2), 7 of 8 with a cubic removed. Spots growing and fading tilt the ACF; the two gates may also be too strict at long periods.
 - **Caution:** 8 stars. Detrending can remove real long-period signal or make noise look periodic.
-- **Do:** (a) test it in P77's full run, if Rae agrees; (b) if it holds, test on the SMARTS dev sets with the two-set rule, both coverage modes, plus the non-rotator negatives. A gentler option is to detrend the ACF, not the light curve.
+- **Do:** (a) test it in P77's full run (stage F, agreed by Rae); (b) if it holds, test on the SMARTS dev sets with the two-set rule, both coverage modes, plus the non-rotator negatives. A gentler option is to detrend the ACF, not the light curve.
 - **Agent:** `method-improver`.
+
+### P81. SMARTS spot counts grow with the rotation period: does the ranker rely on it? (from P77, 2026-12-14; for the coordinator)
+- **Finding:** SMARTS emerges spots at a fixed daily rate but sets lifetimes in rotations, so spots pile up on slow rotators. Estimated median spots at once on `dev_medium_clean_v2`: 3 below 1 d, 64 at 10-30 d, 346 at 90-180 d.
+  About 15% of stars beyond 30 d come out over 100% covered (contrast 0.5, overlaps counted twice, cycle ignored). The light curves agree: at activity > 2 the median amplitude triples from < 1 d to 30-90 d.
+  Evidence: `reports/2026-12-14_noise-free-build/` (`spot_population_check.py`).
+- **Risk (untested):** the ranker may learn "large amplitude or smooth many-spot shape = long period", which real stars need not follow.
+- **Do:** (a) check which ranker features correlate with period at fixed activity in SMARTS and how much the ranker uses them; (b) compare amplitude against period with real TESS rotators; (c) if it matters, reweight or drop those
+  features, and keep spot counts independent of period in our own butterpy training stars (D3).
+- **Agent:** `data-auditor`.
