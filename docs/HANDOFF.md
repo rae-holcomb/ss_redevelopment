@@ -14,8 +14,8 @@ Rae wants to work with you on **medium-term tasks and goals, including new ideas
 
   | success / wrong | hand (`_v9`) | ranker |
   |---|---|---|
-  | dev_medium_clean full-year | 0.270 / 0.019 | 0.334 / 0.017 |
-  | dev_medium_clean assigned | 0.154 / 0.030 | 0.211 / 0.026 |
+  | dev_medium_clean_v2 full-year | 0.272 / 0.018 | 0.338 / 0.012 |
+  | dev_medium_clean_v2 assigned | 0.157 / 0.022 | 0.214 / 0.016 |
   | dev_medium_b_clean full-year | 0.272 / 0.032 | 0.346 / 0.017 |
   | dev_medium_b_clean assigned | 0.168 / 0.019 | 0.227 / 0.013 |
 
@@ -24,11 +24,11 @@ Rae wants to work with you on **medium-term tasks and goals, including new ideas
 - **What limits the score** (v1 loss audit; not recomputed on the current model): 818 star-tables with the right candidate ranked too low, 580 with the right answer declined, 430 with no candidate (80% of those undetectable), 64 wrong. Over half of the 64 are real signals in the noise light curve.
 
 ## Decisions pending with Rae
-- **P58, noise-table refresh: now or later?** Drops 22 stars from dev_medium_clean. Cheap (rescoring, no rerun) and doesn't change the ranker's 0.85 pick; numbers in P58. Coordinator #3 recommends now, without waiting for P61.
+- **Larger tasks on hold (Rae, 2026-12-14):** Rae is sorting ideas with a side agent and will bring them to the coordinator first. The noise-flag refresh (P58) is done and merged.
 - **Zach questions:** how the noise light curves were detrended for TIC 10001638867 (P73), his vetted star subset (P27 Q7), his GBTDS synthetic population (P34 Q3). Ask Rae whether she has heard back.
 - **Roman noise survey Q5 / Q6** (`reports/2026-11-19_roman-noise-survey/`): contact the RGES-PIT about systematics plans; whether low-cadence seasons matter.
 - **Goals-proposal thresholds** (`reports/2026-11-10_goals-proposal/`, `benchmarks/goals_proposed.json`).
-- **SMARTS contamination note for Zach:** paused since 2026-11-10, and doesn't reflect the 34 reclassified sources. Its branch `claude/smarts-contamination-note-969cc1` is **only on this laptop**.
+- **SMARTS contamination note for Zach:** paused since 2026-11-10, and doesn't reflect the 34 reclassified sources. Its branch `claude/smarts-contamination-note-969cc1` is **pushed to GitHub 2026-12-14**.
 
 ## Candidate work (order is for you and Rae to set)
 Approved by Rae:
@@ -65,7 +65,7 @@ Logged, not scheduled: **P76** (Rae's idea: a stand-alone pixel/catalogue source
 - **Don't ask Rae for a decline precision target** (deferred 2026-11-10). Default: match hand arbitration's OOF
   precision, state the non-rotator mix, and plot the full purity–completeness curve.
 - Explain a decision in plain terms the first time it goes to Rae.
-- **Noise-clean rule (Rae, 2026-11-16):** every brief says: develop and judge only on `datasets/dev_{small,medium}_clean.csv`
+- **Noise-clean rule (Rae, 2026-11-16):** every brief says: develop and judge only on `datasets/dev_{small,medium}_clean_v2.csv`
   (the frozen sets minus `noise_exclude` stars), and filter any per-star table by `~noise_exclude`. The scorecard refuses
   the old manifests (`--allow-noise-excluded` only for audits of those stars).
 - **`dev_medium_b_clean` is the second judging set.** Tune on one, judge on the other, both coverage modes (rule in CLAUDE.md).

@@ -1,13 +1,13 @@
 # Noise-flag refresh: the v2 clean dev sets
 
-**Date:** 2026-12-14 · **Author:** coordinator #4 · **Branch:** `claude/p58-noise-refresh` · **Status:** draft
+**Date:** 2026-12-14 · **Author:** coordinator #4 · **Branch:** `claude/p58-noise-refresh` · **Status:** reviewed, merged
 
 ## TL;DR
 - The committed noise table now carries the drive's 2026-11-10 flags. 22 stars leave dev_medium_clean (874 → 852) and 2 leave dev_small_clean (47 → 45). dev_medium_b_clean is unaffected.
 - New judging numbers (success / wrong): hand 0.272 / 0.018 full-year, 0.157 / 0.022 assigned; ranker 0.338 / 0.012 and 0.214 / 0.016. This is a cleaner test set, not a better pipeline: no per-star answer changed.
 - The ranker's 0.85 setting still holds. 0.84 now misses by one star.
 - New files are versioned (`_clean_v2`); the old manifests and baselines are kept as history.
-- **Needed from Rae:** `goals.json` must be pointed at the v2 set, or its dev_medium goals stop matching new runs. Two test files and the runtime star list were retargeted.
+- `goals.json` now names the v2 set (Rae approved 2026-12-14; targets unchanged). Two test files and the runtime star list were retargeted.
 
 ## Question / goal
 P58 (`docs/TASKS_PROPOSED.md`): bring the committed noise flags up to date, so that stars whose "quiet" noise source is now known to be weakly periodic no longer judge the pipeline.
@@ -46,7 +46,7 @@ Tests: 621 passed.
 Nothing was abandoned. Not redone: the headline card (H1-H5), and the RT2 runtime baseline `profile15_fullyear_v8.json`, which still includes the replaced star.
 
 ## Open questions for Rae
-1. **Point `benchmarks/goals.json` at the v2 set?** It is your file, so this branch doesn't change it. Only the dataset strings would change, not the targets.
+1. **Point `benchmarks/goals.json` at the v2 set?** **Answered: yes** (Rae, 2026-12-14). Only the dataset strings changed, not the targets.
 2. Test edits to check: `tests/test_noise_exclusion.py` and `tests/test_wavelet_determinism.py` now name the v2 manifests (assertions unchanged), plus one new test for the v2 baselines.
 
 ## Reproduce

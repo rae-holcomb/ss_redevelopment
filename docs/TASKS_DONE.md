@@ -597,3 +597,17 @@ board phase they were filed under, in board order. Statuses for T1, T16e, T21, T
   1.3 ppt (coordinator's pick within option b; 0.3 mmag = Penny's 1 mmag is the lighter alternative); (2) 1–50 d
   systematics: **wait for season-1 data** (P55 parked; no guessing ahead of the data); (3) **yes to a per-star blend
   fraction** (P56); (4) **keep ×0.7** (D5 closed); (5)-(6) not answered (RGES-PIT/Wilson ask; low-cadence seasons).
+
+### P58. Refresh the noise table to the 2026-11-10 flags (`_v2` clean dev manifests) (dev-set-builder, P57 follow-up)
+- **Why:** the drive's T20 flags were updated 2026-11-10: the 24 `noise_quiet_coherent` dev stars are now class
+  `periodic_low_amplitude` and `exclude_from_training`, and 229 dev_medium stars' class is `systematic_common_mode`
+  (the committed `benchmarks/noise_sources_dev.csv` still says `quiet`). dev_medium_clean keeps 22 of those 24;
+  dev_medium_b_clean (current flags) has none, and the scorecard's `quiet_noise` breakdowns use stale classes.
+- **Do (if Rae wants it):** rebuild the table without `--keep-existing`, write `dev_{small,medium}_clean_v2.csv`
+  (never edit the frozen files), rerun the `_v8` baselines on them. Needs Rae's OK: it changes the judging set.
+- **Rae (2026-11-20): deferred** to the next baseline-changing batch (not before P44).
+- **2026-12-14, cost and effect checked** (decision open; Rae asked for the trade-offs of now vs later). No pipeline rerun needed: `tools/rescore_subset.py`
+  derives the new baselines from the `_v9` tables. Dropping the 22 stars moves hand to 0.272 / 0.018 full-year and 0.157 / 0.022 assigned, and the
+  ranker (P62, per-bin 0.85) to 0.338 / 0.012 and 0.214 / 0.016. The two-set pick stays 0.85 (0.84 fails assigned, 0.0235 > 0.0223).
+  Independent of P61, which needs a threshold re-tune; they can share a `_v10` or not. Needs the drive for the noise table.
+- **Status: done 2026-12-14** (merged, Rae). `reports/2026-12-14_p58-noise-refresh/`; `goals.json` dataset strings now name `dev_medium_clean_v2`, targets unchanged.
