@@ -83,6 +83,13 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   - **Unknowns:** the combination operation (T20); noise-product availability (cheap MAST check, could ride
     along with T20's lookups); butterpy speed per multi-year light curve (unmeasured); storage, est.
     ~0.4 MB per 5-year 30-min light curve, ~40 GB per 100k (estimate, not measured).
+  - **Rae's decisions (2026-12-14):**
+    - **Star clusters are for validation, not training.** `tess_validation_v1` already has 178 cluster rotators.
+    - **Choose quiet stars by catalogue and pixel checks,** not only by flat light curves; picking the flattest would make the noise unrealistically clean.
+    - **Include known contamination as a labelled subset,** so the method can learn to handle it.
+    - **Aim for what SMARTS lacks:** fast rotators, contamination, real multi-year coverage. The ranker gained nothing from 1k to 3k more SMARTS stars.
+    - **Use TARS** (P79). Wait for the noise-free experiment (P77) to show which signals are hard.
+  - **Measured since:** butterpy 1.1.0 takes 2-32 s per 5-year light curve, depending on activity. SMARTS's combination is multiplicative (T20).
 
 ### D4. Coverage-aware expectations: searchable period range, at the start and at the end
 - **Raised:** Rae, 2026-10-21. A long-standing concern, reinforced by T16b: about half of the single-sector

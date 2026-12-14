@@ -727,7 +727,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Why:** 7 of the 58 > 30 d full-year missing star-tables have a significant peak at 0.78–0.87 P, just outside the window. Contributing factors: on a 356 d baseline, `guess_lombscargle` with `samples_per_peak=1` has grid points near 119 d and 89 d but none near 112 d; and fitted candidates at > 30 d leave the window to the short side twice as often as the long side (6.2% vs 3.0%). Expected yield is ≤ ~10 star-tables, and some of these peaks may be red noise.
 - **Do:** oversample the LS grid above ~30 d only (samples_per_peak 5 for P > B/10), and check whether the comb fit's short bias at > 30 d is a decay-envelope effect (cf. P53/P54). Judge by the two-set rule. Schedule after P66/P67.
 - **Agent:** `method-improver`.
-- **Rae (2026-12-14): deferred** until after P66 and P67.
+- **Rae (2026-12-14): deferred** until after P66 and P67. Overlaps P78 (Rae's "circle back" idea); do them together.
 
 ### P76. Source check for reported rotators: is the period real, and from this star? (Rae, 2026-12-14; idea, not scheduled)
 - **Why:** over half of ranker v1's wrong answers were real signals in the noise light curve (P65). Real TESS targets have blended neighbours too. Rae wants the
@@ -736,3 +736,31 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   estimate the probability that the period is real and from the intended star.
 - **Trigger:** build it if this proves a persistent problem on more real TESS light curves. Track the share of wrong answers of this kind at each TESS scoring (P64).
 - **Seed:** `reports/2026-12-14_p73-pixel-check/pixel_check.py` maps which pixels follow a light curve's periodic part. It separated two on-sky signals from one absent from the sky.
+
+### P77. Noise-free simulation experiment: what can the method recover when there is no noise? (Rae, 2026-12-14)
+- **Status: plan drafted, waiting for Rae's mark-up** → `reports/2026-12-14_noise-free-experiment-plan/`. Nothing run except a 16-star pilot.
+- **Why:** separate failures caused by the star (spot pattern, evolution, differential rotation), by the coverage, and by our method.
+- **Rae's decisions (2026-12-14):** use fleck; adopt the design changes (small noise ladder, two truths per star, paired one-knob tests, stage-by-stage scoring); butterpy install approved
+  (1.1.0 is in `ss_openblas`, see `environment.yml`). starry is not used.
+- **Pilot:** ACF peaks drift with no noise and no shear. At a spot decay time of 5 rotations, 8/8 fitted periods were short (median -3.8%, worst -7.4%); all pass the 10% tolerance.
+- **Diagnosis only:** no threshold tuning or training on these stars.
+- **Agent:** build + rehearsal, then Rae's local run, then analysis. Can run beside the Roman track.
+
+### P78. "Circle back": rerun Lomb-Scargle on a finer grid when a star looks long-period (Rae, 2026-12-14; idea)
+- **Idea (Rae):** if something suggests a long period, let the pipeline rerun LS on a finer grid at long periods. Only stars that need it pay the cost.
+- **Why it could help:** `guess_lombscargle` uses `samples_per_peak=1`. At long periods the grid points are far apart (on 356 d: 119 d, then 89 d; P75), and a peak between
+  points loses height (pure sines over 27 d: median 0.79, worst 0.41 of the true power).
+- **Possible triggers:** LS power still rising at the long-period edge; first ACF peak beyond ~B/10; the top candidate near the searchable limit R/2; a decline with most of the power at low frequency.
+- **Cost note:** a finer grid only at P > B/10 adds tens of frequencies, so it may be cheap enough to run on every star. Compare "always" with "triggered". A trigger matters more if the second
+  pass also repeats the comb fit or another expensive step.
+- **Expected gain is modest so far:** P75 estimated <= ~10 dev star-tables, and P68 found 80% of missing-candidate cases below the noise. P77 tests the grid on noise-free stars first.
+- **Do with P75.** Judge by the two-set rule, both coverage modes.
+- **Agent:** `method-improver`.
+
+### P79. Use TARS, the TESS All-Sky Rotation Survey (Rae, 2026-12-14)
+- **What:** Boyle, Bouma & Mann 2026 (ApJS 284, 75; arXiv 2603.05586): 1,046,317 TESS periods within 500 pc, T < 16, up to ~25 d. Tables: Zenodo doi:10.5281/zenodo.19917941 (use v2). The authors
+  estimate 93% are rotation periods, and provide stricter quality layers and a half-period correction.
+- **Uses:** (a) star-by-star agreement with our pipeline, including P/2 and 2P; (b) choosing real fast rotators; (c) removing known rotators from the quiet-star list (D3); (d) a benchmark for our own catalogue.
+- **Caution:** it is another pipeline's answer from the same TESS data, so agreement is not proof. Keep it apart from the independent truth in `tess_validation_v1`. Never use it to look at stars in the locked 30%.
+- **First step:** read the paper's validation section and the column definitions, then propose a sample. The download needs Rae's OK (check the file size first).
+- **Agent:** `data-auditor`.

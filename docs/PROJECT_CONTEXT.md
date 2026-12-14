@@ -722,3 +722,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-14: P58 noise-flag refresh** (`reports/2026-12-14_p58-noise-refresh/`; merged, Rae). `benchmarks/noise_sources_dev.csv` now has the drive's 2026-11-10 flags
   (24 stars newly excluded, 236 `quiet` -> `systematic_common_mode`). Judging set is `dev_medium_clean_v2` (852 stars; `dev_small_clean_v2` 45), baselines `dev_medium_clean_v2_*_v9` by rescoring: hand
   0.272 / 0.018 full-year, 0.157 / 0.022 assigned; ranker 0.338 / 0.012, 0.214 / 0.016. The 0.85 pick holds. v1 files kept as history; `goals.json` names v2 (Rae). Hint: hand's wrong rate is higher on common-mode noise (8/229 vs 7/621 full-year).
+- **2026-12-14: new ideas from Rae logged.** Noise-free simulation experiment (P77, plan in `reports/2026-12-14_noise-free-experiment-plan/`), a "circle back" finer LS pass for long periods (P78), and TARS
+  as a comparison catalogue (P79). Training-set decisions are in D3: clusters validate, they don't train. butterpy 1.1.0 installed. Pilot: noise-free stars with no shear still show ACF drift, and
+  periods come out ~4% short when spots decay in 5 rotations.

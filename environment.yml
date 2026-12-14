@@ -74,3 +74,6 @@ dependencies:
       - scikit-learn==1.9.1     # T11 ranker
       - astroquery==0.4.11      # P27 validation-set downloads (Rae OK 2026-11-12); installed with -c numpy/scipy/astropy pins; pulls pyvo 1.10.0, requests 2.34.2
       - celerite2==0.3.2        # P34 Roman rotator GP resampling (Rae installed 2026-11-13); --only-binary :all: (0.3.3 is sdist-only and pulls jax)
+      # butterpy 1.1.0 (P77 simulations, Rae OK 2026-12-14): install by hand WITHOUT dependencies, because it
+      # lists cartopy (map plots only):
+      #   pip install --no-deps "git+https://github.com/zclaytor/butterpy@v1.1.0"
