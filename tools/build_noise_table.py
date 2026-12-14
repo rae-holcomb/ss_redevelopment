@@ -28,6 +28,9 @@ built: the 24 dev stars marked `noise_quiet_coherent` are now class `periodic_lo
 dev_small_clean / dev_medium_clean (frozen, and the `_v8` baselines) fail the scorecard guard, so the
 P57 rebuild used `--keep-existing` (old rows unchanged, dev_medium_b rows added from the current flags).
 
+P58 note (2026-12-14): rebuilt without `--keep-existing`, so every row carries the 2026-11-10 flags. 24 stars became
+`noise_exclude` and 236 moved `quiet` -> `systematic_common_mode`. Use the `_clean_v2` manifests with this table.
+
 Usage
 -----
     python tools/build_noise_table.py                      # drive root: $SMARTS_DATA_ROOT or /Volumes/Data_Vault/smarts_data

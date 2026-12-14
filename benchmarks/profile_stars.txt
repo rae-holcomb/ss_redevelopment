@@ -1,5 +1,6 @@
 # Fixed 15-star dev_medium set for runtime profiling (T12/T31; benchmarks/profile_pipeline.py --star-ids-file)
 # 2026-11-16: 004433, 008705, 311204 (noise_exclude) replaced by 003078, 010567, 285933 (same bin, outcome and ~runtime).
+# 2026-12-14 (P58): 030879 (now noise_exclude) replaced by 023763 (same bin, outcome, sector count and runtime).
 smarts-tess-v1.0-001810
 smarts-tess-v1.0-002102
 smarts-tess-v1.0-003078
@@ -7,7 +8,7 @@ smarts-tess-v1.0-010567
 smarts-tess-v1.0-009444
 smarts-tess-v1.0-014308
 smarts-tess-v1.0-029013
-smarts-tess-v1.0-030879
+smarts-tess-v1.0-023763
 smarts-tess-v1.0-049025
 smarts-tess-v1.0-091212
 smarts-tess-v1.0-098694

@@ -26,9 +26,9 @@ EXCLUDED = set(NOISE.loc[NOISE["noise_exclude"].astype(bool), "sim_id"])
 
 @pytest.mark.parametrize("name", bcm.MANIFESTS)
 def test_clean_manifest_is_frozen_minus_excluded(name):
-    """<name>_clean.csv = the frozen manifest's rows (same columns, order) whose sim_id is not noise_exclude."""
+    """<name>_clean_v2.csv = the frozen manifest's rows (same columns, order) whose sim_id is not noise_exclude."""
     frozen = pd.read_csv(ROOT / "datasets" / f"{name}.csv")
-    clean = pd.read_csv(ROOT / "datasets" / f"{name}_clean.csv")
+    clean = pd.read_csv(ROOT / "datasets" / f"{name}{bcm.SUFFIX}.csv")
     assert not set(clean["sim_id"]) & EXCLUDED
     expect = frozen[~frozen["sim_id"].isin(EXCLUDED)].reset_index(drop=True)
     pd.testing.assert_frame_equal(clean, expect)
@@ -49,8 +49,8 @@ def test_scorecard_refuses_manifest_with_excluded_stars():
     """build_tasks (scorecard, profiling, feature tables, harnesses) stops on a noise_exclude star."""
     with pytest.raises(SystemExit, match="noise_exclude"):
         sc.build_tasks(_args("dev_medium.csv"))
-    tasks = sc.build_tasks(_args("dev_medium_clean.csv"))
-    assert len(tasks) == len(pd.read_csv(ROOT / "datasets" / "dev_medium_clean.csv"))
+    tasks = sc.build_tasks(_args("dev_medium_clean_v2.csv"))
+    assert len(tasks) == len(pd.read_csv(ROOT / "datasets" / "dev_medium_clean_v2.csv"))
     assert not any(t["noise"]["noise_exclude"] for t in tasks)
 
 
@@ -59,14 +59,14 @@ def test_allow_flag_is_explicit_and_labelled():
     args = _args("dev_small.csv", allow_noise_excluded=True)
     assert len(sc.build_tasks(args)) == len(pd.read_csv(ROOT / "datasets" / "dev_small.csv"))
     assert sc.dataset_string(args).endswith(",noise_excluded=allowed")
-    assert "noise_excluded" not in sc.dataset_string(_args("dev_small_clean.csv"))
+    assert "noise_excluded" not in sc.dataset_string(_args("dev_small_clean_v2.csv"))
 
 
 def test_profile_stars_are_clean():
     """The runtime-profile star list (goal RT2) holds only clean dev_medium stars."""
     ids = [x.strip() for x in (ROOT / "benchmarks" / "profile_stars.txt").read_text().splitlines()
            if x.strip() and not x.startswith("#")]
-    clean = set(pd.read_csv(ROOT / "datasets" / "dev_medium_clean.csv")["star_id"])
+    clean = set(pd.read_csv(ROOT / "datasets" / "dev_medium_clean_v2.csv")["star_id"])
     assert len(ids) == 15 and set(ids) <= clean
 
 
@@ -78,6 +78,23 @@ def test_clean_v7_baselines(mode, sectors):
     assert m["final"]["overall"]["n"] == len(pd.read_csv(ROOT / "datasets" / "dev_medium_clean.csv"))
     ps = pd.read_csv(ROOT / f"benchmarks/baselines/dev_medium_clean_{mode}_v7_tables/per_star.csv")
     assert not ps["noise_exclude"].astype(bool).any()
+
+
+@pytest.mark.parametrize("mode,sectors", [("fullyear", "ignored"), ("assigned", "manifest")])
+def test_clean_v2_baselines(mode, sectors):
+    """The _clean_v2 _v9 baselines (P58): exactly the v2 manifest, current noise classes, unchanged per-star outcomes."""
+    base = ROOT / "benchmarks" / "baselines"
+    man = pd.read_csv(ROOT / "datasets" / "dev_medium_clean_v2.csv").set_index("star_id")
+    m = json.loads((base / f"dev_medium_clean_v2_{mode}_v9.json").read_text())
+    assert m["config"]["dataset"] == f"datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors={sectors}"
+    assert m["final"]["overall"]["n"] == len(man)
+    ps = pd.read_csv(base / f"dev_medium_clean_v2_{mode}_v9_tables" / "per_star.csv").set_index("star_id")
+    assert set(ps.index) == set(man.index)
+    cur = NOISE.set_index("sim_id").loc[man.loc[ps.index, "sim_id"]]
+    for c in ("noise_class", "noise_periodic", "noise_exclude", "noise_quiet_coherent"):
+        assert (ps[c].to_numpy() == cur[c].to_numpy()).all(), c
+    old = pd.read_csv(base / f"dev_medium_clean_{mode}_v9_tables" / "per_star.csv").set_index("star_id")
+    assert (ps["final_outcome"] == old.loc[ps.index, "final_outcome"]).all()
 
 
 def test_goals_name_only_clean_dev_sets():

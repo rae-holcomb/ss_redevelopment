@@ -37,12 +37,12 @@ ultimately feeding a supervised ranking model. Codes primarily in Python.
 - `benchmarks/`: `scorecard.py` (standard benchmark → `metrics.json` +
   figures; also the batch runner for any manifest, with per-method Stage-1
   results in `per_method.csv`), `check_goals.py` (grades against `goals.json`
-  and a baseline), `baselines/` (committed reference metrics; use the `dev_medium_clean_*_v9` files).
+  and a baseline), `baselines/` (committed reference metrics; use `dev_medium_clean_v2_*_v9` and `dev_medium_b_clean_*_v9`).
 - `datasets/`: frozen dev/holdout manifests (`dev_small`, `dev_medium`, `holdout`; see
-  `datasets/README.md`). **Develop and judge only on the noise-clean copies `dev_small_clean.csv` /
-  `dev_medium_clean.csv`** (Rae, 2026-11-16): they drop stars whose real-TESS noise source is flagged
+  `datasets/README.md`). **Develop and judge only on the noise-clean copies `dev_small_clean_v2.csv` /
+  `dev_medium_clean_v2.csv`** (Rae, 2026-11-16; `_v2` since the 2026-12-14 flag refresh, the v1 files are history): they drop stars whose real-TESS noise source is flagged
   `noise_exclude` (contaminated before injection). The scorecard refuses a manifest holding such stars
-  (`--allow-noise-excluded` only to audit them); ad-hoc scripts must read the `_clean` files too. Dev files are local in `data/smarts_dev/`; score them with
+  (`--allow-noise-excluded` only to audit them); ad-hoc scripts must read the `_clean_v2` files too. Dev files are local in `data/smarts_dev/`; score them with
   `--data-root data/smarts_dev` (`--ignore-manifest-sectors` for full-year).
   `datasets/coverage/`: real-star TESS sector-pattern libraries (see its README).
 - `reports/`: one folder per agent task (README + figures + notebook).
@@ -119,16 +119,16 @@ task from `docs/TASKS.md`:
   `datasets/` manifests, or existing test assertions as part of a method
   task. Propose changes in the report. Never evaluate on
   `datasets/holdout.csv` unless Rae says so.
-- **Threshold tuning rule (Rae, 2026-11-21):** tune on one of `dev_medium_clean` / `dev_medium_b_clean`, judge on the
+- **Threshold tuning rule (Rae, 2026-11-21):** tune on one of `dev_medium_clean_v2` / `dev_medium_b_clean`, judge on the
   other; the pick must keep the wrong rate at or below the tuning set's baseline in **both** coverage modes (full-year
   and assigned), and a change is adopted only if it does not regress on either set.
 - Any claim of improvement needs a before/after `check_goals.py --baseline`
   on the same dataset string.
-- Synthetic scorecards (≤ ~200 stars) and `dev_small_clean` are "quick checks".
-  **dev_medium_clean full-year (874 stars) is the default judging set for method changes**
-  (`--manifest datasets/dev_medium_clean.csv --data-root data/smarts_dev --ignore-manifest-sectors`,
+- Synthetic scorecards (≤ ~200 stars) and `dev_small_clean_v2` are "quick checks".
+  **dev_medium_clean_v2 full-year (852 stars) is the default judging set for method changes**
+  (`--manifest datasets/dev_medium_clean_v2.csv --data-root data/smarts_dev --ignore-manifest-sectors`,
   ~7.5 min full-year / ~5.5 min assigned at 3 workers since T31; Rae's standing OK, 2026-10-21; baseline
-  `benchmarks/baselines/dev_medium_clean_fullyear_v9.json`; `dev_medium_clean_assigned_v9` for assigned). Use assigned coverage (no
+  `benchmarks/baselines/dev_medium_clean_v2_fullyear_v9.json`; `dev_medium_clean_v2_assigned_v9` for assigned). Use assigned coverage (no
   `--ignore-manifest-sectors`) for coverage-robustness work. Never run the holdout
   without Rae; anything larger than dev_medium is Rae's local job.
 - New follow-up ideas go at the end of `docs/TASKS_PROPOSED.md`.

@@ -1,0 +1,7 @@
+mode,noise_class,n,n_wrong
+fullyear,misclassified_star,2,0
+fullyear,quiet,621,7
+fullyear,systematic_common_mode,229,8
+assigned,misclassified_star,2,0
+assigned,quiet,621,12
+assigned,systematic_common_mode,229,7

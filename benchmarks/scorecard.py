@@ -390,7 +390,7 @@ def check_no_noise_excluded(man: pd.DataFrame, noise_tab: dict, name) -> None:
     if bad:
         stem = Path(str(name)).stem
         raise SystemExit(f"{name}: {len(bad)} star(s) have noise_exclude=True (contaminated noise source; first: "
-                         f"{bad[0]}). Use datasets/{stem}_clean.csv, or pass --allow-noise-excluded only to "
+                         f"{bad[0]}). Use datasets/{stem.split('_clean')[0]}_clean_v2.csv, or pass --allow-noise-excluded only to "
                          "audit those stars (Rae, 2026-11-16).")
 
 
