@@ -1,0 +1,129 @@
+"""spot_sim: the light curve formula matches butterpy and fleck, and the truths are what they claim."""
+import numpy as np
+import pytest
+
+import spot_sim as ss
+from synthetic import spot_signal
+
+P, SHEAR, INCL = 10.0, 0.3, 70.0
+
+
+def _spots(n=12, seed=0):
+    rng = np.random.default_rng(seed)
+    return ss.SpotSet(np.radians(rng.uniform(-50, 50, n)), rng.uniform(0, 2 * np.pi, n), rng.uniform(-10, 80, n),
+                      rng.uniform(1e-4, 1e-3, n), 4.0, 30.0)
+
+
+def _one(lat_deg=0.0, lon=0.0, **kw):
+    a = dict(t_peak=0.0, area=1e-3, tau_grow=np.inf, tau_decay=np.inf)
+    a.update(kw)
+    return ss.SpotSet(np.radians(np.atleast_1d(lat_deg)), np.atleast_1d(lon), **a)
+
+
+def test_flux_matches_butterpy_formula():
+    Surface = pytest.importorskip("butterpy").Surface
+    t, sp, s = np.arange(0, 100, 1 / 48), _spots(), Surface()
+    s.lat, s.lon, s.tmax, s.amax = sp.lat, sp.lon0, sp.t_peak, sp.area
+    s.inclination, s.omega, s.shear = np.radians(INCL), 2 * np.pi / (P * 86400), SHEAR
+    s.tau_emerge, s.tau_decay = 4.0, 30.0
+    from butterpy.utils.diffrot import sin2
+    from butterpy.utils.spotevol import gaussian_spots
+    s.diffrot_func, s.spot_func = sin2, gaussian_spots
+    ref = sum(s.calc_i(t, i) for i in range(len(sp)))
+    assert np.max(np.abs(ss.spot_flux(sp, t, P, SHEAR, INCL) - ref)) < 1e-9 * np.ptp(ref)
+
+
+@pytest.mark.parametrize("ld", [(0.0, 0.0), (0.4, 0.2)])
+def test_flux_matches_fleck(ld):
+    fleck = pytest.importorskip("fleck")
+    import astropy.units as u
+    t, sp = np.arange(0, 60, 1 / 12), _spots()
+    lon = 2 * np.pi * ss.spot_frequency(sp.lat, P, SHEAR) * t[:, None] + sp.lon0
+    radius = np.sqrt(np.array([sp.area_at(k, t) for k in range(len(sp))]).T)
+    star = fleck.Star(spot_contrast=0.0, u_ld=list(ld), phases=np.zeros(len(t)) * u.rad)
+    ref = star.light_curve(lon[:, :, None] * u.rad, np.broadcast_to(sp.lat[None, :, None], lon.shape + (1,)) * u.rad,
+                           radius[:, :, None], INCL * u.deg)[:, 0] - 1
+    assert np.max(np.abs(ss.spot_flux(sp, t, P, SHEAR, INCL, ld) - ref)) < 1e-9 * np.ptp(ref)
+
+
+def test_synthetic_spots_reproduce_spot_signal():
+    """The converted spots give spot_signal's own light curve, up to its rescaling and a one-spot-area unit."""
+    duration, decay_rot, seed = 200.0, 3.0, 4
+    sp = ss.synthetic_spots(P, duration, seed, SHEAR, decay_rot)
+    pad = 3 * P * decay_rot
+    grid = np.arange(0, duration + 2 * pad + 0.01, 0.25)
+    ref, _ = spot_signal(grid, P, np.random.default_rng(seed), n_spots=len(sp), shear=SHEAR, inclination_deg=INCL,
+                         spot_lifetime_days=P * decay_rot / np.sqrt(2), minlat_deg=10, maxlat_deg=40)
+    mine = ss.spot_flux(sp, grid - pad, P, SHEAR, INCL)
+    assert np.corrcoef(mine, ref)[0, 1] > 1 - 1e-9
+
+
+def test_visible_period_of_a_single_spot_is_its_own_period():
+    t = np.arange(0, 100, 0.02)
+    v = ss.visible_spot_period(_one(45.0), t, P, 0.5, 80.0)
+    expect = P / (1 - 0.5 * 0.5)
+    assert v["p_visible"] == pytest.approx(expect)
+    assert (v["p_visible_lo"], v["p_visible_hi"]) == pytest.approx((expect, expect))
+    assert v["p_visible_spread"] == pytest.approx(0, abs=1e-9)
+    assert v["n_spots_eff"] == pytest.approx(1)
+
+
+def test_visible_period_ignores_spots_in_gaps_and_spots_that_never_set():
+    t = np.r_[np.arange(0, 30, 0.02), np.arange(80, 110, 0.02)]
+    sp = ss.SpotSet(np.radians([0.0, 40.0]), [0.0, 1.0], [10.0, 55.0], 1e-3, 1.0, 1.0)  # second spot lives in the gap
+    assert ss.visible_spot_period(sp, t, P, 0.5, 90.0)["p_visible"] == pytest.approx(P)
+    assert np.isnan(ss.visible_spot_period(_one(90.0), t, P, 0.0, 60.0)["p_visible"])  # on the pole: no modulation
+
+
+def test_visible_period_weights_by_area_squared():
+    t = np.arange(0, 400, 0.05)
+    sp = _one([0.0, 0.0], [0.0, 1.0], area=np.array([2e-3, 1e-3]))
+    assert ss.visible_spot_period(sp, t, P, 0.0, 90.0)["n_spots_eff"] == pytest.approx(1 / (0.8 ** 2 + 0.2 ** 2))
+
+
+def test_two_opposite_equatorial_spots_repeat_twice_per_rotation():
+    t = np.arange(0, 20, 0.01)
+    f = ss.spot_flux(_one([0.0, 0.0], [0.0, np.pi]), t, P)
+    half = int(round(P / 2 / 0.01))
+    assert np.max(np.abs(f[half:] - f[:-half])) < 1e-12
+
+
+@pytest.mark.parametrize("butterfly", [False, True])
+def test_butterpy_spots_reproducible_and_leaves_global_rng_alone(butterfly):
+    pytest.importorskip("butterpy")
+    np.random.seed(123)
+    before = np.random.get_state()[1].copy()
+    a = ss.butterpy_spots(5.0, 100.0, seed=7, decay_rot=2, butterfly=butterfly)
+    b = ss.butterpy_spots(5.0, 100.0, seed=7, decay_rot=2, butterfly=butterfly)
+    c = ss.butterpy_spots(5.0, 100.0, seed=8, decay_rot=2, butterfly=butterfly)
+    assert np.array_equal(np.random.get_state()[1], before)
+    assert np.array_equal(a.lon0, b.lon0) and np.array_equal(a.t_peak, b.t_peak)
+    assert len(a) != len(c) or not np.array_equal(a.lon0, c.lon0)
+
+
+def test_steady_emergence_is_steady_and_fills_the_latitude_band():
+    pytest.importorskip("butterpy")
+    sp = ss.butterpy_spots(10.0, 3000.0, seed=1, decay_rot=1, minlat_deg=10, maxlat_deg=40)
+    inside = (sp.t_peak > 0) & (sp.t_peak < 3000)
+    counts = np.histogram(sp.t_peak[inside], bins=6, range=(0, 3000))[0]
+    assert counts.min() > 0.85 * counts.mean()
+    lat = np.abs(np.degrees(sp.lat))
+    assert lat.min() >= 9.99 and lat.max() <= 40.01
+    thirds = np.histogram(lat, bins=3, range=(10, 40))[0]
+    assert thirds.min() > 0.5 * thirds.max()
+
+
+def test_population_does_not_thin_out_at_either_edge():
+    pytest.importorskip("butterpy")
+    t = np.linspace(0, 360, 13)
+    total = np.zeros_like(t)
+    for seed in range(12):
+        sp = ss.butterpy_spots(10.0, 360.0, seed=seed, decay_rot=5)
+        total += sum(sp.area_at(k, t) for k in range(len(sp)))
+    assert total.min() > 0.75 * total.mean()
+
+
+def test_spots_present_counts_equal_and_faded_spots():
+    t = np.arange(0, 100, 0.1)
+    assert ss.spots_present(_one([0.0, 0.0, 0.0], [0.0, 1.0, 2.0]), t) == pytest.approx(3)
+    assert ss.spots_present(ss.SpotSet(np.zeros(1), 0.0, -500.0, 1e-3, 1.0, 1.0), t) == 0.0  # long gone

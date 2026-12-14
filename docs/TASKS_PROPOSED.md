@@ -739,7 +739,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 
 ### P77. Noise-free simulation experiment: what can the method recover when there is no noise? (Rae, 2026-12-14)
 - **Owner: the side session that wrote the plan (Rae, 2026-12-14), not the coordinator.** Follow-up task numbers P80-P89 are reserved for it.
-- **Status: plan drafted, headline truth still open with Rae** → `reports/2026-12-14_noise-free-experiment-plan/`. Only small pilots run (16 and 32 stars).
+- **Status: built and rehearsed (2026-12-14), waiting for Rae's review** (`reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). Next: full run (Rae's local job, ~40-60 min). Plan → `reports/2026-12-14_noise-free-experiment-plan/`. Only small pilots run (16 and 32 stars).
 - **Why:** separate failures caused by the star (spot pattern, evolution, differential rotation), by the coverage, and by our method.
 - **Rae's decisions (2026-12-14):** use fleck; adopt the design changes (small noise ladder, two truths per star, paired one-knob tests, stage-by-stage scoring); butterpy install approved
   (1.1.0 is in `ss_openblas`, see `environment.yml`); fleck 1.1.3 installed; periods 0.3, 1, 5, 15, 40 d. starry is not used.
@@ -766,3 +766,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Caution:** it is another pipeline's answer from the same TESS data, so agreement is not proof. Keep it apart from the independent truth in `tess_validation_v1`. Never use it to look at stars in the locked 30%.
 - **First step:** read the paper's validation section and the column definitions, then propose a sample. The download needs Rae's OK (check the file size first).
 - **Agent:** `data-auditor`.
+
+### P80. Do slow brightness trends cause long-period declines? (from P77, 2026-12-14; lead, not established)
+- **Why:** 4 of 8 noise-free 40 d stars were declined (`half_lag_consistency`, `frac_vertex_tol`); removing a cubic recovered all 8. The slow change comes from many spots growing and fading, which tilts the ACF. But one declined star has a good-looking ACF even with the trend, so the two gates themselves may be too strict at long periods.
+- **Caution:** 8 stars. Detrending can remove real long-period signal or make noise look periodic.
+- **Do:** (a) test it in P77's full run, if Rae agrees; (b) if it holds, test on the SMARTS dev sets with the two-set rule, both coverage modes, plus the non-rotator negatives. A gentler option is to detrend the ACF, not the light curve.
+- **Agent:** `method-improver`.

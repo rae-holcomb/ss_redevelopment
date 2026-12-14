@@ -729,3 +729,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   it matches butterpy to 3e-13 for identical spots.
 - **2026-12-14: correction to the noise-free pilot (P77).** No short-period bias: with 40 stars per group the median error is -0.2% (decay time 5 rotations) and -0.6% (10). Spot growth time doesn't
   matter much. The period scatter (2.9% / 1.5%) matches no-shear SMARTS stars with noise (3.0% / 1.7%), so spot evolution, not noise, probably sets the precision of correct answers.
+- **2026-12-14: noise-free experiment built and rehearsed** (P77, `reports/2026-12-14_noise-free-build/`). `claude_files/spot_sim.py` (spots to light curve, visible-spot period; matches butterpy and
+  fleck) and `tools/run_noise_free.py` (3,150 stars, 6,645 runs, resumable). Full run not started. Lead (P80): slow brightness trends may cause declines at 40 d; 8 stars only.
