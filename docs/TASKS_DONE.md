@@ -611,3 +611,8 @@ board phase they were filed under, in board order. Statuses for T1, T16e, T21, T
   ranker (P62, per-bin 0.85) to 0.338 / 0.012 and 0.214 / 0.016. The two-set pick stays 0.85 (0.84 fails assigned, 0.0235 > 0.0223).
   Independent of P61, which needs a threshold re-tune; they can share a `_v10` or not. Needs the drive for the noise table.
 - **Status: done 2026-12-14** (merged, Rae). `reports/2026-12-14_p58-noise-refresh/`; `goals.json` dataset strings now name `dev_medium_clean_v2`, targets unchanged.
+
+### P64. Ranker v1 on the TESS validation 70% (from ranker v1, 2026-11-21)
+- **Proposed by:** ranker v1 report. This was optional in the brief and was not cheap: it needs feature tables for the validation stars, not just scorecard runs.
+- **Idea:** build T10-style tables for the unlocked 70% (`TESS_VALIDATION_ROOT`, local, ~8 min of pipeline plus features). Score v1 at the 0.86 per-bin pick, and compare with `runs/tessval_v1_l0x_*`. This is the first real-data check of the decline model's transfer.
+- **Status: done 2026-12-14, merged (Rae)** (`reports/2026-12-14_p64-ranker-tess/`). SAP: ranker 48 right / 28 wrong vs hand 47 / 18 (n=190); PDCSAP 64 / 8 vs 58 / 11 (n=130). Most bad SAP answers are ~13.7 d orbit systematics on QLP-only stars.

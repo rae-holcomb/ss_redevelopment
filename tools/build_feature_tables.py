@@ -48,6 +48,9 @@ Usage
     ... --combine-only    # just rebuild candidates.csv.gz / stars.csv.gz from the shards
     ... --combine-only --refresh-noise   # same, re-joining noise_* from the current flags file
     ... --n-workers 1     # serial, for debugging
+    python tools/build_feature_tables.py --manifest tessval_v1_sap --data-root data/tess_validation --no-flags \
+        --outdir runs/p64_tessval_sap        # P64: real TESS validation split; also _neg / _eb / _eu / pdcsap. Stars
+                                             # with no truth are non-rotators; noise_tic is the star's own TIC
     python tools/build_feature_tables.py --nonrotator --manifest datasets/negatives_v0.csv \
         --only-set train --outdir /Volumes/Data_Vault/smarts_data/extracted/t27_negatives/train
 """
@@ -95,6 +98,9 @@ STAR_CONTEXT = ["row", "sim_id", "pbin", "eval_pbin", "amp_tier", "shear_class",
 # Negatives-manifest columns copied into the star table (T27, --nonrotator).
 NEG_CONTEXT = ["noise_tic", "galaxy", "source_class", "pool", "eval_set", "draw_id", "seed", "is_rotator",
                "label_source"]
+# Real-TESS validation stars (P64, `tessval_v1_*` dataset strings): task meta copied into the star table.
+TESSVAL_CONTEXT = ["tessval_label", "source", "pbin", "star_type", "pulsation_class", "product", "flux_column",
+                   "n_files", "Tmag", "split"]
 # Per-row star context (every candidate row carries these).
 ROW_CONTEXT = ["noise_tic", "noise_classification", "noise_periodic",
                "noise_exclude_from_training", "noise_coherent_quiet"]
@@ -350,6 +356,12 @@ def build_tasks(args) -> list:
     ns = argparse.Namespace(synthetic=None, manifest=args.manifest, data_root=args.data_root,
                             ignore_manifest_sectors=args.ignore_manifest_sectors)
     tasks = sc.build_tasks(ns)
+    if sc.parse_tessval_dataset(args.manifest) is not None:  # P64: real TESS, unlocked validation split only
+        for t in tasks:
+            m = t["meta"]
+            t["context"] = dict(noise_tic=m["tic"], is_rotator=not m["no_truth"], label_source="tess_validation",
+                                **{k: m[k] for k in TESSVAL_CONTEXT})
+        return tasks[: args.limit] if args.limit else tasks
     man = pd.read_csv(args.manifest)
     nonrot = getattr(args, "nonrotator", False)
     if nonrot:

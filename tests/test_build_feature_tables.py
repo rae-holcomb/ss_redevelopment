@@ -159,3 +159,19 @@ def test_combine_refresh_noise(tmp_path):
     assert list(ca.relevance) == [0, 2]
     with open(tmp_path / "shards" / "a.pkl", "rb") as fh:
         assert pickle.load(fh)["star"]["noise_classification"] == "quiet"
+
+
+def test_tessval_tasks_are_unlocked_split_with_negatives_marked(tmp_path):
+    """P64: real-TESS dataset strings give tasks for the validation split only; stars with no truth are non-rotators."""
+    from types import SimpleNamespace
+    man = pd.read_csv(Path(__file__).resolve().parents[1] / "datasets" / "tess_validation_v1.csv")
+    pd.DataFrame(dict(tic=man["tic"], product="spoc", status="done", relpath="x.fits")).to_csv(
+        tmp_path / "files_index.csv", index=False)  # every star, locked ones included
+    locked = set(man.loc[man["split"] != "validation", "star_id"].astype(str))
+    for name, rotator in (("tessval_v1_sap", True), ("tessval_v1_sap_neg", False), ("tessval_v1_sap_eu", False)):
+        args = SimpleNamespace(manifest=name, data_root=str(tmp_path), ignore_manifest_sectors=False, limit=None)
+        tasks = bft.build_tasks(args)
+        assert tasks and not {t["star_id"] for t in tasks} & locked
+        assert all(t["context"]["split"] == "validation" for t in tasks)
+        assert all(t["context"]["is_rotator"] is rotator for t in tasks)
+        assert all(t["context"]["noise_tic"] == t["meta"]["tic"] for t in tasks)

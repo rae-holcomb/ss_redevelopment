@@ -733,3 +733,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   fleck) and `tools/run_noise_free.py` (3,150 stars, 6,645 runs, resumable). Full run not started. Lead (P80): slow brightness trends may cause declines at 40 d; 8 stars only.
 - **2026-12-14: spot counts made independent of rotation period in the noise-free simulator** (Rae; P77). `spots_at_once` replaces activity; covering fraction is recorded; stars get a burn-in of 3 spot decay times; detrending stage added
   (7,405 runs). Spot growth keeps its 2-day minimum and spot lifetimes at 0.3 and 1 d are set in days (2-50 d), after a literature check (`docs/BIBLIOGRAPHY.md`). **SMARTS itself has the flaw** (P81): median spots at once ~3 below 1 d, ~350 beyond 90 d, and amplitude grows with period at fixed activity.
+- **2026-12-14: P64, first real-TESS test of the ranker** (`reports/2026-12-14_p64-ranker-tess/`; merged, Rae). Frozen model, unlocked 70%. SAP rotators (n=190): ranker 48 right / 28 wrong,
+  hand 47 / 18; the SMARTS gain does not transfer. PDCSAP (n=130): 64 / 8 vs 58 / 11. Cause: orbit-locked ramps (~13.7 d), mostly on QLP-only stars, absent from SMARTS noise. Fix P90 approved (real TESS noise for training), third in the order.
+  `build_feature_tables.py` now takes `tessval_v1_*`.

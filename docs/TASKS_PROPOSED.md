@@ -643,10 +643,6 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** at the next table rebuild, compute `half_coherence_features` inside `tools/build_feature_tables.py`. It costs ~0.13 s per star on full-year light curves with astropy `fast`. Then drop the side-table step.
 - **Status: dropped (Rae, 2026-11-21).** The ablation found no gain. A split in time conflates baseline with spot lifetime, so the feature means different things in full-year and assigned coverage. Don't add time-split candidate features without normalizing for the baseline.
 
-### P64. Ranker v1 on the TESS validation 70% (from ranker v1, 2026-11-21)
-- **Proposed by:** ranker v1 report. This was optional in the brief and was not cheap: it needs feature tables for the validation stars, not just scorecard runs.
-- **Idea:** build T10-style tables for the unlocked 70% (`TESS_VALIDATION_ROOT`, local, ~8 min of pipeline plus features). Score v1 at the 0.86 per-bin pick, and compare with `runs/tessval_v1_l0x_*`. This is the first real-data check of the decline model's transfer.
-
 ### P65. Noise-source periods behind wrong answers: second signals and the P58 refresh (from ranker v1 loss audit, 2026-11-21)
 - **Proposed by:** ranker v1 loss audit (`reports/2026-11-21_ranker-v1/loss_categories.py` → `data/loss_categories.csv`). Rae asked for it, 2026-11-21.
 - **Why:** at the v1 pick, 31% of the 64 answered-wrong star-tables report the noise source's own period (`P_ref`, or ½× or 2× it), against 3% by chance. 14 of the 64 come from the 22 `periodic_low_amplitude` stars that `dev_medium_clean` still keeps under its old flags; the P58 refresh would remove them.
@@ -781,3 +777,10 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Do:** (a) check which ranker features correlate with period at fixed activity in SMARTS and how much the ranker uses them; (b) compare amplitude against period with real TESS rotators; (c) if it matters, reweight or drop those
   features, and keep spot counts independent of period in our own butterpy training stars (D3).
 - **Agent:** `data-auditor`.
+
+### P90. Orbit-locked systematics: stop the ranker reporting TESS's ~13.7 d orbit (from P64, 2026-12-14)
+- **Why:** on QLP-only validation stars, 28 of the ranker's 39 answers that aren't right are at 12.5-16.5 d. SMARTS noise doesn't contain this (2 of 45 answers wrong in that range on the dev sets).
+- **Options:** (a) recommended: real quiet TESS stars, SPOC and QLP, as training negatives and as injection noise (with D3); (b) an orbit-locked feature (ramp resets at orbit boundaries,
+  narrow ACF spike at ~13 d); (c) QLP `SYS_RM_FLUX` instead of `SAP_FLUX`. Not a blanket period cut. Trends differ from star to star, so one common-trend correction is unlikely to work.
+- **Rule:** develop on stars outside `tess_validation_v1`; judge on the validation split, and on the locked 30% only with Rae's word.
+- **Rae (2026-12-14): approved, option (a); third in the order, after `romrot_v0`.**
