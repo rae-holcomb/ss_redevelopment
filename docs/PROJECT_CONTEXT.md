@@ -789,3 +789,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   later. dev_medium_clean_v2: success 0.272 -> 0.289 (full-year) and 0.157 -> 0.174 (assigned), wrong unchanged. b_clean: +1 wrong star in full-year, its
   noise source's own period. Gate values are unchanged; only pass flags move. Not the default yet (Rae). Noise-free gain is small: `mean_height_snr`
   blocks those (P97).
+- **2026-12-15: Rae: answers at a systematic's period become their own outcome** (P98). An answer matching the noise source's period (or a
+  known systematic such as TESS's ~13.7 d orbit) is counted apart from `wrong`, to measure how often systematics cause errors and decide whether
+  the catalog runs need pre-conditioning or post-selection. Queued for the next baseline refresh with P83's default switch; settles P83's open question 2.

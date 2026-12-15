@@ -945,3 +945,16 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** judge them over the first few teeth inside the early-peaks route, or weight teeth by an ACF-decay envelope. Same rule: tune on one dev set and
   judge on the other, in both modes. Also decide first whether a noise-source-period answer counts as wrong (P83 open question 2).
 - **Agent:** `method-improver`.
+
+### P98. Count answers at a systematic's period as their own outcome, not plain "wrong" (Rae, 2026-12-15; from P83)
+- **Rae (2026-12-15):** answers that match the noise source's own period (or another known systematic, e.g. TESS's ~13.7 d orbit) should be a category
+  separate from "wrong". Why: they tell us how often systematics, not the method, cause errors, which decides whether the catalog runs need
+  pre-conditioning (remove systematics before the search) or post-selection (drop detections that match a known systematic period).
+- **Already there:** the scorecard writes a per-star `noise_period_match` flag (a `wrong` answer within REL_TOL of the noise source's P_ref). This task
+  makes it a top-level outcome (e.g. `wrong_systematic` beside `wrong`) in the scorecard summary, `check_goals.py` and the figures.
+- **Needs Rae's OK in the brief, because it touches protected files:** `benchmarks/scorecard.py` metric definitions, `claude_files/evaluation.py` if
+  the outcome lives there, and how the two-set rule and `goals.json` treat the new category (proposal: the rule's wrong rate excludes
+  `wrong_systematic`, which is tracked and reported on its own). Keep the old `wrong` total recoverable so `_v9` comparisons still work.
+- **When:** batch with the next baseline refresh (queue in `TASKS.md`), so the `_v10` baselines carry the new outcome. It also settles P83's open
+  question 2 (the one-star breach was a noise-source-period answer) and is the outcome P90 needs for the 13.7 d orbit.
+- **Later, for the catalogs:** a post-selection flag for detections at known systematic periods (mission config, P92, holds the periods).

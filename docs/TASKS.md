@@ -59,7 +59,8 @@ On hold: long-period detrending (P80; Rae expects real long-term trends, in TESS
 LS grid (P78; no gain in P77), revisit if slow rotators we should get keep being missed.
 **Batched for the next baseline refresh (Rae, 2026-12-15):** baselines (`_v9` → `_v10`) are rerun only once enough method changes have built up to be
 worth it. Queue: (1) make `local_evo_l0x` the default comb variant (P83; updates the default-variant assertions in `tests/test_p44_lag0_out.py` and
-`tests/test_p59_lag0_gates.py`). Add later adopt-at-refresh changes here; until then judge new work against `_v9` with the variant named explicitly.
+`tests/test_p59_lag0_gates.py`); (2) report answers at a systematic's period as their own outcome, `wrong_systematic` (P98, Rae
+2026-12-15). Add later adopt-at-refresh changes here; until then judge new work against `_v9` with the variant named explicitly.
 Waiting: wiring the ranker into `fit_rotation_period` for TESS SAP data, on step 6.
 Mission config (P92): **Rae (2026-12-15): try the small version only** (a mission record per loaded light curve: cadence, known systematic periods,
 segment length, flux column; rename `tess_timescale_rel_dist` to a generic systematic-period distance, identical TESS values). Don't over-commit:
