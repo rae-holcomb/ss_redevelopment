@@ -27,19 +27,26 @@ Critical path: **ranker → Roman training data → Roman validation**. TESS mul
 off the critical path: one GBTDS season is essentially one contiguous ~70 d batch, so per-season P_max = R/2 ≈
 low-20s d. Check this against the current survey design (T28).
 
-**Current order (agreed with Rae, 2026-12-14, reordered the same day after the real-TESS test; replaces the sequence below):**
+**Current order (agreed with Rae, 2026-12-14, after the noise-free results; replaces the earlier versions and the sequence below):**
 1. **Done: ranker on the real TESS validation stars** (P64). The SMARTS gain does not carry over to SAP flux, because of ~13.7 d orbit systematics.
-2. **Roman rotator set `romrot_v0`** (P34). Generator and star table built 2026-12-14. **On hold:** rebuild after the noise-free experiment's spot-lifetime fixes (P81); don't score it before then (Rae). Not affected by TESS's orbit.
-3. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside `tess_validation_v1`. TARS (P79) helps choose quiet stars.
-4. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
-5. **Largest ranker losses:** right answer ranked too low (P66) or declined (P67), after recomputing them on the current model.
+   The noise-free experiment (P77) confirms that these come from TESS systematics, not from the gaps.
+2. **Rebuild the Roman rotator set `romrot_v0`** (P34). The generator, star table and scorecard strings are written (2026-12-14). Set the spot
+   lifetimes from the noise-free results (lifetime in rotations drives success, 2-95%; at short periods lifetimes in days with a 2-day minimum growth time),
+   then rebuild the table (~5 min). Decide whether to stay with the GP or switch to the P77 spot simulator. Don't score the current table (Rae).
+3. **Does the ranker rely on SMARTS's spot-count trend?** (P81). Light: existing feature tables, no new runs. Rae wants it settled before the Roman set is used.
+4. **Final period checks that tolerate evolving spots** (P83, approved). Without noise, 32% of stars are declined, with the true period proposed in 99% of
+   them; all fail `half_lag_consistency` and 93% `frac_vertex_tol`. This changes ranker inputs, so it lands before the next retrain.
+5. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside
+   `tess_validation_v1`. TARS (P79) helps choose quiet stars. Retrain the ranker once here, with steps 3 and 4 included.
+6. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
+7. **Largest ranker losses:** right answer ranked too low (P66) or declined (P67), after recomputing them on the current model.
+8. **Period uncertainty from spot lifetime** (P84, approved). Needed for the paper, not before.
 
-Waiting: the finer long-period search (P78 with P75) on the noise-free grid test; wiring the ranker into `fit_rotation_period` for TESS SAP data on step 3.
+On hold: long-period detrending (P80; Rae expects real long-term trends, in TESS especially, to come mostly from sector offsets). Deprioritized: the finer
+LS grid (P78; no gain in P77), revisit if slow rotators we should get keep being missed.
+Waiting: wiring the ranker into `fit_rotation_period` for TESS SAP data, on step 5.
 Open with Rae: PDCSAP as the default for SPOC stars (P64 report, question 2).
-The noise-free experiment (P77) belongs to a side session; only one heavy job at a time across sessions.
-
-**Status 2026-12-14:** steps 1 and 2 are done (the ranker beats hand arbitration on both dev sets); step 3 has the WG6 loader and scoping, and `romrot_v0` is
-not built. Rae and coordinator #4 are to revisit this roadmap.
+Only one heavy job at a time across sessions.
 
 **Original sequence (2026-11-09, history):**
 1. **Close the SMARTS detour cheaply:** T24 + T25 + **T26** (detectability ceiling). Gives one honest SMARTS

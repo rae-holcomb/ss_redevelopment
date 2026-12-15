@@ -737,3 +737,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   Even noise-free, 9% of reachable stars' own seasons give a period outside the success window (few rotations, short-lived spots). Full run pending (Rae, ~20 min).
 - **2026-12-14: `romrot_v0` on hold; bibliography rule.** Rae: rebuild the Roman rotator set after the noise-free spot fixes (P81) before using it. Every task now adds its sources to
   `docs/BIBLIOGRAPHY.md` in the same commit (CLAUDE.md, write-report skill, HANDOFF brief rules); `$ADS_API_TOKEN` is set for ADS queries.
+- **2026-12-14: roadmap reordered after the noise-free results** (Rae). Roman rotator rebuild, spot-count check (P81) and evolving-spot period checks (P83) now come before
+  real TESS training noise, so the ranker is retrained once; P84 last. P80 on hold, P78 deprioritized. `docs/TASKS.md` Roadmap.
