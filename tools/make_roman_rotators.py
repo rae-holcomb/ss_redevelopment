@@ -29,8 +29,15 @@ Population priors
 F146 range). They are *priors for a development set*, not a population synthesis; see
 ``reports/2026-11-13_p34-roman-rotators/README.md`` for the citations and the open questions.
 
-CLI (prototype)
----------------
+romrot_v0 (P34 build, 2026-12-14)
+---------------------------------
+``--build-v0`` writes ``datasets/romrot_v0.csv`` (27 type x period cells, 100 dev + 25 holdout stars each). The scorecard
+regenerates the light curves from it: ``--manifest romrot_v0_m19`` (also m17, m21; ``romrot_quick_v0_m19``,
+``romrot_beyond_v0_m19``). Added to the prototype: a noise floor of 1.3 ppt, and dilution by neighbours in the aperture.
+
+CLI
+---
+    python tools/make_roman_rotators.py --build-v0            # a few minutes; --check rebuilds and compares instead
     python tools/make_roman_rotators.py --prototype --out reports/2026-11-13_p34-roman-rotators/data/prototype_params.csv
 """
 from __future__ import annotations
@@ -267,6 +274,166 @@ def scorecard_task(lc: RomanRotator) -> dict:
     return {"kind": "synthetic", "lc": lc, "star_id": lc.star_id}
 
 
+# --- romrot_v0: the frozen development set ----------------------------------------------------------------------------
+# One row per star in datasets/romrot_v0.csv; light curves are regenerated from the row (no light-curve files). Each star is
+# one spot signal seen at three F146 magnitudes: same spots and same neighbours, different noise.
+ROMROT_MANIFEST = ROOT / "datasets" / "romrot_v0.csv"
+ROMROT_VERSION = "romrot_v0"
+ROMROT_MAGS = (17, 19, 21)
+ROMROT_N_DEV, ROMROT_N_HOLDOUT, ROMROT_N_QUICK = 100, 25, 20      # stars per type x period cell
+ROMROT_SEED = {"dev": 1_000_000, "holdout": 9_000_000}            # disjoint seed ranges, fixed before any scoring
+FLOOR_EXTRA_MMAG = 0.9   # added in quadrature to WG6's 1 mmag floor -> Wilson+2023's 1.3 ppt (Rae, 2026-11-19)
+REACH_DAYS = SEASON_DAYS / 2
+
+# Blending (P56). Cumulative star counts in the GBTDS fields: Penny+2019 Table 2 (millions brighter than W149 = F146, AB, over
+# 1.96 deg^2, corrected there for the Besancon model's undercount). Aperture: their 3x3 pixels of 0.11 arcsec.
+COUNT_MAG = np.array([15.0, 17.0, 19.0, 21.0, 23.0, 25.0])
+COUNT_1E6 = np.array([0.3, 1.4, 5.8, 38.0, 110.0, 240.0])
+COUNT_AREA_ARCSEC2 = 1.96 * 3600.0 ** 2
+APERTURE_ARCSEC2 = (3 * 0.11) ** 2
+
+
+def neighbour_flux(rng: np.random.Generator) -> float:
+    """Summed flux of unrelated stars in the aperture, in units of an F146 = 0 star (0 when there are none).
+
+    Poisson number of neighbours brighter than 25 mag; magnitudes from the cumulative counts (log-linear in magnitude).
+    Flux lost from the aperture by one neighbour is, on average, gained from others just outside it, so PSF wings are ignored.
+    """
+    n = rng.poisson(COUNT_1E6[-1] * 1e6 / COUNT_AREA_ARCSEC2 * APERTURE_ARCSEC2)
+    logc = np.log10(COUNT_1E6)
+    u = rng.uniform(0, 1, n) * COUNT_1E6[-1]
+    m = np.interp(np.log10(np.maximum(u, COUNT_1E6[0])), logc, COUNT_MAG)
+    return float(np.sum(10 ** (-0.4 * m)))
+
+
+def blend_fraction(f146: float, f_neigh: float) -> float:
+    """Star's share of the light in the aperture: the factor its relative variability is diluted by."""
+    f = 10 ** (-0.4 * f146)
+    return float(f / (f + f_neigh))
+
+
+def noise_mmag(f146, scatter: float = 1.0):
+    """White noise per point: WG6-improved sigma x per-star scatter, with the floor raised by FLOOR_EXTRA_MMAG."""
+    return np.hypot(sigma_f146_mmag(f146) * scatter, FLOOR_EXTRA_MMAG)
+
+
+def _bands(row) -> list:
+    return [(float(row[f"band{k}_period"]), float(row[f"band{k}_weight"])) for k in (1, 2)]
+
+
+def romrot_signal(row, t: np.ndarray) -> np.ndarray:
+    """Noise-free, undiluted relative flux - 1 of one romrot star at times ``t``; deterministic in ``row['seed']``.
+
+    Uses celerite2 always (the numpy sampler has a different random stream).
+    """
+    rng = np.random.default_rng([int(row["seed"]), 1])
+    sig_tot = float(row["rvar_f146_mmag"]) / 1000.0 / RVAR_PER_SIGMA
+    out = np.zeros(len(t))
+    for P_k, w_k in _bands(row):
+        out += sample_rotation_gp(t, sig_tot * np.sqrt(w_k), P_k, float(row["Q0"]), float(row["dQ"]), float(row["f_harm"]),
+                                  rng, backend="celerite2")
+    return out
+
+
+def make_romrot(row, f146: int) -> RomanRotator:
+    """Light curve of one romrot_v0 row (mapping) at one of ROMROT_MAGS, on the 71-d season grid."""
+    if int(f146) not in ROMROT_MAGS:
+        raise ValueError(f"f146 must be one of {ROMROT_MAGS}, got {f146}")
+    t = np.arange(SEASON_POINTS) * CADENCE_DAYS   # never the drive's copy: bit-identical everywhere
+    sig = romrot_signal(row, t)
+    fb, sn = float(row[f"f_blend_m{f146}"]), float(row[f"sigma_mmag_m{f146}"])
+    rng = np.random.default_rng([int(row["seed"]), 2, int(f146)])
+    rel = np.clip(1.0 + fb * sig, 1e-3, None)
+    mag = -2.5 * np.log10(rel) + rng.normal(0.0, sn / 1000.0, t.size)
+    flux = 10 ** (-0.4 * (mag - np.median(mag))) - 1.0
+    P = float(row["P_eq"])
+    prange = active_band_period_range(P, float(row["shear"]), float(row["minlat"]), float(row["maxlat"]))
+    return RomanRotator(time=t, flux=flux, true_period=P, star_id=str(row["star_id"]),
+                        params=dict(period=P, period_range=prange, f146=int(f146), seed=int(row["seed"]), sectors=[1], n_sectors=1))
+
+
+def _acf_peak(x: np.ndarray, dt: float, lo: float, hi: float) -> float:
+    """Lag of the highest interior ACF maximum in [lo, hi] (parabola-refined), NaN if there is none. Even grid, no gaps."""
+    x = x - x.mean()
+    n = len(x)
+    f = np.fft.rfft(x, 2 * n)
+    a = np.fft.irfft(f * np.conj(f))[:n] / np.arange(n, 0, -1)
+    i0, i1 = max(int(np.ceil(lo / dt)), 1), min(int(hi / dt), n - 2)
+    i = np.arange(i0, i1 + 1)
+    i = i[(a[i] >= a[i - 1]) & (a[i] > a[i + 1])] if len(i) else i
+    if not len(i):
+        return float("nan")
+    k = i[np.argmax(a[i])]
+    c = a[k - 1] - 2 * a[k] + a[k + 1]
+    return float((k + (0.5 * (a[k - 1] - a[k + 1]) / c if c < 0 else 0.0)) * dt)
+
+
+def achievable_periods(row, cycles: int = 1200) -> tuple:
+    """(p_best_achievable, p_season_noisefree): diagnostics, never scored (Rae, 2026-11-19).
+
+    p_best_achievable: ACF period of a long noise-free draw of the same process (``cycles`` periods, and at least 60 spot
+    lifetimes). It differs from P_eq through spot evolution and, with shear, through where the spots sit.
+    p_season_noisefree: the same measurement on the star's own 71-d season without noise: what this realization offers.
+    NaN when P > 35.5 d or there is no peak. Both look only within 0.7 P_min to 1.4 P_max of the two spot bands.
+    """
+    P = [p for p, _ in _bands(row)]
+    lo, hi = 0.7 * min(P), 1.4 * max(P)
+    dt = min(P) / 60
+    n = int(max(cycles * max(P), 60 * float(row["tau_spot_days"])) / dt)
+    best = _acf_peak(romrot_signal(row, np.arange(n) * dt), dt, lo, hi)
+    season = float("nan")
+    if min(P) <= REACH_DAYS:
+        t = np.arange(SEASON_POINTS) * CADENCE_DAYS
+        season = _acf_peak(romrot_signal(row, t), CADENCE_DAYS, lo, min(hi, REACH_DAYS))
+    return best, season
+
+
+def romrot_cells() -> list:
+    """Allowed (type, period bin) cells: the type's range covers part of the bin (the 27 cells of the P34 design)."""
+    out = []
+    for st, pr in TYPE_PRIORS.items():
+        for b in PERIOD_BINS:
+            if max(pr["P"][0], b[0]) < min(pr["P"][1], b[1]):
+                out.append((st, b))
+    return out
+
+
+def build_romrot(n_dev: int = ROMROT_N_DEV, n_holdout: int = ROMROT_N_HOLDOUT, achievable: bool = True):
+    """The romrot_v0 table: one row per star, dev then holdout, in cell order. Deterministic."""
+    import pandas as pd
+    rows = []
+    for split, n in (("dev", n_dev), ("holdout", n_holdout)):
+        for ic, (st, b) in enumerate(romrot_cells()):
+            for j in range(n):
+                seed = ROMROT_SEED[split] + ic * 1000 + j
+                rng = np.random.default_rng([seed, 0])
+                p = draw_params(st, rng, p_bin=b, f146=19.0)
+                scatter, fn = float(10 ** rng.normal(0, SIGMA_STAR_SCATTER_DEX)), neighbour_flux(rng)
+                r = dict(star_id=f"romrot-{seed}", seed=seed, eval_set=split, quick=split == "dev" and j < ROMROT_N_QUICK,
+                         stype=st, p_bin=f"{b[0]:g}-{b[1]:g}", P_eq=p["P_eq"], beyond_reach=p["P_eq"] > REACH_DAYS,
+                         shear=p["shear"], minlat=p["minlat"], maxlat=p["maxlat"])
+                for k in (0, 1):
+                    r.update({f"band{k + 1}_lat": p["band_lats"][k], f"band{k + 1}_weight": p["band_weights"][k],
+                              f"band{k + 1}_period": p["band_periods"][k]})
+                r.update({c: p[c] for c in ("Q0", "dQ", "f_harm", "tau_spot_P", "tau_spot_days", "rvar_kep_mmag", "rvar_f146_mmag")})
+                r["sigma_scatter"] = scatter
+                for m in ROMROT_MAGS:
+                    r[f"f_blend_m{m}"] = blend_fraction(m, fn)
+                for m in ROMROT_MAGS:
+                    r[f"sigma_mmag_m{m}"] = float(noise_mmag(m, scatter))
+                if achievable:
+                    r["p_best_achievable"], r["p_season_noisefree"] = achievable_periods(r)
+                r["generator_version"] = ROMROT_VERSION
+                rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def load_romrot():
+    """datasets/romrot_v0.csv with floats read back exactly (needed for bit-identical light curves)."""
+    import pandas as pd
+    return pd.read_csv(ROMROT_MANIFEST, float_precision="round_trip")
+
+
 # --- prototype ------------------------------------------------------------------------------------------------------
 PROTOTYPE = [  # (type, P_eq or period bin, F146) chosen to span types, periods and magnitudes
     ("F", 6.0, 18.0), ("G", 18.0, 20.0), ("G", 30.0, 18.0), ("K", 28.0, 20.5), ("K", 12.0, 16.0),
@@ -290,10 +457,27 @@ def prototype_params(seed0: int = 3400) -> list:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--prototype", action="store_true", help="write the 10 prototype stars' parameters")
-    ap.add_argument("--out", required=True, help="CSV of truth parameters (one row per star)")
+    ap.add_argument("--build-v0", action="store_true", help="write datasets/romrot_v0.csv (or --out)")
+    ap.add_argument("--check", action="store_true", help="with --build-v0: compare with the committed file, write nothing")
+    ap.add_argument("--out", default=None, help="CSV of truth parameters (one row per star)")
     ap.add_argument("--backend", default="numpy", choices=["numpy", "celerite2", "auto"])
     a = ap.parse_args(argv)
     import pandas as pd
+    if a.build_v0:
+        df = build_romrot()
+        text = df.to_csv(index=False)
+        out = Path(a.out or ROMROT_MANIFEST)
+        if a.check:
+            ok = out.exists() and out.read_text() == text
+            print(f"{out}: {'ok' if ok else 'DIFFERS'}")
+            return 0 if ok else 1
+        tmp = Path(str(out) + ".tmp")
+        tmp.write_text(text)
+        tmp.replace(out)
+        print(f"wrote {len(df)} stars -> {out}")
+        return 0
+    if not a.out:
+        ap.error("--out is required without --build-v0")
     rows = prototype_params() if a.prototype else []
     df = pd.DataFrame(rows)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
@@ -304,4 +488,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

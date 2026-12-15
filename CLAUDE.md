@@ -28,7 +28,7 @@ ultimately feeding a supervised ranking model. Codes primarily in Python.
   `FEATURE_DOCUMENTATION.txt`). Superseded versions live only in git history.
 - `docs/`: `PROJECT_CONTEXT.md` (+ `CHANGELOG_ARCHIVE.md`), `METHODOLOGY_NOTES.md`,
   `SMARTS_REFERENCE.md`, `LOCAL_SETUP.md` (hardware, drive, debug set), `AGENT_WORKFLOW.md`,
-  `FEATURE_TABLE_SCHEMA.md`, `HANDOFF.md`. Task board: `TASKS.md` (roadmap + active),
+  `FEATURE_TABLE_SCHEMA.md`, `HANDOFF.md`, `BIBLIOGRAPHY.md` (annotated sources for the paper). Task board: `TASKS.md` (roadmap + active),
   `TASKS_PROPOSED.md` (P##), `TASKS_DISCUSSIONS.md` (D##), `TASKS_DONE.md`.
   **Read only the section you need** (e.g. your own task); open the archives
   (`TASKS_DONE.md`, `CHANGELOG_ARCHIVE.md`) and old `reports/` only for history or ambiguity.
@@ -132,6 +132,10 @@ task from `docs/TASKS.md`:
   `--ignore-manifest-sectors`) for coverage-robustness work. Never run the holdout
   without Rae; anything larger than dev_medium is Rae's local job.
 - New follow-up ideas go at the end of `docs/TASKS_PROPOSED.md`.
+- **Bibliography (Rae, 2026-12-14):** every paper, dataset or software package behind a decision, a quoted number
+  or a comparison gets an entry in `docs/BIBLIOGRAPHY.md`, in the same commit as the work. Follow the rules at the top
+  of that file: citation checked against ADS, arXiv or Crossref, never from memory (`$ADS_API_TOKEN` is set for the
+  ADS API); what was used and from which section, table or equation; which task and decision; how much was read.
 
 ## Performance changes
 

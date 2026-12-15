@@ -218,6 +218,10 @@ def _load(task: dict):
         lc = load_wg6_roman(task["path"], task["member"], band="F146", season=task["season"],
                             true_period=task["true_period"])
         return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"]), lc.sectors_used
+    if task["kind"] == "romrot":
+        mr = _romrot_module()
+        lc = mr.make_romrot(task["row"], task["f146"])
+        return task["star_id"], lc.time, lc.flux, lc.true_period, lc.params["period_range"], dict(task["meta"]), [1]
     if task["kind"] == "tessval":
         from tess_lc import load_tess_star
         lc = load_tess_star(task["paths"], flux_column=task["flux_column"], true_period=task["true_period"], tic=task["meta"].get("tic"))
@@ -574,6 +578,8 @@ def dataset_string(args) -> str:
     base = f"synthetic:n={args.synthetic},seed={args.seed}" if args.synthetic else str(args.manifest)
     if not args.synthetic and parse_tessval_dataset(args.manifest) is not None:
         return base  # tessval dataset strings are self-describing (flux column, class); data root is $TESS_VALIDATION_ROOT
+    if not args.synthetic and parse_romrot_dataset(args.manifest) is not None:
+        return base  # self-describing (set, magnitude); regenerated from datasets/romrot_v0.csv
     if not args.synthetic and parse_wg6_dataset(args.manifest) is not None:
         return base  # WG6 dataset strings are self-describing (set, noise variant, season); data root is $WG6_RESAMPLED_ROOT
     if not args.synthetic:
@@ -645,6 +651,43 @@ def build_wg6_tasks(name) -> list:
                  meta=dict(cls=r.cls, is_eb=bool(r.is_eb), is_rotator=bool(r.is_rotator), wfmag=r.wfmag,
                            fl_template=r.fl_template, P_true=r.P_true, season=int(r.season), path=str(root / r.zip)))
             for r in man.itertuples()]
+
+
+ROMROT_DATASET_RE = re.compile(r"^romrot(_quick|_beyond)?_v0_m(17|19|21)$")
+
+
+def _romrot_module():
+    """tools/make_roman_rotators.py (the romrot generator), imported on demand."""
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
+    import make_roman_rotators
+    return make_roman_rotators
+
+
+def parse_romrot_dataset(name):
+    """Parse a simulated Roman rotator dataset string (P34) -> (set, F146 magnitude), or None if `name` isn't one.
+
+    ``romrot_v0_m<17|19|21>``: every dev star with P_eq <= 35.5 d (R/2), one 71-d season at that magnitude.
+    ``romrot_quick_v0_m<k>``: the first 20 dev stars per type x period cell of the same set.
+    ``romrot_beyond_v0_m<k>``: dev stars with P_eq > 35.5 d, a decline stress test (one season can't recover them).
+    The holdout rows have no dataset string. Light curves are regenerated from datasets/romrot_v0.csv (celerite2 0.3.2).
+    """
+    m = ROMROT_DATASET_RE.match(str(name))
+    return ((m.group(1) or "_all")[1:], int(m.group(2))) if m else None
+
+
+def build_romrot_tasks(name) -> list:
+    """Task dicts for a romrot dataset string (see `parse_romrot_dataset`)."""
+    which, f146 = parse_romrot_dataset(name)
+    man = _romrot_module().load_romrot()
+    man = man[man["eval_set"] == "dev"]
+    br = man["beyond_reach"].astype(bool)
+    man = man[br] if which == "beyond" else man[~br & (man["quick"].astype(bool) if which == "quick" else True)]
+    keep = ("stype", "p_bin", "shear", "minlat", "maxlat", "tau_spot_P", "rvar_f146_mmag", "p_best_achievable", "p_season_noisefree")
+    return [dict(kind="romrot", row=r, f146=f146, path=f"{name}:{r['star_id']}", star_id=str(r["star_id"]), true_period=float(r["P_eq"]),
+                 load_kwargs={}, meta=dict({k: r[k] for k in keep}, f146=f146, f_blend=r[f"f_blend_m{f146}"],
+                                           sigma_mmag=r[f"sigma_mmag_m{f146}"]))
+            for r in man.to_dict("records")]
 
 
 TESSVAL_DATASET_RE = re.compile(r"^tessval_v1_(sap|pdcsap)(_eb|_neg|_eu)?$")
@@ -760,6 +803,8 @@ def build_tasks(args) -> list:
                 for lc in make_suite(args.synthetic, seed=args.seed, sectors=sectors)]
     if parse_wg6_dataset(args.manifest) is not None:
         return build_wg6_tasks(args.manifest)
+    if parse_romrot_dataset(args.manifest) is not None:
+        return build_romrot_tasks(args.manifest)
     if parse_tessval_dataset(args.manifest) is not None:
         return build_tessval_tasks(args.manifest, getattr(args, "data_root", None))
     man = pd.read_csv(args.manifest)

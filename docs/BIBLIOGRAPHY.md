@@ -50,10 +50,47 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Read:** source code of v1.1.0.
 - **Also has band-dependent light curves** (`Surface.filter_flux`, with `tsurf` and `tspot`): each band's flux is a blackbody mix of photosphere and spot, with no limb darkening, using Roman effective-area curves (`photometry/core.py`, `Roman_effarea_v8_median_20240301.csv`). That data file is missing from our install. Noted for P82, the Roman multi-band idea.
 
+**Foreman-Mackey, D., Agol, E., Ambikasaran, S., & Angus, R. 2017, AJ, 154, 220.** "Fast and Scalable Gaussian Process Modeling with Applications to Astronomical Time Series." [doi:10.3847/1538-3881/aa9332](https://doi.org/10.3847/1538-3881/aa9332), arXiv:1703.09710
+- **Used:** celerite, the O(N) Gaussian process method behind celerite2.
+- **Used for:** P34 `romrot_v0`: every Roman rotator's spot signal is a draw from celerite2's `RotationTerm` (v0.3.2, pinned).
+- **Read:** not read. We checked our kernel against celerite2's own code (to 1e-8, `tests/test_make_roman_rotators.py`). Read it before the paper cites it.
+
+**Foreman-Mackey, D. 2018, RNAAS, 2, 31.** "Scalable Backpropagation for Gaussian Processes using Celerite." [doi:10.3847/2515-5172/aaaf6c](https://doi.org/10.3847/2515-5172/aaaf6c), arXiv:1801.10156
+- **Used:** the celerite2 software citation that its documentation asks for.
+- **Used for:** P34, as above.
+- **Read:** not read.
+
 **Morris, B. M. 2020, JOSS, 5, 2103.** "fleck: Fast approximate light curves for starspot rotational modulation." [doi:10.21105/joss.02103](https://doi.org/10.21105/joss.02103)
 - **Used:** an independent spotted-star light-curve code with quadratic limb darkening.
 - **Used for:** P77: `spot_flux` matches fleck to <1e-9. fleck takes one spot contrast and one set of limb-darkening coefficients per call, so bands mean one call per band (P82). Like butterpy, it places spots by their centres and ignores overlap (`core.py`, `light_curve`). Limb darkening (0.4, 0.2) enlarges the signal by 14% (`reports/2026-12-14_noise-free-experiment-plan/fleck_check.py`).
 - **Read:** package code and documentation.
+
+## Roman Galactic Bulge Time Domain Survey
+
+**Penny, M. T., Gaudi, B. S., Kerins, E., Rattenbury, N. J., et al. 2019, ApJS, 241, 3.** "Predictions of the WFIRST Microlensing Survey. I. Bound Planet Detection Rates." [doi:10.3847/1538-4365/aafb69](https://doi.org/10.3847/1538-4365/aafb69), arXiv:1808.02490
+- **Used:**
+  - Star counts brighter than W149 = 15, 17, 19, 21, 23 and 25 (AB) over the 1.96 deg² survey area (Table 2).
+  - The 3×3-pixel photometric aperture (Sec. 3) and 0.11″ pixels (Table 1).
+  - Most simulated microlensing sources are heavily blended, f_s < 0.5 (Sec. 4.2).
+  - The 1 mmag per-point floor (via the P49 noise survey).
+- **Used for:** P34 `romrot_v0`: the per-star blend fraction that dilutes each rotator's signal (P56; `tools/make_roman_rotators.py`), and its sanity check.
+- **Read:** Tables 1–2 and the passages above, in the ar5iv HTML, as full text. The rest only through a machine summary.
+
+**Wilson, R. F., Barclay, T., Powell, B. P., Schlieder, J., et al. 2023, ApJS, 269, 5.** "Transiting Exoplanet Yields for the Roman Galactic Bulge Time Domain Survey Predicted from Pixel-level Simulations." [doi:10.3847/1538-4365/acf3df](https://doi.org/10.3847/1538-4365/acf3df), arXiv:2305.16204
+- **Used:**
+  - The ~1.3 ppt per-exposure systematic floor for bright stars (noise model section).
+  - Table 1 star counts, used only as a cross-check.
+  - Their catalogue overpredicts stars by 77% at I = 14–24 (Sec. 2.2.4), the reason we used Penny's counts instead.
+  - Crowding at fixed magnitude varies by a factor of 2–4 (Sec. 3.6).
+- **Used for:**
+  - P34 `romrot_v0`: white-noise floor σ² = σ_WG6² + (0.9 mmag)² (Rae, 2026-11-19).
+  - The choice of blending counts.
+- **Read:** the passages above and Table 1, in the ar5iv HTML, as full text. The rest only through a machine summary (in P34) and the P49 survey.
+
+**Iwanek, P., Soszyński, I., Stępień, K., Kozłowski, S., et al. 2024, AcA, 74, 1.** "The OGLE Collection of Variable Stars: Over 18 000 Rotating Variables toward the Galactic Bulge." [doi:10.32023/0001-5237/74.1.1](https://doi.org/10.32023/0001-5237/74.1.1), arXiv:2406.18728
+- **Used:** the OGLE `rot.dat` catalogue (periods, I amplitudes, magnitudes).
+- **Used for:** the P34 scoping: OGLE bulge rotators are mostly giants and too bright for Roman, so they are the wrong training population.
+- **Read:** secondary for this entry: the catalogue was used in `reports/2026-11-13_p34-roman-rotators/`, and the backfill should check the read depth.
 
 ## Spot growth and lifetime: the Sun
 

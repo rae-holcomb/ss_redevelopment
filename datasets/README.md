@@ -10,6 +10,7 @@
 | `dev_medium_clean_v2.csv` | 852 | `data/smarts_dev` | **current** (P58): same, with the 2026-11-10 noise flags (148 dropped) |
 | `dev_medium_b_clean.csv` (P57) | 1,000 | `data/smarts_dev` | laptop: `data/smarts_dev/` (second independent dev set; no unclean twin) |
 | `holdout.csv` | 3,000 | the SMARTS data root (`$SMARTS_DATA_ROOT`, default `/Volumes/Data_Vault/smarts_data`) | drive: `extracted/holdout/` |
+| `romrot_v0.csv` (P34) | 3,375 | none: simulated | regenerated from the table (see "Simulated Roman rotators" below) |
 | `train_v0.csv` (T10) | 3,000 | `$SMARTS_DATA_ROOT` | drive: `extracted/train_v0/` |
 
 `train_v0.csv` is the ranker v0 **training** sample (`tools/build_train_sample.py`, seed 20261110): SIM_ID < 800k,
@@ -221,3 +222,15 @@ Scorecard dataset strings (validation split only): `tessval_v1_{sap,pdcsap}` (ro
 `..._neg` (per-class false-positive and `pulsation` rates for `nonrotator` / `nonrotator_candidate`), `..._eu` (detection rate of
 `expected_undetectable`). The outcomes are in `metrics.json` under `tessval` (see `evaluation.classify_negative`, `eb_outcome`);
 `pulsation` windows: `rc_giant` 0.2-0.5 d, `gaia_pulsator` 0.1-3 d.
+
+## Simulated Roman rotators: `romrot_v0.csv` (P34, 2026-12-14)
+One row per star (2,700 dev, 675 holdout; 27 star type x period cells). `tools/make_roman_rotators.py` regenerates each light curve from its row
+(celerite2 0.3.2): one 71 d GBTDS season, F146, 12.1 min, at magnitude 17, 19 or 21. Truth is `P_eq`, with the spot bands' periods as the
+differential-rotation window. `--build-v0 --check` verifies the file (5 min). No drive needed.
+
+Dataset strings (dev only; **the holdout has none**): `romrot_v0_m<17|19|21>` (2,300 stars, P_eq <= 35.5 d), `romrot_quick_v0_m<k>` (460),
+`romrot_beyond_v0_m<k>` (400 stars beyond one season's reach: a decline test). The three magnitudes are the same stars, not independent samples.
+
+Main columns: `band{1,2}_lat/_weight/_period`, `rvar_f146_mmag` (before dilution), `f_blend_m<k>` (star's share of the light in the aperture),
+`sigma_mmag_m<k>` (noise per point), `tau_spot_days`. Diagnostics, never scored: `p_best_achievable` (long noise-free draw) and
+`p_season_noisefree` (its own season without noise). Report: `reports/2026-12-14_romrot-v0-build/`.
