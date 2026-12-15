@@ -739,7 +739,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 
 ### P77. Noise-free simulation experiment: what can the method recover when there is no noise? (Rae, 2026-12-14)
 - **Owner: the side session that wrote the plan (Rae, 2026-12-14), not the coordinator.** Follow-up task numbers P80-P89 are reserved for it.
-- **Status: built and rehearsed (2026-12-14), waiting for Rae's review** (`reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). Spot counts now independent of period and detrending test added (Rae, 2026-12-14): 7,405 runs. Next: full run (Rae's local job, ~1 h). Plan → `reports/2026-12-14_noise-free-experiment-plan/`. Only small pilots run (16 and 32 stars).
+- **Status: built and rehearsed (2026-12-14), waiting for Rae's review** (`reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). Spot counts now independent of period and detrending test added; spot growth >= 2 d with lifetimes in days (2-50) at 0.3 and 1 d (Rae, 2026-12-14): 7,405 runs. Next: full run (Rae's local job, ~1 h). Plan → `reports/2026-12-14_noise-free-experiment-plan/`. Only small pilots run (16 and 32 stars).
 - **Why:** separate failures caused by the star (spot pattern, evolution, differential rotation), by the coverage, and by our method.
 - **Rae's decisions (2026-12-14):** use fleck; adopt the design changes (small noise ladder, two truths per star, paired one-knob tests, stage-by-stage scoring); butterpy install approved
   (1.1.0 is in `ss_openblas`, see `environment.yml`); fleck 1.1.3 installed; periods 0.3, 1, 5, 15, 40 d. starry is not used.

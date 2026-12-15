@@ -8,7 +8,8 @@
 - **Burn-in: yes, we do it, and it's needed.** Without it, a 40 d star would start the year with 17% of its usual spots.
 - **The detrending test is in.** The long-period lead survives the fix: at 40 d, 4 of 8 stars are recovered as is and 7 of 8 with a cubic removed. Eight stars is too few to rely on.
 - **The new rehearsal (33 stars, 76 runs) had no errors.** Full run: 3,150 stars, 7,405 runs, about 1 hour at 3 workers.
-- **Your call:** whether to drop the 2-day minimum spot growth time.
+- **Spot lifetimes at 0.3 and 1 d are now set in days** (2–50 d, standard 5 d), since spots take at least 2 days to grow (Rae, 2026-12-14). The rehearsal was rerun.
+- **Your call:** OK to start the full run.
 
 ## Question / goal
 Step 1 of the [experiment plan](../2026-12-14_noise-free-experiment-plan/README.md): build the simulator and runner, check them, rehearse on about 30 stars, then stop for review. Updated the same day after Rae's review: spot counts, covering fraction, burn-in check, surface maps, detrending test. No `goals.json` goal is involved. No pipeline code changed.
@@ -102,7 +103,7 @@ With the old spot counts the 40 d row was 4, 6 and 8, so the pile-up of spots wa
 The coarse grid keeps a median of 81% of the true peak and sometimes loses most of it. Even so, the true period made the top 10 in 59 of 64 runs with the coarse grid and 61 of 64 with the fine one. So far that's a small gain.
 
 ## What to know before the full run
-- **Spot growth still depends on the period.** We use SMARTS's rule, a fifth of the decay time but at least 2 days. At 0.3 d, 2 days is almost 7 rotations, so even "short-lived" spots last many rotations. The lifetime test can't work properly at 0.3 d, and is weakened at 1 d. See the first open question.
+- **Spot growth and lifetime at short periods (decided by Rae, 2026-12-14).** Growth stays at a fifth of the decay time, but at least 2 days: solar active regions take 1–4 days to grow (Weber et al. 2023, citing Harvey 1993). So at 0.3 and 1 d the lifetime is set in days, 2, 3, 5 (standard), 10, 20 or 50, never shorter than the growth; AB Dor (P = 0.5 d) has spot lifetimes of 10–20 days (Ioannidis & Schmitt 2020). In stage D no spot decays in under 2 days. The "spots die within a few rotations" test now runs only at 5, 15 and 40 d. Hand-placed patterns (stage B) keep their deliberately short-lived spots. Sources in `docs/BIBLIOGRAPHY.md`.
 - **These stars are no longer SMARTS-like in spot count,** on purpose. Results carry over to real stars, not automatically to SMARTS.
 - **Spot latitudes differ from the pilots.** The pilots used butterpy's butterfly pattern, which early on gives two separate latitude bands. The standard star now has one evenly filled band in each hemisphere. So the pilots' strong-shear result, where answers sat near the fastest spots, may not carry over.
 
@@ -114,8 +115,7 @@ The coarse grid keeps a median of 81% of the true peak and sometimes loses most 
 **One slip:** my very first rehearsal (about 1 min, 2 workers) overlapped another session's heavy job, against the one-heavy-job rule. Every number here comes from later runs.
 
 ## Open questions for Rae
-1. **Drop the 2-day minimum growth time?** I recommend it: growth would be a fifth of the decay time at every period, so a star's spots behave the same per rotation whatever its period. The cost is that spots on a 0.3 d star would appear within hours.
-2. **OK to start the full run?** It is your local job. Please agree a slot with the coordinator, since only one heavy job can run at a time.
+1. **OK to start the full run?** It is your local job. Please agree a slot with the coordinator, since only one heavy job can run at a time.
 
 ## Reproduce
 ```bash

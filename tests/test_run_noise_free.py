@@ -20,7 +20,7 @@ def test_design_matches_the_plan():
     assert len(design) == 3150
     assert Counter(r["stage"] for r in runs) == {"0": 20, "A": 1900, "B": 250, "C": 2800, "D": 1000, "E": 675, "F": 760}
     assert len({r["run_id"] for r in runs}) == len(runs)
-    assert len(rnf.knob_settings()) == 19
+    assert all(len(rnf.knob_settings(P)) == 19 for P in rnf.PERIODS)
     json.dumps(design)  # everything survives the results file
 
 
@@ -39,7 +39,9 @@ def test_rehearsal_touches_every_stage_setting_and_pattern():
     stars = rnf.rehearsal(rnf.build_design())
     assert 25 <= len(stars) <= 35
     assert {r["stage"] for s in stars for r in s["runs"]} == set("0ABCDEF")
-    assert set(rnf.knob_settings()) | set(rnf.PATTERNS) <= {s["setting"] for s in stars}
+    knobs = [s["setting"] for s in stars if s["sim_id"].startswith("A_")]
+    assert len(set(knobs)) == 19 and any(k.startswith("decay_days") for k in knobs)
+    assert set(rnf.PATTERNS) <= {s["setting"] for s in stars}
 
 
 @pytest.mark.parametrize("pattern", rnf.PATTERNS)
@@ -116,3 +118,11 @@ def test_detrended_run_removes_a_cubic_and_nothing_else():
 def test_every_star_has_a_spot_count_that_ignores_its_period():
     standard = [s for s in rnf.build_design() if s["sim_id"].startswith("A_") and s["setting"] == "standard"]
     assert {s["spots_at_once"] for s in standard} == {20.0} and len({s["period"] for s in standard}) == 5
+
+
+def test_spots_never_decay_faster_than_they_can_grow():
+    """Growth takes at least 2 d, so every butterpy or synthetic star decays over at least 2 d (Rae, 2026-12-14)."""
+    stars = [s for s in rnf.build_design() if s["model"] != "hand"]
+    assert min(s["period"] * s["decay_rot"] for s in stars) >= 2.0 - 1e-9
+    short = {s["setting"]: s["period"] * s["decay_rot"] for s in stars if s["sim_id"].startswith("A_P0.3_")}
+    assert short["standard"] == pytest.approx(5.0) and short["decay_days=50"] == pytest.approx(50.0)

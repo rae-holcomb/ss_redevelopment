@@ -66,6 +66,14 @@ KNOBS = {
     "spots_at_once": (2.0, 20.0, 60.0, 200.0),
     "lat_band": ((0.0, 20.0), (10.0, 40.0), (40.0, 70.0)),
 }
+# Spot decay at P <= 1 d is set in days, not rotations (Rae, 2026-12-14). Spots take >= 2 d to grow (the SMARTS rule;
+# solar active regions take 1-4 d) and live 10-20 d on the 0.5 d star AB Dor, so a decay of a few rotations would be
+# shorter than the growth and much shorter than observed. Same count and order as KNOBS["decay_rot"]; 5 d is standard.
+SHORT_PERIOD_MAX = 1.0
+SHORT_DECAY_DAYS = (2.0, 3.0, 5.0, 10.0, 20.0, 50.0)
+SHORT_STANDARD_DECAY_DAYS = 5.0
+MIN_DECAY_DAYS = 2.0  # stage D: decay never faster than the minimum growth time
+NOISE_DECAY_RANKS = (1, 3, 5)  # stage E uses the 2nd, 4th and 6th lifetime setting
 PATTERNS = ("one_spot", "two_opposite", "two_at_90", "three_even", "six_even", "polar", "two_latitudes_shear",
             "one_long_many_short", "one_dying", "same_longitude")
 N_ORIENTATIONS = 5
@@ -82,15 +90,31 @@ LS_OVERSAMPLING = (1, 5)
 
 # ---------------------------------------------------------------- design
 
-def knob_settings() -> dict:
-    """{label: star parameters}: the standard star plus every one-knob change (19 settings)."""
-    out = {"standard": dict(STANDARD)}
+def standard_star(period: float = 5.0) -> dict:
+    """The standard star's parameters at this period."""
+    if period <= SHORT_PERIOD_MAX:
+        return {**STANDARD, "decay_rot": SHORT_STANDARD_DECAY_DAYS / period}
+    return dict(STANDARD)
+
+
+def decay_settings(period: float = 5.0) -> list:
+    """[(label, decay_rot)] for the lifetime knob, in KNOBS order: rotations, or days at P <= 1 d."""
+    if period <= SHORT_PERIOD_MAX:
+        return [(f"decay_days={d:g}", d / period) for d in SHORT_DECAY_DAYS]
+    return [(f"decay_rot={v:g}", v) for v in KNOBS["decay_rot"]]
+
+
+def knob_settings(period: float = 5.0) -> dict:
+    """{label: star parameters}: the standard star plus every one-knob change (19 settings at every period)."""
+    base = standard_star(period)
+    out = {"standard": base}
     for knob, values in KNOBS.items():
-        for v in values:
-            change = dict(minlat_deg=v[0], maxlat_deg=v[1]) if knob == "lat_band" else {knob: v}
-            star = {**STANDARD, **change}
-            if star != STANDARD:
-                label = f"{knob}={v[0]:g}-{v[1]:g}" if knob == "lat_band" else f"{knob}={v:g}"
+        pairs = (decay_settings(period) if knob == "decay_rot" else
+                 [(f"{knob}={v[0]:g}-{v[1]:g}", dict(minlat_deg=v[0], maxlat_deg=v[1])) for v in values] if knob == "lat_band" else
+                 [(f"{knob}={v:g}", {knob: v}) for v in values])
+        for label, change in pairs:
+            star = {**base, **(change if isinstance(change, dict) else {"decay_rot": change})}
+            if star != base:
                 out[label] = star
     return out
 
@@ -113,16 +137,17 @@ def build_design() -> list:
     """Every star as a dict (sim_id, kind, period, parameters, seed) with its list of runs."""
     stars, pats = {}, coverage_patterns()
     for ip, P in enumerate(PERIODS):
-        for label, par in knob_settings().items():
+        noisy = {"standard", "shear=0.3"} | {decay_settings(P)[k][0] for k in NOISE_DECAY_RANKS}
+        for label, par in knob_settings(P).items():
             for rep in range(N_REPEATS):
                 sid = f"A_P{P:g}_{label}_r{rep:02d}"
                 runs = [_full("A")]
                 if label == "standard" and rep < 4:
                     runs.append(dict(_full("0"), limb_darkening=True))
-                if rep < 5 and (label == "standard" or label.startswith("decay_rot") or label in ("shear=0.3", "shear=0.6")):
+                if rep < 5 and (label == "standard" or label.startswith("decay_") or label in ("shear=0.3", "shear=0.6")):
                     runs += [dict(_full("C"), view="sectors:" + cov.format_pattern(p), view_name=n) for n, p in pats.items()]
                     runs += [dict(_full("C"), view=f"rotations:{n}", view_name=f"{n} rotations") for n in BASELINE_ROTATIONS]
-                if rep < 9 and label in ("standard", "decay_rot=1", "decay_rot=3", "decay_rot=10", "shear=0.3"):
+                if rep < 9 and label in noisy:
                     runs += [dict(_full("E"), noise=x) for x in NOISE_LEVELS]
                 if P in DETREND_PERIODS:
                     runs.append(dict(_full("F"), detrend=DETREND_DEGREE))
@@ -133,7 +158,7 @@ def build_design() -> list:
                 sid = f"B_P{P:g}_{pat}_r{rep}"
                 stars[sid] = dict(sim_id=sid, model="hand", setting=pat, period=P, butterfly=False,
                                   seed=500_000 + 1000 * ip + 10 * j + rep, runs=[_full("B")],
-                                  **{**STANDARD, "shear": 0.3 if pat == "two_latitudes_shear" else 0.0})
+                                  **{**standard_star(P), "shear": 0.3 if pat == "two_latitudes_shear" else 0.0})
     from scipy.stats import qmc
     u = qmc.LatinHypercube(d=7, seed=77).random(N_RANDOM)
     for i, x in enumerate(u):
@@ -141,7 +166,7 @@ def build_design() -> list:
         sid = f"D_{i:04d}"
         butterpy_model = i % 2 == 0
         stars[sid] = dict(sim_id=sid, model="butterpy" if butterpy_model else "synthetic", setting="random",
-                          period=float(0.3 * (80 / 0.3) ** x[0]), decay_rot=float(0.5 * 20 ** x[1]),
+                          period=float(0.3 * (80 / 0.3) ** x[0]), decay_rot=float(max(0.5 * 20 ** x[1], MIN_DECAY_DAYS / (0.3 * (80 / 0.3) ** x[0]))),
                           shear=float(-0.6 + 1.2 * x[2]), incl_deg=float(np.degrees(np.arccos(x[3]))),
                           spots_at_once=float(2.0 * 100 ** x[4]), minlat_deg=float(minlat),
                           maxlat_deg=float(minlat + 5 + (75 - minlat) * x[6]), butterfly=butterpy_model and i % 4 == 0,
@@ -158,8 +183,10 @@ def build_design() -> list:
 def rehearsal(design: list) -> list:
     """About 30 stars touching every stage, setting and pattern once, at rotating periods."""
     by_id, out = {s["sim_id"]: s for s in design}, []
-    for i, label in enumerate(knob_settings()):
-        s = dict(by_id[f"A_P{PERIODS[(i + 2) % 5]:g}_{label}_r00"])
+    for i in range(len(knob_settings())):  # setting i of 19, at a rotating period
+        P = PERIODS[(i + 2) % 5]
+        label = list(knob_settings(P))[i]
+        s = dict(by_id[f"A_P{P:g}_{label}_r00"])
         if label not in ("standard", "shear=0.3"):  # C, E and 0 on two stars are enough for a rehearsal
             s["runs"] = [r for r in s["runs"] if r["stage"] in "AF"]
         out.append(s)
