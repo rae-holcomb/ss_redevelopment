@@ -784,3 +784,13 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   narrow ACF spike at ~13 d); (c) QLP `SYS_RM_FLUX` instead of `SAP_FLUX`. Not a blanket period cut. Trends differ from star to star, so one common-trend correction is unlikely to work.
 - **Rule:** develop on stars outside `tess_validation_v1`; judge on the validation split, and on the locked 30% only with Rae's word.
 - **Rae (2026-12-14): approved, option (a); third in the order, after `romrot_v0`.**
+
+### P82. Multi-band Roman light curves: effect on rotation detection, and what band-to-band differences tell us (Rae, 2026-12-14; idea, logged only)
+- **Idea (Rae):** Roman observes in a wide filter at high cadence and in redder and bluer filters at slower cadence. Simulate how this affects rotation detection, and what multi-band rotation signals can tell us (spot temperatures; coverage, since amplitude falls toward the red; possibly a check on spot versus other variability).
+- **What our tools can do now (checked 2026-12-14):**
+  - butterpy's `Surface.filter_flux` mixes photosphere and spot blackbodies through Roman effective-area curves. It has no limb darkening, blackbodies are poor for M dwarfs, and the Roman data file is missing from our install.
+  - fleck and our `spot_sim.spot_flux` take one contrast and one set of limb-darkening coefficients per band, so bands mean one call per band. `spot_sim` stores area × contrast, so it would need to separate the two.
+  - Missing: per-band spot contrasts from model spectra (e.g. PHOENIX) for a spot and photosphere temperature, per-band limb darkening, and Roman's cadence per filter.
+  - All three place spots by their centres, so they are fine up to about 20° radius (2% error) and off by 10–20% at 45–60° (exact integration, 2026-12-14). None models faculae or overlapping spots.
+- **Not started.** Sources in `docs/BIBLIOGRAPHY.md` (Waalkes et al. 2024; Rackham et al. 2018).
+
