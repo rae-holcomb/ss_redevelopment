@@ -40,8 +40,11 @@ low-20s d. Check this against the current survey design (T28).
 3. **Done, merged: does the ranker rely on SMARTS's spot-count trend?** (P81, `reports/2026-12-15_p81-spot-count-features/`). No:
    the amplitude features carry ~1% of the correct-vs-alias push; dropping or decorrelating them costs 0.03 success at the operating point (decline
    model). Real TESS rotators show no amplitude rise with period. Kept; recheck the decline model's amplitude use at P90.
-4. **Final period checks that tolerate evolving spots** (P83, approved). Without noise, 32% of stars are declined, with the true period proposed in 99% of
-   them; all fail `half_lag_consistency` and 93% `frac_vertex_tol`. This changes ranker inputs, so it lands before the next retrain.
+4. **Final period checks that tolerate evolving spots** (P83, approved). **Status (2026-12-15): done, waiting for Rae's review**
+   (`reports/2026-12-15_p83-evolving-spots/`). New comb variant `local_evo_l0x` with an early-peaks route (first 2 half-lag terms > 0.04, first 4 teeth
+   on the comb). dev_medium_clean_v2: success +1.6 points in both modes, wrong unchanged. b_clean: +1.7 / +0.9, but +1 wrong star in full-year (its
+   noise source's own period). Noise-free stars barely gain (blocked by `mean_height_snr`, P97). Not yet the default: Rae decides. Gate values are
+   unchanged; pass flags move, so the P90 retrain should use the chosen variant.
 5. **Done, merged: keep the SMARTS period distribution out of the ranker** (P91, `reports/2026-12-15_p91-period-prior/`).
    `log_period` is half prior, half context (~7% of the push), but the prior lives in the training mix: the other features rebuild the period (R² 0.998)
    and tilting the training mix moves per-bin success with or without period columns. No variant passes the two-set rule; log-flat weights (B) cost

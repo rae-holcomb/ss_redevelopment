@@ -103,6 +103,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - The ACF local peak height h_P, and the half-period rule: if the second ACF peak is higher than the first and third, the first is P/2.
   - Spot-modulated light curves are typically non-Gaussian (motivation for the skew and kurtosis features).
 - **Used for:** the ACF basis of the whole pipeline; T9 features `acf_odd_even_contrast`, `acf_half_lag_contrast` and the peak-trough depths; `alias_metrics.py`; the T18 half-lag consistency gate.
+  - P83 (2026-12-15): the evolving-spot route of the half-lag gate judges only the first two half-lag terms. This sits closer to their rule, which compares the first few ACF peaks; no new reading was done for P83.
 - **Read:** abstract (2026-12-14 backfill). The half-period rule and h_P came through the T9 session, which did not record which sections it read. Read Sec. 2–3 before the paper cites them.
 
 **McQuillan, A., Mazeh, T., & Aigrain, S. 2014, ApJS, 211, 24.** "Rotation Periods of 34,030 Kepler Main-sequence Stars: The Full Autocorrelation Sample." [doi:10.1088/0067-0049/211/2/24](https://doi.org/10.1088/0067-0049/211/2/24), arXiv:1402.5694

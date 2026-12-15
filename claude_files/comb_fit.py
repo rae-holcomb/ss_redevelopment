@@ -86,6 +86,11 @@ from guesses import InitialGuess
 # P44: mean_height_snr cutoff for the lag-0-free variants (*_l0x), set on dev_medium_b_clean full-year
 # (matching its _v8 wrong rate, maximizing success); see reports/2026-11-20_p44-lag0-out/.
 P44_SNR_CUTOFF = 1.02  # B full-year: 0.272 success / 0.032 wrong (_v8 0.274 / 0.034); assigned alone would pick 1.00
+# P83 (2026-12-15): the early-peaks route of local_evo_l0x, set on dev_medium_b_clean (both coverage modes) from the v9
+# candidates, judged on dev_medium_clean_v2 (reports/2026-12-15_p83-evolving-spots/).
+P83_EVO_HALF_LAG_K = 2
+P83_EVO_HALF_LAG_MIN = 0.04
+P83_EVO_FIRST_TEETH = 4
 DEFAULT_MIN_MEAN_HEIGHT_SNR = 1.0  # the gate's cutoff for variants that don't set their own
 # P59: thresholds of the fully lag-0-free variants (*_l0x2), set on dev_medium_b_clean full-year
 # (highest success with wrong <= its _v9 wrong); see reports/2026-11-20_p59-lag0-gates/.
@@ -200,6 +205,17 @@ COMB_VARIANTS = {
                                  min_frac_positive_heights=P59B_MIN_FRAC_POS),
     "lsq_l0x2": dict(solver="lsq", lag0_tooth="exclude", lag0_gates=True, min_mean_height_snr=P59_SNR_CUTOFF,
                      min_peaks_required=P59_MIN_PEAKS, min_frac_positive_heights=P59_MIN_FRAC_POS),
+    # P83 (2026-12-15, reports/2026-12-15_p83-evolving-spots/): final checks that tolerate evolving spots. When spots
+    # live a few rotations, ACF peak n drifts away from n P and decays, so the late half-lag terms and late teeth fail on
+    # correct periods; wrong candidates already fail at the first peak (B full-year v9 candidates failing only these two
+    # checks: 2922 of 2980 wrong ones fail the half-lag test at k = 1, against 118 of 291 true-period ones). The variant
+    # adds an "early-peaks route": a candidate that fails half_lag_consistency and/or frac_vertex_tol passes both if
+    #   evo_half_lag_k / evo_half_lag_min   its first K half-lag terms h(kP) - h((k - 1/2)P) all exceed the margin, and
+    #   evo_first_teeth                     frac_vertex_tol over its first K non-lag-0 teeth is >= min_frac_tol.
+    # The other comb gates still apply. Every recorded gate value (ranker features) is unchanged; only pass flags move.
+    "local_evo_l0x": dict(_LOCAL_TOL, trim_novertex=True, lag0_tooth="exclude", min_mean_height_snr=P44_SNR_CUTOFF,
+                          evo_half_lag_k=P83_EVO_HALF_LAG_K, evo_half_lag_min=P83_EVO_HALF_LAG_MIN,
+                          evo_first_teeth=P83_EVO_FIRST_TEETH),
 }
 DEFAULT_COMB_VARIANT = "local_tol_trim_l0x"  # Rae, 2026-11-20 (P44); was "local_tol_trim" (P43 clean rerun, 2026-11-19), "local_tol" (T32, 2026-11-15), "local_screen2" (T31), "lsq" before
 COMB_VARIANT_ENV = "SS_COMB_VARIANT"
@@ -2107,6 +2123,8 @@ def _vertex_stats(fit: CombFitResult, spec: dict) -> dict:
                        term); 0 when there are no spare degrees of freedom,
                        inf when frac_free_vertices < spec min_free (default
                        MIN_FRAC_FREE_VERTICES);
+      frac_vertex_tol_first  P83: frac_vertex_tol over the first spec
+                       evo_first_teeth teeth (in n order; all teeth if unset);
       P43: spec tol_teeth="positive" leaves teeth with fitted height <= 0 out
       of every statistic above (numerator and denominator), so a decayed tooth
       that kept a window counts neither for nor against P.
@@ -2126,7 +2144,7 @@ def _vertex_stats(fit: CombFitResult, spec: dict) -> dict:
         raise ValueError(f"unknown tol_teeth {teeth!r}")
     pos_only = teeth == "positive"
     ok_tol, resid, n_teeth = [], [], 0
-    for n, pk in fit.per_peak.items():
+    for n, pk in sorted(fit.per_peak.items()):  # n order (P83: frac_vertex_tol_first counts the first teeth)
         v = li["free_vertex"].get(n, nan)
         m = li["model_t0"] + li["model_P"] * n + li["drift_a"] * n * n
         if m < 0.5 * P:
@@ -2154,7 +2172,10 @@ def _vertex_stats(fit: CombFitResult, spec: dict) -> dict:
         scatter = 0.0
     else:
         scatter = float(np.sqrt(np.sum(np.square(resid)) / (len(resid) - p)))
-    return dict(frac_vertex_tol=float(np.mean(ok_tol)) if ok_tol else 0.0, vertex_scatter=scatter,
+    k_first = spec.get("evo_first_teeth")  # P83: the same test over the first K teeth only
+    first = ok_tol[:int(k_first)] if k_first else ok_tol
+    return dict(frac_vertex_tol=float(np.mean(ok_tol)) if ok_tol else 0.0,
+                frac_vertex_tol_first=float(np.mean(first)) if first else 0.0, vertex_scatter=scatter,
                 drift_a=float(li["drift_a"]), drift_a_frac=float(li["drift_a"]) / P if P else nan,
                 frac_free_vertices=frac_free)
 
@@ -2824,6 +2845,21 @@ def fit_rotation_period(
                 diag["passes_half_lag_gate"] = consistent
                 diag["passes_few_peaks_height"] = few_ok
                 passed = base_passed and few_ok and (consistent or not half_lag_gate)
+                # P83 early-peaks route (spec evo_*): judge the half-lag and vertex tests on the first peaks only
+                evo = False
+                if spec.get("evo_half_lag_k") is not None and not passed:
+                    k_hl = int(spec["evo_half_lag_k"])
+                    early = terms[:k_hl]
+                    diag["half_lag_min_early"] = float(np.min(early)) if early.size == k_hl else float("nan")
+                    if "frac_vertex_tol_first" not in diag:
+                        diag.update(_vertex_stats(fit, spec))
+                    other_ok = bool(n_used_gate >= n_required and frac_pos_gate >= min_frac_positive_heights
+                                    and diag["mean_height_snr"] >= min_mean_height_snr)
+                    evo = bool(other_ok and few_ok and early.size == k_hl
+                               and np.min(early) > float(spec["evo_half_lag_min"])
+                               and diag["frac_vertex_tol_first"] >= spec.get("min_frac_tol", min_frac_vertex_in_window))
+                    passed = evo
+                diag["passes_early_peaks_route"] = evo
                 gates = _gate_results(
                     fit, diag, n_required, few, min_frac_positive_heights, min_mean_height_snr,
                     min_frac_vertex_in_window, half_lag_gate, half_lag_strong_contrast,
@@ -2841,6 +2877,11 @@ def fit_rotation_period(
                         gates["vertex_scatter"] = dict(
                             passed=bool(vertex_ok), value=float(diag["vertex_scatter"]),
                             threshold=float(spec["max_scatter"]), op="<=", enabled=True)
+                if evo:  # P83: both tests passed on the early peaks; values stay the all-peak statistics
+                    for g in ("half_lag_consistency", "frac_vertex_tol", "frac_vertex_in_window"):
+                        if g in gates and gates[g]["enabled"]:
+                            gates[g]["passed"] = True
+                            gates[g]["early_peaks_route"] = True
                 return (CandidateResult(
                     period=guess.P0, t0=t0, source_guess=guess, fit=fit,
                     diagnostics=diag, passed_gates=bool(passed),

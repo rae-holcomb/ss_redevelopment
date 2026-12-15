@@ -816,6 +816,8 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Not started.** Sources in `docs/BIBLIOGRAPHY.md` (Waalkes et al. 2024; Rackham et al. 2018).
 
 ### P83. Comb checks that tolerate evolving spots (from P77, 2026-12-14)
+- **Status (2026-12-15): done, waiting for Rae's review** (`reports/2026-12-15_p83-evolving-spots/`, variant `local_evo_l0x`, not the default).
+  Judging set +1.6 points success in both modes with wrong unchanged; tuning set full-year +1 wrong star (noise-source period). Noise-free gain is small (P97).
 - **Rae (2026-12-14): approved, worth doing.** Order to be set with the coordinator.
 - **Why:** in the noise-free run, 99% of the 787 declined stars (stages A, D, G) had the true period proposed. All failed `half_lag_consistency` and 93% also failed `frac_vertex_tol`, because ACF peaks drift when spots live a few rotations (`reports/2026-12-14_noise-free-results/`, fig_declines, fig_drift).
 - **Idea:** allow more peak-position tolerance for later peaks, scaled by how fast the ACF peaks decay. Or judge half-lag consistency on the first few peaks only.
@@ -934,3 +936,11 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   (2) a per-star lifetime-mode column (`rotations` / `days`) for slow rotators, both modes on the same seeds so results pair up; (3) rebuild as a new
   versioned table (v1b stays); (4) rehearsal per mode; success vs period by mode is the headline figure.
 - **Size:** small build (~20 min) plus a ~150-star rehearsal; the full scorecard is Rae's run. Bibliography: Giles+2017 and Basri+2022 lifetime-vs-period evidence.
+
+### P97. Early-teeth versions of mean_height_snr and frac_positive_heights (from P83, 2026-12-15; idea)
+- **Why:** after P83's early-peaks route, most dev_medium declines and 16 of 17 probed noise-free declines (spots living 1-3 rotations) still fail
+  `mean_height_snr` and/or `frac_positive_heights` at the true period. Both average over every tooth, including late teeth that evolving spots have erased
+  (`reports/2026-12-15_p83-evolving-spots/`, fig_nf_probe).
+- **Idea:** judge them over the first few teeth inside the early-peaks route, or weight teeth by an ACF-decay envelope. Same rule: tune on one dev set and
+  judge on the other, in both modes. Also decide first whether a noise-source-period answer counts as wrong (P83 open question 2).
+- **Agent:** `method-improver`.
