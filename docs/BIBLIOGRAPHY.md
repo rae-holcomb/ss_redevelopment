@@ -261,6 +261,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - `alpha_med`, documented as spot area × contrast (`evolve_spots` docstring).
 - **Used for:** P77 simulator (`claude_files/spot_sim.py`). We set spot counts directly by stretching butterpy's clock (P77, 2026-12-14). Its quirks are listed in `reports/2026-12-14_noise-free-experiment-plan/`.
 - **Read:** source code of v1.1.0.
+- **Also has band-dependent light curves** (`Surface.filter_flux`, with `tsurf` and `tspot`): each band's flux is a blackbody mix of photosphere and spot, with no limb darkening, using Roman effective-area curves (`photometry/core.py`, `Roman_effarea_v8_median_20240301.csv`). That data file is missing from our install. Noted for P82, the Roman multi-band idea.
 
 **Foreman-Mackey, D., Agol, E., Ambikasaran, S., & Angus, R. 2017, AJ, 154, 220.** "Fast and Scalable Gaussian Process Modeling with Applications to Astronomical Time Series." [doi:10.3847/1538-3881/aa9332](https://doi.org/10.3847/1538-3881/aa9332), arXiv:1703.09710
 - **Used:** celerite, the O(N) Gaussian process method behind celerite2.
@@ -292,7 +293,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Morris, B. M. 2020, JOSS, 5, 2103.** "fleck: Fast approximate light curves for starspot rotational modulation." [doi:10.21105/joss.02103](https://doi.org/10.21105/joss.02103)
 - **Used:** an independent spotted-star light-curve code with quadratic limb darkening.
-- **Used for:** P77: `spot_flux` matches fleck to <1e-9. Limb darkening (0.4, 0.2) enlarges the signal by 14% (`reports/2026-12-14_noise-free-experiment-plan/fleck_check.py`).
+- **Used for:** P77: `spot_flux` matches fleck to <1e-9. fleck takes one spot contrast and one set of limb-darkening coefficients per call, so bands mean one call per band (P82). Like butterpy, it places spots by their centres and ignores overlap (`core.py`, `light_curve`). Limb darkening (0.4, 0.2) enlarges the signal by 14% (`reports/2026-12-14_noise-free-experiment-plan/fleck_check.py`).
 - **Read:** package code and documentation.
 
 **Newville, M., Stensitzki, T., Allen, D. B., & Ingargiola, A. 2014,** "LMFIT: Non-Linear Least-Square Minimization and Curve-Fitting for Python", Zenodo. [doi:10.5281/zenodo.11813](https://doi.org/10.5281/zenodo.11813). We use lmfit 1.3.4.
@@ -774,9 +775,78 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** P77: lifetimes in days at 0.3 and 1 d.
 - **Read:** Introduction and Discussion, as full text.
 
+## Starspots on M dwarfs: covering fraction, spot size, distribution
+Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star is 0.13% covered, with spots under about 2° in radius.
+
+**Araújo, A., Lima, C., Menezes, F., & Valio, A. 2025, ApJL, 985, L28.** "Starspot Area Coverage: Correlation with Age and Spectral Type in FGK and M Stars." [doi:10.3847/2041-8213/add338](https://doi.org/10.3847/2041-8213/add338)
+- **Used:** transit mapping of 11 FGK and M stars gives average spot coverage of 4–29%, falling with age (abstract).
+- **Used for:** P77: the range of real covering fractions.
+- **Read:** abstract only.
+
+**Barnes, J. R., Jeffers, S. V., Jones, H. R. A., Pavlenko, Ya. V., et al. 2015, ApJ, 812, 42.** "Starspot Distributions on Fully Convective M Dwarfs: Implications for Radial Velocity Planet Searches." [doi:10.1088/0004-637X/812/1/42](https://doi.org/10.1088/0004-637X/812/1/42), arXiv:1509.05284
+- **Used:**
+  - Doppler images of GJ 791.2A (M4.5) and LP 944-20 (M9) show low-contrast spots (spot–photosphere temperature difference 300 and 200 K), mostly at high latitudes, with mean filling 3% and 1.5% (abstract).
+  - Such spots likely explain the low photometric amplitudes of late M dwarfs (abstract).
+  - Early M dwarfs are more uniformly spotted than F–K stars (Sec. 1, citing earlier Doppler images).
+- **Used for:** P77: whether to add M-dwarf-like spot patterns.
+- **Read:** abstract and Sec. 1–3.
+
+**Cao, L., & Pinsonneault, M. H. 2022, MNRAS, 517, 2165.** "Star-spots and magnetism: testing the activity paradigm in the Pleiades and M67." [doi:10.1093/mnras/stac2706](https://doi.org/10.1093/mnras/stac2706), arXiv:2209.10549
+- **Used:**
+  - APOGEE two-temperature fits give a mean spot filling fraction of 0.248 ± 0.005 for active Pleiades stars, saturating at low Rossby number and declining for slower rotators (abstract; fitting functions in Rossby number).
+  - Main-sequence GK stars in M67 give 0.030 ± 0.008.
+  - The sample stops near M3 (G_BP − G_RP < 2.5).
+- **Used for:** P77: real covering fractions; a possible link from rotation to covering fraction.
+- **Read:** abstract and Sec. 2, partly.
+
+**Fang, X.-S., Zhao, G., Zhao, J.-K., Chen, Y.-Q., et al. 2016, MNRAS, 463, 2494.** "Stellar activity with LAMOST – I. Spot configuration in Pleiades." [doi:10.1093/mnras/stw1923](https://doi.org/10.1093/mnras/stw1923), arXiv:1608.05452
+- **Used:**
+  - TiO band depths imply spot coverage of about 50% on many K and M Pleiades members, saturating at 40–50% in fast rotators (abstract).
+  - Some M stars with high coverage show little or no light variation, consistent with many small spots (abstract).
+- **Used for:** P77: real covering fractions; high coverage does not imply a large amplitude.
+- **Read:** abstract and introduction.
+
+**Jackson, R. J., & Jeffries, R. D. 2013, MNRAS, 431, 1883.** "On the relationship between the size and surface coverage of starspots on magnetically active low-mass stars." [doi:10.1093/mnras/stt304](https://doi.org/10.1093/mnras/stt304), arXiv:1302.4202
+- **Used:**
+  - Active M0–M4 dwarfs in NGC 2516 have I-band amplitudes of only 0.01–0.02 mag, and about half show no modulation at all (Sec. 1, citing Jackson & Jeffries 2012 and Irwin et al. 2007).
+  - A model of randomly placed spots that matches these amplitudes, with a filling factor near 0.5, needs a spot scale of 3.5 (+2, −1)° (about 25,000 km), similar to large sunspot groups (abstract; Sec. 2).
+- **Used for:** P77: "many small spots, high coverage, low amplitude" as an M-dwarf configuration to simulate.
+- **Read:** abstract and Sec. 1–2.
+
+**Morin, J., Donati, J.-F., Forveille, T., Delfosse, X., et al. 2008, MNRAS, 384, 77.** "The stable magnetic field of the fully convective star V374 Peg." [doi:10.1111/j.1365-2966.2007.12709.x](https://doi.org/10.1111/j.1365-2966.2007.12709.x), arXiv:0711.1418
+- **Used:** this fully convective M4 star (P ≈ 0.44 d) has spots of much lower contrast and coverage than earlier-type stars rotating as fast. Its field is stable for a year, and its differential rotation is about a tenth of the Sun's (abstract).
+- **Used for:** P77: M-dwarf-like stars should have near-solid-body rotation and long-lived patterns.
+- **Read:** abstract and introduction.
+
+**Murray, C. A., Garcia, L., Rackham, B. V., Berta-Thompson, Z., et al. 2026, ApJL, 1003, L45.** "A Panchromatic JWST Spectrum of a Giant Starspot on the Fully Convective M Dwarf TOI-3884." [doi:10.3847/2041-8213/ae6fb6](https://doi.org/10.3847/2041-8213/ae6fb6), arXiv:2603.15414
+- **Used:** a persistent giant spot of radius 0.576 R★ sits at latitude −84.7°, on a star with P = 11.10 d seen nearly pole-on (abstract).
+- **Used for:** P77: the extreme "one giant polar spot" case. Our small-spot formula is off by about 5% in amplitude at this size, from an exact surface integration (2026-12-14).
+- **Read:** abstract only.
+
+**Rackham, B. V., Apai, D., & Giampapa, M. S. 2018, ApJ, 853, 122.** "The Transit Light Source Effect: False Spectral Features and Incorrect Densities for M-dwarf Transiting Planets." [doi:10.3847/1538-4357/aaa08c](https://doi.org/10.3847/1538-4357/aaa08c), arXiv:1711.05691
+- **Used:**
+  - For a given variability amplitude, the spot covering fraction depends strongly on spot size: many small spots hide a large coverage (Sec. 2–3; Table 3 gives covering fractions consistent with 1% I-band variability for "giant" and "solar-like" spots).
+  - A linear mapping from amplitude to covering fraction underestimates coverage (abstract).
+  - 1–3% of M dwarfs may have covering fractions of 10% or more (Sec. 1, secondary).
+- **Used for:** P77: amplitude and covering fraction are separate knobs; spot size matters.
+- **Read:** abstract, Sec. 1, and Table 3, partly.
+
+**Waalkes, W. C., Berta-Thompson, Z. K., Newton, E. R., Mann, A. W., et al. 2024, ApJ, 962, 97.** "Quantifying the Transit Light Source Effect: Measurements of Spot Temperature and Coverage on the Photosphere of AU Microscopii with High-resolution Spectroscopy and Multicolor Photometry." [doi:10.3847/1538-4357/ad0bed](https://doi.org/10.3847/1538-4357/ad0bed), arXiv:2310.17043
+- **Used:**
+  - AU Mic (M1, P ≈ 4.8 d) is 39 ± 4% covered by spots at about 3000 K, against a 4000 K photosphere. The coverage changes by only ±5.1% over a rotation (abstract).
+  - Photometric amplitude only gives a lower limit on coverage, and it shrinks toward longer wavelengths (Sec. 1).
+- **Used for:** P77: a mostly axisymmetric spot coverage; the chromatic Roman idea (P82).
+- **Read:** abstract and Sec. 1.
+
+**Wanderley, F., Cunha, K., Souto, D., Smith, V. V., et al. 2023, ApJ, 951, 90.** "Stellar Characterization and Radius Inflation of Hyades M-dwarf Stars from the APOGEE Survey." [doi:10.3847/1538-4357/acd4bd](https://doi.org/10.3847/1538-4357/acd4bd)
+- **Used:** inflated radii of Hyades M dwarfs fit SPOTS models with up to 20% coverage for 76% of stars, and 20–40% for the most inflated (abstract).
+- **Used for:** P77: real covering fractions.
+- **Read:** abstract only.
+
 ## Not yet obtained or verified (don't cite until checked)
 - **Harvey, K. L. 1993**, PhD thesis (cited by Weber et al. 2023 for active-region rise times, Ch. 3, Table III). Full reference not checked; not read.
 - **van Driel-Gesztelyi, L., & Green, L. M. 2015, Living Rev. Solar Phys., 12, 1**, "Evolution of Active Regions" ([doi:10.1007/lrsp-2015-1](https://doi.org/10.1007/lrsp-2015-1)). This is the standard review of active-region growth and decay. The publisher page needs a login, so it wasn't read. Get an open copy and check its emergence-duration numbers.
+- **Jackson, R. J., & Jeffries, R. D. 2012** (MNRAS), on about half of active NGC 2516 M dwarfs showing no modulation. Secondary, via Jackson & Jeffries 2013; not read.
 - **Schrijver, C. J., & Harvey, K. L. 1994**, the solar emergence-rate and size distribution behind butterpy (via Claytor et al. 2022 and the butterpy code). Not read.
 - **Hartman et al. 2011** (HATNet periods, code "H" in Douglas et al. 2019, Table 3; used for some P27 Hyades stars). ADS has no 2011 Hartman rotation paper; HATNet Pleiades is Hartman et al. 2010 (MNRAS 408, 475), so the year or paper in our code comment may be wrong. Check Douglas et al. 2019's reference list.
 - **Prosser et al. 1995** (ground periods, code "P" in Douglas et al. 2019, Table 3). Candidate: Prosser, Shetrone, Dasgupta & Backman 1995, PASP, 107, 211, "Rotation Periods of Open-Cluster Stars. III" (doi:10.1086/133541). Not confirmed as the paper Douglas et al. cite.
