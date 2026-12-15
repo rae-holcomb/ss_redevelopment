@@ -1,14 +1,14 @@
 # The Roman rotator development set `romrot_v0`: generator, star table and rehearsal (P34)
 
-**Date:** 2026-12-14 · **Author:** coordinator #4 · **Branch:** `claude/p34-romrot-v0` · **Status:** draft
+**Date:** 2026-12-14 · **Author:** coordinator #4 · **Branch:** `claude/p34-romrot-v0` · **Status:** draft, **on hold** (Rae, 2026-12-14: rebuild after the spot-lifetime fixes from the noise-free experiment)
 
 ## TL;DR
+- **On hold (Rae, 2026-12-14): don't use this set yet.** It will be rebuilt after the noise-free spot fixes (P81): its spot lifetimes are in rotations, so the fastest stars' spots live only hours.
 - **Built:** the generator, the star table (`datasets/romrot_v0.csv`: 3,375 stars, 2,700 dev + 675 holdout) and scorecard support. Light curves are regenerated from the table, so nothing large is stored.
 - **Rehearsal (150 star-seasons):** no errors. Correct or diffrot: 22, 16 and 7 of 50 at F146 17, 19 and 21. One wrong, three half-period answers (one star), the rest declined. A plumbing check, not a rate.
-- **The full run is yours:** about 20 min at 3 workers, not the 35-60 estimated earlier.
+- **Full run, after the rebuild:** about 20 min at 3 workers.
 - **Expect many declines.** Only 70% / 57% / 30% of reachable stars have Rvar/σ above 0.7 at 17 / 19 / 21.
 - **About 9% of reachable stars can't score correct:** even without noise, their own season's period falls outside the success window.
-- **Left out:** the `pop_weight` column, until Zach's population arrives.
 
 ## Question / goal
 P34 in `docs/TASKS_PROPOSED.md`, step 2 of the roadmap. Build the set designed in `reports/2026-11-13_p34-roman-rotators/` with Rae's later decisions. No goal IDs apply: `goals.json` has no Roman rotator goal.
@@ -75,6 +75,7 @@ Correct answers need both a strong signal and several rotations; strong giants a
 - **First blending version:** Wilson's counts divided by their 1.77 overcount, plus Penny at 25 mag. It mixed two papers and applied an I-band correction to F146. Replaced by Penny's table alone; rehearsal outcome counts did not change.
 
 ## Limits
+- `pop_weight` is left out until Zach's population arrives.
 - The GP has no spot geometry or limb darkening, and there are no Roman systematics, so results will be optimistic.
 - σ is the WG6 curve, extrapolated at 21 mag. Blending changes the signal only, not σ.
 - The neighbour model ignores light from stars centred outside the aperture, and uses one star density for all fields.
@@ -103,5 +104,6 @@ Table (5 min), rehearsal (25 s) and figures:
 ```
 
 ## Citations
+All are in `docs/BIBLIOGRAPHY.md`.
 - Penny, M. T. et al. 2019, ApJS 241, 3, arXiv:1808.02490 (Table 2 star counts; 3×3-pixel aperture; f_s).
 - Wilson, R. F. et al. 2023, arXiv:2305.16204 (1.3 ppt floor; Table 1 star counts and their overprediction).

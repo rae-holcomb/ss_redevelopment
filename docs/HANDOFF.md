@@ -68,6 +68,8 @@ Logged, not scheduled: **P76** (Rae's idea: a stand-alone pixel/catalogue source
 - **Noise-clean rule (Rae, 2026-11-16):** every brief says: develop and judge only on `datasets/dev_{small,medium}_clean_v2.csv`
   (the frozen sets minus `noise_exclude` stars), and filter any per-star table by `~noise_exclude`. The scorecard refuses
   the old manifests (`--allow-noise-excluded` only for audits of those stars).
+- **Bibliography rule (Rae, 2026-12-14):** every brief says: add each source the task relies on to `docs/BIBLIOGRAPHY.md`
+  in the same commit (citation checked on ADS, never from memory; section used; decision; read depth). Check it before merging.
 - **`dev_medium_b_clean` is the second judging set.** Tune on one, judge on the other, both coverage modes (rule in CLAUDE.md).
 - **Parallel agents pick clashing P## numbers.** Give each brief its own number range, or renumber before merging.
 - **Check whether something already exists before briefing it.** P68 proposed a `detectable` flag the scorecard already had.

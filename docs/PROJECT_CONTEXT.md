@@ -735,3 +735,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-14: P34, `romrot_v0` generator and star table** (`reports/2026-12-14_romrot-v0-build/`; branch `claude/p34-romrot-v0`, in review). 3,375 simulated Roman rotators (2,700 dev / 675 holdout),
   each at F146 17/19/21, regenerated from `datasets/romrot_v0.csv`; strings `romrot_v0_m*`, `romrot_quick_v0_m*`, `romrot_beyond_v0_m*`. Blending from Penny+2019 star counts. Rehearsal (150 star-seasons) clean.
   Even noise-free, 9% of reachable stars' own seasons give a period outside the success window (few rotations, short-lived spots). Full run pending (Rae, ~20 min).
+- **2026-12-14: `romrot_v0` on hold; bibliography rule.** Rae: rebuild the Roman rotator set after the noise-free spot fixes (P81) before using it. Every task now adds its sources to
+  `docs/BIBLIOGRAPHY.md` in the same commit (CLAUDE.md, write-report skill, HANDOFF brief rules); `$ADS_API_TOKEN` is set for ADS queries.

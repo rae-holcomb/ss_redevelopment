@@ -78,4 +78,7 @@ This creates `reports/YYYY-MM-DD_<slug>/` with `README.md`, `notebook.ipynb`,
   issue.
 - Update the task's status line (in `docs/TASKS.md`, or `docs/TASKS_PROPOSED.md` for a P##).
 - New follow-up ideas go at the end of `docs/TASKS_PROPOSED.md`, a few lines each; detail stays in your report.
+- Add every source your task relied on to `docs/BIBLIOGRAPHY.md` (rules at the top of that file; check each
+  citation on ADS with `$ADS_API_TOKEN`, never from memory), or add a "Used for" line to an existing entry. List
+  them in a short **Citations** section at the end of the README too.
 - Commit the report together with the code it describes, on your task branch.
