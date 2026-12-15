@@ -756,6 +756,11 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   `docs/BIBLIOGRAPHY.md` in the same commit (CLAUDE.md, write-report skill, HANDOFF brief rules); `$ADS_API_TOKEN` is set for ADS queries.
 - **2026-12-14: roadmap reordered after the noise-free results** (Rae). Roman rotator rebuild, spot-count check (P81) and evolving-spot period checks (P83) now come before
   real TESS training noise, so the ranker is retrained once; P84 last. P80 on hold, P78 deprioritized. `docs/TASKS.md` Roadmap.
+- **2026-12-14: `romrot_v1` built (P34 rebuild; merged 2026-12-15, Rae).** Roman rotator set on butterpy spots (`tools/make_romrot_v1.py`, `datasets/romrot_v1.csv`, 3,375
+  stars paired by seed with v0; strings `romrot[_quick|_beyond]_v1_m<k>` in the scorecard). Constant spot count (P81 fixed), growth >= 2 d, decay =
+  max(tau_rot x P, 3-20 d floor), isotropic inclination; amplitude scaled on spot area to hit the target Rvar in the season (long-run scaling left a
+  period trend). `spot_sim.py` is now also a dataset generator (docstring). Rehearsal 17/14/5 of 50 vs v0's 22/16/7. Open: lifetime priors (P85),
+  amplitude scaling, giant coverage. `reports/2026-12-14_romrot-v1-build/`.
 - **2026-12-15: multi-mission design agreed (D6), discussion with Rae.** Layered tool; the ranker should learn no population period prior (P91, before the
   real-TESS-noise retrain; expected fix: log-flat weights, keeping `log_period` unless its SHAP split shows it acts only as a prior); mission config for TESS constants (P92, waiting on the coordinator);
   single-target front door and the "batch is built on single" rule (P93). User-facing plan in the new `docs/PUBLIC_PACKAGE_PLAN.md`, read only when building the public package.

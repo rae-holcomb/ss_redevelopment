@@ -30,9 +30,10 @@ low-20s d. Check this against the current survey design (T28).
 **Current order (agreed with Rae, 2026-12-14, after the noise-free results; replaces the earlier versions and the sequence below):**
 1. **Done: ranker on the real TESS validation stars** (P64). The SMARTS gain does not carry over to SAP flux, because of ~13.7 d orbit systematics.
    The noise-free experiment (P77) confirms that these come from TESS systematics, not from the gaps.
-2. **Rebuild the Roman rotator set `romrot_v0`** (P34). The generator, star table and scorecard strings are written (2026-12-14). Set the spot
-   lifetimes from the noise-free results (lifetime in rotations drives success, 2-95%; at short periods lifetimes in days with a 2-day minimum growth time),
-   then rebuild the table (~5 min). Decide whether to stay with the GP or switch to the P77 spot simulator. Don't score the current table (Rae).
+2. **Roman rotator set rebuilt as `romrot_v1` on physical spots** (P34, 2026-12-14, branch `claude/p34-romrot-v1-4ceada`, in review;
+   `reports/2026-12-14_romrot-v1-build/`). butterpy spots from `spot_sim.py`, ~19 spots present at every period, growth >= 2 d, lifetimes in days for fast
+   rotators; same seeds, cells, noise and blending as v0 (`romrot_v0` stays on hold, unscored). Rehearsal: 17/14/5 of 50 correct or diffrot at F146 17/19/21.
+   Left: Rae's decisions on the lifetime priors and amplitude scaling, then her full scorecard run (~25 min, commands in the report).
 3. **Does the ranker rely on SMARTS's spot-count trend?** (P81). Light: existing feature tables, no new runs. Rae wants it settled before the Roman set is used.
 4. **Final period checks that tolerate evolving spots** (P83, approved). Without noise, 32% of stars are declined, with the true period proposed in 99% of
    them; all fail `half_lag_consistency` and 93% `frac_vertex_tol`. This changes ranker inputs, so it lands before the next retrain.

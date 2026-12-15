@@ -1,9 +1,17 @@
 """
 spot_sim.py -- noise-free spotted-star light curves with known physics (P77).
 
-For *diagnosis only*: these stars show which failures come from the star or the
-coverage rather than from noise. Never tune thresholds or train on them.
-Design and reasoning: reports/2026-12-14_noise-free-experiment-plan/.
+Two uses:
+
+- The noise-free experiment's own stars (tools/run_noise_free.py) are for
+  *diagnosis only*: they show which failures come from the star or the coverage
+  rather than from noise. Never tune thresholds or train on them.
+  Design and reasoning: reports/2026-12-14_noise-free-experiment-plan/.
+- The module is also the spot generator of the Roman rotator development set
+  romrot_v1 (tools/make_romrot_v1.py, P34), which is a development set like any
+  other: tune on its dev rows, never on its holdout. Changing anything here
+  changes that set's light curves, so `make_romrot_v1.py --build --check` must
+  still pass (and tests/test_romrot_v1.py) after any edit.
 
 A star is a `SpotSet` (a table of spots) plus `spot_flux`, which turns it into
 a light curve. Three ways to make a SpotSet:

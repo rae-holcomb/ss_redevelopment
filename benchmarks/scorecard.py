@@ -219,7 +219,7 @@ def _load(task: dict):
                             true_period=task["true_period"])
         return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"]), lc.sectors_used
     if task["kind"] == "romrot":
-        mr = _romrot_module()
+        mr = _romrot_module(task.get("version", "v0"))
         lc = mr.make_romrot(task["row"], task["f146"])
         return task["star_id"], lc.time, lc.flux, lc.true_period, lc.params["period_range"], dict(task["meta"]), [1]
     if task["kind"] == "tessval":
@@ -579,7 +579,7 @@ def dataset_string(args) -> str:
     if not args.synthetic and parse_tessval_dataset(args.manifest) is not None:
         return base  # tessval dataset strings are self-describing (flux column, class); data root is $TESS_VALIDATION_ROOT
     if not args.synthetic and parse_romrot_dataset(args.manifest) is not None:
-        return base  # self-describing (set, magnitude); regenerated from datasets/romrot_v0.csv
+        return base  # self-describing (set, version, magnitude); regenerated from datasets/romrot_<version>.csv
     if not args.synthetic and parse_wg6_dataset(args.manifest) is not None:
         return base  # WG6 dataset strings are self-describing (set, noise variant, season); data root is $WG6_RESAMPLED_ROOT
     if not args.synthetic:
@@ -653,15 +653,25 @@ def build_wg6_tasks(name) -> list:
             for r in man.itertuples()]
 
 
-ROMROT_DATASET_RE = re.compile(r"^romrot(_quick|_beyond)?_v0_m(17|19|21)$")
+ROMROT_DATASET_RE = re.compile(r"^romrot(_quick|_beyond)?_(v0|v1)_m(17|19|21)$")
 
 
-def _romrot_module():
-    """tools/make_roman_rotators.py (the romrot generator), imported on demand."""
+def _romrot_module(version="v0"):
+    """The romrot generator, imported on demand: tools/make_roman_rotators.py (v0, GP spots) or tools/make_romrot_v1.py
+    (v1, physical spots)."""
     if str(ROOT / "tools") not in sys.path:
         sys.path.insert(0, str(ROOT / "tools"))
+    if version == "v1":
+        import make_romrot_v1
+        return make_romrot_v1
     import make_roman_rotators
     return make_roman_rotators
+
+
+def romrot_version(name):
+    """'v0' or 'v1' for a romrot dataset string, None if `name` isn't one."""
+    m = ROMROT_DATASET_RE.match(str(name))
+    return m.group(2) if m else None
 
 
 def parse_romrot_dataset(name):
@@ -671,20 +681,27 @@ def parse_romrot_dataset(name):
     ``romrot_quick_v0_m<k>``: the first 20 dev stars per type x period cell of the same set.
     ``romrot_beyond_v0_m<k>``: dev stars with P_eq > 35.5 d, a decline stress test (one season can't recover them).
     The holdout rows have no dataset string. Light curves are regenerated from datasets/romrot_v0.csv (celerite2 0.3.2).
+    ``romrot_v1_m<k>``, ``romrot_quick_v1_m<k>``, ``romrot_beyond_v1_m<k>``: the same selections from datasets/romrot_v1.csv
+    (physical spots, tools/make_romrot_v1.py). The version is given by `romrot_version`.
     """
     m = ROMROT_DATASET_RE.match(str(name))
-    return ((m.group(1) or "_all")[1:], int(m.group(2))) if m else None
+    return ((m.group(1) or "_all")[1:], int(m.group(3))) if m else None
 
 
 def build_romrot_tasks(name) -> list:
     """Task dicts for a romrot dataset string (see `parse_romrot_dataset`)."""
     which, f146 = parse_romrot_dataset(name)
-    man = _romrot_module().load_romrot()
+    version = romrot_version(name)
+    gen = _romrot_module(version)
+    man = gen.load() if version == "v1" else gen.load_romrot()
     man = man[man["eval_set"] == "dev"]
     br = man["beyond_reach"].astype(bool)
     man = man[br] if which == "beyond" else man[~br & (man["quick"].astype(bool) if which == "quick" else True)]
     keep = ("stype", "p_bin", "shear", "minlat", "maxlat", "tau_spot_P", "rvar_f146_mmag", "p_best_achievable", "p_season_noisefree")
-    return [dict(kind="romrot", row=r, f146=f146, path=f"{name}:{r['star_id']}", star_id=str(r["star_id"]), true_period=float(r["P_eq"]),
+    if version == "v1":
+        keep = ("stype", "p_bin", "shear", "minlat", "maxlat", "incl_deg", "decay_days", "decay_rot", "lifetime_set_in",
+                "rvar_f146_mmag", "rvar_season_mmag", "p_best_achievable", "p_season_noisefree", "p_visible")
+    return [dict(kind="romrot", version=version, row=r, f146=f146, path=f"{name}:{r['star_id']}", star_id=str(r["star_id"]), true_period=float(r["P_eq"]),
                  load_kwargs={}, meta=dict({k: r[k] for k in keep}, f146=f146, f_blend=r[f"f_blend_m{f146}"],
                                            sigma_mmag=r[f"sigma_mmag_m{f146}"]))
             for r in man.to_dict("records")]
