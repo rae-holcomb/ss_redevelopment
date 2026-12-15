@@ -1,0 +1,104 @@
+{
+ "final": {
+  "overall": {
+   "n": 852,
+   "correct": 0.215962441314554,
+   "diffrot": 0.05868544600938967,
+   "half": 0.002347417840375587,
+   "double": 0.0,
+   "wrong": 0.002347417840375587,
+   "none": 0.7206572769953051,
+   "success": 0.2746478873239437,
+   "alias": 0.002347417840375587
+  },
+  "by_bin": {
+   "<1d": {
+    "n": 146,
+    "correct": 0.2191780821917808,
+    "diffrot": 0.10273972602739725,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.0,
+    "none": 0.678082191780822,
+    "success": 0.32191780821917804,
+    "alias": 0.0
+   },
+   "1-3d": {
+    "n": 145,
+    "correct": 0.296551724137931,
+    "diffrot": 0.06896551724137931,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.006896551724137931,
+    "none": 0.6275862068965518,
+    "success": 0.3655172413793103,
+    "alias": 0.0
+   },
+   "3-10d": {
+    "n": 147,
+    "correct": 0.30612244897959184,
+    "diffrot": 0.06802721088435375,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.0,
+    "none": 0.6258503401360545,
+    "success": 0.3741496598639456,
+    "alias": 0.0
+   },
+   "10-30d": {
+    "n": 149,
+    "correct": 0.2483221476510067,
+    "diffrot": 0.06711409395973154,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.006711409395973154,
+    "none": 0.6778523489932886,
+    "success": 0.31543624161073824,
+    "alias": 0.0
+   },
+   ">30d": {
+    "n": 265,
+    "correct": 0.1018867924528302,
+    "diffrot": 0.018867924528301886,
+    "half": 0.007547169811320755,
+    "double": 0.0,
+    "wrong": 0.0,
+    "none": 0.8716981132075472,
+    "success": 0.12075471698113208,
+    "alias": 0.007547169811320755
+   }
+  }
+ },
+ "config": {
+  "scorecard_version": 6,
+  "git_commit": "969acd2",
+  "rel_tol": 0.1,
+  "dataset": "datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored",
+  "coverage": {
+   "spec": "full",
+   "seed": 0,
+   "weighting": "frequency",
+   "library": "datasets/coverage/all_cycles_patterns.csv"
+  },
+  "data_root": "data/smarts_dev",
+  "ignore_manifest_sectors": true,
+  "detectable_threshold": 5.0,
+  "detectability_table": "benchmarks/detectability_dev.csv",
+  "pipeline_methods": [
+   "pairwise_histogram",
+   "lombscargle",
+   "acf_fft"
+  ],
+  "n_guesses_default": 10,
+  "n_guesses_overrides": {
+   "acf_fft_highpass": 5
+  },
+  "comb_variant": "local_tol_trim_l0x",
+  "cwt_variant": "lean",
+  "created": "2026-11-20 14:57:10",
+  "rescored_from": "benchmarks/baselines/dev_medium_clean_fullyear_v9.json",
+  "rescored_with": "tools/rescore_subset.py, 2026-12-14 --refresh-noise",
+  "system": "ranker B_tiltm1 (head_perbin_p0.88)",
+  "run": "/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/p81p91/p91_B_tiltm1"
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "final": {
+  "overall": {
+   "n": 852,
+   "correct": 0.15492957746478872,
+   "diffrot": 0.056338028169014086,
+   "half": 0.0011737089201877935,
+   "double": 0.0011737089201877935,
+   "wrong": 0.014084507042253521,
+   "none": 0.7723004694835681,
+   "success": 0.2112676056338028,
+   "alias": 0.002347417840375587
+  },
+  "by_bin": {
+   "<1d": {
+    "n": 146,
+    "correct": 0.19863013698630136,
+    "diffrot": 0.0958904109589041,
+    "half": 0.0,
+    "double": 0.00684931506849315,
+    "wrong": 0.00684931506849315,
+    "none": 0.6917808219178082,
+    "success": 0.29452054794520544,
+    "alias": 0.00684931506849315
+   },
+   "1-3d": {
+    "n": 145,
+    "correct": 0.22758620689655173,
+    "diffrot": 0.05517241379310345,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.006896551724137931,
+    "none": 0.7103448275862069,
+    "success": 0.2827586206896552,
+    "alias": 0.0
+   },
+   "3-10d": {
+    "n": 147,
+    "correct": 0.23129251700680273,
+    "diffrot": 0.07482993197278912,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.0,
+    "none": 0.6938775510204082,
+    "success": 0.30612244897959184,
+    "alias": 0.0
+   },
+   "10-30d": {
+    "n": 149,
+    "correct": 0.15436241610738255,
+    "diffrot": 0.0738255033557047,
+    "half": 0.0,
+    "double": 0.0,
+    "wrong": 0.026845637583892617,
+    "none": 0.7449664429530202,
+    "success": 0.22818791946308725,
+    "alias": 0.0
+   },
+   ">30d": {
+    "n": 265,
+    "correct": 0.04905660377358491,
+    "diffrot": 0.01509433962264151,
+    "half": 0.0037735849056603774,
+    "double": 0.0,
+    "wrong": 0.022641509433962263,
+    "none": 0.909433962264151,
+    "success": 0.06415094339622641,
+    "alias": 0.0037735849056603774
+   }
+  }
+ },
+ "config": {
+  "scorecard_version": 6,
+  "git_commit": "969acd2",
+  "rel_tol": 0.1,
+  "dataset": "datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest",
+  "coverage": {
+   "spec": "full",
+   "seed": 0,
+   "weighting": "frequency",
+   "library": "datasets/coverage/all_cycles_patterns.csv"
+  },
+  "data_root": "data/smarts_dev",
+  "ignore_manifest_sectors": false,
+  "detectable_threshold": 5.0,
+  "detectability_table": "benchmarks/detectability_dev.csv",
+  "pipeline_methods": [
+   "pairwise_histogram",
+   "lombscargle",
+   "acf_fft"
+  ],
+  "n_guesses_default": 10,
+  "n_guesses_overrides": {
+   "acf_fft_highpass": 5
+  },
+  "comb_variant": "local_tol_trim_l0x",
+  "cwt_variant": "lean",
+  "created": "2026-11-20 15:00:51",
+  "rescored_from": "benchmarks/baselines/dev_medium_clean_assigned_v9.json",
+  "rescored_with": "tools/rescore_subset.py, 2026-12-14 --refresh-noise",
+  "system": "ranker B_s1 (head_perbin_p0.86)",
+  "run": "/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/p81p91/p91_B_s1"
+ }
+}

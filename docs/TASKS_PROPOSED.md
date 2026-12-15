@@ -782,6 +782,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `method-improver`.
 
 ### P81. SMARTS spot counts grow with the rotation period: does the ranker rely on it? (from P77, 2026-12-14; for the coordinator)
+- **Status (2026-12-15): done, in review** (branch `claude/p81-p91-ranker-priors-8588ae`, in review, `reports/2026-12-15_p81-spot-count-features/`). The ranker barely uses the
+  amplitude features for the alias choice (~1% of the SHAP push); dropping (3 or 7) or decorrelating them fails the two-set rule (−0.03 success, decline
+  model). Unlocked TESS rotators: log r_var vs log P slope +0.04 (SAP) / −0.12 (PDCSAP) vs SMARTS +0.078. Recommendation: keep.
 - **Finding:** SMARTS emerges spots at a fixed daily rate but sets lifetimes in rotations, so spots pile up on slow rotators. Estimated median spots at once on `dev_medium_clean_v2`: 3 below 1 d, 64 at 10-30 d, 346 at 90-180 d.
   About 15% of stars beyond 30 d come out over 100% covered (contrast 0.5, overlaps counted twice, cycle ignored). The light curves agree: at activity > 2 the median amplitude triples from < 1 d to 30-90 d.
   Evidence: `reports/2026-12-14_noise-free-build/` (`spot_population_check.py`).
@@ -822,6 +825,10 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** estimate the lifetime from how fast the ACF peaks decay (or drift), and report an uncertainty from it. Check the calibration on SMARTS, where lifetimes are known.
 
 ### P91. Keep the SMARTS period distribution out of the ranker (Rae, 2026-12-15; from the multi-mission design discussion, D6)
+- **Status (2026-12-15): done, in review** (branch `claude/p81-p91-ranker-priors-8588ae`, in review, `reports/2026-12-15_p91-period-prior/`). Period group = ~3.5% main effect
+  + ~3.5% interactions of the push. Dropping columns does not remove the prior (period rebuilt from other features, R² 0.998; the training-side tilt
+  test moves per-bin success equally with and without them). None of A/B/C passes the two-set rule; log-flat (B) costs 0.008–0.020 at the operating
+  point. P/cadence = log P on 30-min data (add with P92). Open: adopt B for the P90 retrain?
 - **Rae (2026-12-15): approved; lands before the real-TESS-noise retrain (P90)**, so the ranker is retrained once with it.
 - **Why:** the ranker sees absolute period (`period` and `log_period`, `PROVENANCE` in `ranking_model.py`), and its training stars have a
   non-flat period distribution. The training sample is stratified by period bin (<1, 1-3, 3-10, 10-30, 30-60, 60-120, 120-180 d) with all query weights
@@ -890,3 +897,15 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** on the spot simulator, measure the ACF envelope e-folding time (Giles Eq. 1 fit) of noise-free stars against their spot decay time and
   period; invert it so the priors mean what Giles measured; rebuild `romrot_v1` (18 min). Read Giles Figs. 5, 8 and Basri+2022 for per-type values.
 - **Size:** small (a few hundred noise-free stars, no pipeline runs). Rae's call (report's open question 1).
+
+### P94. Average ranker two-set judgements over 2–3 seeds (from P81/P91, 2026-12-15)
+- **Why:** a seed-1 retrain of the unchanged default model already fails "no regression" in one direction; B vs its seed-1 rerun differs by 0.014
+  success at the operating point (the 0.01 precision-target grid adds noise). Single-seed comparisons can't resolve changes below ~0.01.
+- **Idea:** `tools/compare_ranker_variants.py` takes several runs per variant and reports the mean and spread; the two-set rule uses the mean. Training
+  runs take ~1.5 min each, so 3 seeds per variant is cheap. Evidence: `reports/2026-12-15_p91-period-prior/` (operating-points figure).
+
+### P95. A period-prior-free check set (from P91, 2026-12-15)
+- **Why:** every dev set shares the SMARTS training prior, so it favours a model that learned it; a log-flat (prior-free) ranker can only look worse
+  there. P91's log-flat variant costs 0.01–0.02 on them, an upper bound.
+- **Idea:** judge prior changes on a set whose period mix differs from training: a log-flat-reweighted dev_medium (per-bin rates are unchanged, so
+  this alone isn't enough), real TESS rotators with known periods (unlocked 70% only), or a Roman-cadence set at P90. Needs Rae's choice.

@@ -1,0 +1,959 @@
+== A vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_A_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.322 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.006 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.308 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.322  -0.016  0.020  final.overall.success
+  0.336   0.308  -0.027  0.060  final.by_bin.<1d.success
+  0.393   0.352  -0.041  0.060  final.by_bin.1-3d.success
+  0.429   0.415  -0.014  0.060  final.by_bin.3-10d.success
+  0.383   0.356  -0.027  0.060  final.by_bin.10-30d.success
+  0.234   0.242  +0.008  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== A vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_A_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.201  -0.013  0.020  final.overall.success
+  0.295   0.281  -0.014  0.060  final.by_bin.<1d.success
+  0.310   0.276  -0.034  0.060  final.by_bin.1-3d.success
+  0.313   0.306  -0.007  0.060  final.by_bin.3-10d.success
+  0.208   0.195  -0.013  0.060  final.by_bin.10-30d.success
+  0.064   0.060  -0.004  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== A vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_A_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.334  -0.012  0.020  final.overall.success
+  0.407   0.390  -0.017  0.060  final.by_bin.<1d.success
+  0.401   0.395  -0.006  0.060  final.by_bin.1-3d.success
+  0.380   0.374  -0.006  0.060  final.by_bin.3-10d.success
+  0.462   0.409  -0.053  0.060  final.by_bin.10-30d.success
+  0.201   0.207  +0.006  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== A vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_A_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.216  -0.011  0.020  final.overall.success
+  0.366   0.355  -0.012  0.060  final.by_bin.<1d.success
+  0.308   0.285  -0.023  0.060  final.by_bin.1-3d.success
+  0.298   0.298  +0.000  0.060  final.by_bin.3-10d.success
+  0.275   0.228  -0.047  0.060  final.by_bin.10-30d.success
+  0.041   0.051  +0.010  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.318 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.007 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.336 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.318  -0.020  0.020  final.overall.success
+  0.336   0.336  +0.000  0.060  final.by_bin.<1d.success
+  0.393   0.345  -0.048  0.060  final.by_bin.1-3d.success
+  0.429   0.408  -0.020  0.060  final.by_bin.3-10d.success
+  0.383   0.376  -0.007  0.060  final.by_bin.10-30d.success
+  0.234   0.211  -0.023  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.198  -0.015  0.020  final.overall.success
+  0.295   0.295  +0.000  0.060  final.by_bin.<1d.success
+  0.310   0.283  -0.028  0.060  final.by_bin.1-3d.success
+  0.313   0.299  -0.014  0.060  final.by_bin.3-10d.success
+  0.208   0.188  -0.020  0.060  final.by_bin.10-30d.success
+  0.064   0.049  -0.015  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.327  -0.019  0.020  final.overall.success
+  0.407   0.395  -0.012  0.060  final.by_bin.<1d.success
+  0.401   0.378  -0.023  0.060  final.by_bin.1-3d.success
+  0.380   0.363  -0.018  0.060  final.by_bin.3-10d.success
+  0.462   0.415  -0.047  0.060  final.by_bin.10-30d.success
+  0.201   0.194  -0.006  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.217  -0.010  0.020  final.overall.success
+  0.366   0.366  +0.000  0.060  final.by_bin.<1d.success
+  0.308   0.291  -0.017  0.060  final.by_bin.1-3d.success
+  0.298   0.292  -0.006  0.060  final.by_bin.3-10d.success
+  0.275   0.234  -0.041  0.060  final.by_bin.10-30d.success
+  0.041   0.045  +0.003  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== C vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.322 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.005 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.342 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.322  -0.016  0.020  final.overall.success
+  0.336   0.342  +0.007  0.060  final.by_bin.<1d.success
+  0.393   0.352  -0.041  0.060  final.by_bin.1-3d.success
+  0.429   0.401  -0.027  0.060  final.by_bin.3-10d.success
+  0.383   0.369  -0.013  0.060  final.by_bin.10-30d.success
+  0.234   0.223  -0.011  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== C vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.198  -0.015  0.020  final.overall.success
+  0.295   0.281  -0.014  0.060  final.by_bin.<1d.success
+  0.310   0.283  -0.028  0.060  final.by_bin.1-3d.success
+  0.313   0.299  -0.014  0.060  final.by_bin.3-10d.success
+  0.208   0.195  -0.013  0.060  final.by_bin.10-30d.success
+  0.064   0.053  -0.011  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== C vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.338  -0.008  0.020  final.overall.success
+  0.407   0.401  -0.006  0.060  final.by_bin.<1d.success
+  0.401   0.390  -0.012  0.060  final.by_bin.1-3d.success
+  0.380   0.374  -0.006  0.060  final.by_bin.3-10d.success
+  0.462   0.439  -0.023  0.060  final.by_bin.10-30d.success
+  0.201   0.201  +0.000  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== C vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.216  -0.011  0.020  final.overall.success
+  0.366   0.366  +0.000  0.060  final.by_bin.<1d.success
+  0.308   0.273  -0.035  0.060  final.by_bin.1-3d.success
+  0.298   0.287  -0.012  0.060  final.by_bin.3-10d.success
+  0.275   0.246  -0.029  0.060  final.by_bin.10-30d.success
+  0.041   0.048  +0.006  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B_cad vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_cad_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.322 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.008 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.315 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.322  -0.016  0.020  final.overall.success
+  0.336   0.315  -0.021  0.060  final.by_bin.<1d.success
+  0.393   0.338  -0.055  0.060  final.by_bin.1-3d.success
+  0.429   0.415  -0.014  0.060  final.by_bin.3-10d.success
+  0.383   0.369  -0.013  0.060  final.by_bin.10-30d.success
+  0.234   0.238  +0.004  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B_cad vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_cad_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.203  -0.011  0.020  final.overall.success
+  0.295   0.301  +0.007  0.060  final.by_bin.<1d.success
+  0.310   0.276  -0.034  0.060  final.by_bin.1-3d.success
+  0.313   0.299  -0.014  0.060  final.by_bin.3-10d.success
+  0.208   0.201  -0.007  0.060  final.by_bin.10-30d.success
+  0.064   0.057  -0.008  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B_cad vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_cad_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.331  -0.015  0.020  final.overall.success
+  0.407   0.390  -0.017  0.060  final.by_bin.<1d.success
+  0.401   0.390  -0.012  0.060  final.by_bin.1-3d.success
+  0.380   0.363  -0.018  0.060  final.by_bin.3-10d.success
+  0.462   0.415  -0.047  0.060  final.by_bin.10-30d.success
+  0.201   0.204  +0.003  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B_cad vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_cad_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.216  -0.011  0.020  final.overall.success
+  0.366   0.355  -0.012  0.060  final.by_bin.<1d.success
+  0.308   0.291  -0.017  0.060  final.by_bin.1-3d.success
+  0.298   0.298  +0.000  0.060  final.by_bin.3-10d.success
+  0.275   0.228  -0.047  0.060  final.by_bin.10-30d.success
+  0.041   0.048  +0.006  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== C_strict vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_strict_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.320 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.006 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.329 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.320  -0.018  0.020  final.overall.success
+  0.336   0.329  -0.007  0.060  final.by_bin.<1d.success
+  0.393   0.345  -0.048  0.060  final.by_bin.1-3d.success
+  0.429   0.401  -0.027  0.060  final.by_bin.3-10d.success
+  0.383   0.383  +0.000  0.060  final.by_bin.10-30d.success
+  0.234   0.223  -0.011  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== C_strict vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_strict_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.208  -0.006  0.020  final.overall.success
+  0.295   0.281  -0.014  0.060  final.by_bin.<1d.success
+  0.310   0.303  -0.007  0.060  final.by_bin.1-3d.success
+  0.313   0.306  -0.007  0.060  final.by_bin.3-10d.success
+  0.208   0.215  +0.007  0.060  final.by_bin.10-30d.success
+  0.064   0.057  -0.008  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== C_strict vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_strict_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.336  -0.010  0.020  final.overall.success
+  0.407   0.401  -0.006  0.060  final.by_bin.<1d.success
+  0.401   0.384  -0.017  0.060  final.by_bin.1-3d.success
+  0.380   0.368  -0.012  0.060  final.by_bin.3-10d.success
+  0.462   0.468  +0.006  0.060  final.by_bin.10-30d.success
+  0.201   0.185  -0.016  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== C_strict vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_strict_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.228  +0.001  0.020  final.overall.success
+  0.366   0.372  +0.006  0.060  final.by_bin.<1d.success
+  0.308   0.285  -0.023  0.060  final.by_bin.1-3d.success
+  0.298   0.310  +0.012  0.060  final.by_bin.3-10d.success
+  0.275   0.269  -0.006  0.060  final.by_bin.10-30d.success
+  0.041   0.051  +0.010  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B_tiltm1 vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_tiltm1_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.275 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.002 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.322 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.275  -0.063  0.020  final.overall.success  <-- REGRESSION
+  0.336   0.322  -0.014  0.060  final.by_bin.<1d.success
+  0.393   0.366  -0.028  0.060  final.by_bin.1-3d.success
+  0.429   0.374  -0.054  0.060  final.by_bin.3-10d.success
+  0.383   0.315  -0.067  0.060  final.by_bin.10-30d.success  <-- REGRESSION
+  0.234   0.121  -0.113  0.060  final.by_bin.>30d.success  <-- REGRESSION
+
+OVERALL: FAIL
+
+== B_tiltm1 vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_tiltm1_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.183  -0.031  0.020  final.overall.success  <-- REGRESSION
+  0.295   0.295  +0.000  0.060  final.by_bin.<1d.success
+  0.310   0.269  -0.041  0.060  final.by_bin.1-3d.success
+  0.313   0.279  -0.034  0.060  final.by_bin.3-10d.success
+  0.208   0.174  -0.034  0.060  final.by_bin.10-30d.success
+  0.064   0.026  -0.038  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== B_tiltm1 vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_tiltm1_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.295  -0.051  0.020  final.overall.success  <-- REGRESSION
+  0.407   0.401  -0.006  0.060  final.by_bin.<1d.success
+  0.401   0.390  -0.012  0.060  final.by_bin.1-3d.success
+  0.380   0.363  -0.018  0.060  final.by_bin.3-10d.success
+  0.462   0.363  -0.099  0.060  final.by_bin.10-30d.success  <-- REGRESSION
+  0.201   0.111  -0.089  0.060  final.by_bin.>30d.success  <-- REGRESSION
+
+OVERALL: FAIL
+
+== B_tiltm1 vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_tiltm1_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.204  -0.023  0.020  final.overall.success  <-- REGRESSION
+  0.366   0.355  -0.012  0.060  final.by_bin.<1d.success
+  0.308   0.273  -0.035  0.060  final.by_bin.1-3d.success
+  0.298   0.275  -0.023  0.060  final.by_bin.3-10d.success
+  0.275   0.246  -0.029  0.060  final.by_bin.10-30d.success
+  0.041   0.022  -0.019  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== B_tiltp1 vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_tiltp1_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.292 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.011 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   FAIL    0.233 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.292  -0.046  0.020  final.overall.success  <-- REGRESSION
+  0.336   0.233  -0.103  0.060  final.by_bin.<1d.success  <-- REGRESSION
+  0.393   0.283  -0.110  0.060  final.by_bin.1-3d.success  <-- REGRESSION
+  0.429   0.415  -0.014  0.060  final.by_bin.3-10d.success
+  0.383   0.389  +0.007  0.060  final.by_bin.10-30d.success
+  0.234   0.208  -0.026  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== B_tiltp1 vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_tiltp1_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.176  -0.038  0.020  final.overall.success  <-- REGRESSION
+  0.295   0.205  -0.089  0.060  final.by_bin.<1d.success  <-- REGRESSION
+  0.310   0.255  -0.055  0.060  final.by_bin.1-3d.success
+  0.313   0.293  -0.020  0.060  final.by_bin.3-10d.success
+  0.208   0.201  -0.007  0.060  final.by_bin.10-30d.success
+  0.064   0.038  -0.026  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== B_tiltp1 vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_tiltp1_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.294  -0.052  0.020  final.overall.success  <-- REGRESSION
+  0.407   0.262  -0.145  0.060  final.by_bin.<1d.success  <-- REGRESSION
+  0.401   0.314  -0.087  0.060  final.by_bin.1-3d.success  <-- REGRESSION
+  0.380   0.374  -0.006  0.060  final.by_bin.3-10d.success
+  0.462   0.421  -0.041  0.060  final.by_bin.10-30d.success
+  0.201   0.188  -0.013  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== B_tiltp1 vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_tiltp1_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.189  -0.038  0.020  final.overall.success  <-- REGRESSION
+  0.366   0.273  -0.093  0.060  final.by_bin.<1d.success  <-- REGRESSION
+  0.308   0.238  -0.070  0.060  final.by_bin.1-3d.success  <-- REGRESSION
+  0.298   0.281  -0.018  0.060  final.by_bin.3-10d.success
+  0.275   0.246  -0.029  0.060  final.by_bin.10-30d.success
+  0.041   0.035  -0.006  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== C_tiltm1 vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_tiltm1_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.262 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.004 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.308 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.262  -0.076  0.020  final.overall.success  <-- REGRESSION
+  0.336   0.308  -0.027  0.060  final.by_bin.<1d.success
+  0.393   0.366  -0.028  0.060  final.by_bin.1-3d.success
+  0.429   0.340  -0.088  0.060  final.by_bin.3-10d.success  <-- REGRESSION
+  0.383   0.309  -0.074  0.060  final.by_bin.10-30d.success  <-- REGRESSION
+  0.234   0.109  -0.125  0.060  final.by_bin.>30d.success  <-- REGRESSION
+
+OVERALL: FAIL
+
+== C_tiltm1 vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_tiltm1_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.175  -0.039  0.020  final.overall.success  <-- REGRESSION
+  0.295   0.274  -0.021  0.060  final.by_bin.<1d.success
+  0.310   0.262  -0.048  0.060  final.by_bin.1-3d.success
+  0.313   0.265  -0.048  0.060  final.by_bin.3-10d.success
+  0.208   0.168  -0.040  0.060  final.by_bin.10-30d.success
+  0.064   0.026  -0.038  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== C_tiltm1 vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_tiltm1_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.284  -0.062  0.020  final.overall.success  <-- REGRESSION
+  0.407   0.384  -0.023  0.060  final.by_bin.<1d.success
+  0.401   0.366  -0.035  0.060  final.by_bin.1-3d.success
+  0.380   0.351  -0.029  0.060  final.by_bin.3-10d.success
+  0.462   0.357  -0.105  0.060  final.by_bin.10-30d.success  <-- REGRESSION
+  0.201   0.108  -0.092  0.060  final.by_bin.>30d.success  <-- REGRESSION
+
+OVERALL: FAIL
+
+== C_tiltm1 vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_tiltm1_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.189  -0.038  0.020  final.overall.success  <-- REGRESSION
+  0.366   0.331  -0.035  0.060  final.by_bin.<1d.success
+  0.308   0.238  -0.070  0.060  final.by_bin.1-3d.success  <-- REGRESSION
+  0.298   0.251  -0.047  0.060  final.by_bin.3-10d.success
+  0.275   0.234  -0.041  0.060  final.by_bin.10-30d.success
+  0.041   0.025  -0.016  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== C_tiltp1 vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_tiltp1_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.284 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.009 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   FAIL    0.233 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.284  -0.054  0.020  final.overall.success  <-- REGRESSION
+  0.336   0.233  -0.103  0.060  final.by_bin.<1d.success  <-- REGRESSION
+  0.393   0.262  -0.131  0.060  final.by_bin.1-3d.success  <-- REGRESSION
+  0.429   0.408  -0.020  0.060  final.by_bin.3-10d.success
+  0.383   0.356  -0.027  0.060  final.by_bin.10-30d.success
+  0.234   0.215  -0.019  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== C_tiltp1 vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_tiltp1_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.161  -0.053  0.020  final.overall.success  <-- REGRESSION
+  0.295   0.199  -0.096  0.060  final.by_bin.<1d.success  <-- REGRESSION
+  0.310   0.214  -0.097  0.060  final.by_bin.1-3d.success  <-- REGRESSION
+  0.313   0.279  -0.034  0.060  final.by_bin.3-10d.success
+  0.208   0.168  -0.040  0.060  final.by_bin.10-30d.success
+  0.064   0.042  -0.023  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== C_tiltp1 vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_tiltp1_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.289  -0.057  0.020  final.overall.success  <-- REGRESSION
+  0.407   0.244  -0.163  0.060  final.by_bin.<1d.success  <-- REGRESSION
+  0.401   0.297  -0.105  0.060  final.by_bin.1-3d.success  <-- REGRESSION
+  0.380   0.351  -0.029  0.060  final.by_bin.3-10d.success
+  0.462   0.398  -0.064  0.060  final.by_bin.10-30d.success  <-- REGRESSION
+  0.201   0.217  +0.016  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== C_tiltp1 vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_C_tiltp1_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.180  -0.047  0.020  final.overall.success  <-- REGRESSION
+  0.366   0.256  -0.110  0.060  final.by_bin.<1d.success  <-- REGRESSION
+  0.308   0.221  -0.087  0.060  final.by_bin.1-3d.success  <-- REGRESSION
+  0.298   0.269  -0.029  0.060  final.by_bin.3-10d.success
+  0.275   0.234  -0.041  0.060  final.by_bin.10-30d.success
+  0.041   0.038  -0.003  0.060  final.by_bin.>30d.success
+
+OVERALL: FAIL
+
+== A_s1 vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_A_s1_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.324 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.007 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.342 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.324  -0.014  0.020  final.overall.success
+  0.336   0.342  +0.007  0.060  final.by_bin.<1d.success
+  0.393   0.338  -0.055  0.060  final.by_bin.1-3d.success
+  0.429   0.415  -0.014  0.060  final.by_bin.3-10d.success
+  0.383   0.383  +0.000  0.060  final.by_bin.10-30d.success
+  0.234   0.223  -0.011  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== A_s1 vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_A_s1_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.200  -0.014  0.020  final.overall.success
+  0.295   0.295  +0.000  0.060  final.by_bin.<1d.success
+  0.310   0.276  -0.034  0.060  final.by_bin.1-3d.success
+  0.313   0.293  -0.020  0.060  final.by_bin.3-10d.success
+  0.208   0.208  +0.000  0.060  final.by_bin.10-30d.success
+  0.064   0.049  -0.015  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== A_s1 vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_A_s1_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.332  -0.014  0.020  final.overall.success
+  0.407   0.390  -0.017  0.060  final.by_bin.<1d.success
+  0.401   0.390  -0.012  0.060  final.by_bin.1-3d.success
+  0.380   0.368  -0.012  0.060  final.by_bin.3-10d.success
+  0.462   0.450  -0.012  0.060  final.by_bin.10-30d.success
+  0.201   0.185  -0.016  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== A_s1 vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_A_s1_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.219  -0.008  0.020  final.overall.success
+  0.366   0.372  +0.006  0.060  final.by_bin.<1d.success
+  0.308   0.273  -0.035  0.060  final.by_bin.1-3d.success
+  0.298   0.298  +0.000  0.060  final.by_bin.3-10d.success
+  0.275   0.246  -0.029  0.060  final.by_bin.10-30d.success
+  0.041   0.048  +0.006  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B_s1 vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_s1_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.330 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.011 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.322 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.330  -0.008  0.020  final.overall.success
+  0.336   0.322  -0.014  0.060  final.by_bin.<1d.success
+  0.393   0.345  -0.048  0.060  final.by_bin.1-3d.success
+  0.429   0.422  -0.007  0.060  final.by_bin.3-10d.success
+  0.383   0.389  +0.007  0.060  final.by_bin.10-30d.success
+  0.234   0.242  +0.008  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B_s1 vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_s1_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.211  -0.002  0.020  final.overall.success
+  0.295   0.295  +0.000  0.060  final.by_bin.<1d.success
+  0.310   0.283  -0.028  0.060  final.by_bin.1-3d.success
+  0.313   0.306  -0.007  0.060  final.by_bin.3-10d.success
+  0.208   0.228  +0.020  0.060  final.by_bin.10-30d.success
+  0.064   0.064  +0.000  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B_s1 vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_s1_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.336  -0.010  0.020  final.overall.success
+  0.407   0.395  -0.012  0.060  final.by_bin.<1d.success
+  0.401   0.378  -0.023  0.060  final.by_bin.1-3d.success
+  0.380   0.368  -0.012  0.060  final.by_bin.3-10d.success
+  0.462   0.444  -0.018  0.060  final.by_bin.10-30d.success
+  0.201   0.204  +0.003  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== B_s1 vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_B_s1_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.225  -0.002  0.020  final.overall.success
+  0.366   0.360  -0.006  0.060  final.by_bin.<1d.success
+  0.308   0.297  -0.012  0.060  final.by_bin.1-3d.success
+  0.298   0.304  +0.006  0.060  final.by_bin.3-10d.success
+  0.275   0.257  -0.018  0.060  final.by_bin.10-30d.success
+  0.041   0.051  +0.010  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== base_s1 vs base: dev_medium fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_s1_dev_medium_fullyear.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+G9    draft   FAIL    0.336 >= 0.35    0.338  final.overall.success
+                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G10   draft   PASS    0.008 <= 0.04    0.012  final.overall.wrong
+                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G11   draft   PASS    0.342 >= 0.3     0.336  final.by_bin.<1d.success
+                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+G12   draft   FAIL     n/a >= 0.6      n/a  union_recall.by_bin.<1d
+                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
+RT1a  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.338   0.336  -0.002  0.020  final.overall.success
+  0.336   0.342  +0.007  0.060  final.by_bin.<1d.success
+  0.393   0.372  -0.021  0.060  final.by_bin.1-3d.success
+  0.429   0.429  +0.000  0.060  final.by_bin.3-10d.success
+  0.383   0.403  +0.020  0.060  final.by_bin.10-30d.success
+  0.234   0.223  -0.011  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== base_s1 vs base: dev_medium assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_s1_dev_medium_assigned.json  (dataset datasets/dev_medium_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+RT1b  draft   n/a      n/a             n/a  runtime.median_seconds [n/a: needs --baseline with this metric]
+                     Same as RT1a, assigned coverage.
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.214   0.218  +0.005  0.020  final.overall.success
+  0.295   0.308  +0.014  0.060  final.by_bin.<1d.success
+  0.310   0.303  -0.007  0.060  final.by_bin.1-3d.success
+  0.313   0.333  +0.020  0.060  final.by_bin.3-10d.success
+  0.208   0.228  +0.020  0.060  final.by_bin.10-30d.success
+  0.064   0.053  -0.011  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== base_s1 vs base: dev_medium_b fullyear
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_s1_dev_medium_b_fullyear.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=ignored, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_fullyear.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.346   0.347  +0.001  0.020  final.overall.success
+  0.407   0.407  +0.000  0.060  final.by_bin.<1d.success
+  0.401   0.401  +0.000  0.060  final.by_bin.1-3d.success
+  0.380   0.392  +0.012  0.060  final.by_bin.3-10d.success
+  0.462   0.456  -0.006  0.060  final.by_bin.10-30d.success
+  0.201   0.201  +0.000  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS
+
+== base_s1 vs base: dev_medium_b assigned
+Run: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_s1_dev_medium_b_assigned.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 969acd2)
+Baseline: reports/2026-12-15_p91-period-prior/data/compare/metrics/ranker_metrics_base_dev_medium_b_assigned.json  (commit 969acd2)
+
+goal  status  result  value    target   base  metric
+
+Regression guard (fail if a metric drops by more than its limit):
+   base     new   delta  limit  metric
+  0.227   0.234  +0.007  0.020  final.overall.success
+  0.366   0.372  +0.006  0.060  final.by_bin.<1d.success
+  0.308   0.297  -0.012  0.060  final.by_bin.1-3d.success
+  0.298   0.322  +0.023  0.060  final.by_bin.3-10d.success
+  0.275   0.281  +0.006  0.060  final.by_bin.10-30d.success
+  0.041   0.051  +0.010  0.060  final.by_bin.>30d.success
+
+OVERALL: PASS

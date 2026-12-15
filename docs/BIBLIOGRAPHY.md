@@ -71,7 +71,8 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Angus, R., Morton, T., Aigrain, S., Foreman-Mackey, D., et al. 2018, MNRAS, 474, 2094.** "Inferring probabilistic stellar rotation periods using Gaussian processes." [doi:10.1093/mnras/stx2109](https://doi.org/10.1093/mnras/stx2109), arXiv:1706.05459
 - **Used:** the period as a hyperparameter of a quasi-periodic GP kernel, with a posterior width (T9 table).
 - **Used for:** T9: rejected as a per-star feature because it is far too slow for ~1M stars. P34: background for the quasi-periodic GP light curves in `romrot_v0`.
-- **Read:** abstract (2026-12-14 backfill).
+  - P91 (2026-12-15): precedent for an uninformative period prior that is flat in log P. Sec. 3.2 tests "an uninformed (log-flat) prior between 0.5 d and 100 d" against their ACF-informed prior; the text read gives no justification for the log-flat choice. Our own reason (harmonics are fixed offsets in log P) is in `reports/2026-12-15_p91-period-prior/`.
+- **Read:** abstract (2026-12-14 backfill); Sec. 3.2 up to the prior sentence (arXiv HTML v2, 2026-12-15, via a fetch agent). Fig. 5 caption and Table 4 bounds not checked.
 
 **Baluev, R. V. 2008, MNRAS, 385, 1279.** "Assessing the statistical significance of periodogram peaks." [doi:10.1111/j.1365-2966.2008.12689.x](https://doi.org/10.1111/j.1365-2966.2008.12689.x), arXiv:0711.0330
 - **Used:** the analytic false-alarm probability for Lomb–Scargle peaks, as astropy implements it (`LombScargle.false_alarm_probability`, default method).
@@ -201,6 +202,16 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** a ground-based (ZTF) rotation pipeline: 40,553 periods, with light-curve cleaning that cuts scatter by 26% (T9 table).
 - **Used for:** T9: prior art for gapped ground-based photometry; no feature taken.
 - **Read:** abstract only (T9, 2026-10-14).
+
+**Lundberg, S. M., Erion, G. G., & Lee, S.-I. 2018,** "Consistent Individualized Feature Attribution for Tree Ensembles", arXiv e-prints, arXiv:1802.03888. [doi:10.48550/arXiv.1802.03888](https://doi.org/10.48550/arXiv.1802.03888) (checked on ADS, 2018arXiv180203888L).
+- **Used:** TreeSHAP, the exact polynomial-time SHAP values for tree ensembles, and SHAP interaction values (the main effect of a feature on the diagonal, each pairwise interaction split equally between the two off-diagonal entries), as implemented in XGBoost's `pred_contribs` and `pred_interactions`.
+- **Used for:** P81: how much the ranker uses the amplitude features (SHAP push between a star's correct row and its P/2 or 2P row). P91 step 2: splitting the period features' SHAP into main effect (a prior) and interactions (context).
+- **Read:** abstract on ADS (2026-12-15), and the interaction-value convention as XGBoost documents it; the algorithms were not re-derived.
+
+**Lundberg, S. M., Erion, G., Chen, H., DeGrave, A., et al. 2020, Nature Machine Intelligence, 2, 56.** "From local explanations to global understanding with explainable AI for trees." [doi:10.1038/s42256-019-0138-9](https://doi.org/10.1038/s42256-019-0138-9) (checked on Crossref; 10 authors; not found in ADS).
+- **Used:** the published version of TreeSHAP and of SHAP interaction values (as above).
+- **Used for:** P81, P91 (as above). Cite this one with the 2018 preprint.
+- **Read:** Crossref metadata only (title, authors, volume; 2026-12-15). Read before citing it for anything beyond "TreeSHAP".
 
 **Mathur, S., García, R. A., Ballot, J., Ceillier, T., et al. 2014, A&A, 562, A124.** "Magnetic activity of F stars observed by Kepler." [doi:10.1051/0004-6361/201322707](https://doi.org/10.1051/0004-6361/201322707), arXiv:1312.6997
 - **Used:** the photometric activity index ⟨S_ph⟩: the mean of standard deviations over subseries five times the rotation period long (abstract).

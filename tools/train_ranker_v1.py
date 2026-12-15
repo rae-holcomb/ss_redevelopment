@@ -34,6 +34,15 @@ Outputs (``--outdir``): ``models/``, ``oof_top1.csv`` (training stars incl. nega
 ``dev_top1_<set>_<mode>.csv``, ``thresholds.json``, ``summary.csv`` (rule x set x mode x bin),
 ``curves/``, ``config.json``.
 
+P81/P91 options (2026-12-15; all off by default, so the default run is unchanged):
+``--drop-features a,b`` removes model inputs; ``--add-p-over-cadence`` adds ``log_P_over_cadence``
+(log10 of candidate period / ``--cadence-days``; every current table is on the 30 min grid);
+``--query-weights logflat|ampdecorr|logflat+ampdecorr`` weights each rotator query (ranker) and its
+top-1 row (decline model) so the training true periods are flat in log P on ``--weight-range``
+(``ranking_model.log_flat_weights``; ``--weight-tilt`` multiplies by P**tilt for the prior-shift test),
+and/or so ``r_var`` has the same distribution in every period decile (``decorrelation_weights``).
+Negatives keep weight 1; threshold calibration on OOF is unweighted, as before.
+
 Usage::
 
     nice -n 15 python tools/train_ranker_v1.py --outdir <main>/runs/ranker_p62/base
@@ -120,12 +129,27 @@ def main(argv=None):
     ap.add_argument("--r", type=float, default=1.0, help="negatives per rotator in the precision")
     ap.add_argument("--n-threads", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--drop-features", default="", help="P81/P91: comma-separated model inputs to remove")
+    ap.add_argument("--add-p-over-cadence", action="store_true", help="P91: add log_P_over_cadence")
+    ap.add_argument("--cadence-days", type=float, default=1800 / 86400, help="cadence for log_P_over_cadence")
+    ap.add_argument("--query-weights", default="none", choices=["none", "logflat", "ampdecorr", "logflat+ampdecorr"],
+                    help="P91/P81: rotator query weights (ranker) and top-1 row weights (decline model)")
+    ap.add_argument("--weight-range", default="0.1,180", help="log-flat range lo,hi in days")
+    ap.add_argument("--weight-bw", type=float, default=0.1, help="log-flat KDE bandwidth (dex)")
+    ap.add_argument("--weight-tilt", type=float, default=0.0, help="log-flat weights times P**tilt (prior-shift test)")
+    ap.add_argument("--weight-clip", type=float, default=10.0, help="log-flat weights clipped at clip x median")
     args = ap.parse_args(argv)
     t_start = time.perf_counter()
     os.makedirs(os.path.join(args.outdir, "models"), exist_ok=True)
     os.makedirs(os.path.join(args.outdir, "curves"), exist_ok=True)
 
     # ---------------------------------------------------------------- data
+    def load(table_dir):  # noqa: F811  (module-level load + the optional P91 feature)
+        c, s = rm.load_table(table_dir)
+        if args.add_p_over_cadence:
+            c["log_P_over_cadence"] = np.log10(c["period"].astype(float) / args.cadence_days)
+        return c, s
+
     rot = load(args.train)
     p62 = args.train_full.lower() != "none"
     n_rot_full = 0
@@ -151,6 +175,23 @@ def main(argv=None):
         neg_pers = subset(neg, ~full & pers)              # dropped; scored OOF for the record
     trained = ["rot", "neg_tr"] + (["neg_full"] if p62 else [])
     cols = rm.feature_matrix(rot[0])[1]
+    drop = [f for f in args.drop_features.split(",") if f]
+    missing = [f for f in drop if f not in cols]
+    if missing:
+        raise SystemExit(f"--drop-features not model inputs: {missing}")
+    cols = [c for c in cols if c not in drop]
+    w_rot = None
+    if args.query_weights != "none":
+        w = np.ones(len(rot[1]))
+        if "logflat" in args.query_weights:
+            lo, hi = (float(x) for x in args.weight_range.split(","))
+            w = w * rm.log_flat_weights(rot[1]["true_period"], lo, hi, args.weight_bw, args.weight_tilt, args.weight_clip)
+        if "ampdecorr" in args.query_weights:
+            rv = rot[0].groupby("star_id", sort=False)["r_var"].first().reindex(rot[1]["star_id"]).to_numpy(float)
+            pdec = pd.qcut(np.log10(rot[1]["true_period"].astype(float)), 10, labels=False).to_numpy()
+            w = w * rm.decorrelation_weights(pdec, rv)
+        w_rot = pd.Series(w / w.mean(), index=rot[1]["star_id"].to_numpy())
+        w_rot.to_csv(os.path.join(args.outdir, "rotator_weights.csv"), header=["weight"])
     ndraw_src = neg_tr[1]["noise_tic"].nunique()
     info = dict(n_rot=len(rot[1]), n_neg_train=len(neg_tr[1]), n_neg_sources=int(ndraw_src),
                 n_persistent_sources=int(neg[1].loc[pers, "noise_tic"].nunique()),
@@ -180,7 +221,7 @@ def main(argv=None):
     rankers = []
     for k in range(5):
         tr = rot_row_fold != k
-        m = rm.train_ranker(Xr[tr], yr[tr], rot[0]["star_id"].values[tr], None, params, RANK_ROUNDS)
+        m = rm.train_ranker(Xr[tr], yr[tr], rot[0]["star_id"].values[tr], w_rot, params, RANK_ROUNDS)
         rankers.append(m)
         m.save_model(os.path.join(args.outdir, "models", f"ranker_fold{k}.json"))
         for name, t in tabs.items():
@@ -206,10 +247,12 @@ def main(argv=None):
     tic_of = pd.concat([t[1].set_index("star_id")["noise_tic"] for t in tabs.values()])
     tic_of = tic_of[~tic_of.index.duplicated()]  # neg_pers overlaps the trained sets under --keep-persistent
     hfold = H_tr["star_id"].map(tic_of).map(fold_tic).to_numpy()
+    w_head = None if w_rot is None else H_tr["star_id"].map(w_rot).fillna(1.0).to_numpy()  # negatives: 1
     heads = []
     p_oof = {k: pd.Series(np.nan, index=T[k][1]["star_id"]) for k in tabs}
     for k in range(5):
-        m = rm.train_head(H_tr[hfold != k], y_h[hfold != k], params=dict(nthread=args.n_threads, seed=args.seed))
+        m = rm.train_head(H_tr[hfold != k], y_h[hfold != k], params=dict(nthread=args.n_threads, seed=args.seed),
+                          weight=None if w_head is None else w_head[hfold != k])
         heads.append(m)
         m.save_model(os.path.join(args.outdir, "models", f"head_fold{k}.json"))
         for name in tabs:
@@ -302,6 +345,9 @@ def main(argv=None):
     pd.DataFrame(rows).to_csv(os.path.join(args.outdir, "summary.csv"), index=False)
     info["seconds"] = time.perf_counter() - t_start
     info["columns"] = cols
+    info.update(drop_features=drop, add_p_over_cadence=bool(args.add_p_over_cadence), query_weights=args.query_weights,
+                weight_range=args.weight_range, weight_bw=args.weight_bw, weight_tilt=args.weight_tilt,
+                weight_clip=args.weight_clip)
     with open(os.path.join(args.outdir, "config.json"), "w") as fh:
         json.dump(info, fh, indent=1, default=float)
     s = pd.DataFrame(rows)

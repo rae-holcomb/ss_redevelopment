@@ -764,3 +764,11 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-15: multi-mission design agreed (D6), discussion with Rae.** Layered tool; the ranker should learn no population period prior (P91, before the
   real-TESS-noise retrain; expected fix: log-flat weights, keeping `log_period` unless its SHAP split shows it acts only as a prior); mission config for TESS constants (P92, waiting on the coordinator);
   single-target front door and the "batch is built on single" rule (P93). User-facing plan in the new `docs/PUBLIC_PACKAGE_PLAN.md`, read only when building the public package.
+- **2026-12-15: P81 and P91 (ranker priors; branch `claude/p81-p91-ranker-priors-8588ae`, in review).** P81 (`reports/2026-12-15_p81-spot-count-features/`): the ranker does not use
+  SMARTS's amplitude-grows-with-period trend for the alias choice (amplitude features ~1% of the correct-vs-alias SHAP push); the decline model uses
+  amplitude as an SNR proxy (4%), and dropping or decorrelating the features costs 0.03 success. Real TESS rotators show no such trend. Keep them.
+  P91 (`reports/2026-12-15_p91-period-prior/`): the period prior is learned from the training mix through many period-unit features (log P rebuilt
+  with R² 0.998 without any period column), so dropping `period`/`log_period` doesn't remove it; only training weights do (tilt test). Log-flat
+  weights cost 0.01–0.02 success on the SMARTS dev sets; no default change. New: `ranking_model.log_flat_weights` / `decorrelation_weights`,
+  `train_ranker_v1.py --drop-features/--query-weights/--weight-tilt/--add-p-over-cadence` (defaults unchanged), `tools/compare_ranker_variants.py`.
+  Open for Rae: train P90 log-flat (D6)? Seed noise at the operating point is ~0.01 (P94).
