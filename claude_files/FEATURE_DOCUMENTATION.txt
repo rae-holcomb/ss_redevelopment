@@ -56,7 +56,7 @@ Description  : A basic peak-to-peak photometric variability amplitude.
                a hard cut, letting the model learn how variability amplitude
                relates to period-recovery reliability rather than imposing a
                fixed threshold upfront.
-Reference    : Reinhold & Gizon (2015), arXiv:1410.8048. Their original
+Reference    : Reinhold & Gizon (2015), A&A 583, A65, arXiv:1507.07757. Their original
                treatment is per-Kepler-quarter, then combined; this
                implementation supports the same per-segment-then-average
                treatment (see `segments` parameter of _r_var) but currently
@@ -195,7 +195,7 @@ Description  : A "FliPer-inspired" broadband variability metric, deliberately
                of power in the highest band; the smooth, strongly periodic
                TESS test light curve puts only ~19% there.
 Reference    : Concept and motivation from Bugnet et al. (2018),
-               10.3847/1538-4365/ac033f, used as an input feature to
+               A&A 620, A38, doi:10.1051/0004-6361/201833106, used as an input feature to
                ROOSTER's classifiers -- NOT a reproduction of their formula.
 Stage        : 5 (feature extraction).
 
@@ -994,8 +994,8 @@ Description  : Targets the DOUBLE alias, independently of the ACF. If P is
 Reference    : The odd/even comparison used in eclipsing-binary / transit
                vetting; for rotation, related in spirit to the single- vs
                double-dip classification of Basri & Nguyen (2018) and
-               "Double-dipping to refine stellar rotation periods"
-               (arXiv:2306.02315), which test which harmonic is physically
+               Tan & Basri (2020, AN 341, 513, "Double-dipping to
+               refine stellar rotation periods", arXiv:2306.02315), which test which harmonic is physically
                plausible.
 Stage        : 5 (feature extraction).
 

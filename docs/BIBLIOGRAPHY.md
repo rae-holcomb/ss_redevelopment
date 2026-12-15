@@ -175,7 +175,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Bugnet, L., García, R. A., Davies, G. R., Mathur, S., et al. 2018, A&A, 620, A38.** "FliPer: A global measure of power density to estimate surface gravities of main-sequence solar-like stars and red giants." [doi:10.1051/0004-6361/201833106](https://doi.org/10.1051/0004-6361/201833106), arXiv:1809.05105
 - **Used:** FliPer, the integrated power density above several cutoffs minus shot noise, also used as an input to ROOSTER's classifiers.
-- **Used for:** the simplified `fliper_band_*` ML features (T9). **Error in the repo:** `FEATURE_DOCUMENTATION.txt` gives this paper's DOI as 10.3847/1538-4365/ac033f, which is Santos et al. 2021. Fix it there.
+- **Used for:** the simplified `fliper_band_*` ML features (T9). `FEATURE_DOCUMENTATION.txt` once gave this paper's DOI as 10.3847/1538-4365/ac033f (Santos et al. 2021); fixed 2026-12-15.
 - **Read:** abstract (2026-12-14 backfill).
 
 **Ceillier, T., van Saders, J., García, R. A., Metcalfe, T. S., et al. 2016, MNRAS, 456, 119.** "Rotation periods and seismic ages of KOIs – comparison with stars without detected planets from Kepler observations." [doi:10.1093/mnras/stv2622](https://doi.org/10.1093/mnras/stv2622), arXiv:1510.09023
@@ -235,7 +235,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Reinhold, T., & Gizon, L. 2015, A&A, 583, A65.** "Rotation, differential rotation, and gyrochronology of active Kepler stars." [doi:10.1051/0004-6361/201526216](https://doi.org/10.1051/0004-6361/201526216), arXiv:1507.07757
 - **Used:** R_var, the range between the 5th and 95th flux percentiles, computed per Kepler quarter and averaged, and used as a variability pre-filter.
-- **Used for:** the ML feature `r_var` (per-segment-then-average option). **Error in the repo:** `FEATURE_DOCUMENTATION.txt` gives arXiv:1410.8048, which is Silva et al. 2014 (ApJ 796, 69). The correct ID is arXiv:1507.07757.
+- **Used for:** the ML feature `r_var` (per-segment-then-average option). `FEATURE_DOCUMENTATION.txt` once gave arXiv:1410.8048 (Silva et al. 2014, ApJ 796, 69); fixed 2026-12-15.
 - **Read:** abstract (2026-12-14 backfill). The per-quarter treatment came from earlier work, which didn't record the section.
 
 **Santos, A. R. G., García, R. A., Mathur, S., Bugnet, L., et al. 2019, ApJS, 244, 21.** "Surface Rotation and Photometric Activity for Kepler Targets. I. M and K Main-sequence Stars." [doi:10.3847/1538-4365/ab3b56](https://doi.org/10.3847/1538-4365/ab3b56), arXiv:1908.05222
@@ -882,7 +882,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Lightkurve Collaboration 2018, ascl:1812.013** (used by Claytor et al. to build the SMARTS noise light curves; we don't run it). Secondary; cite only if the paper describes the noise pipeline.
 - **The Kepler Data Validation odd/even depth test**, the idea behind `fold_half_corr`. Standard practice; no specific reference picked.
 
-### Errors found in the repo during the 2026-12-14 backfill (not fixed here; this task touched only this file)
+### Errors found in the repo during the 2026-12-14 backfill (the three `FEATURE_DOCUMENTATION.txt` ones fixed 2026-12-15, Rae's OK)
 - `claude_files/FEATURE_DOCUMENTATION.txt`, FliPer entry: DOI 10.3847/1538-4365/ac033f is Santos et al. 2021, not Bugnet et al. 2018 (10.1051/0004-6361/201833106).
 - `claude_files/FEATURE_DOCUMENTATION.txt`, R_var entry: arXiv:1410.8048 is Silva et al. 2014; Reinhold & Gizon 2015 is arXiv:1507.07757.
 - The "Double-dipping" paper (arXiv:2306.02315), cited without authors in the T9 report and the feature docs, is Tan & Basri 2020, AN, 341, 513.
