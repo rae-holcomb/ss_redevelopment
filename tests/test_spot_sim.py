@@ -157,3 +157,20 @@ def test_covering_fraction_does_not_depend_on_period():
     cover = [np.mean([ss.covering_fraction(ss.butterpy_spots(P, 15 * P, s), np.linspace(0, 15 * P, 40)).mean()
                       for s in range(8)]) for P in (0.3, 5.0, 40.0)]
     assert max(cover) < 1.35 * min(cover) and max(cover) < 0.01
+
+
+def test_cap_fraction():
+    assert ss.cap_fraction(90.0) == pytest.approx(0.5)
+    assert ss.cap_fraction(2.0) == pytest.approx(3.0e-4, rel=0.02)
+
+
+def test_random_spots_cover_what_they_should_where_they_should():
+    """spots_at_once x spot_fraction of the surface, in both hemispheres, inside the latitude band, at any period."""
+    for P in (0.3, 40.0):
+        sp = ss.random_spots(P, 100.0, 1, decay_days=30.0, spots_at_once=400, spot_fraction=5e-4,
+                             minlat_deg=50.0, maxlat_deg=80.0)
+        assert ss.covering_fraction(sp, np.linspace(0, 100, 30)).mean() == pytest.approx(0.2, rel=0.1)
+        lat = np.degrees(sp.lat)
+        assert np.all((np.abs(lat) >= 50) & (np.abs(lat) <= 80)) and 0.4 < np.mean(lat > 0) < 0.6
+        assert np.all(sp.tau_grow == 6.0)  # max(2 d, decay / 5)
+

@@ -20,6 +20,8 @@ Stages
   D  everything varied at once (Latin hypercube), half with each emergence model
   E  stage A stars with white noise
   F  every stage A star at 15 and 40 d again, with a cubic trend removed (do slow trends cause declines?)
+  G  M-dwarf-like stars: long-lived spots, near-solid-body rotation, random inclination, in three patterns --
+     many small spots covering 25%, one giant polar spot among small ones, and a high-latitude band
 The number of spots present at once is a knob of its own, the same at every period and spot lifetime.
 One star is simulated once and reused by every run that needs it, so C, E, F and 0 are paired with A.
 Within a period, repeat r uses the same random seed for every setting, so settings are paired too; different
@@ -86,6 +88,22 @@ DETREND_PERIODS, DETREND_DEGREE = (15.0, 40.0), 3  # stage F
 N_RANDOM = 1000
 DRIFT_PEAKS = 8
 LS_OVERSAMPLING = (1, 5)
+# Stage G, M-dwarf-like stars (Rae, 2026-12-14; sources in docs/BIBLIOGRAPHY.md, "Starspots on M dwarfs"). Active M
+# dwarfs are 20-50% covered (Cao & Pinsonneault 2022, Fang+2016, Waalkes+2024) yet vary little, which Jackson &
+# Jeffries (2013) explain by many small, randomly placed spots; mid-late M dwarfs show high-latitude spots (Barnes+2015);
+# TOI-3884 has one giant polar spot (Murray+2026); fully convective V374 Peg barely shears and keeps its pattern for
+# a year (Morin+2008). Noise-free, contrast only scales the light curve, so it is not varied here.
+MDWARF_PATTERNS = ("many_small", "giant_polar", "high_latitude")
+N_MDWARF = 25
+MDWARF_SHEAR = 0.02  # about a tenth of the standard star's
+MDWARF_DECAY_DAYS, MDWARF_DECAY_ROT_MIN = 50.0, 5.0  # long-lived: 50 d, or 5 rotations if longer
+MDWARF_SPOT_FRACTION = 3e-4  # of the surface per spot, radius 2 deg (Jackson & Jeffries 2013's 3.5 deg scale)
+MDWARF = {  # pattern: (spots at once, latitude band); giant_polar adds its giant spot to these
+    "many_small": (0.25 / MDWARF_SPOT_FRACTION, (0.0, 90.0)),  # 25% covered
+    "high_latitude": (0.03 / MDWARF_SPOT_FRACTION, (55.0, 85.0)),  # 3% covered, as in Barnes+2015's Doppler images
+    "giant_polar": (ss.SPOTS_AT_ONCE, (10.0, 40.0)),  # standard-sized small spots
+}
+GIANT_RADIUS_DEG, GIANT_LAT_DEG = 30.0, (70.0, 85.0)  # the small-spot formula is off by ~5% in amplitude at 30 deg
 
 
 # ---------------------------------------------------------------- design
@@ -159,6 +177,16 @@ def build_design() -> list:
                 stars[sid] = dict(sim_id=sid, model="hand", setting=pat, period=P, butterfly=False,
                                   seed=500_000 + 1000 * ip + 10 * j + rep, runs=[_full("B")],
                                   **{**standard_star(P), "shear": 0.3 if pat == "two_latitudes_shear" else 0.0})
+    for ip, P in enumerate(PERIODS):
+        decay_days = max(MDWARF_DECAY_DAYS, MDWARF_DECAY_ROT_MIN * P)
+        for j, pat in enumerate(MDWARF_PATTERNS):
+            n_at_once, (lo, hi) = MDWARF[pat]
+            for rep in range(N_MDWARF):
+                sid = f"G_P{P:g}_{pat}_r{rep:02d}"
+                stars[sid] = dict(sim_id=sid, model="mdwarf", setting=pat, period=P, butterfly=False,
+                                  seed=700_000 + 1000 * ip + 100 * j + rep, runs=[_full("G")], decay_rot=decay_days / P,
+                                  shear=MDWARF_SHEAR, incl_deg=np.nan, spots_at_once=float(n_at_once),
+                                  minlat_deg=lo, maxlat_deg=max(hi, GIANT_LAT_DEG[1]) if pat == "giant_polar" else hi)
     from scipy.stats import qmc
     u = qmc.LatinHypercube(d=7, seed=77).random(N_RANDOM)
     for i, x in enumerate(u):
@@ -191,6 +219,7 @@ def rehearsal(design: list) -> list:
             s["runs"] = [r for r in s["runs"] if r["stage"] in "AF"]
         out.append(s)
     out += [by_id[f"B_P{PERIODS[i % 5]:g}_{p}_r0"] for i, p in enumerate(PATTERNS)]
+    out += [by_id[f"G_P{PERIODS[(i + 1) % 5]:g}_{p}_r00"] for i, p in enumerate(MDWARF_PATTERNS)]
     return out + [by_id[f"D_{i:04d}"] for i in range(4)]
 
 
@@ -223,6 +252,23 @@ def hand_placed(pattern: str, P: float, duration: float, rng: np.random.Generato
     raise ValueError(pattern)
 
 
+def mdwarf_spots(star: dict, duration: float) -> tuple:
+    """(SpotSet, inclination) for one stage G star. Inclination is isotropic (0-90 deg)."""
+    rng = np.random.default_rng(star["seed"])
+    incl = float(np.degrees(np.arccos(rng.uniform(0, 1))))
+    P, decay = star["period"], star["period"] * star["decay_rot"]
+    n_at_once, (lo, hi) = MDWARF[star["setting"]]
+    spots = ss.random_spots(P, duration, star["seed"], star["shear"], decay, n_at_once,
+                            MDWARF_SPOT_FRACTION if star["setting"] != "giant_polar" else ss.MEDIAN_AREA / (4 * ss.SPOT_CONTRAST),
+                            lo, hi)
+    if star["setting"] == "giant_polar":  # a permanent giant spot near one pole
+        lat = np.radians(rng.uniform(*GIANT_LAT_DEG)) * rng.choice([-1.0, 1.0])
+        giant = 4 * ss.SPOT_CONTRAST * ss.cap_fraction(GIANT_RADIUS_DEG)
+        spots = ss.SpotSet(np.r_[lat, spots.lat], np.r_[rng.uniform(0, 2 * np.pi), spots.lon0], np.r_[0.0, spots.t_peak],
+                           np.r_[giant, spots.area], np.r_[np.inf, spots.tau_grow], np.r_[np.inf, spots.tau_decay])
+    return spots, incl
+
+
 def simulate(star: dict) -> tuple:
     """(time, valid mask, orbit starts, SpotSet, inclination). The grid outlasts 13 sectors if 10 rotations need it."""
     time, valid, orbits = tess_like_time_grid(n_sectors=N_SECTORS)
@@ -231,6 +277,8 @@ def simulate(star: dict) -> tuple:
     incl, par = star["incl_deg"], {k: star[k] for k in ("shear", "decay_rot", "minlat_deg", "maxlat_deg")}
     if star["model"] == "hand":
         spots, incl = hand_placed(star["setting"], star["period"], duration, np.random.default_rng(star["seed"]))
+    elif star["model"] == "mdwarf":
+        spots, incl = mdwarf_spots(star, duration)
     elif star["model"] == "butterpy":
         spots = ss.butterpy_spots(star["period"], duration, star["seed"], spots_at_once=star["spots_at_once"],
                                   butterfly=star["butterfly"], **par)
@@ -396,6 +444,9 @@ def n_spots_expected(star: dict) -> float:
     """Rough number of spots to simulate, which sets the cost. Hand-placed stars are cheap."""
     if star["model"] == "hand":
         return 0.0
+    if star["model"] == "mdwarf":
+        decay = star["period"] * star["decay_rot"]
+        return ss.emergence_rate(star["spots_at_once"], max(2.0, decay / 5), decay) * (366 + 3 * decay)
     decay, grow = star["period"] * star["decay_rot"], ss.smarts_growth_days(star["period"], star["decay_rot"])
     return ss.emergence_rate(star["spots_at_once"], grow, decay) * (366 + 3 * (decay + grow))
 
@@ -415,7 +466,7 @@ def read_rows(path: Path) -> list:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--outdir", type=Path, required=True)
-    ap.add_argument("--stages", nargs="+", choices=list("0ABCDEF"), help="only these runs (default: all)")
+    ap.add_argument("--stages", nargs="+", choices=list("0ABCDEFG"), help="only these runs (default: all)")
     ap.add_argument("--rehearsal", action="store_true", help="about 30 stars touching every stage")
     ap.add_argument("--n-workers", type=int, default=min(3, determinism.default_n_workers()))
     ap.add_argument("--dry-run", action="store_true")

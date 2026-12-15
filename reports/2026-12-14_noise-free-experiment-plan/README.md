@@ -149,4 +149,5 @@ The work touches only new files, so it can run beside the Roman work. Only the f
 - **Periods:** 0.3 d added to 1, 5, 15 and 40 d (Rae, 2026-12-14).
 - **Spot count independent of period; detrending test added** (Rae, 2026-12-14).
 - **Spot growth at least 2 days; at 0.3 and 1 d, decay times of 2–50 days (standard 5) instead of rotations** (Rae, 2026-12-14, from the literature in `docs/BIBLIOGRAPHY.md`).
+- **Stage G, M-dwarf-like stars, added** (Rae, 2026-12-14). 375 stars: many small spots covering 25%, a giant polar spot, and a high-latitude band. Spots last 50 d or more, with shear 0.02. Literature in `docs/BIBLIOGRAPHY.md`, "Starspots on M dwarfs".
 - **Open:** the headline truth. See the proposal under "Two truths per star".

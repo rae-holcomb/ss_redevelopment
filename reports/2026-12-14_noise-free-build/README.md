@@ -7,7 +7,8 @@
 - **SMARTS has the same flaw,** so our training set does too. Its median spot count rises from about 3 below 1 d to about 350 beyond 90 d.
 - **Burn-in: yes, we do it, and it's needed.** Without it, a 40 d star would start the year with 17% of its usual spots.
 - **The detrending test is in.** The long-period lead survives the fix: at 40 d, 4 of 8 stars are recovered as is and 7 of 8 with a cubic removed. Eight stars is too few to rely on.
-- **The new rehearsal (33 stars, 76 runs) had no errors.** Full run: 3,150 stars, 7,405 runs, about 1 hour at 3 workers.
+- **The new rehearsal (33 stars, 76 runs) had no errors.**
+- **New stage G, M-dwarf-like stars (Rae, 2026-12-14):** 375 stars with long-lived spots and almost no shear, in three patterns: many small spots covering 25%, one giant polar spot, and a high-latitude band. All three rehearsal stars were correct. Full run: 3,525 stars, 7,780 runs, still about 1 hour at 3 workers.
 - **Spot lifetimes at 0.3 and 1 d are now set in days** (2–50 d, standard 5 d), since spots take at least 2 days to grow (Rae, 2026-12-14). The rehearsal was rerun.
 - **Your call:** OK to start the full run.
 
@@ -102,13 +103,32 @@ With the old spot counts the 40 d row was 4, 6 and 8, so the pile-up of spots wa
 ![ls grid](figures/fig_ls_grid.png)
 The coarse grid keeps a median of 81% of the true peak and sometimes loses most of it. Even so, the true period made the top 10 in 59 of 64 runs with the coarse grid and 61 of 64 with the fine one. So far that's a small gain.
 
+### M-dwarf-like stars (stage G)
+![M-dwarf-like stars](figures/fig_maps_mdwarf.png)
+Spots at true size. Each row shows the whole surface, the star as seen, and 60 days of light curve, at P = 5 d.
+
+Active M dwarfs are 20–50% covered by spots, but they vary much less than that coverage suggests. Our other stars are at most 1.2% covered. The sources are in `docs/BIBLIOGRAPHY.md`, under "Starspots on M dwarfs". Stage G adds 5 periods × 3 patterns × 25 random stars. All G stars share these settings:
+- **Spot lifetime:** 50 d, or 5 rotations if that is longer.
+- **Rotation:** shear 0.02, nearly solid-body, as on V374 Peg.
+- **Inclination:** random, uniform in cos i.
+
+The three patterns:
+- **Many small spots:** about 830 spots at once, each 2° in radius, spread evenly over the sphere, covering 25%. This is the random-spot picture Jackson & Jeffries (2013) fit to active M dwarfs. The light curve is 10–35 ppt peak to peak, which matches the 0.01–0.02 mag they quote.
+- **Giant polar spot:** one permanent spot, 30° in radius, at latitude 70–85° (like TOI-3884), plus 20 standard small spots. The modulation can be under 1 ppt, as in the figure.
+- **High-latitude band:** spots at 55–85°, covering 3%, as in the Barnes et al. (2015) Doppler images.
+
+Limits:
+- **Spot contrast is not varied.** Without noise it only scales the light curve. Each run records `amplitude` for a later test with noise.
+- **Overlapping spots darken twice.**
+- **Giant spot amplitude:** the small-spot formula is about 5% off for a 30° spot. I checked this against an exact integration over the surface. The error is mostly in amplitude, which doesn't matter without noise.
+
 ## What to know before the full run
 - **Spot growth and lifetime at short periods (decided by Rae, 2026-12-14).** Growth stays at a fifth of the decay time, but at least 2 days: solar active regions take 1–4 days to grow (Weber et al. 2023, citing Harvey 1993). So at 0.3 and 1 d the lifetime is set in days, 2, 3, 5 (standard), 10, 20 or 50, never shorter than the growth; AB Dor (P = 0.5 d) has spot lifetimes of 10–20 days (Ioannidis & Schmitt 2020). In stage D no spot decays in under 2 days. The "spots die within a few rotations" test now runs only at 5, 15 and 40 d. Hand-placed patterns (stage B) keep their deliberately short-lived spots. Sources in `docs/BIBLIOGRAPHY.md`.
 - **These stars are no longer SMARTS-like in spot count,** on purpose. Results carry over to real stars, not automatically to SMARTS.
 - **Spot latitudes differ from the pilots.** The pilots used butterpy's butterfly pattern, which early on gives two separate latitude bands. The standard star now has one evenly filled band in each hemisphere. So the pilots' strong-shear result, where answers sat near the fastest spots, may not carry over.
 
 ## Changes from the plan
-- Spots at once replaces activity, and stage F (detrending, 760 runs) is new, which brings the total to 7,405 runs.
+- Spots at once replaces activity. Stage F (detrending, 760 runs) and stage G (M-dwarf-like, 375 runs) are new, which brings the total to 7,780 runs.
 - Gap-free baselines are 1, 2, 3, 4, 6 and 10 rotations instead of starting at 0.5, since less than one rotation can't be tested.
 - The 20 limb-darkened stars count as runs.
 

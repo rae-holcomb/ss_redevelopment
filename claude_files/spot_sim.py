@@ -301,3 +301,30 @@ def synthetic_spots(p_eq: float, duration: float, seed: int, shear: float = 0.0,
     lon0 = np.array([s["phi"] for s in spots]) + 2 * np.pi * spot_frequency(lat, p_eq, shear) * pad
     return SpotSet(lat, lon0 % (2 * np.pi), np.array([s["t_center"] for s in spots]) - pad,
                    MEDIAN_AREA / 0.75 * np.array([s["depth"] for s in spots]), decay, decay)  # depths are 0.5 to 1
+
+
+def cap_fraction(radius_deg: float) -> float:
+    """Fraction of the sphere's surface inside a circular spot of this angular radius: (1 - cos r) / 2."""
+    return float(0.5 * (1.0 - np.cos(np.radians(radius_deg))))
+
+
+def random_spots(p_eq: float, duration: float, seed: int, shear: float = 0.0, decay_days: float = 50.0,
+                 spots_at_once: float = SPOTS_AT_ONCE, spot_fraction: float = 3e-4, minlat_deg: float = 0.0,
+                 maxlat_deg: float = 90.0, contrast: float = SPOT_CONTRAST) -> SpotSet:
+    """Equal spots at random places and times: the M-dwarf-like stars of P77 stage G.
+
+    Spots are spread evenly over the sphere between the two latitudes, in both hemispheres. They emerge at a steady
+    rate that keeps `spots_at_once` present on average (emergence_rate), grow over max(2 d, decay / 5) as in SMARTS,
+    and the star is run for 3 decay times before t = 0. Each covers `spot_fraction` of the surface; 3e-4 is a
+    spot of radius 2 deg, the scale Jackson & Jeffries (2013) fit to active M dwarfs. The covering fraction is then
+    about spots_at_once x spot_fraction (overlapping spots are counted, and darken, twice).
+    """
+    rng = np.random.default_rng(seed)
+    grow = max(2.0, decay_days / 5.0)
+    burn = 3.0 * decay_days
+    t_lo, t_hi = -burn, duration + 3.0 * grow
+    n = rng.poisson(emergence_rate(spots_at_once, grow, decay_days) * (t_hi - t_lo))
+    s_lo, s_hi = np.sin(np.radians([minlat_deg, maxlat_deg]))
+    lat = np.arcsin(rng.uniform(s_lo, s_hi, n)) * rng.choice([-1.0, 1.0], n)
+    return SpotSet(lat, rng.uniform(0, 2 * np.pi, n), rng.uniform(t_lo, t_hi, n),
+                   4.0 * contrast * spot_fraction, grow, decay_days)

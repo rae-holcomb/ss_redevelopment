@@ -17,8 +17,9 @@ from synthetic import SyntheticLightCurve  # noqa: E402
 def test_design_matches_the_plan():
     design = rnf.build_design()
     runs = [r for s in design for r in s["runs"]]
-    assert len(design) == 3150
-    assert Counter(r["stage"] for r in runs) == {"0": 20, "A": 1900, "B": 250, "C": 2800, "D": 1000, "E": 675, "F": 760}
+    assert len(design) == 3525
+    assert Counter(r["stage"] for r in runs) == {"0": 20, "A": 1900, "B": 250, "C": 2800, "D": 1000, "E": 675, "F": 760,
+                                                  "G": 375}
     assert len({r["run_id"] for r in runs}) == len(runs)
     assert all(len(rnf.knob_settings(P)) == 19 for P in rnf.PERIODS)
     json.dumps(design)  # everything survives the results file
@@ -37,11 +38,29 @@ def test_seeds_are_paired_across_settings_but_not_across_periods():
 
 def test_rehearsal_touches_every_stage_setting_and_pattern():
     stars = rnf.rehearsal(rnf.build_design())
-    assert 25 <= len(stars) <= 35
-    assert {r["stage"] for s in stars for r in s["runs"]} == set("0ABCDEF")
+    assert 25 <= len(stars) <= 38
+    assert {r["stage"] for s in stars for r in s["runs"]} == set("0ABCDEFG")
     knobs = [s["setting"] for s in stars if s["sim_id"].startswith("A_")]
     assert len(set(knobs)) == 19 and any(k.startswith("decay_days") for k in knobs)
     assert set(rnf.PATTERNS) <= {s["setting"] for s in stars}
+    assert set(rnf.MDWARF_PATTERNS) <= {s["setting"] for s in stars if s["sim_id"].startswith("G_")}
+
+
+@pytest.mark.parametrize("pattern", rnf.MDWARF_PATTERNS)
+def test_mdwarf_stars_have_the_planned_coverage_and_long_lived_spots(pattern):
+    """Stage G: 25% / 3% coverage, or a giant 30-deg polar spot (6.7%) among standard small spots."""
+    star = next(s for s in rnf.build_design() if s["sim_id"] == f"G_P5_{pattern}_r00")
+    spots, incl = rnf.mdwarf_spots(star, 120.0)
+    t = np.linspace(0, 120, 25)
+    cover = rnf.ss.covering_fraction(spots, t).mean()
+    want = {"many_small": 0.25, "high_latitude": 0.03, "giant_polar": rnf.ss.cap_fraction(30.0) + 0.001}[pattern]
+    assert cover == pytest.approx(want, rel=0.15)
+    assert 0 <= incl <= 90 and star["shear"] == rnf.MDWARF_SHEAR
+    assert np.all(spots.tau_decay[np.isfinite(spots.tau_decay)] >= 50.0)
+    f = rnf.ss.spot_flux(spots, np.arange(0, 120, 0.05), 5.0, star["shear"], incl)
+    assert np.isfinite(f).all() and np.ptp(f) > 0
+    if pattern == "giant_polar":
+        assert np.degrees(abs(spots.lat[0])) >= 70 and np.isinf(spots.tau_decay[0])
 
 
 @pytest.mark.parametrize("pattern", rnf.PATTERNS)
