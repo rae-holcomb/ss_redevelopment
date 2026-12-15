@@ -115,6 +115,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - P27 `tess_validation_v1`: the Kepler-field rotator block (the long-period truth, including 14 extra stars at 20–71 d in the P27 freeze) and the "no detection" pool, cleaned with Santos et al. 2019, 2021.
   - P34: amplitudes of slow rotators for `romrot_v0`.
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR tables (P27).
+- **Used for (P96, 2026-12-15):** Table 1 (Teff, Prot, Rper for all 34,030 stars, from VizieR J/ApJS/211/24) compared with the romrot per-type period and amplitude priors; basis for the type-free ranges proposed in P97. Read: the table and its column descriptions.
 
 **Rutkowski, K., & Poleski, R. 2026, arXiv:2611.20300.** "Faster χ² periodogram: Accelerating linear algebra with fast Toeplitz solvers" (Toeplitz-LS). [doi:10.48550/arXiv.2611.20300](https://doi.org/10.48550/arXiv.2611.20300); code at github.com/kkrutkowski/Toeplitz-LS. Not yet in a journal (ADS, 2026-12-14).
 - **Used:** a fast exact χ² periodogram. In P50 it reproduced the exact periodogram, showing that our astropy `fast` path is the approximate one. It was not faster at our periodogram sizes (≤ 21k frequencies).

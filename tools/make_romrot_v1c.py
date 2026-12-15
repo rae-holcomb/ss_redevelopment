@@ -5,9 +5,9 @@ What changed from romrot_v1b
 1. **Coverage cap** (Rae, 2026-12-15). At fixed Rvar the spot area needed grows as sqrt(N) with the spot count N, which Rae
    keeps log-uniform in 3-100. v1b giants (large Rvar prior) therefore reached a peak spot coverage with median 22%, 90th
    percentile 70% and maximum 333%; 18% were above 50%, where the small-spot formula no longer means anything. Every other type
-   stays at or below 43%. v1c caps the season's peak coverage (``covering_peak``) at ``COVERAGE_CAP`` = 50% by lowering the
-   star's amplitude: ``area_scale`` is multiplied by cap / peak whenever the peak is above the cap, so the star's Rvar falls by the
-   same factor. Spot count, spot geometry, lifetimes and noise are untouched. In practice only giants are capped.
+   stays at or below 43%. v1c keeps the season's peak coverage (``covering_peak``) at or below ``COVERAGE_CAP`` = 50%: a star
+   above it gets a new amplitude, drawn from its type's Rvar prior truncated at the largest value its spots allow (equivalent to
+   rejection sampling; clipping to the cap would pile stars up at exactly 50%). ``area_scale`` scales with it. Spot count, spot geometry, lifetimes and noise are untouched. In practice only giants are capped.
    ``rvar_f146_drawn_mmag`` keeps the drawn Rvar, ``rvar_f146_mmag`` is the amplitude actually simulated (equal to
    ``rvar_season_mmag``), ``cap_factor`` (<= 1) is the ratio, ``coverage_capped`` flags it.
 2. **Lifetime mode** ``lifetime_mode`` (column). ``rotations`` is v1b's rule: the per-type draw (``tau_rot_drawn``) is a target
@@ -83,10 +83,24 @@ def draw_row(split: str, ic: int, j: int, cell: tuple, mode: str = "rotations") 
     return out
 
 
+def redrawn_rvar(row: dict, max_factor: float) -> float:
+    """F146 Rvar for a star whose first draw breaks the cap: the type's lognormal prior truncated at the largest Rvar its spots
+    allow (drawn * max_factor). Same distribution as rejection sampling, so nothing piles up at the cap. Both lifetime modes of a
+    star use the same uniform deviate."""
+    from scipy.stats import truncnorm
+    median_kep, dex = v1.mr.TYPE_PRIORS[row["stype"]]["rvar_kep"]
+    mu = np.log10(median_kep * v1.mr.F146_AMP_FACTOR)
+    hi = (np.log10(float(row["rvar_f146_mmag"]) * max_factor) - mu) / dex
+    u = np.random.default_rng([int(row["seed"]), 96]).uniform()
+    return float(10 ** (mu + dex * truncnorm.ppf(u, -np.inf, hi)))
+
+
 def apply_cap(row: dict, cols: dict) -> dict:
     """Light-curve columns with the coverage cap applied: area_scale and the Rvar and coverage columns scale together."""
     peak = float(cols["covering_peak"])
-    f = COVERAGE_CAP / peak if peak > COVERAGE_CAP else 1.0
+    f = 1.0
+    if peak > COVERAGE_CAP:
+        f = redrawn_rvar(row, COVERAGE_CAP / peak) / float(row["rvar_f146_mmag"])
     cols = dict(cols)
     for k in ("area_scale", "rvar_long_mmag", "rvar_season_mmag", "covering_peak"):
         cols[k] = v1._store(float(cols[k]) * f)

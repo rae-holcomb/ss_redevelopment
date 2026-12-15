@@ -3,7 +3,7 @@
 **Date:** 2026-12-15 · **Author:** P96 session · **Branch:** `claude/p96-romrot-v1c-031278` · **Status:** draft
 
 ## TL;DR
-- **Built `romrot_v1c`** (5,250 rows): giants' peak coverage capped at 50% by lowering amplitude (178 of 1,000 giant rows, all giants; spot count still log-uniform 3–100), plus a `days` lifetime row for every star with P > 10 d, same seed.
+- **Built `romrot_v1c`** (5,250 rows): giants' peak coverage kept at or below 50% by redrawing the amplitude of stars over it (178 of 1,000 giant rows, all giants; spot count still log-uniform 3–100), plus a `days` lifetime row for every star with P > 10 d, same seed.
 - **Rehearsal (55 slow stars × 3 magnitudes):** `days` 7/5/3 correct at F146 17/19/21, `rotations` 10/7/4 (v1b identical). Paired: 14 both, 7 rotations only, 1 days only. Past 15 d, `days` finds almost nothing at F146 ≥ 19.
 - **Reading:** slow-rotator detection leans on long-lived spots, but it is rare in both modes (~13% vs ~9% pooled). Small sample; the full run decides.
 - **Your calls:** cap level, "slow" = P > 10 d, and the full run is now ~40 min (not 25). Build took ~2 h, not 40 min: see Results 5.
@@ -12,7 +12,7 @@
 P96 in `docs/TASKS_PROPOSED.md` (roadmap item 2 in `docs/TASKS.md`). No goal in `benchmarks/goals.json` applies; no scorecard beyond the rehearsal.
 
 ## What I did
-- **Coverage cap** (`tools/make_romrot_v1c.py`): after v1b's light-curve pass, if the season's peak coverage (`covering_peak`) exceeds 0.5, `area_scale` and the Rvar columns are multiplied by 0.5 / peak. The drawn Rvar stays in `rvar_f146_drawn_mmag`; `rvar_f146_mmag` is what is simulated; `cap_factor`, `coverage_capped` flag it. Why 0.5: P85's threshold, and every other type already stays at or below 0.43 (v1b), so the cap acts on giants only. Lowering amplitude (not the count) keeps Rae's 3–100 rule; the cost is giants' Rvar falls (median factor 0.71 where capped, minimum 0.15).
+- **Coverage cap** (`tools/make_romrot_v1c.py`): after v1b's light-curve pass, a star whose season peak coverage (`covering_peak`) exceeds 0.5 gets a new Rvar, drawn from its type's prior truncated at the largest Rvar its spots allow (equivalent to rejection sampling); `area_scale` and the Rvar columns scale with it. The first draw stays in `rvar_f146_drawn_mmag`; `rvar_f146_mmag` is what is simulated; `cap_factor` is their ratio (median 0.33, min 0.014 where redrawn). An earlier version of this branch clipped these stars to exactly 50%, which piled 178 stars up at the cap (Rae caught it); only those rows were rebuilt. Why 0.5: P85's threshold, and every other type already stays at or below 0.43 (v1b). The spot count keeps Rae's 3–100 rule.
 - **Lifetime mode** column `lifetime_mode`: `rotations` is v1b's rule. `days` sets the target τ_ACF to `tau_rot_drawn` × 10 d instead of × P, then v1b's inversion and 3–20 d floor.
 - **Where "slow" starts: P > 10 d.** Giles+2017 Fig. 5 (digitised in P85) gives the same τ_AR in days at 10 and 20 d (K median 73 vs 69 d), so below ~10 d lifetimes in rotations is the supported description and above it days; Basri+2022 Sec. 3.2 agree (L_day roughly constant). Below 10 d the two modes are identical, so only P > 10 d stars get a second row. The days floor already makes fast rotators constant in days.
 - **Table:** `datasets/romrot_v1c.csv`: 3,375 `rotations` rows (`romrot1c-<seed>`) + 1,875 `days` rows (`romrot1c-<seed>d`, same seed, geometry, spot count, noise stream). v1b and v0 untouched. Strings: `romrot[_quick|_beyond]_v1c_m<k>` (all stars, rotations) and `romrot[_quick|_beyond]_v1c_days_m<k>` (slow stars, days). `scorecard.py` changed only in the dataset regex/loader/meta columns.
@@ -22,7 +22,7 @@ P96 in `docs/TASKS_PROPOSED.md` (roadmap item 2 in `docs/TASKS.md`). No goal in 
 ## Results
 ### 1. Coverage cap
 ![coverage cap](figures/coverage_cap.png)
-Left: giants' peak coverage, v1b vs v1c, with the cap. Right: coverage vs spot count; the excess is at high N, as √N predicts. v1b giants: median 22%, 90th percentile 70%, max 333%, 18% above 50%. v1c: median 22% (unchanged), 90th percentile and max 50%.
+Left: giants' peak coverage, v1b vs v1c, with the cap. Right: coverage vs spot count; the excess is at high N, as √N predicts. v1b giants: median 22%, 90th percentile 70%, max 333%, 18% above 50%. v1c: median 20%, 90th percentile 40%, max below 50%, and no pile-up at the cap (0.2% of giants within 1% of it).
 
 ### 2. Lifetimes
 ![lifetimes](figures/lifetimes.png)
@@ -63,11 +63,50 @@ Decay time over target τ_ACF against shear; red points are above 3×. Only star
 - `days` mode is cleaner: 5 above 3×, none above 5×.
 - **Recommendation:** too few to move the full run's results, so no rebuild for this alone. If v1c is rebuilt for another reason, cap the decay at 3× the τ_ACF target and flag the stars that hit the cap. Made by `decay_cap.py`.
 
+### 8. Periods and amplitudes against McQuillan+2014 (added after review)
+
+![McQuillan check](figures/mcquillan_check.png)
+
+All 34,030 rotators of McQuillan, Mazeh & Aigrain (2014, Table 1), split at our type boundaries in Teff (their sample stops at 6500 K). Red: our prior's period range and its amplitude median ±2σ. `Rper` converted from ppm to mmag; it is a range within one period, ours is over a season, a smaller difference than those below.
+
+| | stars | period 1–99% (d) | our period range | median Rvar (mmag) | our median | inside our box |
+|---|---|---|---|---|---|---|
+| F | 4,060 | 0.5–28 | 1–25 | 1.9 | 0.6 | 63% |
+| G | 14,937 | 0.6–43 | 5–50 | 5.7 | 1.2 | 48% |
+| K | 13,160 | 0.8–44 | 8–70 | 7.7 | 2.5 | 71% |
+| M | 1,873 | 0.7–56 | 0.1–150 | 7.8 | 5.0 | 94% |
+
+- Period ranges hold 89–100% of each class. What they miss is mostly the fast tail (10% of G, 7% of K, 5% of F).
+- **F/G/K amplitude medians are 3–5× below the measured ones**, and 48% of measured G stars lie above our +2σ.
+- McQuillan is detected rotators only, so its low-amplitude edge is a detection limit and its medians are biased high. That argues for extending below it, but it is no support for an upper limit as low as ours.
+- Made by `mcquillan_check.py`; numbers in `data/mcquillan_check.json`. The table itself is not committed.
+
+### 9. Proposal: one broad, type-free parameter range (Rae's direction, 2026-12-15; not built)
+
+Rae: drop the stellar types, and use broad distributions that cover and exceed what the literature vouches for.
+
+![type-free proposal](figures/typefree_proposal.png)
+
+Draft ranges, each parameter drawn independently. These are deliberately wide choices, not measurements.
+
+| parameter | draw | what the literature shows |
+|---|---|---|
+| period | log-uniform 0.1–200 d | McQuillan 0.2–70 d; M dwarfs and giants extend longer (Newton+2016, Iwanek+2019) |
+| Rvar, Kepler band | log-uniform 0.05–500 mmag, upper end lowered per star to its 50%-coverage maximum | McQuillan 1–99%: 0.57–60 mmag, detected stars only |
+| lifetime (τ_ACF) | log-uniform 0.3–30 rotations | Giles+2017 16–84%: about 1–14 rotations. Contains both of v1c's lifetime modes, so the mode split can go |
+| shear | uniform −0.3 to +0.6 (negative = anti-solar) | not yet checked against any measurement |
+| spot latitude band | edges anywhere in 0–80° | not yet checked |
+| spots at once | log-uniform 3–100 | Rae's choice, unchanged |
+| inclination | isotropic | geometry |
+| brightness | every star at F146 17, 19, 21 | unchanged |
+
+Results are then reported against period, amplitude/noise and lifetime. A population (e.g. "bulge G dwarfs") can be applied afterwards by reweighting, without new simulations. Logged as P97.
+
 ## What didn't work
 - First version of the lifetime test assumed days-mode decay ≤ rotations-mode decay for every star. One active star (shear 0.29) breaks it: its rotations target is unreachable (decay set at 95% of the shear-saturated maximum), while the smaller days target is reachable and solves a little higher. Test now allows that case.
 
 ## Open questions for Rae
-1. **Cap level and form:** 0.5 by lowering giants' amplitude (Rvar drops to 15–100% of drawn). Alternatives: a lower ceiling (0.3 would also touch other types) or capping the giant Rvar prior itself.
+1. **Cap level:** 0.5, enforced by redrawing giants' amplitude below each star's maximum. Alternatives: a lower ceiling (0.3 would also touch other types) or capping the giant Rvar prior itself.
 2. **"Slow" at 10 d:** the days mode then divides lifetimes by 1.1–3.5 over 10–35 d. A later threshold (e.g. 20 d) would change fewer stars; Giles' two samples (10 and 20 d) cannot place the break more finely.
 3. **Rehearsal is small** (55 stars; 8 paired differences). Treat "slow rotators need long-lived spots" as indicated, not shown, until the full run.
 4. **Full run cost:** ~40 min, not 25 (rotations set as v1b, plus 1,100 reachable and 400 beyond days stars). Whether to run the beyond days set (a decline test; one season cannot recover those) is yours.

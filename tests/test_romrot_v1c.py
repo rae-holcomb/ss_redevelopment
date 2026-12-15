@@ -44,7 +44,8 @@ def test_cap():
     assert (MAN.covering_peak <= v1c.COVERAGE_CAP * (1 + 1e-8)).all()
     cap = MAN[MAN.coverage_capped.astype(bool)]
     assert len(cap) > 0 and set(cap.stype) == {"giant"} and (cap.cap_factor < 1).all()
-    np.testing.assert_allclose(cap.covering_peak, v1c.COVERAGE_CAP, rtol=1e-8)
+    # over-cap stars are redrawn below their maximum, not clipped to it: no pile-up at the cap
+    assert (cap.covering_peak < v1c.COVERAGE_CAP).all() and (cap.covering_peak > 0.99 * v1c.COVERAGE_CAP).mean() < 0.05
     np.testing.assert_allclose(cap.rvar_f146_mmag, cap.rvar_f146_drawn_mmag * cap.cap_factor, rtol=1e-8)
     np.testing.assert_allclose(cap.rvar_season_mmag, cap.rvar_f146_mmag, rtol=1e-6)
     assert (MAN.loc[~MAN.coverage_capped.astype(bool), "cap_factor"] == 1).all()
