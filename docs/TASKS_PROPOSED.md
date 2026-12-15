@@ -335,6 +335,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   issue: spot lifetimes are in rotations (`TYPE_PRIORS` `tau_P`), so 0.1-1 d stars get lifetimes of hours, below the new 2-day
   growth minimum. Brightness variation is drawn by type, not period, so the SMARTS spot-count trend does not apply as such.
   Left after the rebuild: Rae's full scorecard run (~20 min); `pop_weight` once Zach's population arrives.
+  **2026-12-14: rebuilt as `romrot_v1`** on physical spots (`tools/make_romrot_v1.py`, `datasets/romrot_v1.csv`, strings
+  `romrot[_quick|_beyond]_v1_m<17|19|21>`; `reports/2026-12-14_romrot-v1-build/`, branch `claude/p34-romrot-v1-4ceada`, in review). Open for Rae: lifetime
+  priors (v0's tau in rotations reused as spot decay; P85 proposes a calibration), season-level amplitude scaling, giants' 22% spot coverage. Then the full run.
 - **Rae's answers (2026-11-19) to the report's open questions:**
   - Q4 giants: **keep the stratum.** The OGLE giants will be saturated, but the GBTDS will have many unsaturated giants.
   - Q2 long periods: **both, single season first** (P46).
@@ -814,4 +817,11 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Rae (2026-12-14): approved, worth a task.** Order to be set with the coordinator.
 - **Why:** in the noise-free run, the spread of the period error (sigma_MAD) falls as spots live longer (about 5% to 2% at 15-40 d as decay goes from 2 to 10 rotations) and as more rotations are observed (at 10 rotations: 0.27% at 0.3 d, 2.1% at 40 d). See fig_precision.
 - **Idea:** estimate the lifetime from how fast the ACF peaks decay (or drift), and report an uncertainty from it. Check the calibration on SMARTS, where lifetimes are known.
+
+### P85. Calibrate spot decay time against ACF lifetime for `romrot_v1` (from P34 v1, 2026-12-14)
+- **Why:** Giles+2017's lifetimes (behind v0's and v1's per-type priors) are ACF e-folding times; v1 uses the same numbers as each spot's area decay
+  time. At the same nominal lifetime, v1's stars lose ACF coherence faster than v0's: 16 rehearsal successes were lost (mostly giants and M dwarfs).
+- **Idea:** on the spot simulator, measure the ACF envelope e-folding time (Giles Eq. 1 fit) of noise-free stars against their spot decay time and
+  period; invert it so the priors mean what Giles measured; rebuild `romrot_v1` (18 min). Read Giles Figs. 5, 8 and Basri+2022 for per-type values.
+- **Size:** small (a few hundred noise-free stars, no pipeline runs). Rae's call (report's open question 1).
 

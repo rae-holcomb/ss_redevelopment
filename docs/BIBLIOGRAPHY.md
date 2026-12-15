@@ -260,6 +260,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - The light-curve formula (`calc_i`).
   - `alpha_med`, documented as spot area × contrast (`evolve_spots` docstring).
 - **Used for:** P77 simulator (`claude_files/spot_sim.py`). We set spot counts directly by stretching butterpy's clock (P77, 2026-12-14). Its quirks are listed in `reports/2026-12-14_noise-free-experiment-plan/`.
+- **Used for:** P34 `romrot_v1` (2026-12-14): every star's spots (through `spot_sim.butterpy_spots`, no butterfly, a constant number of spots present).
 - **Read:** source code of v1.1.0.
 - **Also has band-dependent light curves** (`Surface.filter_flux`, with `tsurf` and `tspot`): each band's flux is a blackbody mix of photosphere and spot, with no limb darkening, using Roman effective-area curves (`photometry/core.py`, `Roman_effarea_v8_median_20240301.csv`). That data file is missing from our install. Noted for P82, the Roman multi-band idea.
 
@@ -610,6 +611,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - Most simulated microlensing sources are heavily blended, f_s < 0.5 (Sec. 4.2).
   - The 1 mmag per-point floor (via the P49 noise survey).
 - **Used for:** P34 `romrot_v0`: the per-star blend fraction that dilutes each rotator's signal (P56; `tools/make_roman_rotators.py`), and its sanity check.
+- **Used for:** P34 `romrot_v1` (2026-12-14): the same blending as `romrot_v0`, unchanged (each v1 star keeps its v0 neighbours).
 - **Read:** Tables 1–2 and the passages above, in the ar5iv HTML, as full text. The rest only through a machine summary.
 
 **Plazas Malagón, A. A., Shapiro, C., Choi, A., & Hirata, C. 2024, JINST, 19, P03015.** "Spot-based measurement of the brighter-fatter effect on a Roman Space Telescope H4RG detector and comparison with flat-field data." [doi:10.1088/1748-0221/19/03/P03015](https://doi.org/10.1088/1748-0221/19/03/P03015), arXiv:2310.01920
@@ -647,6 +649,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:**
   - P34 `romrot_v0`: white-noise floor σ² = σ_WG6² + (0.9 mmag)² (Rae, 2026-11-19).
   - The choice of blending counts.
+- **Used for:** P34 `romrot_v1` (2026-12-14): the same 1.3 ppt noise floor as `romrot_v0`.
 - **Read:** the passages above and Table 1, in the ar5iv HTML, as full text. The rest only through a machine summary (in P34) and the P49 survey.
 
 ## WG6 variable-star truth catalogues
@@ -721,6 +724,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - The mean signed flux emergence rate is 7.1×10¹⁹ Mx h⁻¹, for a mean peak flux of 5.9×10²¹ Mx (abstract). Our arithmetic gives about 3.5 days to reach peak.
   - The emergence rate scales with peak flux to the 0.36 power (abstract; Sec. 1 lists earlier rates).
 - **Used for:** P77: keep the 2-day minimum growth time (Rae, 2026-12-14).
+- **Used for:** P34 `romrot_v1` (2026-12-14): growth time of at least 2 d.
 - **Read:** abstract and introduction.
 
 **Weber, M. A., Schunker, H., Jouve, L., & Işık, E. 2023, Space Sci. Rev., 219, 63.** "Understanding Active Region Origins and Emergence on the Sun and Other Cool Stars." [doi:10.1007/s11214-023-01006-5](https://doi.org/10.1007/s11214-023-01006-5), arXiv:2306.06536
@@ -728,6 +732,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - Active regions keep gaining flux for 1.7 ± 0.1 days on average, longer for stronger regions (Sec. 2, Fig. 2; method in Appendix A).
   - Citing Harvey (1993, Ch. 3, Table III): rise times of 1–2 days for small active regions and 3–4 days for large ones.
 - **Used for:** P77: keep the 2-day minimum growth time (Rae, 2026-12-14).
+- **Used for:** P34 `romrot_v1` (2026-12-14): growth time max(2 d, decay / 5) for every star.
 - **Read:** Sec. 1–2 as full text; other sections searched.
 
 ## Spot growth and lifetime: other stars
@@ -735,6 +740,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Barnes, J. R., Jeffers, S. V., Haswell, C. A., Jones, H. R. A., et al. 2017, MNRAS, 471, 811.** "Surprisingly different star-spot distributions on the near equal-mass equal-rotation-rate stars in the M dwarf binary GJ 65 AB." [doi:10.1093/mnras/stx1482](https://doi.org/10.1093/mnras/stx1482)
 - **Used:** Doppler images of M dwarfs rotating in 0.23–0.31 d show spot patterns that persist over about 3 days (abstract).
 - **Used for:** P77: lifetimes in days at 0.3 and 1 d.
+- **Used for:** P34 `romrot_v1` (2026-12-14): the lower end (3 d) of the per-star floor on spot decay time.
 - **Read:** abstract only.
 
 **Basri, G., Streichenberger, T., McWard, C., Edmond IV, L., et al. 2022, ApJ, 924, 31.** "A New Method for Estimating Starspot Lifetimes Based on Autocorrelation Functions." [doi:10.3847/1538-4357/ac3420](https://doi.org/10.3847/1538-4357/ac3420)
@@ -743,16 +749,19 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - Cooler stars have longer physical spot lifetimes (abstract).
   - The first-ACF-peak height maps to lifetime in rotations: below 0.4 means 1–4 rotations; above 0.7 means 15 or more.
 - **Used for:** P77: lifetimes set in days at short periods. Also relevant to ACF-based features and the lifetime-scatter result (P77 analysis).
+- **Used for:** P34 `romrot_v1` (2026-12-14): lifetimes have a floor in days, since faster rotators' spots last more rotations but not more days.
 - **Read:** abstract only. Worth reading in full for the ACF method.
 
 **Giles, H. A. C., Collier Cameron, A., & Haywood, R. D. 2017, MNRAS, 472, 1618.** "A Kepler study of starspot lifetimes with respect to light-curve amplitude and spectral type." [doi:10.1093/mnras/stx1931](https://doi.org/10.1093/mnras/stx1931), arXiv:1707.08583
 - **Used:** spot decay times from ACFs fitted with apodised periodic functions; decay time grows with spot size and depends strongly on Teff (abstract).
 - **Used for:** P34 `romrot_v0`: τ_spot per spectral type, from 1–4 P for F stars up to 5–20 P for M dwarfs, through the GP quality factor Q1 = π τ_spot / P.
-- **Read:** abstract (2026-12-14 backfill). The per-type τ ranges were set in P34 without a recorded section.
+- **Used for:** P34 `romrot_v1` (2026-12-14): the same per-type lifetimes in rotations, now as the decay time of butterpy spots (`tools/make_romrot_v1.py`). What we could read supports only the ordering: their decay time τ_AR is the e-folding time of the ACF envelope, in days (Sec. 3.1, Eq. 1), measured on two samples at P = 9.5–10.5 d and 19.5–20.5 d (Sec. 2); stars hotter than ~6200 K have τ_AR under 100 d, up to a third of cooler stars' (Sec. 4.2). An ACF e-folding time is not the same as our spot-area decay time.
+- **Read:** abstract (2026-12-14 backfill); Sec. 2–3.1 and part of Sec. 4.2 from the arXiv HTML (P34 v1, through a fetch agent). Per-type values in Figs. 5 and 8 and the fitted relation (Eq. 8) were not read. Read them before the paper quotes per-type lifetimes.
 
 **Ioannidis, P., & Schmitt, J. H. M. M. 2020, A&A, 644, A26.** "Keeping up with the cool stars: one TESS year in the life of AB Doradus." [doi:10.1051/0004-6361/202038175](https://doi.org/10.1051/0004-6361/202038175), arXiv:2010.16273
 - **Used:** typical spot lifetimes on AB Dor (P ≈ 0.51 d) are 10–20 days, or about 20–40 rotations (abstract; Sec. 4.3, which models lifetimes of 6, 12 and 24 days).
 - **Used for:** P77: a standard decay time of 5 days, with 2–50 days tested, at 0.3 and 1 d (Rae, 2026-12-14).
+- **Used for:** P34 `romrot_v1` (2026-12-14): the upper end (20 d) of the per-star floor on spot decay time, log-uniform in 3–20 d.
 - **Read:** abstract and Sec. 4.3.
 
 **Kumbhakar, R., Mondal, S., Ghosh, S., Ram, D., et al. 2025, ApJ, 994, 150.** "Probing Starspot Dynamics on the Active M Dwarf TIC 272272592: A Multiyear TESS Study." [doi:10.3847/1538-4357/ae072c](https://doi.org/10.3847/1538-4357/ae072c)
@@ -773,6 +782,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - On Speedy Mic (P = 0.38 d), several spot groups are preserved after 13 rotations (about 5 days), while others weaken or reshape (Discussion).
   - Spots about 10° across on AB Dor emerge and decay over a few days (secondary, citing Donati & Collier Cameron 1997 and Donati et al. 1999).
 - **Used for:** P77: lifetimes in days at 0.3 and 1 d.
+- **Used for:** P34 `romrot_v1` (2026-12-14): the per-star floor on spot decay time (3–20 d).
 - **Read:** Introduction and Discussion, as full text.
 
 ## Starspots on M dwarfs: covering fraction, spot size, distribution
