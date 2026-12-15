@@ -7,15 +7,20 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Each entry has:** the full citation (with DOI or arXiv ID), what we used, where in the source it came from (section, table, figure or equation), what it was used for (task ID and decision), and how much of it was read.
 - **Be honest about read depth:** "full text", "sections X–Y", "abstract only", or "secondary" (cited by another paper and not read by us). Upgrade the depth before the paper cites a source read only partly.
 - **Don't write citations from memory.** Check authors, journal, volume and DOI against arXiv, ADS, Crossref or the publisher.
-- **Keep sections in alphabetical order by first author.** When a later task uses a source again, add a line under "Used for" rather than a new entry.
+- **Keep sections in alphabetical order by first author** (particles such as "van" and "von" ignored, so van Saders sorts under S). When a later task uses a source again, add a line under "Used for" rather than a new entry.
 - Sources not yet obtained or verified go in the last section until they are.
 
 ## Our method and data
 
-**Holcomb, R. J., Robertson, P., Hartigan, P., Oelkers, R. J., et al. 2022, ApJ, 936, 138.** "SpinSpotter: An Automated Algorithm for Identifying Stellar Rotation Periods with Autocorrelation Analysis." [doi:10.3847/1538-4357/ac8990](https://doi.org/10.3847/1538-4357/ac8990)
-- **Used:** the original SpinSpotter method that this project rewrites.
-- **Used for:** the whole project.
-- **To fill in:** which sections of the method we keep, change or drop. Not yet annotated.
+**Boyle, A. W., Bouma, L. G., & Mann, A. W. 2026, ApJS, 284, 75.** "The TESS All-Sky Rotation Survey: Periods for 1,046,317 Stars within 500 pc" (TARS). [doi:10.3847/1538-4365/ae6657](https://doi.org/10.3847/1538-4365/ae6657), arXiv:2603.05586. Data: [doi:10.5281/zenodo.19917941](https://doi.org/10.5281/zenodo.19917941) (use v2).
+- **Used:** 1,046,317 TESS periods for stars with T < 16 within 500 pc; the authors estimate 93% are rotation periods (abstract). Stricter quality layers and a half-period correction come with the tables (P79 text; not yet checked by us).
+- **Used for:** P79 and D3 (Rae, 2026-12-14): star-by-star comparison including P/2 and 2P, choosing real fast rotators, removing known rotators from the quiet-star list, and a benchmark for our catalogue. It is another pipeline's answer from the same TESS data, so it is kept apart from the independent truth in `tess_validation_v1`.
+- **Read:** abstract (2026-12-14 backfill). P79's first step is to read the validation section and the column definitions.
+
+**Claytor, Z. R., van Saders, J. L., Llama, J., & Sadowski, P. 2022,** "Stellar Magnetism, Activity, and Rotation with Time Series (SMARTS)", MAST High Level Science Product. [doi:10.17909/davg-m919](https://doi.org/10.17909/davg-m919) (checked on DataCite; not indexed by ADS).
+- **Used:** the SMARTS-TESS DR1 light curves themselves: every training, dev and holdout light curve, and the FITS header keys documented in `docs/SMARTS_REFERENCE.md`.
+- **Used for:** the whole SMARTS training set (T1, T2 and later). Cite it as the data product alongside Claytor et al. 2022.
+- **Read:** the MAST HLSP page and the data's FITS headers (T1 audit), not a paper.
 
 **Claytor, Z. R., van Saders, J. L., Llama, J., Sadowski, P., et al. 2022, ApJ, 927, 219.** "Recovery of TESS Stellar Rotation Periods Using Deep Learning." [doi:10.3847/1538-4357/ac498f](https://doi.org/10.3847/1538-4357/ac498f), arXiv:2104.14566
 - **Used:** the SMARTS simulation recipe (Sec. 2.1.1–2.1.3, Eqs. 3–8, Table 1).
@@ -28,18 +33,226 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - P77: we keep the 2-day minimum growth time.
   - P81: estimated SMARTS spot counts and covering fractions grow with period, because spots appear at a fixed daily rate but last a fixed number of rotations.
   - P77: no burn-in is mentioned in Sec. 2.1–2.3.
+  - T9: prior art for a learned period estimator with an uncertainty (a CNN on wavelet images).
 - **Read:** Sec. 1–2.3 and the start of Sec. 3, as full text.
 
 **Claytor, Z. R., van Saders, J. L., Cao, L., Pinsonneault, M. H., et al. 2024, ApJ, 962, 47.** "TESS Stellar Rotation up to 80 Days in the Southern Continuous Viewing Zone." [doi:10.3847/1538-4357/ad159a](https://doi.org/10.3847/1538-4357/ad159a), arXiv:2307.05664
 - **Used:** SMARTS-TESS uses the same parameter distributions as Claytor et al. 2022 (Sec. 3.1.1). Each one-year light curve is split into 13 sectors of 27 days (Sec. 3.1.3). No burn-in is mentioned.
-- **Used for:** the SMARTS training set; P77 burn-in check.
+- **Used for:**
+  - The SMARTS training set; P77 burn-in check.
+  - P27: Sec. 3.1.2 defines the 5800–6000 K TASOC "quiescent" noise-template sample that Zach Claytor's 23,332 TIC IDs reproduce (`datasets/external/README.md`); we label them `expected_undetectable`.
+  - T9: its CNN gives a period uncertainty, a decline signal our pipeline lacks.
 - **Read:** Sec. 1–3.1.2 and the start of 3.1.3, as full text.
 
-**Boyle, A., Bouma, L., & Mann, A. 2026 (accepted).** "TESS All-Sky Rotation Survey (TARS)." Data: [doi:10.5281/zenodo.19917941](https://doi.org/10.5281/zenodo.19917941)
-- **Used:** decided to use TARS for training and validation sets (P79, D3; Rae, 2026-12-14).
-- **To fill in:** the journal reference once published, and what we take from it. Author initials have not been checked.
+**Claytor, Z. R., & Tayar, J. 2025, ApJ, 987, 8.** "New Rotation Periods from the Kepler Bonus Background Light Curves." [doi:10.3847/1538-4357/add5f0](https://doi.org/10.3847/1538-4357/add5f0), arXiv:2506.03248
+- **Used:**
+  - It describes SMARTS DR2 (Kepler/KBONUS simulations with red-clump noise), which we do not use (`docs/SMARTS_REFERENCE.md`).
+  - Kepler red-clump light curves (−0.5 < M_G < 1.5; 27,709 stars) as noise templates; the CNN reports 608 seismic frequencies as "periods"; up to 63% of periodic background sources may still be blended (P27 scoping report, citation 1).
+- **Used for:** the SMARTS reference (what DR2 is, and why we use DR1); P27: the case for red-clump giants as a quiet, non-rotator block, and the warning that oscillations look like periods.
+- **Read:** abstract (2026-12-14 backfill). The P27 session quoted numbers beyond the abstract, but did not record which sections it read.
+
+**Holcomb, R. J., Robertson, P., Hartigan, P., Oelkers, R. J., et al. 2022, ApJ, 936, 138.** "SpinSpotter: An Automated Algorithm for Identifying Stellar Rotation Periods with Autocorrelation Analysis." [doi:10.3847/1538-4357/ac8990](https://doi.org/10.3847/1538-4357/ac8990), arXiv:2206.10629
+- **Used:** the original SpinSpotter method that this project rewrites. It finds rotation periods from the ACF, up to one-third of the baseline, and reports ACF diagnostics that set how strict a detection is (abstract). It found periods of 0.4–14 d for 13,504 of ~130,000 TESS 2-min stars in Sectors 1–26.
+- **What the rewrite keeps, changes and drops** (from `docs/PROJECT_CONTEXT.md` Sec. 1–2 and `docs/METHODOLOGY_NOTES.md` Sec. 1, 4–6):
+  - **Keeps:** the ACF as the core signal, fitting downward-opening parabolae to ACF peaks, and ACF-shape diagnostics as the basis for accepting a period.
+  - **Changes:** one parabola fitted to an ACF cutout around an initial guess becomes a joint comb of evenly spaced parabolae, with P and t0 shared by every window (lmfit expressions, robust `soft_l1` loss, RANSAC-style window rejection). The gap-aware ACF uses masked FFTs. Period acceptance uses reliability gates (peak count, positive heights, height S/N, half-lag consistency, factor-of-2 guard), and the XGBoost ranker is to replace them.
+  - **Drops:** the need for a good a priori period. A pool of candidates from several cheap methods (ACF peak-spacing histogram, Lomb–Scargle, FFT of the ACF; wavelet and short-period variants opt-in) is fitted uniformly, and fit quality arbitrates. Candidate methods no longer cross-check themselves against the ACF (METHODOLOGY_NOTES Sec. 6.1). When no candidate passes the gates, the fit returns no period rather than a forced answer (decision log in PROJECT_CONTEXT).
+  - **New scope:** year-long SMARTS and multi-sector TESS light curves, so periods beyond 14 d, and Roman GBTDS.
+- **Used for:** the whole project.
+- **Read:** full text (Rae is the first author); abstract re-read in the 2026-12-14 backfill. The keep/change/drop list comes from the project docs, not from a re-read of the paper's method sections.
+
+## Period-finding methods
+
+**Aigrain, S., Llama, J., Ceillier, T., das Chagas, M. L., et al. 2015, MNRAS, 450, 3211.** "Testing the recovery of stellar rotation signals from Kepler light curves using a blind hare-and-hounds exercise." [doi:10.1093/mnras/stv853](https://doi.org/10.1093/mnras/stv853), arXiv:1504.04029
+- **Used:** in a blind test with evolving spots and differential rotation, shear is poorly recovered from light curves, and periods come out within 10% for about 70% of stars (T9 table row).
+- **Used for:** T9: supports scoring "diffrot" as a success and warns that measuring shear (future F1) will be hard. P34: evolving-spot simulations as context for `romrot_v0`.
+- **Read:** abstract (2026-12-14 backfill). The ~70% figure came from the T9 session, which did not record where it read it. Check it before quoting.
+
+**Angus, R., Morton, T., Aigrain, S., Foreman-Mackey, D., et al. 2018, MNRAS, 474, 2094.** "Inferring probabilistic stellar rotation periods using Gaussian processes." [doi:10.1093/mnras/stx2109](https://doi.org/10.1093/mnras/stx2109), arXiv:1706.05459
+- **Used:** the period as a hyperparameter of a quasi-periodic GP kernel, with a posterior width (T9 table).
+- **Used for:** T9: rejected as a per-star feature because it is far too slow for ~1M stars. P34: background for the quasi-periodic GP light curves in `romrot_v0`.
+- **Read:** abstract (2026-12-14 backfill).
+
+**Baluev, R. V. 2008, MNRAS, 385, 1279.** "Assessing the statistical significance of periodogram peaks." [doi:10.1111/j.1365-2966.2008.12689.x](https://doi.org/10.1111/j.1365-2966.2008.12689.x), arXiv:0711.0330
+- **Used:** the analytic false-alarm probability for Lomb–Scargle peaks, as astropy implements it (`LombScargle.false_alarm_probability`, default method).
+- **Used for:** the ML feature `ls_nearest_peak_fap` (T9; `FEATURE_DOCUMENTATION.txt`). It saturates for year-long light curves.
+- **Read:** abstract (2026-12-14 backfill). We rely on astropy's implementation, not on the paper's derivation.
+
+**Breton, S. N., Santos, A. R. G., Bugnet, L., Mathur, S., et al. 2021, A&A, 647, A125.** "ROOSTER: a machine-learning analysis tool for Kepler stellar rotation periods." [doi:10.1051/0004-6361/202039947](https://doi.org/10.1051/0004-6361/202039947), arXiv:2101.10152
+- **Used:**
+  - The wavelet stage of the Santos/ROOSTER pipeline: Global Wavelet Power Spectrum peaks extracted by iteratively fitting and subtracting Gaussians.
+  - G_ACF (ACF height at the period) and H_ACF (mean height above the two flanking minima).
+  - ROOSTER's random-forest selection among wavelet, ACF and composite-spectrum periods, as the closest prior art to our ranker.
+- **Used for:** `guesses.guess_wavelet` (METHODOLOGY_NOTES Sec. 4.4); the ML features `acf_height_at_P` and the peak-trough depths (T9); `comb_fit.acf_peak_prominence_diagnostics`.
+- **Read:** abstract (2026-12-14 backfill). The wavelet and G_ACF details reached the code through the T9 session and earlier work, which did not record which sections were read. Read Sec. 2–3 before the methods section cites it.
+
+**García, R. A., Ceillier, T., Salabert, D., Mathur, S., et al. 2014, A&A, 572, A34.** "Rotation and magnetism of Kepler pulsating solar-like stars. Towards asteroseismically calibrated age-rotation relations." [doi:10.1051/0004-6361/201423888](https://doi.org/10.1051/0004-6361/201423888), arXiv:1403.7155
+- **Used:** the combined wavelet (GWPS) and ACF rotation analysis that our wavelet method follows; Gaussian widths of GWPS peaks; S_ph.
+- **Used for:** `guesses.guess_wavelet` (METHODOLOGY_NOTES Sec. 4.4); the `*_nearest_peak_width` features (T9).
+- **Read:** abstract (2026-12-14 backfill). Methods sections not read.
+
+**Lomb, N. R. 1976, Ap&SS, 39, 447.** "Least-Squares Frequency Analysis of Unequally Spaced Data." [doi:10.1007/BF00648343](https://doi.org/10.1007/BF00648343)
+- **Used:** the Lomb–Scargle periodogram, one of the three default candidate methods (`guess_lombscargle`; METHODOLOGY_NOTES Sec. 4.2), computed with astropy.
+- **Used for:** the method citation the paper needs. The repo doesn't cite it yet; added in the 2026-12-14 backfill.
+- **Read:** not read.
+
+**McQuillan, A., Aigrain, S., & Mazeh, T. 2013, MNRAS, 432, 1203.** "Measuring the rotation period distribution of field M dwarfs with Kepler." [doi:10.1093/mnras/stt536](https://doi.org/10.1093/mnras/stt536), arXiv:1303.6787
+- **Used:**
+  - Introduces the ACF method for rotation periods and argues that it is robust to phase and amplitude changes and to residual systematics (abstract).
+  - The ACF local peak height h_P, and the half-period rule: if the second ACF peak is higher than the first and third, the first is P/2.
+  - Spot-modulated light curves are typically non-Gaussian (motivation for the skew and kurtosis features).
+- **Used for:** the ACF basis of the whole pipeline; T9 features `acf_odd_even_contrast`, `acf_half_lag_contrast` and the peak-trough depths; `alias_metrics.py`; the T18 half-lag consistency gate.
+- **Read:** abstract (2026-12-14 backfill). The half-period rule and h_P came through the T9 session, which did not record which sections it read. Read Sec. 2–3 before the paper cites them.
+
+**McQuillan, A., Mazeh, T., & Aigrain, S. 2014, ApJS, 211, 24.** "Rotation Periods of 34,030 Kepler Main-sequence Stars: The Full Autocorrelation Sample." [doi:10.1088/0067-0049/211/2/24](https://doi.org/10.1088/0067-0049/211/2/24), arXiv:1402.5694
+- **Used:**
+  - ACF periods of 0.2–70 d for 34,030 of 133,030 Kepler main-sequence targets below 6500 K (abstract), and the 99,000 non-periodic stars.
+  - The full-sample version of the ACF peak-height and half-period logic (with McQuillan et al. 2013).
+  - Periods and amplitudes versus Teff (P34); 14% of 5800–6000 K dwarfs have a detected period (`datasets/external/README.md`).
+- **Used for:**
+  - T9 ACF features (as above).
+  - P27 `tess_validation_v1`: the Kepler-field rotator block (the long-period truth, including 14 extra stars at 20–71 d in the P27 freeze) and the "no detection" pool, cleaned with Santos et al. 2019, 2021.
+  - P34: amplitudes of slow rotators for `romrot_v0`.
+- **Read:** abstract (2026-12-14 backfill), plus the VizieR tables (P27).
+
+**Rutkowski, K., & Poleski, R. 2026, arXiv:2611.20300.** "Faster χ² periodogram: Accelerating linear algebra with fast Toeplitz solvers" (Toeplitz-LS). [doi:10.48550/arXiv.2611.20300](https://doi.org/10.48550/arXiv.2611.20300); code at github.com/kkrutkowski/Toeplitz-LS. Not yet in a journal (ADS, 2026-12-14).
+- **Used:** a fast exact χ² periodogram. In P50 it reproduced the exact periodogram, showing that our astropy `fast` path is the approximate one. It was not faster at our periodogram sizes (≤ 21k frequencies).
+- **Used for:** P50 (Rae, 2026-11-19): evaluated and not adopted (`reports/2026-11-19_toeplitz-ls-eval/`).
+- **Read:** full text (arXiv HTML v2) and the code, in P50.
+
+**Scargle, J. D. 1982, ApJ, 263, 835.** "Studies in astronomical time series analysis. II. Statistical aspects of spectral analysis of unevenly spaced data." [doi:10.1086/160554](https://doi.org/10.1086/160554)
+- **Used:** with Lomb (1976), the periodogram behind `guess_lombscargle`.
+- **Used for:** the method citation the paper needs. Not cited in the repo yet; added in the 2026-12-14 backfill.
+- **Read:** not read.
+
+**Stellingwerf, R. F. 1978, ApJ, 224, 953.** "Period determination using phase dispersion minimization." [doi:10.1086/156444](https://doi.org/10.1086/156444)
+- **Used:** the PDM statistic θ (pooled within-bin variance over total variance).
+- **Used for:** `comb_fit.phase_dispersion_stat`, an independent check computed on the light curve rather than the ACF. It separates P from P/2 in the unequal double-dip case (METHODOLOGY_NOTES Sec. 6.4).
+- **Read:** abstract (2026-12-14 backfill). Our θ formula (METHODOLOGY_NOTES) has not been checked against the paper's equations.
+
+**Tan, J., & Basri, G. 2020, AN, 341, 513.** "Double-dipping to refine stellar rotation periods." [doi:10.1002/asna.202013728](https://doi.org/10.1002/asna.202013728), arXiv:2306.02315
+- **Used:** dip durations, measured in units of the ACF period, pick the plausible harmonic; about 10% of McQuillan et al. (2014) periods look doubtful, usually twice as long as plausible (abstract).
+- **Used for:** T9: motivation for the fold-based odd/even features `fold_half_corr` and `fold_half_corr_at_2P`. The T9 report and `FEATURE_DOCUMENTATION.txt` give only the title and arXiv ID ("authors not verified"); this is the verified reference. It was posted to arXiv in 2023 but published in 2020.
+- **Read:** abstract (2026-12-14 backfill).
+
+**Torrence, C., & Compo, G. P. 1998, BAMS, 79, 61.** "A Practical Guide to Wavelet Analysis." [doi:10.1175/1520-0477(1998)079<0061:APGTWA>2.0.CO;2](https://doi.org/10.1175/1520-0477(1998)079%3C0061:APGTWA%3E2.0.CO;2)
+- **Used:** the standard reference for the Morlet continuous wavelet transform and the global wavelet spectrum, which our `_cwt_morlet` and `guess_wavelet` compute (ω₀ = 6 by default).
+- **Used for:** the method citation the paper needs. Not cited in the repo yet; added in the 2026-12-14 backfill. Whether our normalisation and scale-to-period conversion match theirs has not been checked.
+- **Read:** not read.
+
+**VanderPlas, J. T. 2018, ApJS, 236, 16.** "Understanding the Lomb-Scargle Periodogram." [doi:10.3847/1538-4365/aab766](https://doi.org/10.3847/1538-4365/aab766), arXiv:1703.09824
+- **Used:** background for the astropy implementation and for our choice of coarse frequency sampling (`samples_per_peak=1`, METHODOLOGY_NOTES Sec. 4.2 and 6.3).
+- **Used for:** the method citation the paper needs. Not cited in the repo yet; added in the 2026-12-14 backfill.
+- **Read:** not read.
+
+**Zechmeister, M., & Kürster, M. 2009, A&A, 496, 577.** "The generalised Lomb-Scargle periodogram. A new formalism for the floating-mean and Keplerian periodograms." [doi:10.1051/0004-6361:200811296](https://doi.org/10.1051/0004-6361:200811296), arXiv:0901.2573
+- **Used:** the floating-mean (generalised) periodogram, which astropy's `LombScargle(normalization="standard")` with a fitted mean computes.
+- **Used for:** P50: the Toeplitz-LS paper states the equivalence, which is how P50 matched the two backends.
+- **Read:** secondary (via Rutkowski & Poleski 2026).
+
+## ML features and ranking
+
+**Basri, G., Walkowicz, L. M., & Reiners, A. 2013, ApJ, 769, 37.** "Comparison of Kepler Photometric Variability with the Sun on Different Timescales." [doi:10.1088/0004-637X/769/1/37](https://doi.org/10.1088/0004-637X/769/1/37), arXiv:1304.0136
+- **Used:** the photometric "range" (R_var) as an activity proxy (abstract; the range itself was defined in earlier Basri et al. papers).
+- **Used for:** T9: the ML feature `r_var`, with Reinhold & Gizon (2015). The T9 table cites "Basri+2013" with no journal; this is our identification of it, made in the backfill. Confirm it is the paper meant.
+- **Read:** abstract (2026-12-14 backfill).
+
+**Basri, G., & Nguyen, H. T. 2018, ApJ, 863, 190.** "Double Dipping: A New Relation between Stellar Rotation and Starspot Activity." [doi:10.3847/1538-4357/aad3b6](https://doi.org/10.3847/1538-4357/aad3b6), arXiv:1805.04587
+- **Used:** light curves switch between one and two dips per rotation; the single/double ratio (SDR) (abstract; the 0.75 P dip-spacing rule is from the T9 table).
+- **Used for:** T9: `fold_half_corr` and `fold_half_corr_at_2P`; the double-dip case study for PDM (METHODOLOGY_NOTES Sec. 6.4).
+- **Read:** abstract (2026-12-14 backfill).
+
+**Bastien, F. A., Stassun, K. G., Basri, G., & Pepper, J. 2013, Nature, 500, 427.** "An observational correlation between stellar brightness variations and surface gravity." [doi:10.1038/nature12419](https://doi.org/10.1038/nature12419), arXiv:1308.4728
+- **Used:** the idea of "flicker", variability on timescales under 8 hours.
+- **Used for:** the ML feature `flicker_std`, inspired by flicker but not a reproduction of their 8-hour-binned algorithm (`FEATURE_DOCUMENTATION.txt`).
+- **Read:** not read (ADS has no abstract). Citation verified only.
+
+**Breimann, A. A., Matt, S. P., & Naylor, T. 2021, ApJ, 913, 75.** "Statistical Fitting of Evolutionary Models to Rotation Rates of Sun-like Stars." [doi:10.3847/1538-4357/abf0a3](https://doi.org/10.3847/1538-4357/abf0a3), arXiv:2103.13410
+- **Used:** nothing. A T9 table row first described it, from an unverified recollection, as a comparison of ACF, LS and GP period detection. Rae identified the paper (2026-10-14), and it turned out to be a fit of gyrochronology models to cluster period–mass data.
+- **Used for:** T9; recorded so it is not cited for period-detection methods by mistake.
+- **Read:** abstract and arXiv listing (Rae and the T9 session, 2026-10-14).
+
+**Bugnet, L., García, R. A., Davies, G. R., Mathur, S., et al. 2018, A&A, 620, A38.** "FliPer: A global measure of power density to estimate surface gravities of main-sequence solar-like stars and red giants." [doi:10.1051/0004-6361/201833106](https://doi.org/10.1051/0004-6361/201833106), arXiv:1809.05105
+- **Used:** FliPer, the integrated power density above several cutoffs minus shot noise, also used as an input to ROOSTER's classifiers.
+- **Used for:** the simplified `fliper_band_*` ML features (T9). **Error in the repo:** `FEATURE_DOCUMENTATION.txt` gives this paper's DOI as 10.3847/1538-4365/ac033f, which is Santos et al. 2021. Fix it there.
+- **Read:** abstract (2026-12-14 backfill).
+
+**Ceillier, T., van Saders, J., García, R. A., Metcalfe, T. S., et al. 2016, MNRAS, 456, 119.** "Rotation periods and seismic ages of KOIs – comparison with stars without detected planets from Kepler observations." [doi:10.1093/mnras/stv2622](https://doi.org/10.1093/mnras/stv2622), arXiv:1510.09023
+- **Used:** the composite spectrum (the product of the normalised GWPS and the ACF) and its peak height H_CS (T9 table).
+- **Used for:** T9: compared with our `combined_method_strength`, which is a mean of per-method powers rather than a product.
+- **Read:** abstract (2026-12-14 backfill). The composite-spectrum definition came through T9; the abstract doesn't describe it.
+
+**Ceillier, T., Tayar, J., Mathur, S., Salabert, D., et al. 2017, A&A, 605, A111.** "Surface rotation of Kepler red giant stars." [doi:10.1051/0004-6361/201629884](https://doi.org/10.1051/0004-6361/201629884), arXiv:1707.05989
+- **Used:**
+  - Rotation measured, with combined ACF and wavelet methods, in 361 of 17,377 oscillating Kepler red giants (2.08%) (abstract).
+  - Their list of rotating or polluted giants.
+  - The composite-spectrum and G_ACF/H_ACF conventions (with Ceillier et al. 2016).
+- **Used for:**
+  - P27 `tess_validation_v1`: quiet red-clump stars are Yu et al. 2018 HeB giants that are not on Ceillier's rotating list.
+  - `comb_fit.acf_peak_prominence_diagnostics` (METHODOLOGY_NOTES Sec. 6.4) and T9.
+- **Read:** abstract (2026-12-14 backfill), plus the VizieR table (P27).
+
+**Lu, Y. L., Angus, R., Agüeros, M. A., Blancato, K., et al. 2020, AJ, 160, 168.** "Astraea: Predicting Long Rotation Periods with 27 Day Light Curves." [doi:10.3847/1538-3881/abada4](https://doi.org/10.3847/1538-3881/abada4), arXiv:2008.03351
+- **Used:** a random-forest regression of periods longer than one TESS sector from short-light-curve statistics plus Gaia parameters; ~9% uncertainty up to 150 d on Kepler, ~55% on real TESS (T9 table).
+- **Used for:** T9 and T16 (coverage) prior art; D-discussions on flagging possible long periods from single sectors (`docs/TASKS.md`, `TASKS_DISCUSSIONS.md`).
+- **Read:** abstract (Rae and T9, verified 2026-10-14 via Crossref and arXiv).
+
+**Lu, Y. L., Curtis, J. L., Angus, R., David, T. J., et al. 2022, AJ, 164, 251.** "Bridging the Gap – The Disappearance of the Intermediate Period Gap for Fully Convective Stars, Uncovered by New ZTF Rotation Periods." [doi:10.3847/1538-3881/ac9bee](https://doi.org/10.3847/1538-3881/ac9bee), arXiv:2210.06604
+- **Used:** a ground-based (ZTF) rotation pipeline: 40,553 periods, with light-curve cleaning that cuts scatter by 26% (T9 table).
+- **Used for:** T9: prior art for gapped ground-based photometry; no feature taken.
+- **Read:** abstract only (T9, 2026-10-14).
+
+**Mathur, S., García, R. A., Ballot, J., Ceillier, T., et al. 2014, A&A, 562, A124.** "Magnetic activity of F stars observed by Kepler." [doi:10.1051/0004-6361/201322707](https://doi.org/10.1051/0004-6361/201322707), arXiv:1312.6997
+- **Used:** the photometric activity index ⟨S_ph⟩: the mean of standard deviations over subseries five times the rotation period long (abstract).
+- **Used for:** the ML feature `s_ph`, which uses 1·P segments rather than 5·P (T9; `docs/TASKS.md` proposes adding `s_ph_5P`). Santos et al. use S_ph as a ROOSTER feature.
+- **Read:** abstract (2026-12-14 backfill). See also Mathur, Salabert et al. 2014 (JSWSC), which tests the same index on the Sun.
+
+**Mathur, S., Salabert, D., García, R. A., & Ceillier, T. 2014, JSWSC, 4, A15.** "Photometric magnetic-activity metrics tested with the Sun: application to Kepler M dwarfs." [doi:10.1051/swsc/2014011](https://doi.org/10.1051/swsc/2014011), arXiv:1404.3076
+- **Used:** S_ph defined as the mean standard deviation over subseries whose length is set by the rotation period, and tested on the Sun (abstract).
+- **Used for:** not cited in the repo. Added in the 2026-12-14 backfill because it is the paper that introduces S_ph; cite it with A&A 562, A124 for `s_ph`.
+- **Read:** abstract (2026-12-14 backfill).
+
+**von Neumann, J., Kent, R. H., Bellinson, H. R., & Hart, B. I. 1941, Ann. Math. Stat., 12, 153.** "The Mean Square Successive Difference." [doi:10.1214/aoms/1177731746](https://doi.org/10.1214/aoms/1177731746)
+- **Used:** the ratio of the mean square successive difference to the variance (von Neumann's η).
+- **Used for:** the ML feature `von_neumann_eta` (`FEATURE_DOCUMENTATION.txt`, which cites "von Neumann (1941)"; the four-author paper above is the 1941 one on ADS).
+- **Read:** not read. Citation verified only.
+
+**Reinhold, T., Reiners, A., & Basri, G. 2013, A&A, 560, A4.** "Rotation and differential rotation of active Kepler stars." [doi:10.1051/0004-6361/201321970](https://doi.org/10.1051/0004-6361/201321970), arXiv:1308.1508
+- **Used:** two close LS peaks after pre-whitening as a measure of differential rotation (T9 table).
+- **Used for:** T9: a proposed future feature (F1) to flag diffrot stars; not implemented.
+- **Read:** not read (T9 cited it from the literature; no abstract read in the backfill).
+
+**Reinhold, T., & Gizon, L. 2015, A&A, 583, A65.** "Rotation, differential rotation, and gyrochronology of active Kepler stars." [doi:10.1051/0004-6361/201526216](https://doi.org/10.1051/0004-6361/201526216), arXiv:1507.07757
+- **Used:** R_var, the range between the 5th and 95th flux percentiles, computed per Kepler quarter and averaged, and used as a variability pre-filter.
+- **Used for:** the ML feature `r_var` (per-segment-then-average option). **Error in the repo:** `FEATURE_DOCUMENTATION.txt` gives arXiv:1410.8048, which is Silva et al. 2014 (ApJ 796, 69). The correct ID is arXiv:1507.07757.
+- **Read:** abstract (2026-12-14 backfill). The per-quarter treatment came from earlier work, which didn't record the section.
+
+**Santos, A. R. G., García, R. A., Mathur, S., Bugnet, L., et al. 2019, ApJS, 244, 21.** "Surface Rotation and Photometric Activity for Kepler Targets. I. M and K Main-sequence Stars." [doi:10.3847/1538-4365/ab3b56](https://doi.org/10.3847/1538-4365/ab3b56), arXiv:1908.05222
+- **Used:** periods for 26,521 Kepler M and K dwarfs from combined wavelet and ACF analysis, with S_ph (abstract); the ROOSTER G_ACF/H_ACF conventions.
+- **Used for:** T9 features (G_ACF, S_ph); P27: removing stars with a Santos period from McQuillan's non-periodic pool (with Santos et al. 2021, 3,158 of 61,793 removed).
+- **Read:** abstract (2026-12-14 backfill), plus the VizieR table (P27).
+
+**Santos, A. R. G., Breton, S. N., Mathur, S., & García, R. A. 2021, ApJS, 255, 17.** "Surface Rotation and Photometric Activity for Kepler Targets. II. G and F Main-sequence Stars and Cool Subgiant Stars." [doi:10.3847/1538-4365/ac033f](https://doi.org/10.3847/1538-4365/ac033f), arXiv:2107.02217
+- **Used:** Kepler F and G rotation periods and photometric activity.
+- **Used for:** P27: cleaning the non-periodic pool (as above); P34: amplitudes of slow F/G rotators for `romrot_v0`.
+- **Read:** not read beyond the VizieR table (P27). Citation verified only.
 
 ## Software
+
+**Astropy Collaboration, Price-Whelan, A. M., Lim, P. L., Earl, N., et al. 2022, ApJ, 935, 167.** "The Astropy Project: Sustaining and Growing a Community-oriented Open-source Project and the Latest Major Release (v5.0) of the Core Package." [doi:10.3847/1538-4357/ac7c74](https://doi.org/10.3847/1538-4357/ac7c74), arXiv:2206.14220. We use astropy 7.1.0.
+- **Used:** `LombScargle` (periodogram and Baluev FAP), FITS I/O, tables, coordinates.
+- **Used for:** `guess_lombscargle`, loaders for SMARTS and TESS FITS, the validation-set tools. Also cite the earlier Astropy papers (2013, 2018) when the paper is written; not verified here.
+- **Read:** documentation.
+
+**Burke, C. J., Levine, A., Fausnaugh, M., Vanderspek, R., et al. 2020,** "TESS-Point: High precision TESS pointing tool", Astrophysics Source Code Library, ascl:2003.001.
+- **Used:** which TESS sectors observe each star, and the definition of observing cycles (tess-point 0.9.2).
+- **Used for:** T16a: the coverage library (`datasets/coverage/`, built from a 8,156-star table whose sectors were computed with tess-point).
+- **Read:** documentation (via `datasets/coverage/README.md`).
+
+**Chen, T., & Guestrin, C. 2016,** "XGBoost: A Scalable Tree Boosting System", in Proc. 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 785–794. [doi:10.1145/2939672.2939785](https://doi.org/10.1145/2939672.2939785), arXiv:1603.02754 (checked on Crossref and ADS). We use xgboost 3.4.1.
+- **Used:** gradient-boosted learning to rank (`rank:ndcg`, one query per star).
+- **Used for:** the candidate ranker (T11 v0, ranker v1, P62, P64; `claude_files/ranking_model.py`, `tools/train_ranker.py`).
+- **Read:** documentation. The paper is not read.
 
 **Claytor, Z. R., Lucas, M., & Llama, J. 2021, butterpy** (Zenodo, v0.1.0). [doi:10.5281/zenodo.4722052](https://doi.org/10.5281/zenodo.4722052). We use v1.1.0 (GitHub tag).
 - **Used:**
@@ -60,12 +273,335 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** P34, as above.
 - **Read:** not read.
 
+**Ginsburg, A., Sipőcz, B. M., Brasseur, C. E., Cowperthwaite, P. S., et al. 2019, AJ, 157, 98.** "astroquery: An Astronomical Web-querying Package in Python." [doi:10.3847/1538-3881/aafc33](https://doi.org/10.3847/1538-3881/aafc33), arXiv:1901.04520. We use astroquery 0.4.11.
+- **Used:** MAST and VizieR queries.
+- **Used for:** P27 validation-set downloads (Rae OK, 2026-11-12); T20 noise-source catalogue lookups (`tools/audit/tic_lookup.py`).
+- **Read:** documentation.
+
+**Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., et al. 2020, Nature, 585, 357.** "Array programming with NumPy." [doi:10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2), arXiv:2006.10256. We use numpy 1.26.4 (OpenBLAS build, T14).
+- **Used:** everywhere, including the FFT-based gap-aware ACF.
+- **Used for:** the whole pipeline. T14: the OpenBLAS build makes the comb fit bit-reproducible (`environment.yml`).
+- **Read:** documentation.
+
+**Hunter, J. D. 2007, CSE, 9, 90.** "Matplotlib: A 2D Graphics Environment." [doi:10.1109/MCSE.2007.55](https://doi.org/10.1109/MCSE.2007.55). We use matplotlib 3.10.3.
+- **Used for:** every figure in the reports.
+- **Read:** documentation.
+
+**McKinney, W. 2010,** "Data Structures for Statistical Computing in Python", in Proc. 9th Python in Science Conference, 56–61 (pages not checked). [doi:10.25080/Majora-92bf1922-00a](https://doi.org/10.25080/Majora-92bf1922-00a). We use pandas 2.3.1.
+- **Used for:** manifests, feature tables and scorecard outputs.
+- **Read:** documentation.
+
 **Morris, B. M. 2020, JOSS, 5, 2103.** "fleck: Fast approximate light curves for starspot rotational modulation." [doi:10.21105/joss.02103](https://doi.org/10.21105/joss.02103)
 - **Used:** an independent spotted-star light-curve code with quadratic limb darkening.
 - **Used for:** P77: `spot_flux` matches fleck to <1e-9. fleck takes one spot contrast and one set of limb-darkening coefficients per call, so bands mean one call per band (P82). Like butterpy, it places spots by their centres and ignores overlap (`core.py`, `light_curve`). Limb darkening (0.4, 0.2) enlarges the signal by 14% (`reports/2026-12-14_noise-free-experiment-plan/fleck_check.py`).
 - **Read:** package code and documentation.
 
+**Newville, M., Stensitzki, T., Allen, D. B., & Ingargiola, A. 2014,** "LMFIT: Non-Linear Least-Square Minimization and Curve-Fitting for Python", Zenodo. [doi:10.5281/zenodo.11813](https://doi.org/10.5281/zenodo.11813). We use lmfit 1.3.4.
+- **Used:** parameter expressions that tie every comb window's centre to the shared P and t0, and the `least_squares` backend with `soft_l1` loss.
+- **Used for:** the joint comb fit (`comb_fit._fit_single_candidate`; METHODOLOGY_NOTES Sec. 5.2). Zenodo also has later concept records (doi:10.5281/zenodo.598352); cite the version used.
+- **Read:** documentation.
+
+**Ochsenbein, F., Bauer, P., & Marcout, J. 2000, A&AS, 143, 23.** "The VizieR database of astronomical catalogues." [doi:10.1051/aas:2000169](https://doi.org/10.1051/aas:2000169), arXiv:astro-ph/0002122
+- **Used:** VizieR as the source of every catalogue table in P27 (clusters, Kepler, Gaia DR3 variability) and T20.
+- **Used for:** P27, T20. The usual acknowledgement for VizieR use.
+- **Read:** not read.
+
+**Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., et al. 2011, JMLR, 12, 2825.** "Scikit-learn: Machine Learning in Python." arXiv:1201.0490. We use scikit-learn 1.9.1.
+- **Used:** grouped cross-validation splits and metrics around the XGBoost ranker.
+- **Used for:** `claude_files/ranking_model.py` (T11 on); `tools/audit/detectability_analysis.py` (T26).
+- **Read:** documentation.
+
+**Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., et al. 2020, Nature Methods, 17, 261.** "SciPy 1.0: fundamental algorithms for scientific computing in Python." [doi:10.1038/s41592-019-0686-2](https://doi.org/10.1038/s41592-019-0686-2), arXiv:1907.10121. We use scipy 1.16.0 (OpenBLAS wheel).
+- **Used:** `signal.find_peaks` for ACF peaks, `optimize.least_squares` under lmfit, FFTs.
+- **Used for:** the pipeline throughout; T14 reproducibility. `scipy.signal.cwt` was removed in recent versions, which is why `guesses._cwt_morlet` exists.
+- **Read:** documentation.
+
+## TESS mission, coverage and light-curve products
+
+**Bouma, L. G., Hartman, J. D., Bhatti, W., Winn, J. N., et al. 2019, ApJS, 245, 13.** "Cluster Difference Imaging Photometric Survey. I. Light Curves of Stars in Open Clusters from TESS Sectors 6 and 7." [doi:10.3847/1538-4365/ab4a7e](https://doi.org/10.3847/1538-4365/ab4a7e), arXiv:1910.01133
+- **Used:** CDIPS image-subtraction light curves (raw, PCA- and TFA-detrended), for G_RP < 16 cluster and young stars only (P27 scoping table).
+- **Used for:** P27: compared as a light-curve source for the validation set; not chosen.
+- **Read:** not recorded (P27 scoping).
+
+**Caldwell, D. A., Tenenbaum, P., Twicken, J. D., Jenkins, J. M., et al. 2020, RNAAS, 4, 201.** "TESS Science Processing Operations Center FFI Target List Products." [doi:10.3847/2515-5172/abc9b3](https://doi.org/10.3847/2515-5172/abc9b3), arXiv:2011.05495
+- **Used:** TESS-SPOC FFI light curves. PDCSAP removes or distorts signals longer than ~10–13 d, so we use `SAP_FLUX`.
+- **Used for:** P27 `tess_validation_v1` light curves (`claude_files/tess_lc.py`).
+- **Read:** not recorded (P27 scoping).
+
+**Feinstein, A. D., Montet, B. T., Foreman-Mackey, D., Bedell, M. E., et al. 2019, PASP, 131, 094502.** "eleanor: An Open-source Tool for Extracting Light Curves from the TESS Full-frame Images." [doi:10.1088/1538-3873/ab291c](https://doi.org/10.1088/1538-3873/ab291c), arXiv:1903.09152
+- **Used for:** P27: compared as a light-curve source; not chosen.
+- **Read:** not recorded (P27 scoping).
+
+**Han, T., & Brandt, T. D. 2023, AJ, 165, 71.** "TESS-Gaia Light Curve: A PSF-based TESS FFI Light-curve Product." [doi:10.3847/1538-3881/acaaa7](https://doi.org/10.3847/1538-3881/acaaa7), arXiv:2301.03704
+- **Used:** TGLC's `cal_*` fluxes are detrended with a 1-day biweight window, which erases rotation.
+- **Used for:** P27: `tess_lc.load_tess_star` refuses TGLC `cal_*` columns.
+- **Read:** not recorded (P27 scoping; checked against the paper or product documentation).
+
+**Handberg, R., Lund, M. N., White, T. R., Hall, O. J., et al. 2021, AJ, 162, 170.** "TESS Data for Asteroseismology: Photometry." [doi:10.3847/1538-3881/ac09f1](https://doi.org/10.3847/1538-3881/ac09f1), arXiv:2106.08341
+- **Used:** TASOC photometry, which Claytor et al. (2024) used for their quiescent noise templates.
+- **Used for:** P27 scoping (light-curve products; the provenance of Zach Claytor's TIC list).
+- **Read:** not read. Citation verified only.
+
+**Hattori, S., Foreman-Mackey, D., Hogg, D. W., Montet, B. T., et al. 2022, AJ, 163, 284.** "The unpopular Package: A Data-driven Approach to Detrending TESS Full-frame Image Light Curves." [doi:10.3847/1538-3881/ac625a](https://doi.org/10.3847/1538-3881/ac625a), arXiv:2106.15063
+- **Used for:** P27: a causal pixel model that can keep long signals, considered as a light-curve source; not chosen.
+- **Read:** not read. Citation verified only.
+
+**Huang, C. X., Vanderburg, A., Pál, A., Sha, L., et al. 2020, RNAAS, 4, 204.** "Photometry of 10 Million Stars from the First Two Years of TESS Full Frame Images: Part I." [doi:10.3847/2515-5172/abca2e](https://doi.org/10.3847/2515-5172/abca2e), arXiv:2011.06459
+- **Used:** QLP light curves. `KSPSAP_FLUX` is spline-detrended for transit searches and removes rotation beyond ~1 d; raw `SAP_FLUX` is kept.
+- **Used for:** P27 `tess_validation_v1` light curves; `tess_lc` refuses `KSPSAP_FLUX`. P64/P90: orbit-locked systematics on QLP-only stars.
+- **Read:** not recorded (P27 scoping).
+
+**Kunimoto, M., Huang, C., Tey, E., Fong, W., et al. 2021, RNAAS, 5, 234.** "Quick-look Pipeline Lightcurves for 9.1 Million Stars Observed over the First Year of the TESS Extended Mission." [doi:10.3847/2515-5172/ac2ef0](https://doi.org/10.3847/2515-5172/ac2ef0), arXiv:2110.05542
+- **Used for:** as Huang et al. 2020 (QLP, extended mission).
+- **Read:** not recorded (P27 scoping).
+
+**Paegert, M., Stassun, K. G., Collins, K. A., Pepper, J., et al. 2021, arXiv:2108.04778.** "TESS Input Catalog versions 8.1 and 8.2: Phantoms in the 8.0 Catalog and How to Handle Them." [doi:10.48550/arXiv.2108.04778](https://doi.org/10.48550/arXiv.2108.04778)
+- **Used:** TIC v8.2, the version of every TIC lookup (Teff, Tmag, `contratio`, `lumclass`).
+- **Used for:** T20 noise-source audit; P27 cuts (Tmag ≤ 14, `contratio` < 0.2) and the check of Zach Claytor's list.
+- **Read:** not read. Citation verified only.
+
+**Powell, B. P., Kruse, E., Montet, B. T., Feinstein, A. D., et al. 2022, RNAAS, 6, 111.** "The NASA GSFC TESS Full Frame Image Light Curve Data Set." [doi:10.3847/2515-5172/ac74c4](https://doi.org/10.3847/2515-5172/ac74c4)
+- **Used for:** P27: GSFC-eleanor-lite, compared as a light-curve source; not chosen.
+- **Read:** not recorded (P27 scoping).
+
+**Ricker, G. R., Winn, J. N., Vanderspek, R., Latham, D. W., et al. 2015, JATIS, 1, 014003.** "Transiting Exoplanet Survey Satellite (TESS)." [doi:10.1117/1.JATIS.1.1.014003](https://doi.org/10.1117/1.JATIS.1.1.014003), arXiv:1406.0151
+- **Used:** the TESS mission reference.
+- **Used for:** the paper's mission citation. Not cited in the repo; added in the 2026-12-14 backfill.
+- **Read:** not read.
+
+**Rodel, T., Bayliss, D., Gill, S., & Hawthorn, F. 2024, MNRAS, 529, 715.** "TIARA TESS 1: estimating exoplanet yields from Years 1 and 3 SPOC light curves." [doi:10.1093/mnras/stae474](https://doi.org/10.1093/mnras/stae474), arXiv:2402.07800
+- **Used:** their Fig. 4, the TESS window function and phase coverage, which we recreated with current pointings.
+- **Used for:** the 2026-09-01 window-function figures (`docs/CHANGELOG_ARCHIVE.md`): per-sector duty cycle rose from 0.919 (Cycle 1) to 0.967 (Cycles 5–8).
+- **Read:** Fig. 4 at least (the figure was recreated); the rest not recorded.
+
+**Stassun, K. G., Oelkers, R. J., Paegert, M., Torres, G., et al. 2019, AJ, 158, 138.** "The Revised TESS Input Catalog and Candidate Target List." [doi:10.3847/1538-3881/ab3467](https://doi.org/10.3847/1538-3881/ab3467), arXiv:1905.10694
+- **Used for:** the TIC reference, with Paegert et al. 2021 (as above).
+- **Read:** not read. Citation verified only.
+
+**TESS Science Office,** "TESS orbit times", https://tess.mit.edu/public/files/TESS_orbit_times.csv (fetched 2026-10-15). A data file, not a paper.
+- **Used:** sector and year lengths and orbit boundaries.
+- **Used for:** T16a coverage library and the `coverage_*` ML features (`FEATURE_DOCUMENTATION.txt` Sec. H).
+- **Read:** the file itself.
+
+## TESS validation set (P27)
+
+**Bouma, L. G., Palumbo, E. K., & Hillenbrand, L. A. 2023, ApJL, 947, L3.** "The Empirical Limits of Gyrochronology." [doi:10.3847/2041-8213/acc589](https://doi.org/10.3847/2041-8213/acc589), arXiv:2303.08830
+- **Used:** gyro-interp, a calibrated empirical gyrochronology model, as a better check than Mamajek & Hillenbrand (2008), especially for M dwarfs.
+- **Used for:** P27: proposed for the cluster sanity check; not installed.
+- **Read:** not recorded (P27 scoping).
+
+**Curtis, J. L., Agüeros, M. A., Douglas, S. T., & Meibom, S. 2019, ApJ, 879, 49.** "A Temporary Epoch of Stalled Spin-down for Low-mass Stars: Insights from NGC 6811 with Gaia and Kepler." [doi:10.3847/1538-4357/ab2393](https://doi.org/10.3847/1538-4357/ab2393), arXiv:1905.06869
+- **Used:** NGC 6811 (1 Gyr) Kepler periods, taken through Godoy-Rivera et al. 2021.
+- **Used for:** P27 cluster rotator block.
+- **Read:** not recorded (P27 scoping); periods used through the VizieR table.
+
+**Curtis, J. L., Agüeros, M. A., Mamajek, E. E., Wright, J. T., et al. 2019, AJ, 158, 77.** "TESS Reveals that the Nearby Pisces-Eridanus Stellar Stream is only 120 Myr Old." [doi:10.3847/1538-3881/ab2899](https://doi.org/10.3847/1538-3881/ab2899), arXiv:1905.10588
+- **Used:** Psc–Eri periods from TESS FFIs (Lomb–Scargle).
+- **Used for:** P27 cluster rotator block. Note these periods are TESS-derived, not independent of TESS.
+- **Read:** not recorded (P27 scoping); VizieR table.
+
+**Curtis, J. L., Agüeros, M. A., Matt, S. P., Covey, K. R., et al. 2020, ApJ, 904, 140.** "When Do Stalled Stars Resume Spinning Down? Advancing Gyrochronology with Ruprecht 147." [doi:10.3847/1538-4357/abbf58](https://doi.org/10.3847/1538-4357/abbf58), arXiv:2010.02272
+- **Used:** Ruprecht 147 (2.7 Gyr) periods from K2 C7 and PTF; Prot = 0 means no period and negative values are candidate periods, so we keep Prot > 0.
+- **Used for:** P27 cluster rotator block (the oldest cluster).
+- **Read:** not recorded (P27 scoping); VizieR table and its notes.
+
+**Delorme, P., Collier Cameron, A., Hebb, L., Rostron, J., et al. 2011, MNRAS, 413, 2218.** "Stellar rotation in the Hyades and Praesepe: gyrochronology and braking timescale." [doi:10.1111/j.1365-2966.2011.18299.x](https://doi.org/10.1111/j.1365-2966.2011.18299.x), arXiv:1101.1222
+- **Used:** SuperWASP periods, adopted for some Hyades stars in Douglas et al. 2019 (code "D").
+- **Used for:** P27 Hyades rotators (per-star data-set column).
+- **Read:** secondary (via Douglas et al. 2019, Table 3).
+
+**Distefano, E., Lanzafame, A. C., Brugaletta, E., Holl, B., et al. 2023, A&A, 674, A20.** "Gaia Data Release 3. Rotational modulation and patterns of colour variation in solar-like variables." [doi:10.1051/0004-6361/202244178](https://doi.org/10.1051/0004-6361/202244178), arXiv:2206.05500
+- **Used:** the Gaia DR3 rotation-modulation table (474,026 stars, queried in P27).
+- **Used for:** P27: flagging rotators in Zach Claytor's quiet list (34 rotation-modulation matches); T20 noise-source audit.
+- **Read:** not read. Citation verified only.
+
+**Douglas, S. T., Agüeros, M. A., Covey, K. R., Cargile, P. A., et al. 2016, ApJ, 822, 47.** "K2 Rotation Periods for Low-mass Hyads and the Implications for Gyrochronology." [doi:10.3847/0004-637X/822/1/47](https://doi.org/10.3847/0004-637X/822/1/47), arXiv:1603.00419
+- **Used:** K2 C4 Hyades periods (code "2" in Douglas et al. 2019, Table 3).
+- **Used for:** P27 Hyades rotators.
+- **Read:** secondary (via Douglas et al. 2019).
+
+**Douglas, S. T., Agüeros, M. A., Covey, K. R., & Kraus, A. 2017, ApJ, 842, 83.** "Poking the Beehive from Space: K2 Rotation Periods for Praesepe." [doi:10.3847/1538-4357/aa6e52](https://doi.org/10.3847/1538-4357/aa6e52), arXiv:1704.04507
+- **Used:** K2 C5 Praesepe periods, most of the adopted periods in Douglas et al. 2019, Table 4.
+- **Used for:** P27 Praesepe rotators.
+- **Read:** secondary (via Douglas et al. 2019).
+
+**Douglas, S. T., Curtis, J. L., Agüeros, M. A., Cargile, P. A., et al. 2019, ApJ, 879, 100.** "K2 Rotation Periods for Low-mass Hyads and a Quantitative Comparison of the Distribution of Slow Rotators in the Hyades and Praesepe." [doi:10.3847/1538-4357/ab2468](https://doi.org/10.3847/1538-4357/ab2468), arXiv:1905.06736
+- **Used:** Table 3 (Hyades: K2 C4/C13 periods and compiled ground periods, with a code for the adopted source) and Table 4 (Praesepe adopted periods); Gaia membership.
+- **Used for:** P27 Hyades and Praesepe rotators (`tools/validation_set/build_rotators.py`).
+- **Read:** the VizieR tables and their column notes (P27); the text not recorded.
+
+**Eyer, L., Audard, M., Holl, B., Rimoldini, L., et al. 2023, A&A, 674, A13.** "Gaia Data Release 3. Summary of the variability processing and analysis." [doi:10.1051/0004-6361/202244242](https://doi.org/10.1051/0004-6361/202244242), arXiv:2206.06416
+- **Used:** the Gaia DR3 variability tables (11.75M sources in `vari_summary`, queried in P27).
+- **Used for:** P27 and T20, with Rimoldini et al. 2023.
+- **Read:** not read. Citation verified only.
+
+**Fetherolf, T., Pepper, J., Simpson, E., Kane, S. R., et al. 2023, ApJS, 268, 4.** "Variability Catalog of Stars Observed during the TESS Prime Mission." [doi:10.3847/1538-4365/acdee5](https://doi.org/10.3847/1538-4365/acdee5), arXiv:2208.11721
+- **Used:** ~46k periodic TESS 2-min variables (S1–26).
+- **Used for:** P27: listed as a cross-check; not used for truth.
+- **Read:** not recorded (P27 scoping).
+
+**Fritzewski, D. J., Barnes, S. A., James, D. J., & Strassmeier, K. G. 2020, A&A, 641, A51.** "The rotation period distribution of the rich Pleiades-age southern open cluster NGC 2516. Existence of a representative zero-age main sequence distribution." [doi:10.1051/0004-6361/201936860](https://doi.org/10.1051/0004-6361/201936860), arXiv:2112.03299
+- **Used:** NGC 2516 (150 Myr) ground-based CTIO periods, through Godoy-Rivera et al. 2021.
+- **Used for:** P27 cluster rotators.
+- **Read:** not recorded (P27 scoping); VizieR table.
+
+**Fritzewski, D. J., Barnes, S. A., James, D. J., & Strassmeier, K. G. 2021, A&A, 652, A60.** "Rotation periods for cool stars in the open cluster NGC 3532. The transition from fast to slow rotation." [doi:10.1051/0004-6361/202140894](https://doi.org/10.1051/0004-6361/202140894), arXiv:2112.03300
+- **Used:** NGC 3532 (300 Myr) ground-based periods (Table 2).
+- **Used for:** P27 cluster rotators.
+- **Read:** not recorded (P27 scoping); VizieR table.
+
+**Gaia Collaboration, Vallenari, A., Brown, A. G. A., Prusti, T., et al. 2023, A&A, 674, A1.** "Gaia Data Release 3. Summary of the content and survey properties." [doi:10.1051/0004-6361/202243940](https://doi.org/10.1051/0004-6361/202243940), arXiv:2208.00211
+- **Used:** Gaia DR3 sources and photometry (VizieR I/355).
+- **Used for:** T20 noise-source audit (neighbours within a radius of each SMARTS noise source); P27 colours and cross-matches.
+- **Read:** not read. Citation verified only.
+
+**Gaulme, P., Jackiewicz, J., Spada, F., Chojnowski, D., et al. 2020, A&A, 639, A63.** "Active red giants: Close binaries versus single rapid rotators." [doi:10.1051/0004-6361/202037781](https://doi.org/10.1051/0004-6361/202037781), arXiv:2004.13792
+- **Used:** ~8% of ~4,500 Kepler giants show rotational modulation; low-mass giants appear spun up.
+- **Used for:** P27: the caution that some red-clump "non-rotators" do rotate.
+- **Read:** not recorded (P27 scoping).
+
+**Gentile Fusillo, N. P., Tremblay, P.-E., Cukanovaite, E., Vorontseva, A., et al. 2021, MNRAS, 508, 3877.** "A catalogue of white dwarfs in Gaia EDR3." [doi:10.1093/mnras/stab2672](https://doi.org/10.1093/mnras/stab2672), arXiv:2106.07669
+- **Used:** the white-dwarf probability P_WD; the brightest high-probability white dwarfs.
+- **Used for:** P27: the white-dwarf non-rotator block (selection only; `tools/validation_set/build_manifest.py`).
+- **Read:** not recorded (P27 scoping); VizieR table.
+
+**Gillen, E., Briegal, J. T., Hodgkin, S. T., Foreman-Mackey, D., et al. 2020, MNRAS, 492, 1008.** "NGTS clusters survey – I. Rotation in the young benchmark open cluster Blanco 1." [doi:10.1093/mnras/stz3251](https://doi.org/10.1093/mnras/stz3251), arXiv:1911.09705
+- **Used:** Blanco 1 (115 Myr) adopted periods from NGTS, from GP, LS and G-ACF methods (Table 1, `Padop`).
+- **Used for:** P27 cluster rotators.
+- **Read:** not recorded (P27 scoping); VizieR table.
+
+**Godoy-Rivera, D., Pinsonneault, M. H., & Rebull, L. M. 2021, ApJS, 257, 46.** "Stellar Rotation in the Gaia Era: Revised Open Clusters' Sequences." [doi:10.3847/1538-4365/ac2058](https://doi.org/10.3847/1538-4365/ac2058), arXiv:2101.01183
+- **Used:** homogeneous Gaia DR2 membership plus literature periods for benchmark clusters (table F1; probable and possible members). We take the Pleiades, NGC 2516, NGC 2547 and NGC 6811 from it.
+- **Used for:** P27 cluster rotators.
+- **Read:** abstract (2026-12-14 backfill), plus the VizieR table (P27).
+
+**Hernandez, M. S., Schreiber, M. R., Landstreet, J. D., Bagnulo, S., et al. 2024, MNRAS, 528, 6056.** "Rotation plays a role in the generation of magnetic fields in single white dwarfs." [doi:10.1093/mnras/stae307](https://doi.org/10.1093/mnras/stae307), arXiv:2401.15158
+- **Used:** TESS spin periods of magnetic white dwarfs within 40 pc; magnetic white dwarfs spin faster.
+- **Used for:** P27: the caution that some white dwarfs vary on hour timescales. The scoping report lists it by arXiv ID only; this is the verified reference.
+- **Read:** not recorded (P27 scoping).
+
+**Hon, M., Huber, D., Kuszlewicz, J. S., Stello, D., et al. 2021, ApJ, 919, 131.** "A 'Quick Look' at All-sky Galactic Archeology with TESS: 158,000 Oscillating Red Giants from the MIT Quick-look Pipeline." [doi:10.3847/1538-4357/ac14b1](https://doi.org/10.3847/1538-4357/ac14b1), arXiv:2108.01241
+- **Used for:** P27: the route to a TESS-native seismic red-clump classification; not used yet.
+- **Read:** not read. Citation verified only.
+
+**Irwin, J., Hodgkin, S., Aigrain, S., Bouvier, J., et al. 2008, MNRAS, 383, 1588.** "The Monitor project: rotation of low-mass stars in the open cluster NGC 2547." [doi:10.1111/j.1365-2966.2007.12669.x](https://doi.org/10.1111/j.1365-2966.2007.12669.x), arXiv:0711.0329
+- **Used:** NGC 2547 (38 Myr) ground-based periods, through Godoy-Rivera et al. 2021.
+- **Used for:** P27 cluster rotators.
+- **Read:** secondary (via Godoy-Rivera et al. 2021).
+
+**Kiraga, M. 2012, AcA, 62, 67.** "ASAS Photometry of ROSAT Sources. I. Periodic Variable Stars Coincident with Bright Sources from the ROSAT All Sky Survey." arXiv:1204.3825
+- **Used:** ASAS periods adopted for some Hyades stars in Douglas et al. 2019 (code "K").
+- **Used for:** P27 Hyades rotators.
+- **Read:** secondary (via Douglas et al. 2019).
+
+**Kounkel, M., Stassun, K. G., Bouma, L. G., Covey, K., et al. 2022, AJ, 164, 137.** "Untangling the Galaxy. IV. Empirical Constraints on Angular Momentum Evolution and Gyrochronology for Young Stars in the Field." [doi:10.3847/1538-3881/ac866d](https://doi.org/10.3847/1538-3881/ac866d), arXiv:2206.13545
+- **Used:** TESS rotation periods for ~100k young-population stars.
+- **Used for:** P27: rejected as truth because the periods are TESS-derived, not independent.
+- **Read:** not recorded (P27 scoping).
+
+**Mamajek, E. E., & Hillenbrand, L. A. 2008, ApJ, 687, 1264.** "Improved Age Estimation for Solar-Type Dwarfs Using Activity-Rotation Diagnostics." [doi:10.1086/591785](https://doi.org/10.1086/591785), arXiv:0807.1686
+- **Used:** the gyrochronology relation (valid for 0.5 < (B−V)₀ < 1.4), with Mamajek's dwarf colour table to convert (BP−RP)₀ to (B−V)₀.
+- **Used for:** P27: a sanity check of cluster periods against cluster age; the `slow_seq` flag marks stars outside ×0.6–×1.6 of the relation.
+- **Read:** abstract (2026-12-14 backfill). The relation's equation has not been checked against the paper by us; check it before the paper quotes the check.
+
+**Mathur, S., Hekker, S., Trampedach, R., Ballot, J., et al. 2011, ApJ, 741, 119.** "Granulation in Red Giants: Observations by the Kepler Mission and Three-dimensional Convection Simulations." [doi:10.1088/0004-637X/741/2/119](https://doi.org/10.1088/0004-637X/741/2/119), arXiv:1109.1194
+- **Used:** the granulation timescale scales as 1/ν_max, which puts red-clump granulation at ~0.1–1 d.
+- **Used for:** P27: what a red-clump "non-rotator" light curve should contain.
+- **Read:** not read (the P27 report marks it as not re-fetched).
+
+**Oliveira da Rosa, G., Kepler, S. O., Soethe, L. T. T., Romero, A. D., et al. 2024, ApJ, 974, 314.** "Photometric White Dwarf Rotation." [doi:10.3847/1538-4357/ad6987](https://doi.org/10.3847/1538-4357/ad6987), arXiv:2407.05214
+- **Used:** 318 rotation periods among 9,285 TESS white dwarfs, median ~3.9 h.
+- **Used for:** P27: white dwarfs as non-rotators at our period floor (0.1 d), with this caution.
+- **Read:** not recorded (P27 scoping).
+
+**Prša, A., Kochoska, A., Conroy, K. E., Eisner, N., et al. 2022, ApJS, 258, 16.** "TESS Eclipsing Binary Stars. I. Short-cadence Observations of 4584 Eclipsing Binaries in Sectors 1–26." [doi:10.3847/1538-4365/ac324a](https://doi.org/10.3847/1538-4365/ac324a), arXiv:2110.13382
+- **Used:** 4,584 TESS eclipsing binaries with orbital periods.
+- **Used for:** P27 `tess_validation_v1`: the EB contaminant block (`truth_kind = orbital`, P_orb).
+- **Read:** abstract (2026-12-14 backfill), plus the catalogue.
+
+**Radick, R. R., Thompson, D. T., Lockwood, G. W., Duncan, D. K., et al. 1987, ApJ, 321, 459.** "The Activity, Variability, and Rotation of Lower Main-Sequence Hyades Stars." [doi:10.1086/165645](https://doi.org/10.1086/165645)
+- **Used:** Lowell photometric periods adopted for some Hyades stars in Douglas et al. 2019 (code "R").
+- **Used for:** P27 Hyades rotators.
+- **Read:** secondary (via Douglas et al. 2019).
+
+**Radick, R. R., Lockwood, G. W., Skiff, B. A., & Thompson, D. T. 1995, ApJ, 452, 332.** "A 12 Year Photometric Study of Lower Main-Sequence Hyades Stars." [doi:10.1086/176305](https://doi.org/10.1086/176305)
+- **Used for:** as Radick et al. 1987 (code "R").
+- **Read:** secondary (via Douglas et al. 2019).
+
+**Rebull, L. M., Stauffer, J. R., Bouvier, J., Cody, A. M., et al. 2016, AJ, 152, 113.** "Rotation in the Pleiades with K2. I. Data and First Results." [doi:10.3847/0004-6256/152/5/113](https://doi.org/10.3847/0004-6256/152/5/113), arXiv:1606.00052
+- **Used:** Pleiades K2 C4 periods (LS plus by-eye vetting), through Godoy-Rivera et al. 2021.
+- **Used for:** P27 cluster rotators.
+- **Read:** not recorded (P27 scoping).
+
+**Rimoldini, L., Holl, B., Gavras, P., Audard, M., et al. 2023, A&A, 674, A14.** "Gaia Data Release 3. All-sky classification of 12.4 million variable sources into 25 classes." [doi:10.1051/0004-6361/202245591](https://doi.org/10.1051/0004-6361/202245591), arXiv:2211.17238
+- **Used:** the classifier's best class (VizieR I/358/vclassre). It is itself built with XGBoost and random forests (abstract).
+- **Used for:** P27 v1: pulsators come from the Gaia DR3 class, not from a Teff cut (Rae, 2026-11-19); Zach Claytor's list checked against it (294 matches); T20 noise-source audit.
+- **Read:** abstract (2026-12-14 backfill).
+
+**Romero, A. D., Kepler, S. O., Hermes, J. J., Amaral, L. A., et al. 2022, MNRAS, 511, 1574.** "Discovery of 74 new bright ZZ Ceti stars in the first three years of TESS." [doi:10.1093/mnras/stac093](https://doi.org/10.1093/mnras/stac093), arXiv:2201.04158
+- **Used:** ZZ Ceti pulsation periods are 100–1400 s, below our 0.1 d floor.
+- **Used for:** P27: white-dwarf pulsations don't threaten the non-rotator block.
+- **Read:** not read (the P27 report marks it as not re-fetched).
+
+**Steen, M., Hermes, J. J., Guidry, J. A., Paiva, A., et al. 2024, ApJ, 967, 166.** "Measuring White Dwarf Variability from Sparsely Sampled Gaia DR3 Multi-epoch Photometry." [doi:10.3847/1538-4357/ad3e60](https://doi.org/10.3847/1538-4357/ad3e60), arXiv:2404.02201
+- **Used:** 105 confirmed Gaia-variable white dwarfs (binaries, spotted, pulsators), median amplitude 1.4%.
+- **Used for:** P27 white-dwarf block caution.
+- **Read:** not recorded (P27 scoping).
+
+**Tayar, J., Ceillier, T., García-Hernández, D. A., Troup, N. W., et al. 2015, ApJ, 807, 82.** "Rapid Rotation of Low-mass Red Giants Using APOKASC: A Measure of Interaction Rates on the Post-main-sequence." [doi:10.1088/0004-637X/807/1/82](https://doi.org/10.1088/0004-637X/807/1/82), arXiv:1505.03536
+- **Used:** rapid rotators among low-mass Kepler red giants (APOGEE v sin i).
+- **Used for:** P27 red-clump caution.
+- **Read:** not read (the P27 report marks it as not re-fetched).
+
+**Yu, J., Huber, D., Bedding, T. R., Stello, D., et al. 2018, ApJS, 236, 42.** "Asteroseismology of 16,000 Kepler Red Giants: Global Oscillation Parameters, Masses, and Radii." [doi:10.3847/1538-4365/aaaf74](https://doi.org/10.3847/1538-4365/aaaf74), arXiv:1802.04455
+- **Used:** evolutionary phase (RGB or HeB) for 16,094 Kepler giants.
+- **Used for:** P27: the quiet red-clump pool (HeB giants not on Ceillier's rotating list).
+- **Read:** not recorded (P27 scoping); VizieR table.
+
 ## Roman Galactic Bulge Time Domain Survey
+
+**Albrow, M. D. 2025, AJ, 169, 297.** "Dazzle: Oversampled Image Reconstruction and Difference-imaging Photometry for the Nancy Grace Roman Space Telescope." [doi:10.3847/1538-3881/adc9a1](https://doi.org/10.3847/1538-3881/adc9a1), arXiv:2412.06905
+- **Used for:** P49 noise survey: a candidate GBTDS photometry pipeline; no noise model to reuse.
+- **Read:** partial, through a web-fetch summary (P49).
+
+**Claytor, Z., & Tayar, J. 2026,** "Stellar Rotation with Roman as a Map to Galactic Archaeology", poster at the 23rd Cambridge Workshop on Cool Stars, Stellar Systems, and the Sun (2026csss.confE.162C). [doi:10.5281/zenodo.20586804](https://doi.org/10.5281/zenodo.20586804)
+- **Used:**
+  - ~1.65–1.7M expected GBTDS rotation periods; the bulge main sequence from F to late K.
+  - F146 saturation near 16 and semi-saturation near 18; spot contrasts per Roman band.
+- **Used for:** P34 `romrot_v0` (bulge main-sequence forecast; the band contrast factor in D-discussions); the P34 decision that OGLE ROT is the wrong training population (PROJECT_CONTEXT changelog).
+- **Read:** full text (poster; P34).
+
+**Gaudi, B. S., Akeson, R., Anderson, J., Bachelet, E., et al. 2019, BAAS, 51(3), 211.** "'Auxiliary' Science with the WFIRST Microlensing Survey." arXiv:1903.08986
+- **Used:** about 0.01 mag precision at W149 ≈ 21; six 72-day seasons.
+- **Used for:** P49 noise survey.
+- **Read:** partial, through a web-fetch summary (P49).
+
+**Huber, D., Pinsonneault, M., Beck, P., Bedding, T. R., et al. 2023, arXiv:2307.03237.** "Asteroseismology with the Roman Galactic Bulge Time-Domain Survey." (white paper)
+- **Used:** ≤ 1 mmag per 15 min is needed for saturated giants.
+- **Used for:** P49 noise survey.
+- **Read:** partial, through a web-fetch summary (P49).
+
+**Iwanek, P., Soszyński, I., Skowron, J., Udalski, A., et al. 2019, ApJ, 879, 114.** "12,660 Spotted Stars toward the OGLE Galactic Bulge Fields." [doi:10.3847/1538-4357/ab23f6](https://doi.org/10.3847/1538-4357/ab23f6), arXiv:1903.05651
+- **Used:** 11,812 giants and 848 dwarfs; rapidly rotating dwarfs (P ≤ 2 d) have I amplitudes below 0.2 mag (abstract).
+- **Used for:** P34: OGLE bulge rotators are mostly giants (`tools/make_roman_rotators.py`, subgiant and giant component).
+- **Read:** abstract (2026-12-14 backfill). P34 consulted it without recording the depth.
+
+**Iwanek, P., Soszyński, I., Stępień, K., Kozłowski, S., et al. 2024, AcA, 74, 1.** "The OGLE Collection of Variable Stars: Over 18 000 Rotating Variables toward the Galactic Bulge." [doi:10.32023/0001-5237/74.1.1](https://doi.org/10.32023/0001-5237/74.1.1), arXiv:2406.18728
+- **Used:** the OGLE `rot.dat` catalogue (periods, I amplitudes, magnitudes).
+- **Used:** 18,443 stars toward the bulge; periods peak near 50 d and I amplitudes near 0.13 mag; P < 2 d stars are mostly dwarfs (P34 citation list).
+- **Used for:**
+  - The P34 scoping: OGLE bulge rotators are mostly giants and too bright for Roman (~72% estimated saturated in F146), so they are the wrong training population.
+  - P35: truth periods for the 3,172 WG6 ROT templates (OCVS `rot`; `docs/WG6_REFERENCE.md`).
+- **Read:** the catalogue file and, in P34, the paper at a depth that wasn't recorded (the quoted facts are abstract- and catalogue-level). Checked in the 2026-12-14 backfill: treat it as abstract only until someone reads it.
+
+**Lin, Z., & Daylan, T. 2026, arXiv:2609.09481.** "Detecting White Dwarf Exoplanets in the Roman Era." [doi:10.48550/arXiv.2609.09481](https://doi.org/10.48550/arXiv.2609.09481)
+- **Used:** another group using pandeia for GBTDS per-exposure noise, injected as white noise.
+- **Used for:** P49 noise survey (no correlated-noise model exists to reuse).
+- **Read:** partial, through a web-fetch summary (P49).
+
+**Paine, J., Choi, A., Merchant, C., Brandt, T. D., et al. 2026, arXiv:2610.03882.** "The Nancy Grace Roman Space Telescope Wide Field Instrument: Characterization of the Brighter-Fatter Effect in a Roman H4RG-10 Detector using the Talbot Effect."
+- **Used for:** P49 noise survey: detector brighter-fatter effect, background only.
+- **Read:** partial, through a web-fetch summary (P49).
 
 **Penny, M. T., Gaudi, B. S., Kerins, E., Rattenbury, N. J., et al. 2019, ApJS, 241, 3.** "Predictions of the WFIRST Microlensing Survey. I. Bound Planet Detection Rates." [doi:10.3847/1538-4365/aafb69](https://doi.org/10.3847/1538-4365/aafb69), arXiv:1808.02490
 - **Used:**
@@ -75,6 +611,32 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - The 1 mmag per-point floor (via the P49 noise survey).
 - **Used for:** P34 `romrot_v0`: the per-star blend fraction that dilutes each rotator's signal (P56; `tools/make_roman_rotators.py`), and its sanity check.
 - **Read:** Tables 1–2 and the passages above, in the ar5iv HTML, as full text. The rest only through a machine summary.
+
+**Plazas Malagón, A. A., Shapiro, C., Choi, A., & Hirata, C. 2024, JINST, 19, P03015.** "Spot-based measurement of the brighter-fatter effect on a Roman Space Telescope H4RG detector and comparison with flat-field data." [doi:10.1088/1748-0221/19/03/P03015](https://doi.org/10.1088/1748-0221/19/03/P03015), arXiv:2310.01920
+- **Used for:** P49 noise survey: detector brighter-fatter effect, background only.
+- **Read:** partial, through a web-fetch summary (P49).
+
+**Poleski, R., Penny, M., Gaudi, B. S., Udalski, A., et al. 2019, A&A, 627, A54.** "Photometry of K2 Campaign 9 bulge data." [doi:10.1051/0004-6361/201834544](https://doi.org/10.1051/0004-6361/201834544), arXiv:1805.05734
+- **Used:** real space photometry in the bulge: crowding and a ~6.5 h pointing drift gave trends much larger than the signals, fixed with pixel-level decorrelation (MCPM).
+- **Used for:** P49: the one real analogue of time-correlated bulge systematics.
+- **Read:** partial, through a web-fetch summary (P49).
+
+**Roman Observations Time Allocation Committee & Core Community Survey Definition Committees 2025, arXiv:2505.10574.** "Roman Observations Time Allocation Committee: Final Report and Recommendations." [doi:10.48550/arXiv.2505.10574](https://doi.org/10.48550/arXiv.2505.10574)
+- **Used:** the GBTDS design: six fields (~1.7 deg²), 12.1-min cadence in F146, 67 s exposures.
+- **Used for:** `docs/ROMAN_REFERENCE.md`; P34, P35 and P49.
+- **Read:** partial (ar5iv HTML, the GBTDS sections; P49 and the Roman reference).
+
+**Tamburo, P., Muirhead, P. S., & Dressing, C. D. 2023, AJ, 165, 251.** "Predicting the Yield of Small Transiting Exoplanets around Mid-M and Ultracool Dwarfs in the Nancy Grace Roman Space Telescope Galactic Bulge Time Domain Survey." [doi:10.3847/1538-3881/acd1de](https://doi.org/10.3847/1538-3881/acd1de), arXiv:2303.09959
+- **Used:** a white-noise GBTDS light-curve forecast that inherits the Penny Cycle-7 noise budget; ~100,000 mid-M and ultracool dwarfs brighter than F146 = 21 (abstract).
+- **Used for:** P49 noise survey.
+- **Read:** abstract (2026-12-14 backfill); partial web-fetch summary in P49.
+
+**Weiss, T. J., Downing, N. J., Pinsonneault, M. H., Zinn, J. C., et al. 2025, ApJ, 987, 181.** "Modeling Asteroseismic Yields for the Roman Galactic Bulge Time-domain Survey." [doi:10.3847/1538-4357/adde5b](https://doi.org/10.3847/1538-4357/adde5b), arXiv:2503.04999
+- **Used:**
+  - Two noise models ("Penny", with a 1 mmag floor for saturated stars, and "Wilson"); saturation near 15.
+  - Their Eq. 5 for a Kepler-to-Roman amplitude factor as a function of Teff (0.54–0.60 used for oscillations).
+- **Used for:** P49 noise survey (`reports/2026-11-19_roman-noise-survey/figlib.py`); D-discussions on the Roman band amplitude factor.
+- **Read:** Eq. 5 and the noise-model passages (P49, "our reading"); abstract (2026-12-14 backfill).
 
 **Wilson, R. F., Barclay, T., Powell, B. P., Schlieder, J., et al. 2023, ApJS, 269, 5.** "Transiting Exoplanet Yields for the Roman Galactic Bulge Time Domain Survey Predicted from Pixel-level Simulations." [doi:10.3847/1538-4365/acf3df](https://doi.org/10.3847/1538-4365/acf3df), arXiv:2305.16204
 - **Used:**
@@ -87,10 +649,70 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - The choice of blending counts.
 - **Read:** the passages above and Table 1, in the ar5iv HTML, as full text. The rest only through a machine summary (in P34) and the P49 survey.
 
-**Iwanek, P., Soszyński, I., Stępień, K., Kozłowski, S., et al. 2024, AcA, 74, 1.** "The OGLE Collection of Variable Stars: Over 18 000 Rotating Variables toward the Galactic Bulge." [doi:10.32023/0001-5237/74.1.1](https://doi.org/10.32023/0001-5237/74.1.1), arXiv:2406.18728
-- **Used:** the OGLE `rot.dat` catalogue (periods, I amplitudes, magnitudes).
-- **Used for:** the P34 scoping: OGLE bulge rotators are mostly giants and too bright for Roman, so they are the wrong training population.
-- **Read:** secondary for this entry: the catalogue was used in `reports/2026-11-13_p34-roman-rotators/`, and the backfill should check the read depth.
+## WG6 variable-star truth catalogues
+
+**Günther, M. N., Zhan, Z., Seager, S., Rimmer, P. B., et al. 2020, AJ, 159, 60.** "Stellar Flares from the First TESS Data Release: Exploring a New Sample of M Dwarfs." [doi:10.3847/1538-3881/ab5d3a](https://doi.org/10.3847/1538-3881/ab5d3a), arXiv:1901.00443
+- **Used:** the per-flare table with rotation period `Per` (886 of 1,228 stars).
+- **Used for:** P35: truth periods for 297 WG6 flare-star templates (`tools/audit/wg6_truth.py`); P34: the flare-template periods for the foreground M-dwarf component of `romrot_v0`.
+- **Read:** the machine-readable table only.
+
+**Iwanek, P., Soszyński, I., Kozłowski, S., Poleski, R., et al. 2022, ApJS, 260, 46.** "The OGLE Collection of Variable Stars: Nearly 66,000 Mira Stars in the Milky Way." [doi:10.3847/1538-4365/ac6676](https://doi.org/10.3847/1538-4365/ac6676), arXiv:2203.16552
+- **Used for:** P35: truth pulsation periods for WG6 Mira templates (OCVS `lpv/Miras.dat`).
+- **Read:** the catalogue file only.
+
+**Medina, A. A., Winters, J. G., Irwin, J. M., & Charbonneau, D. 2020, ApJ, 905, 107.** "Flare Rates, Rotation Periods, and Spectroscopic Activity Indicators of a Volume-complete Sample of Mid-to-late M Dwarfs within 15 pc." [doi:10.3847/1538-4357/abc686](https://doi.org/10.3847/1538-4357/abc686), arXiv:2010.15635
+- **Used:** `Prot` (72 of 125 stars).
+- **Used for:** P35: truth periods for 93 WG6 flare-star templates; P34: the bimodal field M-dwarf rotation in `romrot_v0` (with Newton et al. 2016).
+- **Read:** the machine-readable table only.
+
+**Mróz, P., Udalski, A., Poleski, R., Pietrukowicz, P., et al. 2015, AcA, 65, 313.** "One Thousand New Dwarf Novae from the OGLE Survey." arXiv:1601.02617
+- **Used for:** P35: the source of the 198 WG6 dwarf-nova templates (outbursts, no period).
+- **Read:** not read. Citation verified only.
+
+**Nikzat, F., Ferreira Lopes, C. E., Catelan, M., Contreras Ramos, R., et al. 2022, A&A, 660, A35.** "The VVV survey: Long-period variable stars. I. Photometric catalog of ten VVV/OGLE tiles." [doi:10.1051/0004-6361/202141805](https://doi.org/10.1051/0004-6361/202141805), arXiv:2203.06162
+- **Used:** periods from Tables B1 and B2.
+- **Used for:** P35: the 401 WG6 VVV long-period-variable templates (not yet joined to truth).
+- **Read:** the catalogue tables only.
+
+**Pietrukowicz, P., Soszyński, I., Netzel, H., Wrona, M., et al. 2020, AcA, 70, 241.** "Over 10000 δ Scuti Stars toward the Galactic Bulge from OGLE-IV." [doi:10.32023/0001-5237/70.4.1](https://doi.org/10.32023/0001-5237/70.4.1), arXiv:2103.10436
+- **Used for:** P35: truth primary pulsation periods for WG6 δ Scuti templates (OCVS `dsct`).
+- **Read:** the catalogue file only.
+
+**Soszyński, I., Pawlak, M., Pietrukowicz, P., Udalski, A., et al. 2016, AcA, 66, 405.** "The OGLE Collection of Variable Stars. Over 450 000 Eclipsing and Ellipsoidal Binary Systems Toward the Galactic Bulge." arXiv:1701.03105
+- **Used:** orbital periods for eclipsing (`ecl`) and ellipsoidal (`ell`) binaries; ellipsoidal light curves show P/2.
+- **Used for:** P35: WG6 EB and ELL truth (`tools/audit/wg6_truth.py`).
+- **Read:** the catalogue file only.
+
+**Wrona, M., Kołaczek-Szymański, P. A., Ratajczak, M., & Kozłowski, S. 2022, ApJ, 928, 135.** "Photometric Analysis of the OGLE Heartbeat Stars." [doi:10.3847/1538-4357/ac56e6](https://doi.org/10.3847/1538-4357/ac56e6), arXiv:2109.14614
+- **Used for:** P35: orbital periods of the 94 WG6 heartbeat-star templates (OCVS `hb`).
+- **Read:** the catalogue file only.
+
+## Stellar populations and rotation evolution
+
+**Bensby, T., Feltzing, S., Gould, A., Yee, J. C., et al. 2017, A&A, 605, A89.** "Chemical evolution of the Galactic bulge as traced by microlensed dwarf and subgiant stars. VI. Age and abundance structure of the stellar populations in the central sub-kpc of the Milky Way." [doi:10.1051/0004-6361/201730560](https://doi.org/10.1051/0004-6361/201730560), arXiv:1702.02971
+- **Used:** a minority of younger, metal-rich bulge dwarfs.
+- **Used for:** P34 `romrot_v0` bulge population.
+- **Read:** not recorded (P34).
+
+**Newton, E. R., Irwin, J., Charbonneau, D., Berta-Thompson, Z. K., et al. 2016, ApJ, 821, 93.** "The Rotation and Galactic Kinematics of Mid M Dwarfs in the Solar Neighborhood." [doi:10.3847/0004-637X/821/2/93](https://doi.org/10.3847/0004-637X/821/2/93), arXiv:1511.00957
+- **Used:** field M dwarfs rotate bimodally, at 0.1–10 d and 30–150 d (MEarth periods of 0.1–140 d for 387 stars, abstract).
+- **Used for:** P34 `romrot_v0`: the fast and slow branches of foreground disk M dwarfs (`tools/make_roman_rotators.py`).
+- **Read:** abstract (2026-12-14 backfill).
+
+**Reinhold, T., Shapiro, A. I., Solanki, S. K., Montet, B. T., et al. 2020, Science, 368, 518.** "The Sun is less active than other solar-like stars." [doi:10.1126/science.aay3821](https://doi.org/10.1126/science.aay3821), arXiv:2005.01401
+- **Used:** most solar-like stars with known periods vary more than the Sun.
+- **Used for:** P34: amplitudes of slow Sun-like rotators in `romrot_v0`.
+- **Read:** abstract (2026-12-14 backfill).
+
+**van Saders, J. L., Ceillier, T., Metcalfe, T. S., Silva Aguirre, V., et al. 2016, Nature, 529, 181.** "Weakened magnetic braking as the origin of anomalously rapid rotation in old field stars." [doi:10.1038/nature16168](https://doi.org/10.1038/nature16168), arXiv:1601.02631
+- **Used:** old Sun-like stars stop spinning down near Ro ~ 2.
+- **Used for:** P34 `romrot_v0`: P_eq of ~5–15 d for F, ~20–35 d for G and ~30–50 d for K bulge dwarfs (our derivation).
+- **Read:** not read (ADS has no abstract). Read it before the paper uses the Ro ~ 2 argument.
+
+**Zoccali, M., Renzini, A., Ortolani, S., Greggio, L., et al. 2003, A&A, 399, 931.** "Age and metallicity distribution of the Galactic bulge from extensive optical and near-IR stellar photometry." [doi:10.1051/0004-6361:20021604](https://doi.org/10.1051/0004-6361:20021604), arXiv:astro-ph/0210660
+- **Used:** the bulge is old, ~8–10 Gyr.
+- **Used for:** P34 `romrot_v0` bulge ages.
+- **Read:** not recorded (P34).
 
 ## Spot growth and lifetime: the Sun
 
@@ -122,6 +744,11 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - The first-ACF-peak height maps to lifetime in rotations: below 0.4 means 1–4 rotations; above 0.7 means 15 or more.
 - **Used for:** P77: lifetimes set in days at short periods. Also relevant to ACF-based features and the lifetime-scatter result (P77 analysis).
 - **Read:** abstract only. Worth reading in full for the ACF method.
+
+**Giles, H. A. C., Collier Cameron, A., & Haywood, R. D. 2017, MNRAS, 472, 1618.** "A Kepler study of starspot lifetimes with respect to light-curve amplitude and spectral type." [doi:10.1093/mnras/stx1931](https://doi.org/10.1093/mnras/stx1931), arXiv:1707.08583
+- **Used:** spot decay times from ACFs fitted with apodised periodic functions; decay time grows with spot size and depends strongly on Teff (abstract).
+- **Used for:** P34 `romrot_v0`: τ_spot per spectral type, from 1–4 P for F stars up to 5–20 P for M dwarfs, through the GP quality factor Q1 = π τ_spot / P.
+- **Read:** abstract (2026-12-14 backfill). The per-type τ ranges were set in P34 without a recorded section.
 
 **Ioannidis, P., & Schmitt, J. H. M. M. 2020, A&A, 644, A26.** "Keeping up with the cool stars: one TESS year in the life of AB Doradus." [doi:10.1051/0004-6361/202038175](https://doi.org/10.1051/0004-6361/202038175), arXiv:2010.16273
 - **Used:** typical spot lifetimes on AB Dor (P ≈ 0.51 d) are 10–20 days, or about 20–40 rotations (abstract; Sec. 4.3, which models lifetimes of 6, 12 and 24 days).
@@ -221,4 +848,17 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **van Driel-Gesztelyi, L., & Green, L. M. 2015, Living Rev. Solar Phys., 12, 1**, "Evolution of Active Regions" ([doi:10.1007/lrsp-2015-1](https://doi.org/10.1007/lrsp-2015-1)). This is the standard review of active-region growth and decay. The publisher page needs a login, so it wasn't read. Get an open copy and check its emergence-duration numbers.
 - **Jackson, R. J., & Jeffries, R. D. 2012** (MNRAS), on about half of active NGC 2516 M dwarfs showing no modulation. Secondary, via Jackson & Jeffries 2013; not read.
 - **Schrijver, C. J., & Harvey, K. L. 1994**, the solar emergence-rate and size distribution behind butterpy (via Claytor et al. 2022 and the butterpy code). Not read.
-- **Backfill:** sources behind earlier decisions in `docs/SMARTS_REFERENCE.md`, `docs/METHODOLOGY_NOTES.md`, `claude_files/FEATURE_DOCUMENTATION.txt` and the reports (e.g. the Lomb-Scargle and ACF methods, Rossby-number and amplitude references, and the coverage library sources). The coordinator will add these.
+- **Hartman et al. 2011** (HATNet periods, code "H" in Douglas et al. 2019, Table 3; used for some P27 Hyades stars). ADS has no 2011 Hartman rotation paper; HATNet Pleiades is Hartman et al. 2010 (MNRAS 408, 475), so the year or paper in our code comment may be wrong. Check Douglas et al. 2019's reference list.
+- **Prosser et al. 1995** (ground periods, code "P" in Douglas et al. 2019, Table 3). Candidate: Prosser, Shetrone, Dasgupta & Backman 1995, PASP, 107, 211, "Rotation Periods of Open-Cluster Stars. III" (doi:10.1086/133541). Not confirmed as the paper Douglas et al. cite.
+- **Donati & Collier Cameron 1997; Donati et al. 1999** (AB Dor spot evolution, secondary via Wolter et al. 2005). Not checked; not read.
+- **Astropy Collaboration 2013 and 2018** (the earlier astropy papers astropy asks users to cite). Not checked.
+- **Software surveyed in P49 without a paper checked:** romanisim, GalSim (`galsim.roman`), gadfly, RImTimSim, pandeia. Cite their papers or repositories only if the paper uses them.
+- **Montet et al. 2017** (Roman/WFIRST rotation or variability forecast). P49 tried two arXiv IDs and both pointed to other papers. Not found; low priority.
+- **Lightkurve Collaboration 2018, ascl:1812.013** (used by Claytor et al. to build the SMARTS noise light curves; we don't run it). Secondary; cite only if the paper describes the noise pipeline.
+- **The Kepler Data Validation odd/even depth test**, the idea behind `fold_half_corr`. Standard practice; no specific reference picked.
+
+### Errors found in the repo during the 2026-12-14 backfill (not fixed here; this task touched only this file)
+- `claude_files/FEATURE_DOCUMENTATION.txt`, FliPer entry: DOI 10.3847/1538-4365/ac033f is Santos et al. 2021, not Bugnet et al. 2018 (10.1051/0004-6361/201833106).
+- `claude_files/FEATURE_DOCUMENTATION.txt`, R_var entry: arXiv:1410.8048 is Silva et al. 2014; Reinhold & Gizon 2015 is arXiv:1507.07757.
+- The "Double-dipping" paper (arXiv:2306.02315), cited without authors in the T9 report and the feature docs, is Tan & Basri 2020, AN, 341, 513.
+- The P27 scoping citation list gives Steen et al. 2024 and Oliveira da Rosa et al. 2024 as "ApJ" without volume (ApJ 967, 166 and 974, 314), Claytor & Tayar 2025 as "accepted" (ApJ 987, 8), and arXiv:2401.15158 without authors (Hernandez et al. 2024). P79 and the old TARS entry had TARS as accepted; it is ApJS 284, 75.
