@@ -41,6 +41,28 @@ Three slow rotators (K 11 d, M 24 d, active 10 d), noise at F146 19, both modes.
 ### 5. Build time
 The build took about 2 h wall against my 40-min estimate. I did not time stages. The rows are 1.55× v1b's 3,375 (26 min), so ~40 min was expected on an idle machine; the rest was most likely contention with the comb-check session's scorecards (3 workers each on 4 cores, at nice 15), which I did not measure. **The builder does not checkpoint**: it holds all rows in memory and writes once at the end. A resumable build (write each chunk of 500 rows to a part file, skip finished parts) would be a small change; I did not make it.
 
+### 6. What the stellar types are (added after review)
+![surface maps](figures/type_maps.png)
+One v1c star per type (P 10–23 d, spot count near 20, mid-season), each spot drawn at its surface area. A type is only a set of prior ranges (`TYPE_PRIORS`); Teff is a label and is never used. The visible difference is mostly the amplitude prior: F, G and K are pinpricks at 0.1–0.4% coverage, the giant is large blobs at 28%. Made by `type_maps.py`.
+
+### 7. A cap on spot decay time would be prudent (added after review, from a side chat with Rae; not implemented)
+The G star in the maps drew a τ_ACF target of 8.0 rotations (104 d) and got a spot decay time of **1,754 d, or 134 rotations**. This comes from v1b's inversion: with strong shear (0.28), spots at different latitudes drift out of phase, so τ_ACF levels off as spots live longer, and a target on that flat part needs an enormous decay time. Such a star has effectively permanent spots, with differential rotation doing all the evolving. The match is also poor: predicted τ_ACF 104 d, measured on its long light curve 273 d.
+
+![decay cap](figures/decay_cap.png)
+Decay time over target τ_ACF against shear; red points are above 3×. Only stars whose decay was set by the inversion are counted (the 3–20 d floor sets 566 `rotations` and 13 `days` rows, for other reasons).
+
+| `rotations` mode, decay set by the inversion | stars | share of all 3,375 |
+|---|---|---|
+| decay > 3× target | 19 | 0.6% |
+| decay > 5× target | 4 | 0.1% |
+| decay > 10× target | 1 | 0.03% |
+| decay > 50 rotations | 2 | 0.06% |
+
+- The four above 5× are 3 active stars and that G star, median shear 0.30 against 0.10 for the whole set.
+- The calibration fails on those four: measured τ_ACF is a median 2.5× the predicted value, against 1.06× for the other inverted stars.
+- `days` mode is cleaner: 5 above 3×, none above 5×.
+- **Recommendation:** too few to move the full run's results, so no rebuild for this alone. If v1c is rebuilt for another reason, cap the decay at 3× the τ_ACF target and flag the stars that hit the cap. Made by `decay_cap.py`.
+
 ## What didn't work
 - First version of the lifetime test assumed days-mode decay ≤ rotations-mode decay for every star. One active star (shear 0.29) breaks it: its rotations target is unreachable (decay set at 95% of the shear-saturated maximum), while the smaller days target is reachable and solves a little higher. Test now allows that case.
 
@@ -50,12 +72,15 @@ The build took about 2 h wall against my 40-min estimate. I did not time stages.
 3. **Rehearsal is small** (55 stars; 8 paired differences). Treat "slow rotators need long-lived spots" as indicated, not shown, until the full run.
 4. **Full run cost:** ~40 min, not 25 (rotations set as v1b, plus 1,100 reachable and 400 beyond days stars). Whether to run the beyond days set (a decline test; one season cannot recover those) is yours.
 5. Make the builder resumable?
+6. At the next rebuild, cap spot decay at 3× the τ_ACF target (Results 7)?
 
 ## Reproduce
 ```bash
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/make_romrot_v1c.py --build --n-workers 3
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python reports/2026-12-15_p96-romrot-v1c/rehearsal.py
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python reports/2026-12-15_p96-romrot-v1c/figures.py
+nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python reports/2026-12-15_p96-romrot-v1c/type_maps.py
+nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python reports/2026-12-15_p96-romrot-v1c/decay_cap.py
 ```
 Full scorecard (Rae; resumable, ~40 min in all at 3 workers, one at a time):
 ```bash
