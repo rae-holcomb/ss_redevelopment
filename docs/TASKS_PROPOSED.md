@@ -336,11 +336,11 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   growth minimum. Brightness variation is drawn by type, not period, so the SMARTS spot-count trend does not apply as such.
   Left after the rebuild: Rae's full scorecard run (~20 min); `pop_weight` once Zach's population arrives.
   **2026-12-14: rebuilt as `romrot_v1`** on physical spots (`tools/make_romrot_v1.py`, `datasets/romrot_v1.csv`, strings
-  `romrot[_quick|_beyond]_v1_m<17|19|21>`; `reports/2026-12-14_romrot-v1-build/`, branch `claude/p34-romrot-v1-4ceada`, in review). Open for Rae: lifetime
+  `romrot[_quick|_beyond]_v1_m<17|19|21>`; `reports/2026-12-14_romrot-v1-build/`, merged). Open for Rae: lifetime
   priors (v0's tau in rotations reused as spot decay; P85 proposes a calibration), season-level amplitude scaling, giants' 22% spot coverage. Then the full run.
   **2026-12-15: rebuilt as `romrot_v1b`** (P85): lifetimes calibrated to Giles' ACF e-folding time, spot count per star 3–100 (Rae). `datasets/romrot_v1b.csv`,
-  strings `romrot[_quick|_beyond]_v1b_m<17|19|21>`, `reports/2026-12-15_p85-romrot-lifetimes/`, branch `claude/p85-romrot-lifetimes-e3d181`, in review. Open for Rae:
-  spot-count range (report recommends a fixed ~20), giants' coverage, priors in days. Then the full run (~25 min, commands in the report).
+  strings `romrot[_quick|_beyond]_v1b_m<17|19|21>`, `reports/2026-12-15_p85-romrot-lifetimes/`, merged. Rae chose 3–100 spots and two slow-rotator lifetime modes (P96);
+  giants' coverage cap also in P96. Then the full run (~25 min, commands in the report).
 - **Rae's answers (2026-11-19) to the report's open questions:**
   - Q4 giants: **keep the stratum.** The OGLE giants will be saturated, but the GBTDS will have many unsaturated giants.
   - Q2 long periods: **both, single season first** (P46).
@@ -785,6 +785,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `method-improver`.
 
 ### P81. SMARTS spot counts grow with the rotation period: does the ranker rely on it? (from P77, 2026-12-14; for the coordinator)
+- **Status (2026-12-15): done, merged; Rae: keep the features** (`reports/2026-12-15_p81-spot-count-features/`). The ranker barely uses the
+  amplitude features for the alias choice (~1% of the SHAP push); dropping (3 or 7) or decorrelating them fails the two-set rule (−0.03 success, decline
+  model). Unlocked TESS rotators: log r_var vs log P slope +0.04 (SAP) / −0.12 (PDCSAP) vs SMARTS +0.078. Recommendation: keep.
 - **Finding:** SMARTS emerges spots at a fixed daily rate but sets lifetimes in rotations, so spots pile up on slow rotators. Estimated median spots at once on `dev_medium_clean_v2`: 3 below 1 d, 64 at 10-30 d, 346 at 90-180 d.
   About 15% of stars beyond 30 d come out over 100% covered (contrast 0.5, overlaps counted twice, cycle ignored). The light curves agree: at activity > 2 the median amplitude triples from < 1 d to 30-90 d.
   Evidence: `reports/2026-12-14_noise-free-build/` (`spot_population_check.py`).
@@ -825,6 +828,10 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** estimate the lifetime from how fast the ACF peaks decay (or drift), and report an uncertainty from it. Check the calibration on SMARTS, where lifetimes are known.
 
 ### P91. Keep the SMARTS period distribution out of the ranker (Rae, 2026-12-15; from the multi-mission design discussion, D6)
+- **Status (2026-12-15): done, merged** (`reports/2026-12-15_p91-period-prior/`). Period group = ~3.5% main effect
+  + ~3.5% interactions of the push. Dropping columns does not remove the prior (period rebuilt from other features, R² 0.998; the training-side tilt
+  test moves per-bin success equally with and without them). None of A/B/C passes the two-set rule; log-flat (B) costs 0.008–0.020 at the operating
+  point. P/cadence = log P on 30-min data (add with P92). **Rae (2026-12-15): adopt log-flat weights (B) at the P90 retrain.**
 - **Rae (2026-12-15): approved; lands before the real-TESS-noise retrain (P90)**, so the ranker is retrained once with it.
 - **Why:** the ranker sees absolute period (`period` and `log_period`, `PROVENANCE` in `ranking_model.py`), and its training stars have a
   non-flat period distribution. The training sample is stratified by period bin (<1, 1-3, 3-10, 10-30, 30-60, 60-120, 120-180 d) with all query weights
@@ -868,6 +875,12 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** a small mission-config object (cadence, known systematic periods, recommended flux column, maybe segment length) that each loader produces
   alongside the shared `PreprocessedLightCurve` (`load_smarts_fits`, `tess_lc.load_tess_star`, `wg6.load_wg6_roman`), and that features consume. A generic
   "relative distance to the nearest known systematic period" feature replaces `tess_timescale_rel_dist`; arrays with no mission get an empty list.
+- **Coordinator's opinion (2026-12-15):** a small mission record per loaded light curve (cadence, known systematic periods, segment length, flux
+  column), produced by each loader; rename `tess_timescale_rel_dist` to a generic "distance to known systematic period" with identical TESS values; leave
+  the day-valued features alone for now; can land with the P90 retrain without overlapping other work.
+- **Rae (2026-12-15): try the small version, but don't over-commit to this design.** Rae isn't convinced it's right: first think through what could
+  meaningfully vary from mission to mission (cadence, gaps, systematics, noise, flux products, blending, period range...) and how to capture it. Keep the
+  change minimal and easy to replace; the design question stays open (D6).
 - **Questions for the coordinator:** where the config lives and how it travels (loader output, argument to `fit_rotation_period` and
   `extract_candidate_features`, or both); how to keep old feature tables comparable; whether the day-valued coverage features become ratios or stay; whether
   this changes ranker inputs enough that it must land before the P90 retrain or can wait for the next one; how it interacts with P90's orbit-locked
@@ -893,9 +906,31 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** on the spot simulator, measure the ACF envelope e-folding time (Giles Eq. 1 fit) of noise-free stars against their spot decay time and
   period; invert it so the priors mean what Giles measured; rebuild `romrot_v1` (18 min). Read Giles Figs. 5, 8 and Basri+2022 for per-type values.
 - **Size:** small (a few hundred noise-free stars, no pipeline runs). Rae's call (report's open question 1).
-- **Status (2026-12-15): done, in review** (branch `claude/p85-romrot-lifetimes-e3d181`, `reports/2026-12-15_p85-romrot-lifetimes/`). Mapping on 837
+- **Status (2026-12-15): done, merged** ( `reports/2026-12-15_p85-romrot-lifetimes/`). Mapping on 837
   noise-free stars: τ_ACF depends on decay/P, growth/P and shear only, crossing τ_ACF = decay near 3 rotations; a semi-analytic prediction
   (`spot_sim.predicted_tau_acf`) matches to 0.03 dex and is inverted per star. v1's realised τ_ACF was 0.15 dex *longer* than nominal (only F and giants short).
   Built `datasets/romrot_v1b.csv` (`tools/make_romrot_v1b.py`, strings `romrot[_quick|_beyond]_v1b_m<k>`); realised/target +0.02–0.05 dex. Rehearsal 15/13/5 of 50.
 - **Rae's decision (2026-12-15, relayed by the coordinator):** spots present at once vary per star, log-uniform 3–100, independent of period; built into v1b.
   The report recommends against it (few-spot stars succeed 2/17 when bright; giants' coverage reaches 70% at p90, max 333%). Open: priors in days vs rotations.
+- **Rae (2026-12-15, after the report): keep 3–100.** Slow rotators get two lifetime modes (P96).
+
+### P94. Average ranker two-set judgements over 2–3 seeds (from P81/P91, 2026-12-15)
+- **Why:** a seed-1 retrain of the unchanged default model already fails "no regression" in one direction; B vs its seed-1 rerun differs by 0.014
+  success at the operating point (the 0.01 precision-target grid adds noise). Single-seed comparisons can't resolve changes below ~0.01.
+- **Idea:** `tools/compare_ranker_variants.py` takes several runs per variant and reports the mean and spread; the two-set rule uses the mean. Training
+  runs take ~1.5 min each, so 3 seeds per variant is cheap. Evidence: `reports/2026-12-15_p91-period-prior/` (operating-points figure).
+
+### P95. A period-prior-free check set (from P91, 2026-12-15)
+- **Why:** every dev set shares the SMARTS training prior, so it favours a model that learned it; a log-flat (prior-free) ranker can only look worse
+  there. P91's log-flat variant costs 0.01–0.02 on them, an upper bound.
+- **Idea:** judge prior changes on a set whose period mix differs from training: a log-flat-reweighted dev_medium (per-bin rates are unchanged, so
+  this alone isn't enough), real TESS rotators with known periods (unlocked 70% only), or a Roman-cadence set at P90. Needs Rae's choice.
+
+### P96. `romrot_v1c`: giant coverage cap and two lifetime modes for slow rotators (Rae, 2026-12-15; from P85)
+- **Rae (2026-12-15):** keep the 3–100 spot range. Include two modes for slow rotators: lifetimes in days (Giles/Basri suggest roughly constant lifetimes in
+  days, which would make v1b's slow-rotator spots ~2× too long-lived) and the current lifetimes in rotations. If we detect periods only with long-lived spots,
+  that measures a detection limit.
+- **Do:** (1) cap giants' coverage (e.g. at least ~20 spots for giants, or lower their amplitude; P85 found 18% of giants above 50% coverage, max 333%);
+  (2) a per-star lifetime-mode column (`rotations` / `days`) for slow rotators, both modes on the same seeds so results pair up; (3) rebuild as a new
+  versioned table (v1b stays); (4) rehearsal per mode; success vs period by mode is the headline figure.
+- **Size:** small build (~20 min) plus a ~150-star rehearsal; the full scorecard is Rae's run. Bibliography: Giles+2017 and Basri+2022 lifetime-vs-period evidence.

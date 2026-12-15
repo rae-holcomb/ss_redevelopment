@@ -30,17 +30,22 @@ low-20s d. Check this against the current survey design (T28).
 **Current order (agreed with Rae, 2026-12-14, after the noise-free results; replaces the earlier versions and the sequence below):**
 1. **Done: ranker on the real TESS validation stars** (P64). The SMARTS gain does not carry over to SAP flux, because of ~13.7 d orbit systematics.
    The noise-free experiment (P77) confirms that these come from TESS systematics, not from the gaps.
-2. **Roman rotator set rebuilt as `romrot_v1` on physical spots** (P34, 2026-12-14, branch `claude/p34-romrot-v1-4ceada`, in review;
+2. **Roman rotator set rebuilt as `romrot_v1` on physical spots** (P34, 2026-12-14, merged;
    `reports/2026-12-14_romrot-v1-build/`). butterpy spots from `spot_sim.py`, ~19 spots present at every period, growth >= 2 d, lifetimes in days for fast
    rotators; same seeds, cells, noise and blending as v0 (`romrot_v0` stays on hold, unscored). Rehearsal: 17/14/5 of 50 correct or diffrot at F146 17/19/21.
-   **2026-12-15: `romrot_v1b`** (P85, branch `claude/p85-romrot-lifetimes-e3d181`, in review; `reports/2026-12-15_p85-romrot-lifetimes/`): lifetimes calibrated to
-   Giles' ACF e-folding time, spot count per star 3–100 (Rae). Rehearsal 15/13/5 of 50. Left: Rae on the spot-count range (report: fixed ~20), giants'
-   coverage and priors in days; then her full scorecard run on `romrot_v1b_m<k>` (~25 min, commands in the report).
-3. **Does the ranker rely on SMARTS's spot-count trend?** (P81). Light: existing feature tables, no new runs. Rae wants it settled before the Roman set is used.
+   **2026-12-15: `romrot_v1b` merged** (P85, `reports/2026-12-15_p85-romrot-lifetimes/`): lifetimes calibrated to Giles' ACF e-folding time,
+   spot count per star log-uniform 3–100. Rehearsal 15/13/5 of 50. **Rae (2026-12-15): keep 3–100** (against the report's fixed ~20). Next (P96): cap giants'
+   coverage, and add a second slow-rotator mode with lifetimes in days next to the current lifetimes in rotations, to see whether we detect slow rotators
+   only when spots are long-lived. Then Rae's full scorecard run (~25 min, commands in the P85 report).
+3. **Done, merged: does the ranker rely on SMARTS's spot-count trend?** (P81, `reports/2026-12-15_p81-spot-count-features/`). No:
+   the amplitude features carry ~1% of the correct-vs-alias push; dropping or decorrelating them costs 0.03 success at the operating point (decline
+   model). Real TESS rotators show no amplitude rise with period. Kept; recheck the decline model's amplitude use at P90.
 4. **Final period checks that tolerate evolving spots** (P83, approved). Without noise, 32% of stars are declined, with the true period proposed in 99% of
    them; all fail `half_lag_consistency` and 93% `frac_vertex_tol`. This changes ranker inputs, so it lands before the next retrain.
-5. **Keep the SMARTS period distribution out of the ranker** (P91, Rae 2026-12-15). Light: existing feature tables, training only. Measure whether
-   `log_period` acts as a prior or as context; the expected fix is log-flat training weights, not dropping it. Changes ranker inputs, so it lands before the retrain.
+5. **Done, merged: keep the SMARTS period distribution out of the ranker** (P91, `reports/2026-12-15_p91-period-prior/`).
+   `log_period` is half prior, half context (~7% of the push), but the prior lives in the training mix: the other features rebuild the period (R² 0.998)
+   and tilting the training mix moves per-bin success with or without period columns. No variant passes the two-set rule; log-flat weights (B) cost
+   0.01–0.02 success. **Rae (2026-12-15): train the P90 retrain with log-flat weights**; judge it also on a set without the SMARTS prior (P95).
 6. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside
    `tess_validation_v1`. TARS (P79) helps choose quiet stars. Retrain the ranker once here, with steps 3, 4 and 5 included.
 7. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
@@ -50,7 +55,9 @@ low-20s d. Check this against the current survey design (T28).
 On hold: long-period detrending (P80; Rae expects real long-term trends, in TESS especially, to come mostly from sector offsets). Deprioritized: the finer
 LS grid (P78; no gain in P77), revisit if slow rotators we should get keep being missed.
 Waiting: wiring the ranker into `fit_rotation_period` for TESS SAP data, on step 6.
-Waiting on the coordinator's opinion: the mission config replacing hard-coded TESS constants (P92), how to implement it and whether it joins the step-6 retrain (Rae, 2026-12-15).
+Mission config (P92): **Rae (2026-12-15): try the small version only** (a mission record per loaded light curve: cadence, known systematic periods,
+segment length, flux column; rename `tess_timescale_rel_dist` to a generic systematic-period distance, identical TESS values). Don't over-commit:
+Rae isn't convinced the design is right and wants to think through what really varies between missions before anything larger.
 Open with Rae: PDCSAP as the default for SPOC stars (P64 report, question 2).
 Only one heavy job at a time across sessions.
 

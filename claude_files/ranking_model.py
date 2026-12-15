@@ -160,6 +160,45 @@ def labels_and_weights(cands: pd.DataFrame, stars: pd.DataFrame, variant: str = 
     return y, w
 
 
+def log_flat_weights(true_period, lo: float = 0.1, hi: float = 180.0, bw_dex: float = 0.1,
+                     tilt: float = 0.0, clip: float = 10.0) -> np.ndarray:
+    """Per-star weights that make the weighted true-period distribution flat in log P on [lo, hi] (P91).
+
+    The training density in log10 P is a Gaussian kernel estimate (bandwidth `bw_dex`) reflected at both range edges,
+    so it does not fall off artificially there. Weight = target / density, with target flat in log P, times
+    10**(tilt * log10 P) when `tilt` != 0 (tilt = -1 favours short periods, the prior-shift test). Stars outside
+    [lo, hi] get 0. Weights are clipped at `clip` times their median, then scaled to mean 1 over the stars kept.
+    """
+    lp = np.log10(np.asarray(true_period, float))
+    a, b = np.log10(lo), np.log10(hi)
+    inside = np.isfinite(lp) & (lp >= a) & (lp <= b)
+    x = lp[inside]
+    dens = np.zeros(len(x))
+    for mirror in (x, 2 * a - x, 2 * b - x):  # reflection at both edges
+        dens += np.exp(-0.5 * ((x[:, None] - mirror[None, :]) / bw_dex) ** 2).sum(axis=1)
+    w = np.zeros(len(lp))
+    wi = 10.0 ** (tilt * x) / dens
+    wi = np.minimum(wi, clip * np.median(wi))
+    w[inside] = wi / wi.mean()
+    return w
+
+
+def decorrelation_weights(period_bin, value, n_q: int = 5, clip: float = 5.0) -> np.ndarray:
+    """Per-star weights that make `value`'s quantile class independent of `period_bin` (P81).
+
+    Classes are global quantiles of `value`; weight = P(class) / P(class | bin), so every period bin carries the same
+    `value` distribution. Clipped at `clip`, then scaled to mean 1. NaN values get weight 1 before scaling.
+    """
+    v = pd.Series(np.asarray(value, float))
+    q = pd.qcut(v, n_q, labels=False, duplicates="drop")
+    df = pd.DataFrame(dict(b=np.asarray(period_bin), q=q))
+    p_q = df.q.value_counts(normalize=True)
+    p_qb = df.groupby("b").q.value_counts(normalize=True)
+    w = np.array([p_q[qq] / p_qb[(bb, qq)] if np.isfinite(qq) else 1.0 for bb, qq in zip(df.b, df.q)])
+    w = np.minimum(w, clip)
+    return w / w.mean()
+
+
 # --------------------------------------------------------------------------- splits / training
 def grouped_folds(stars: pd.DataFrame, n_splits: int = 5, seed: int = 0) -> dict:
     """Map star_id -> fold index, grouping by noise_tic (stars sharing a noise source stay together)."""
@@ -585,13 +624,19 @@ def _head_X(H: pd.DataFrame) -> pd.DataFrame:
     return H.drop(columns="star_id").replace([np.inf, -np.inf], [1e30, -1e30]).astype(np.float32)
 
 
-def train_head(H: pd.DataFrame, y: np.ndarray, rounds: int = HEAD_ROUNDS, params: Optional[dict] = None):
-    """One binary:logistic decline model on head features; label 1 = top-1 is a success."""
+def train_head(H: pd.DataFrame, y: np.ndarray, rounds: int = HEAD_ROUNDS, params: Optional[dict] = None,
+               weight: Optional[np.ndarray] = None):
+    """One binary:logistic decline model on head features; label 1 = top-1 is a success.
+
+    `weight` (optional, per row of H) are sample weights (P91 log-flat training); None = unweighted.
+    """
     import xgboost as xgb
     p = dict(HEAD_PARAMS)
     p.update(params or {})
-    return xgb.train(p, xgb.DMatrix(_head_X(H), label=np.asarray(y, float), missing=np.nan),
-                     num_boost_round=int(rounds))
+    d = xgb.DMatrix(_head_X(H), label=np.asarray(y, float), missing=np.nan)
+    if weight is not None:
+        d.set_weight(np.asarray(weight, float))
+    return xgb.train(p, d, num_boost_round=int(rounds))
 
 
 def predict_head(models, H: pd.DataFrame) -> np.ndarray:
