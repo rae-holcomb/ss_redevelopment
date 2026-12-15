@@ -735,7 +735,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 
 ### P77. Noise-free simulation experiment: what can the method recover when there is no noise? (Rae, 2026-12-14)
 - **Owner: the side session that wrote the plan (Rae, 2026-12-14), not the coordinator.** Follow-up task numbers P80-P89 are reserved for it.
-- **Status: built and rehearsed (2026-12-14), waiting for Rae's review** (`reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). Spot counts now independent of period, detrending test (F) and M-dwarf-like stars (G, 375 stars) added; spot growth >= 2 d with lifetimes in days (2-50) at 0.3 and 1 d (Rae, 2026-12-14): 7,405 runs. Next: full run (Rae's local job, ~1 h). Plan → `reports/2026-12-14_noise-free-experiment-plan/`. Only small pilots run (16 and 32 stars).
+- **Status: full run done (2026-12-14), results waiting for Rae's review** (`reports/2026-12-14_noise-free-results/`; build in `reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). 3,525 stars, 7,780 runs, 0 errors. Without noise the pipeline is rarely wrong (1.7% outside stage B) but declines 32%; 99% of declines had the true period proposed and failed the comb checks. Spot lifetime in rotations sets success and scatter. Follow-ups: P80 (detrending, confirmed), P83, P84.
 - **Why:** separate failures caused by the star (spot pattern, evolution, differential rotation), by the coverage, and by our method.
 - **Rae's decisions (2026-12-14):** use fleck; adopt the design changes (small noise ladder, two truths per star, paired one-knob tests, stage-by-stage scoring); butterpy install approved
   (1.1.0 is in `ss_openblas`, see `environment.yml`); fleck 1.1.3 installed; periods 0.3, 1, 5, 15, 40 d. starry is not used.
@@ -745,6 +745,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** build + rehearsal, then Rae's local run, then analysis. Can run beside the Roman track.
 
 ### P78. "Circle back": rerun Lomb-Scargle on a finer grid when a star looks long-period (Rae, 2026-12-14; idea)
+- **P77 result (2026-12-14):** without noise a 5x finer grid gives no gain: the true period is in the top 10 for 96.4% against 97.1%, and is the highest peak for 47.8% against 44.7% (stages A + D).
 - **Idea (Rae):** if something suggests a long period, let the pipeline rerun LS on a finer grid at long periods. Only stars that need it pay the cost.
 - **Why it could help:** `guess_lombscargle` uses `samples_per_peak=1`. At long periods the grid points are far apart (on 356 d: 119 d, then 89 d; P75), and a peak between
   points loses height (pure sines over 27 d: median 0.79, worst 0.41 of the true power).
@@ -767,6 +768,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Why:** 4 of 8 noise-free 40 d stars were declined (`half_lag_consistency`, `frac_vertex_tol`); removing a cubic recovered all 8. Repeated with spot counts fixed at 20 (the first version had ~160 at 40 d): 4 of 8 as is (3 declined, 1 P/2), 7 of 8 with a cubic removed. Spots growing and fading tilt the ACF; the two gates may also be too strict at long periods.
 - **Caution:** 8 stars. Detrending can remove real long-period signal or make noise look periodic.
 - **Do:** (a) test it in P77's full run (stage F, agreed by Rae); (b) if it holds, test on the SMARTS dev sets with the two-set rule, both coverage modes, plus the non-rotator negatives. A gentler option is to detrend the ACF, not the light curve.
+- **Full run (2026-12-14):** confirmed at scale. Removing a cubic at 40 d lifted success from 49.7% to 73.4% (380 runs), but wrong answers rose from 12 to 19; at 15 d it went from 77.9% to 74.2%. So test it only for long candidates.
 - **Agent:** `method-improver`.
 
 ### P81. SMARTS spot counts grow with the rotation period: does the ranker rely on it? (from P77, 2026-12-14; for the coordinator)
@@ -793,4 +795,14 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   - Missing: per-band spot contrasts from model spectra (e.g. PHOENIX) for a spot and photosphere temperature, per-band limb darkening, and Roman's cadence per filter.
   - All three place spots by their centres, so they are fine up to about 20° radius (2% error) and off by 10–20% at 45–60° (exact integration, 2026-12-14). None models faculae or overlapping spots.
 - **Not started.** Sources in `docs/BIBLIOGRAPHY.md` (Waalkes et al. 2024; Rackham et al. 2018).
+
+### P83. Comb checks that tolerate evolving spots (from P77, 2026-12-14)
+- **Why:** in the noise-free run, 99% of the 787 declined stars (stages A, D, G) had the true period proposed. All failed `half_lag_consistency` and 93% also failed `frac_vertex_tol`, because ACF peaks drift when spots live a few rotations (`reports/2026-12-14_noise-free-results/`, fig_declines, fig_drift).
+- **Idea:** allow more peak-position tolerance for later peaks, scaled by how fast the ACF peaks decay. Or judge half-lag consistency on the first few peaks only.
+- **Rule:** tune on one dev set and judge on the other, in both coverage modes. The wrong rate must not rise. Noise-free stars are for diagnosis only.
+- **Agent:** `method-improver`.
+
+### P84. A period uncertainty from spot lifetime (from P77, 2026-12-14; idea)
+- **Why:** in the noise-free run, scatter falls from 7.2% (spots live 1 rotation) to 2.0% (10 rotations), and is 0.2-0.6% at 0.3-1 d, where spots last many rotations.
+- **Idea:** estimate the lifetime from how fast the ACF peaks decay (or drift), and report an uncertainty from it. Check the calibration on SMARTS, where lifetimes are known.
 
