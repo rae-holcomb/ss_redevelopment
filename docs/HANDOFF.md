@@ -1,124 +1,82 @@
-# Handoff note (2026-12-14, coordinator #3 → coordinator #4)
+# Handoff note (2026-12-15, coordinator #4 → coordinator #5)
 
-For a **fresh coordinator session.** Coordinator #3 ran 2026-11-16 → 2026-12-14. Its step-by-step log is in this file's git history (`git show 3fa7835:docs/HANDOFF.md`).
+For a **fresh coordinator session.** Coordinator #4 ran 2026-12-14 → 2026-12-15. #3's note (role rules, history) is in git history:
+`git show 969acd2:docs/HANDOFF.md`.
 
-## Your first job: strategy with Rae, not queue-running
-Rae wants to work with you on **medium-term tasks and goals, including new ideas of her own**. Let her introduce those first, and don't launch agents until the two of you have a plan.
-- **Read:** this note, the last ~6 changelog entries in `docs/PROJECT_CONTEXT.md`, and the Roadmap in `docs/TASKS.md`. Open `TASKS_PROPOSED.md` / `TASKS_DISCUSSIONS.md` only for the item you need.
-- The Roadmap dates from 2026-11-09 and steps 1-2 are done. Rewriting it with her is the natural output of that conversation.
-- The critical path she agreed to was **ranker → Roman training data → Roman validation**, aimed at Roman GBTDS Season 1. The ranker step now has a working model.
+## Read first
+- This note, then the Roadmap's "Current order" in `docs/TASKS.md` (kept current through 2026-12-15), then the last ~8 changelog entries in
+  `docs/PROJECT_CONTEXT.md`. Open `TASKS_PROPOSED.md` / `TASKS_DISCUSSIONS.md` only for the item you need (D6 = the multi-mission design).
+- Main is at `d24cdce` (pushed). Nothing is in review; every branch from #4's tenure is merged.
+- Rae's plan for the next session: pick up here, and separately write up the noise-free experiment (P77) as a paper section with that session
+  (`local_83f8c2bc-abe1-4ad9-871d-8d318183971b`). That writing is Rae's thread; don't steer it unless asked.
 
-## Where things stand
-- **Comb fit default:** `local_tol_trim_l0x`. **Baselines:** `_v9`.
-- **Ranker:** XGBoost ranker + decline model, trained on assigned and full-year rows. Per-bin thresholds at precision 0.85. `tools/train_ranker_v1.py` (~1 min) reproduces it; output in `runs/ranker_p62/base`. It is not wired into `fit_rotation_period`: the scorecard's `final` block is still hand arbitration.
+## What #4's tenure did (all merged)
+- Noise-flag refresh (`_clean_v2` manifests), SMARTS contamination note pushed, `goals.json` dataset strings updated (with Rae's OK).
+- Ranker on real TESS (P64): the SMARTS gain does not carry over to SAP because of ~13.7 d orbit systematics (fix planned: P90).
+- Noise-free experiment (P77): systematics, not gaps, cause the TESS failures; 32% of noise-free stars are declined, nearly all with the true
+  period proposed (fix planned: P83).
+- `docs/BIBLIOGRAPHY.md` started and backfilled (~150 entries); rule wired into CLAUDE.md, the write-report skill and briefs. `$ADS_API_TOKEN` is set.
+- Roman rotator set: `romrot_v0` (celerite2 GP; **on hold, never score it**), then `romrot_v1` (physical spots from `spot_sim.py`), then
+  `romrot_v1b` (P85: lifetimes calibrated to Giles' ACF e-folding time; spot count log-uniform 3–100). Rehearsal of 150 star-seasons at
+  F146 17/19/21: v1b 15/13/5 of 50 correct or diffrot, no half or double answers. **The full v1b scorecard (~25 min) has not run; it is Rae's job.**
+- P81: SMARTS's amplitude-grows-with-period trend is barely used for the alias choice (~1%); the decline model uses amplitude as an SNR proxy. Kept.
+- P91: the period prior lives in the training mix (other features rebuild log P, R² 0.998), so dropping period columns doesn't remove it; only
+  log-flat training weights do (cost 0.008–0.020 success on SMARTS dev sets, an upper bound). Tools: `train_ranker_v1.py --query-weights/--weight-tilt/
+  --drop-features/--add-p-over-cadence` (defaults unchanged), `tools/compare_ranker_variants.py`.
 
-  | success / wrong | hand (`_v9`) | ranker |
-  |---|---|---|
-  | dev_medium_clean_v2 full-year | 0.272 / 0.018 | 0.338 / 0.012 |
-  | dev_medium_clean_v2 assigned | 0.157 / 0.022 | 0.214 / 0.016 |
-  | dev_medium_b_clean full-year | 0.272 / 0.032 | 0.346 / 0.017 |
-  | dev_medium_b_clean assigned | 0.168 / 0.019 | 0.227 / 0.013 |
+## Rae's decisions of 2026-12-15 (already written into TASKS.md / TASKS_PROPOSED.md / changelog)
+1. **Keep 3–100 spots** in the Roman set (the P85 report recommended a fixed ~20; Rae overruled).
+2. **Two slow-rotator lifetime modes:** lifetimes in days *and* the current lifetimes in rotations. If periods are found only with long-lived
+   spots, that is a detection limit worth knowing. Logged as **P96** (`romrot_v1c`), together with a giant coverage cap (18% of v1b giants
+   exceed 50% coverage, max 333%).
+3. **Log-flat training weights at the next retrain** (P90). Judge it also on a set without the SMARTS period mix (P95), not only the dev sets.
+4. **Mission config (P92): try the small version only, don't over-commit.** Rae is not convinced the D6 design is right and wants to think
+   through what could meaningfully vary between missions (cadence, gaps, systematics, noise, flux products, blending, period range…) and how to
+   capture that. #4's suggested small version: a mission record per loaded light curve (cadence, known systematic periods, segment length, flux
+   column), and `tess_timescale_rel_dist` renamed to a generic "distance to known systematic period" with identical TESS values; day-valued
+   features left alone. Keep it minimal and easy to replace. A good conversation to have with Rae before briefing it.
 
-- **Caveat:** 0.85 was chosen using both dev sets, so neither is a fully independent test of it. The holdout is untouched.
-- **Real TESS (P64, unlocked 70%):** on SAP the ranker gets 48 of 190 rotators right and 28 wrong (hand 47 / 18); on PDCSAP 64 / 8 of 130 (hand 58 / 11). Bad SAP answers are mostly ~13.7 d orbit systematics on QLP-only stars. Fix: P90.
-- **What limits the score** (v1 loss audit; not recomputed on the current model): 818 star-tables with the right candidate ranked too low, 580 with the right answer declined, 430 with no candidate (80% of those undetectable), 64 wrong. Over half of the 64 are real signals in the noise light curve.
+## Suggested next steps (Roadmap order; confirm with Rae)
+- **P96, `romrot_v1c`:** small build (~20 min) + ~150-star rehearsal, figure = success vs period per lifetime mode. No drive needed.
+  Then Rae runs the full scorecard. This is the next Roman step.
+- **P83, comb checks tolerant of evolving spots:** approved; changes ranker inputs, so it must land before the retrain.
+- **P90 retrain on real TESS noise** with P83, log-flat weights (P91) and the small P92 included; P94 (average two-set judgements over 2–3 seeds,
+  since seed noise is ~0.01) and P95 (prior-free check set; needs Rae's choice of set) should be settled before judging it.
+- Later in the Roadmap: WG6 non-rotators + flags (T29), P66/P67 losses, P84 period uncertainty. On hold: P80. Deprioritized: P78.
+- P96 and P83 touch different files (`tools/make_romrot_*`/`spot_sim.py` vs `ranking_model`/comb checks) and could run in parallel, but only
+  one heavy job at a time; P96's build is the heavier one.
 
-## Decisions pending with Rae
-- **Order of work:** agreed 2026-12-14, in the Roadmap of `docs/TASKS.md`. Next is `romrot_v0` (P34). Ideas from Rae's side session are in `docs/HANDOFF_IDEAS.md`.
-- **PDCSAP as the default for SPOC stars?** (P64 report, question 2.)
-- **Zach questions:** how the noise light curves were detrended for TIC 10001638867 (P73), his vetted star subset (P27 Q7), his GBTDS synthetic population (P34 Q3). Ask Rae whether she has heard back.
-- **Roman noise survey Q5 / Q6** (`reports/2026-11-19_roman-noise-survey/`): contact the RGES-PIT about systematics plans; whether low-cadence seasons matter.
-- **Goals-proposal thresholds** (`reports/2026-11-10_goals-proposal/`, `benchmarks/goals_proposed.json`).
-- **SMARTS contamination note for Zach:** paused since 2026-11-10, and doesn't reflect the 34 reclassified sources. Its branch `claude/smarts-contamination-note-969cc1` is **pushed to GitHub 2026-12-14**.
+## Still open with Rae (bring up when it fits, not all at once)
+- **Three wrong references in `claude_files/FEATURE_DOCUMENTATION.txt`** (found in the bibliography backfill; need Rae's OK to edit): the FliPer DOI
+  is Santos 2021's; the Reinhold & Gizon arXiv ID is Silva 2014's; "double-dipping" should cite Tan & Basri 2020.
+- PDCSAP as the default for SPOC stars (P64 report, question 2).
+- Goals-proposal thresholds (`benchmarks/goals_proposed.json`).
+- Zach questions (P73 detrending, P27 vetted subset, P34 GBTDS population); RGES-PIT systematics contact (Roman noise survey Q5/Q6).
+- Spot lifetime priors beyond P96: Giles/Basri suggest roughly constant lifetimes in days; P96 tests the consequence rather than deciding it.
 
-## Candidate work (order is for you and Rae to set)
-Approved by Rae:
-- **`romrot_v0`, the Roman rotator set (P34).** On the critical path; build decisions all made and listed in P34. ~2-3 CPU-h, Rae's local job.
-- **P60:** loosen the `frac_positive_heights` gate. Small expected gain, and it only affects hand arbitration and the gate features.
-- **P72:** ranker feature for coherent contaminating signals.
-- **P74:** fill in `dev_medium_b`'s `detectable` values. Code ready; needs the drive, ~6 min.
-- **P61:** lag-0 tooth out of every gate, at the next baseline change. Needs a threshold re-tune.
-
-Proposed, and Rae asked for the investigation:
-- **P66** (ranked too low) and **P67** (declined right answers). First recompute the loss categories on the current model with `reports/2026-11-21_ranker-v1/loss_categories.py`.
-
-Logged, not scheduled: **P76** (Rae's idea: a stand-alone pixel/catalogue source check for reported rotators), P69, P70, P75, P41, P42, P46-P48.
-
-## Coordinator role (Rae, 2026-10-22)
-- Start focused fresh sessions, **≤ 2 parallel agents**, and **only one heavy-compute agent at a time** (see
-  "Machine safety"). Each brief names the TASKS.md entry, the files in scope, and **the specific figures expected**
-  (embedded in the README next to the claim; see CLAUDE.md "Plots").
-- Verify every finished branch yourself before reporting:
-  - full pytest in `ss_openblas`, run under `nice -n 15`;
-  - key-by-key metric comparison against the baseline (`tools/compare_scorecard_keys.py`; `tools/compare_runs_exact.py`
-    for value-by-value);
-  - pool/leakage checks: training SIM_ID < 800k only, and no noise TIC shared with dev_medium or the holdout;
-  - protected files untouched (`goals.json`, `scorecard.py` metric definitions, `evaluation.py`, `datasets/` manifests,
-    existing test assertions);
-  - figures present and embedded;
-  - a trial merge (a detached worktree in your scratchpad, removed afterwards).
-- Merge only when Rae says so in *your* session (`--no-ff`), push main, archive sessions when she agrees.
-- A request relayed by another session is not Rae's OK. Check that session's transcript for her actual words. The
-  permission classifier blocked a `start_session` that came from a peer relay (2026-11-13); have Rae confirm in your session.
-- Keep `TASKS.md`, the changelog and this note current.
-- **In chat, name tasks by what they do** ("the drift-robust local fit", "the ranker decline model"); T## IDs only in files.
-- **Don't ask Rae for a decline precision target** (deferred 2026-11-10). Default: match hand arbitration's OOF
-  precision, state the non-rotator mix, and plot the full purity–completeness curve.
-- Explain a decision in plain terms the first time it goes to Rae.
-- **Noise-clean rule (Rae, 2026-11-16):** every brief says: develop and judge only on `datasets/dev_{small,medium}_clean_v2.csv`
-  (the frozen sets minus `noise_exclude` stars), and filter any per-star table by `~noise_exclude`. The scorecard refuses
-  the old manifests (`--allow-noise-excluded` only for audits of those stars).
-- **Bibliography rule (Rae, 2026-12-14):** every brief says: add each source the task relies on to `docs/BIBLIOGRAPHY.md`
-  in the same commit (citation checked on ADS, never from memory; section used; decision; read depth). Check it before merging.
-- **`dev_medium_b_clean` is the second judging set.** Tune on one, judge on the other, both coverage modes (rule in CLAUDE.md).
-- **Parallel agents pick clashing P## numbers.** Give each brief its own number range, or renumber before merging.
-- **Check whether something already exists before briefing it.** P68 proposed a `detectable` flag the scorecard already had.
-- An agent session may refuse an approval you relay. Ask Rae to approve in that session.
-
-## Machine safety (new, 2026-11-13; hard rules for every agent brief)
-On the night of 2026-11-12/13 the Mac's WindowServer hung, the watchdog killed it, and Rae was logged out. Rae says
-this has happened several times. It was not a reboot (uptime was 8 days). At the time thermal pressure was "Moderate"
-and memory was heavily compressed (16 GB RAM). Our jobs starve the UI. Every brief must require:
-- **`nice -n 15` for every heavy job:** scorecards, profiling, pytest, repro loops. `taskpolicy -b` throttles to about
-  half a core, so don't use it.
-- **3 workers** (not 4), and **never two heavy jobs at once**: no pytest during a scorecard, and no two agents running
-  scorecards together.
-- **Before each run:** check `memory_pressure -Q` and `pmset -g therm`, leave 2-minute gaps between scorecards, and
-  keep repro loops bounded. Peak memory is about 245 MB per worker.
-- **Commit and push after each scored step,** use `--resume` with stable run folders, and keep a `PROGRESS.md`, so
-  a hang costs at most one run.
-- `request_keep_awake` was denied to the T31 agent. The app's in-turn keep-awake was enough. Tell Rae to keep the
-  laptop plugged in with the lid open for overnight runs.
-
-## Noise-clean rule (Rae, 2026-11-16; done on main `97a01c8`)
-- `datasets/dev_{small,medium}_clean.csv` (47 / 874 stars) = frozen manifests minus `noise_exclude` sim_ids
-  (`tools/build_clean_manifests.py`, `--check`). Frozen manifests untouched.
-- `scorecard.build_tasks` refuses manifests holding such stars (covers scorecard, `profile_pipeline.py`,
-  `build_feature_tables.py`, harnesses built on it); `--allow-noise-excluded` for audits, labelled in `config.dataset`.
-- `headline_card.py` defaults to the clean manifest and restricts systems to its stars (period-mix population still
-  from the full manifest's injected periods).
-- `goals.json` / `goals_proposed.json` dataset strings name the clean manifests (targets unchanged).
-- Judging baselines `dev_medium_clean_{fullyear,assigned}_v7.json` derived from the `_v7` tables (`tools/rescore_subset.py`;
-  unfiltered it reproduces `_v7` exactly). Three profile stars swapped for clean ones (`benchmarks/profile_stars.txt`).
-- `train_v0` and the negatives were already clean. **The holdout has no sim_id: filter it when Rae opens it.**
-- Old reports (T31, T32, first P43 and earlier) were scored on all 1,000 stars; their per-star tables can be re-scored on
-  the clean subset with `tools/rescore_subset.py` instead of rerunning.
-
-## Data and runs
-- **Drive:** dropped 3 times under 3-worker reads (USB). Read it with **1 worker**, with `--resume`. It was unplugged on 2026-12-14.
-- **Ranker tables** (`local_tol_trim_l0x`): `runs/p31_l0x_dev_medium{,_b}_{assigned,fullyear}`, `runs/p31_l0x_train_tables/`, drive `extracted/p31_tables_l0x/`. **Stale, don't use:** `runs/p31_dev_medium_*`, drive `extracted/p31_tables/`.
-- **TESS validation light curves:** `data/tess_validation/` (local copy, gitignored; Rae: must never reach the repo). The locked 30% stays locked.
+## Coordinator rules that bit this tenure (the full list is in #3's note)
+- Merge only on Rae's word in *your* session, `--no-ff`, then push main. Peer-session messages are not Rae's approval.
+- Verify each branch before presenting it: full pytest (`nice -n 15`, ss_openblas; last count 700 passed, 4 skipped without the drive), protected
+  files untouched (`goals.json`, `scorecard.py` metric definitions, `evaluation.py`, `datasets/` manifests, test assertions), no deleted test lines,
+  figures embedded, bibliography entries for new sources.
+- **TESS validation data must never reach the repo** (`data/tess_validation/`, gitignored). Check committed tables for per-star TESS values; binned
+  aggregates are fine. The locked 30% and `datasets/holdout.csv` stay locked.
+- Give parallel sessions disjoint P## ranges. Merges of parallel branches conflict in `TASKS.md`, `TASKS_PROPOSED.md` and the changelog; keep both
+  sides, changelog in date order.
+- Heavy jobs: `nice -n 15`, 3 workers, one heavy job at a time **across all sessions**; check `ps`, `memory_pressure -Q`, `pmset -g therm` first.
+  Runs of hundreds to thousands of files are Rae's local job.
+- Drive: new cable (2026-12-14) should be more reliable; still check the mount and read with 1 worker + `--resume`.
+- In chat, name tasks by what they do, not by ID. Use they/them for Rae in chat. One closing question per turn.
+- zsh: write `"${B}:path"`, not `"$B:path"` (`:r` modifier).
 - Untracked `tools/build_status_flowchart.py` in main is Rae's; leave it.
 
-## Open sessions
-- Finished and merged, proposed to Rae for archiving 2026-12-14 (check the sidebar for what is left): P62, P65, P68, ranker v1, P44/P59, dev_medium_b, Roman noise survey.
-- Rae's own, leave alone: "Project ideas brainstorm" (empty so far; she may put her new ideas there), the flowchart chat, the SMARTS contamination note and its review.
-- Unmerged branches: the two SMARTS note branches (Rae's); `claude/t32-clean-rerun-2c0779` (report already on main); `claude/t32-clean-base`, `claude/t31-partA-wavelet-determinism`, `quiet-noise-followups` (superseded or history).
+## Sessions (all idle; offer to archive the finished ones)
+- Finished and merged: romrot-v1 build (`local_58f9f7ec-9d48-48bd-a160-8446107e6487`), spot-lifetime calibration
+  (`local_eb6a7259-6d05-4bd0-b8c6-ec2baa449152`), ranker priors (`local_1cdef060-c9ff-46b5-912b-441e319c1e8b`; it didn't write its own hand-over note
+  before a usage limit, but its reports are complete), bibliography backfill (`local_dc5ad2d3-c1fe-4a92-8280-ed5953961ba8`).
+- Keep: noise-free experiment (`local_83f8c2bc-abe1-4ad9-871d-8d318183971b`), Rae is writing the paper section with it.
+- Rae's own, leave alone: "Project ideas brainstorm", the flowchart chat, the SMARTS contamination note and its review.
 
 ## Usage hygiene
-- **Fresh session per task/phase,** with a focused brief; archive finished sessions promptly.
-- **Agents end their turn only when done or genuinely blocked:** no "still running" status turns.
-- Use **Sonnet/Haiku** for small, well-specified tasks; keep Opus for design and analysis.
-- Avoid dumping long diffs or logs into context; read only the needed sections.
-- The Data_Vault drive gets unplugged often: check the mount (and do a real read) before resuming drive jobs.
-- zsh gotcha: `git show "$B:path"` breaks when `$B` is a variable (`:r` modifier). Write the ref inline.
+- Rae is on Pro and hit the usage limit on 2026-12-15. Keep sessions lean: fresh session per phase, focused briefs, no status-ping turns,
+  Sonnet/Haiku for small well-specified jobs.
