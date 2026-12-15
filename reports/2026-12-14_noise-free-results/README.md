@@ -303,6 +303,8 @@ grid recovers.
   points, so nearby points of a strong peak push the rank number up. I used top-10 and highest-peak rates instead.
 
 ## Open questions for Rae
+**Rae's answers (2026-12-14):** 1. yes, P83 is worth doing. 2. P80 on hold, not implemented: in real data (TESS especially) long-term trends are probably set more by sector-to-sector offsets. 3. P78 deprioritized; revisit if we keep missing slow rotators we ought to get. 4. yes, P84 is worth a task. 5. not yet answered.
+
 1. **Checks that tolerate evolving spots.** The comb checks (`half_lag_consistency`, `frac_vertex_tol`) decline 99% of
    stars whose true period was proposed. A follow-up could test, on the dev sets with the two-set rule, whether
    looser peak-position tolerance for later peaks keeps the wrong rate in both coverage modes. Proposed as P83.

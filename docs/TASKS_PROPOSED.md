@@ -745,6 +745,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** build + rehearsal, then Rae's local run, then analysis. Can run beside the Roman track.
 
 ### P78. "Circle back": rerun Lomb-Scargle on a finer grid when a star looks long-period (Rae, 2026-12-14; idea)
+- **Rae (2026-12-14): deprioritized.** Revisit if we keep missing slow rotators that look as if we should get them.
 - **P77 result (2026-12-14):** without noise a 5x finer grid gives no gain: the true period is in the top 10 for 96.4% against 97.1%, and is the highest peak for 47.8% against 44.7% (stages A + D).
 - **Idea (Rae):** if something suggests a long period, let the pipeline rerun LS on a finer grid at long periods. Only stars that need it pay the cost.
 - **Why it could help:** `guess_lombscargle` uses `samples_per_peak=1`. At long periods the grid points are far apart (on 356 d: 119 d, then 89 d; P75), and a peak between
@@ -765,6 +766,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `data-auditor`.
 
 ### P80. Do slow brightness trends cause long-period declines? (from P77, 2026-12-14; lead, not established)
+- **Rae (2026-12-14): on hold, not to implement for now.** In real data, especially TESS, long-term trends are likely set more by sector-to-sector offsets than by slow stellar trends like these.
 - **Why:** 4 of 8 noise-free 40 d stars were declined (`half_lag_consistency`, `frac_vertex_tol`); removing a cubic recovered all 8. Repeated with spot counts fixed at 20 (the first version had ~160 at 40 d): 4 of 8 as is (3 declined, 1 P/2), 7 of 8 with a cubic removed. Spots growing and fading tilt the ACF; the two gates may also be too strict at long periods.
 - **Caution:** 8 stars. Detrending can remove real long-period signal or make noise look periodic.
 - **Do:** (a) test it in P77's full run (stage F, agreed by Rae); (b) if it holds, test on the SMARTS dev sets with the two-set rule, both coverage modes, plus the non-rotator negatives. A gentler option is to detrend the ACF, not the light curve.
@@ -797,12 +799,14 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Not started.** Sources in `docs/BIBLIOGRAPHY.md` (Waalkes et al. 2024; Rackham et al. 2018).
 
 ### P83. Comb checks that tolerate evolving spots (from P77, 2026-12-14)
+- **Rae (2026-12-14): approved, worth doing.** Order to be set with the coordinator.
 - **Why:** in the noise-free run, 99% of the 787 declined stars (stages A, D, G) had the true period proposed. All failed `half_lag_consistency` and 93% also failed `frac_vertex_tol`, because ACF peaks drift when spots live a few rotations (`reports/2026-12-14_noise-free-results/`, fig_declines, fig_drift).
 - **Idea:** allow more peak-position tolerance for later peaks, scaled by how fast the ACF peaks decay. Or judge half-lag consistency on the first few peaks only.
 - **Rule:** tune on one dev set and judge on the other, in both coverage modes. The wrong rate must not rise. Noise-free stars are for diagnosis only.
 - **Agent:** `method-improver`.
 
 ### P84. A period uncertainty from spot lifetime (from P77, 2026-12-14; idea)
+- **Rae (2026-12-14): approved, worth a task.** Order to be set with the coordinator.
 - **Why:** in the noise-free run, the spread of the period error (sigma_MAD) falls as spots live longer (about 5% to 2% at 15-40 d as decay goes from 2 to 10 rotations) and as more rotations are observed (at 10 rotations: 0.27% at 0.3 d, 2.1% at 40 d). See fig_precision.
 - **Idea:** estimate the lifetime from how fast the ACF peaks decay (or drift), and report an uncertainty from it. Check the calibration on SMARTS, where lifetimes are known.
 
