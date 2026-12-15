@@ -735,7 +735,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 
 ### P77. Noise-free simulation experiment: what can the method recover when there is no noise? (Rae, 2026-12-14)
 - **Owner: the side session that wrote the plan (Rae, 2026-12-14), not the coordinator.** Follow-up task numbers P80-P89 are reserved for it.
-- **Status: full run done (2026-12-14), results waiting for Rae's review** (`reports/2026-12-14_noise-free-results/`; build in `reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). 3,525 stars, 7,780 runs, 0 errors. Without noise the pipeline is rarely wrong (1.7% outside stage B) but declines 32%; 99% of declines had the true period proposed and failed the comb checks. Spot lifetime in rotations sets success and scatter. Follow-ups: P80 (detrending, confirmed), P83, P84.
+- **Status: full run done (2026-12-14), results waiting for Rae's review** (`reports/2026-12-14_noise-free-results/`; build in `reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). 3,525 stars, 7,780 runs, 0 errors. Without noise the pipeline is rarely wrong (1.7% outside stage B) but declines 32%; 99% of declines had the true period proposed and failed the comb checks. Spot lifetime in rotations sets success; the error's spread falls with lifetime and with the number of rotations observed. Follow-ups: P80 (detrending, confirmed), P83, P84.
 - **Why:** separate failures caused by the star (spot pattern, evolution, differential rotation), by the coverage, and by our method.
 - **Rae's decisions (2026-12-14):** use fleck; adopt the design changes (small noise ladder, two truths per star, paired one-knob tests, stage-by-stage scoring); butterpy install approved
   (1.1.0 is in `ss_openblas`, see `environment.yml`); fleck 1.1.3 installed; periods 0.3, 1, 5, 15, 40 d. starry is not used.
@@ -803,6 +803,6 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `method-improver`.
 
 ### P84. A period uncertainty from spot lifetime (from P77, 2026-12-14; idea)
-- **Why:** in the noise-free run, scatter falls from 7.2% (spots live 1 rotation) to 2.0% (10 rotations), and is 0.2-0.6% at 0.3-1 d, where spots last many rotations.
+- **Why:** in the noise-free run, the spread of the period error (sigma_MAD) falls as spots live longer (about 5% to 2% at 15-40 d as decay goes from 2 to 10 rotations) and as more rotations are observed (at 10 rotations: 0.27% at 0.3 d, 2.1% at 40 d). See fig_precision.
 - **Idea:** estimate the lifetime from how fast the ACF peaks decay (or drift), and report an uncertainty from it. Check the calibration on SMARTS, where lifetimes are known.
 

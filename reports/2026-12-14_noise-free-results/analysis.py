@@ -33,7 +33,7 @@ KEEP = (["sim_id", "model", "setting", "period", "seed", "decay_rot", "shear", "
          "oracle_failed_gates", "ls_top10_spp1", "ls_top10_spp5", "ls_power_rank_spp1", "ls_power_rank_spp5",
          "ls_power_P_spp1", "ls_power_P_spp5"] + [f"hit_{m}" for m in METHODS] + [f"rank_{m}" for m in METHODS]
         + [f"drift_{n}" for n in range(1, 9)])
-GATE_NAMES = {"half_lag_consistency": "half-lag consistency", "frac_vertex_tol": "peak positions (vertex tol.)",
+GATE_NAMES = {"half_lag_consistency": "half-lag check", "frac_vertex_tol": "peak-position check",
               "mean_height_snr": "mean peak height / noise", "frac_positive_heights": "fraction of positive peaks",
               "n_peaks": "number of peaks", "few_peaks_height": "few-peaks height"}
 # Example stars for the gallery and the failure figure: (sim_id, stage, view, label)
@@ -144,100 +144,173 @@ def fig_outcomes(d):
 
 
 def fig_declines(d):
-    """Why stars are declined: the true period is almost always proposed, but the gates reject it."""
+    """Why stars are declined: the true period is almost always proposed, but the pipeline's checks reject it."""
     dec = d[d.stage.isin(["A", "D", "G"]) & (d.outcome_visible == "none")]
     proposed = dec[[f"hit_{m}" for m in METHODS]].apply(ok).any(axis=1)
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4))
+    fig, axes = plt.subplots(1, 2, figsize=(14, 4.6), gridspec_kw=dict(width_ratios=[1.25, 1]))
     gates = dec.decline_gates.fillna("").str.split(";").explode()
     oracle = dec.oracle_failed_gates.fillna("").str.split(";").explode()
     names = list(GATE_NAMES)
     y = np.arange(len(names))
     axes[0].barh(y - 0.2, [100 * (gates == g).sum() / len(dec) for g in names], 0.4, color="#c2571a",
-                 label="failed by the best candidate (final fit)")
+                 label="(a) the pipeline's own candidates: check failed by any of\n     the 3 best-fitting candidate periods")
     axes[0].barh(y + 0.2, [100 * (oracle == g).sum() / len(dec) for g in names], 0.4, color="#2a6f97",
-                 label="failed by a fit started at the true period")
+                 label="(b) a test fit given only the true period as its\n     starting point: check failed by that fit")
     axes[0].set_yticks(y, [GATE_NAMES[g] for g in names])
     axes[0].invert_yaxis()
-    axes[0].set_xlabel("% of declined runs")
+    axes[0].set_xlabel("% of declined runs in which the check failed (a run can fail several)")
     axes[0].legend(fontsize=8, loc="lower right")
-    axes[0].set_title(f"{len(dec)} declined runs (stages A, D, G): true period proposed in "
-                      f"{100 * proposed.mean():.0f}%,\nfit at the true period passes in {100 * dec.oracle_passed.mean():.0f}%",
-                      fontsize=10)
+    axes[0].set_title(f"Which checks reject the {len(dec)} declined runs (stages A, D, G)\n"
+                      f"true period among the candidates: {100 * proposed.mean():.0f}%;  "
+                      f"test fit at the true period passes all checks: {100 * dec.oracle_passed.mean():.0f}%", fontsize=10)
     A = d[(d.stage == "A") & (d.period >= 5) & d.setting.str.match(r"(standard|decay_rot)")]
     g = A.groupby("decay_rot")
-    for gate, col in (("half_lag_consistency", "#c2571a"), ("frac_vertex_tol", "#e9c46a")):
-        axes[1].plot(g.size().index, 100 * g.decline_gates.apply(lambda v: v.fillna("").str.contains(gate).mean()), "o-",
-                     color=col, label=f"declined, failing {GATE_NAMES[gate]}")
-    axes[1].plot(g.size().index, 100 * g.outcome_visible.apply(lambda v: ok(v).mean()), "s-", color="#2a6f97", label="success")
+    both = g.decline_gates.apply(lambda v: (v.fillna("").str.contains("half_lag") & v.fillna("").str.contains("vertex")).mean())
+    axes[1].plot(g.size().index, 100 * g.outcome_visible.apply(lambda v: ok(v).mean()), "s-", color="#2a6f97",
+                 label="period recovered")
+    axes[1].plot(g.size().index, 100 * g.outcome_visible.apply(lambda v: (v == "none").mean()), "o-", color="#c2571a",
+                 label=f"declined ({100 * both.sum() / g.outcome_visible.apply(lambda v: (v == 'none').mean()).sum():.0f}% of these\n"
+                       "fail both the half-lag and peak-position checks)")
     axes[1].set_xscale("log")
-    axes[1].set_xlabel("spot decay time (rotations); stage A, P = 5, 15, 40 d")
-    axes[1].set_ylabel("% of runs")
+    axes[1].set_xticks([0.5, 1, 2, 3, 5, 10], ["0.5", "1", "2", "3", "5", "10"])
+    axes[1].set_xlabel("spot decay time (in rotations)")
+    axes[1].set_ylabel("% of runs (60 per point)")
     axes[1].legend(fontsize=8)
-    axes[1].set_title("spot lifetime decides success", fontsize=10)
+    axes[1].set_title("Stage A, P = 5, 15, 40 d: outcome against spot lifetime", fontsize=10)
     fig.tight_layout()
     fig.savefig(FIG / "fig_declines.png", dpi=110)
 
 
 def fig_drift(d):
-    """Plan figure 1: ACF peak drift against peak number, by decay time and by shear."""
+    """Plan figure 1: how far ACF peak n sits from n x P_visible, by decay time and by shear."""
     A = d[(d.stage == "A") & (d.period >= 5)]
-    fig, axes = plt.subplots(1, 2, figsize=(13, 4.2), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(14, 4.8), sharey=True)
     n = np.arange(1, 9)
-    for ax, key, subset, cmap in ((axes[0], "decay_rot", A.setting.str.match(r"(standard|decay_rot)"), plt.cm.viridis),
-                                  (axes[1], "shear", A.setting.str.match(r"(standard|shear)"), plt.cm.plasma)):
+    for ax, key, subset, cmap, unit in ((axes[0], "decay_rot", A.setting.str.match(r"(standard|decay_rot)"), plt.cm.viridis,
+                                         " rotations"),
+                                        (axes[1], "shear", A.setting.str.match(r"(standard|shear)"), plt.cm.plasma, "")):
         sub = A[subset]
         vals = sorted(sub[key].unique())
         for i, v in enumerate(vals):
             s = sub[sub[key] == v]
             med = [np.nanmedian(np.abs(s[f"drift_{k}"] / s.p_visible)) * 100 for k in n]
-            ax.plot(n, med, "o-", color=cmap(i / max(1, len(vals) - 1) * 0.9), label=f"{key} = {v:g}")
+            ax.plot(n, med, "o-", color=cmap(i / max(1, len(vals) - 1) * 0.9),
+                    label=f"{'decay' if key == 'decay_rot' else 'shear'} {v:g}{unit}")
+        ax.plot(n, 5 * np.sqrt(n), "k--", lw=1, label="peak-position check tolerance, 5% x sqrt(n)")
+        ax.axhline(22.5, color="k", ls=":", lw=1, label="no peak to find: median of a random\nposition in the +/-45% search window")
         ax.set_yscale("log")
-        ax.set_xlabel("ACF peak number n")
-        ax.legend(fontsize=8)
-    axes[0].set_ylabel("median |peak lag - n P_visible| / P_visible (%)")
-    axes[0].set_title("by spot decay time (rotations), shear 0.1")
-    axes[1].set_title("by shear, decay 5 rotations")
-    fig.suptitle("ACF peak drift, stage A at P = 5, 15, 40 d (peaks found within 0.45 P of n P)", y=1.0)
+        ax.set_xlabel("ACF peak number n (peak n is expected at a lag of n x P)")
+        ax.legend(fontsize=7, loc="lower right")
+    axes[0].set_ylabel("how far peak n is from n x P\n(median over stars, % of one rotation)")
+    axes[0].set_title("by spot decay time (shear 0.1)", fontsize=10)
+    axes[1].set_title("by shear (decay 5 rotations)", fontsize=10)
+    fig.suptitle("ACF peak drift, stage A stars at P = 5, 15 and 40 d (P = the visible-spot period)", y=1.0)
     fig.tight_layout()
     fig.savefig(FIG / "fig_drift.png", dpi=110, bbox_inches="tight")
 
 
+def _setting_label(s):
+    return "standard" if "=" not in s else s.split("=")[1]
+
+
+def _setting_key(v):
+    return (v == "standard", float(re.match(r"-?[\d.]+", v).group()) if v != "standard" else 0)
+
+
 def fig_errors(d):
-    """Plan figure 2: signed period error against each stage A knob, both truths, visible range drawn."""
+    """Plan figure 2: period error of the successful runs against each stage A knob."""
     A = d[(d.stage == "A") & ok(d.outcome_visible)].copy()
     A["knob"] = A.setting.map(knob_of)
-    knobs = ["decay_rot", "decay_days", "shear", "incl_deg", "spots_at_once", "lat_band"]
-    fig, axes = plt.subplots(2, 3, figsize=(17, 8.5))
-    for ax, knob in zip(axes.flat, knobs):
+    knobs = [("decay_rot", "spot decay time (rotations), P = 5-40 d"), ("decay_days", "spot decay time (days), P = 0.3 and 1 d"),
+             ("shear", "shear"), ("incl_deg", "inclination (deg)"), ("spots_at_once", "spots present at once"),
+             ("lat_band", "latitude band (deg)")]
+    fig, axes = plt.subplots(2, 3, figsize=(17, 9.5), sharey=True)
+    for ax, (knob, title) in zip(axes.flat, knobs):
         sub = A[(A.knob == knob) | (A.knob == "standard")]
         sub = sub[sub.period > 1] if knob == "decay_rot" else sub[sub.period <= 1] if knob == "decay_days" else sub
-        labels = sorted(sub.setting.map(lambda s: s.split("=")[1] if "=" in s else "std").unique(),
-                        key=lambda v: (v == "std", float(re.match(r"-?[\d.]+", v).group()) if v != "std" else 0))
+        labels = sorted(sub.setting.map(_setting_label).unique(), key=_setting_key)
+        periods = sorted(sub.period.unique())
         for j, lab in enumerate(labels):
-            for k, P in enumerate(sorted(sub.period.unique())):
-                s = sub[(sub.setting.map(lambda x: x.split("=")[1] if "=" in x else "std") == lab) & (sub.period == P)]
+            for k, P in enumerate(periods):
+                s = sub[(sub.setting.map(_setting_label) == lab) & (sub.period == P)]
                 if s.empty:
                     continue
-                x = j + (k - 2) * 0.13
-                ax.scatter(np.full(len(s), x), s.err_visible_pct.clip(-30, 30), s=7, color=PCOL[P], alpha=0.7)
-                ax.scatter(np.full(len(s), x + 0.05), s.err_eq_pct.clip(-30, 30), s=5, color="#bbbbbb", marker="x")
+                x = j + (k - (len(periods) - 1) / 2) * 0.16
                 lo = np.median(100 * (s.p_visible_lo / s.p_visible - 1))
                 hi = np.median(100 * (s.p_visible_hi / s.p_visible - 1))
-                ax.plot([x - 0.05, x - 0.05], [lo, hi], color="k", lw=2, alpha=0.5)
+                ax.add_patch(plt.Rectangle((x - 0.07, lo), 0.14, hi - lo, color="#d9d9d9", zorder=1))
+                q16, q50, q84 = np.percentile(s.err_visible_pct, [16, 50, 84])
+                ax.plot([x, x], [q16, q84], color=PCOL[P], lw=2, zorder=3)
+                ax.plot(x, q50, "o", color=PCOL[P], ms=5, zorder=4)
+                ax.plot(x, np.median(s.err_eq_pct), "D", mfc="none", mec="#555555", ms=4, zorder=4)
         ax.axhline(0, color="k", lw=0.6)
-        ax.axhspan(-10, 10, color="#2a6f97", alpha=0.05)
-        ax.set_xticks(range(len(labels)), labels, fontsize=8)
-        ax.set_title(knob + ("  (P > 1 d)" if knob == "decay_rot" else "  (P <= 1 d)" if knob == "decay_days" else ""))
-        ax.set_ylim(-30, 30)
-    axes[0, 0].set_ylabel("period error (%)")
-    axes[1, 0].set_ylabel("period error (%)")
-    handles = [plt.Line2D([], [], marker="o", ls="", color=c, label=f"{P:g} d") for P, c in PCOL.items()]
-    handles.append(plt.Line2D([], [], marker="x", ls="", color="#bbbbbb", label="equatorial error"))
-    axes[0, 0].legend(handles=handles, fontsize=7, ncol=3, loc="lower center")
-    fig.suptitle("Stage A successes: error from the visible-spot period (colour, by period) and from the equatorial "
-                 "period (grey x); black bar = median 90% range of visible-spot periods", y=1.0)
-    fig.tight_layout()
+        ax.axhspan(-10, 10, color="#2a6f97", alpha=0.06, zorder=0)
+        ax.set_xticks(range(len(labels)), labels, fontsize=9)
+        ax.set_title(title, fontsize=10)
+        ax.set_ylim(-14, 14)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("period error, % (answer / true period - 1)")
+    handles = [plt.Line2D([], [], marker="o", color=c, lw=2, label=f"{P:g} d") for P, c in PCOL.items()]
+    handles += [plt.Line2D([], [], marker="D", ls="", mfc="none", mec="#555555", label="median error vs the equatorial period"),
+                plt.Rectangle((0, 0), 1, 1, color="#d9d9d9", label="spread of the spots' own periods (90% range)"),
+                plt.Rectangle((0, 0), 1, 1, color="#2a6f97", alpha=0.15, label="+/-10%: counts as correct")]
+    fig.legend(handles=handles, loc="lower center", ncol=8, fontsize=9, bbox_to_anchor=(0.5, -0.02))
+    fig.suptitle("Stage A, successful runs only. Dot = median error against the visible-spot period; coloured bar = middle "
+                 "68% of runs (16th-84th percentile)", y=1.0)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(FIG / "fig_errors_by_knob.png", dpi=100, bbox_inches="tight")
+
+
+def precision_table(d):
+    """Spread of the period error against spot lifetime in rotations (stage A, standard star with only the lifetime changed)."""
+    A = d[(d.stage == "A") & ok(d.outcome_visible) & d.setting.str.match(r"(standard|decay_)")]
+    rows = []
+    rng = np.random.default_rng(0)
+    for (P, rot), s in A.groupby(["period", "decay_rot"]):
+        e = s.err_visible_pct.to_numpy()
+        n_all = ((d.stage == "A") & (d.period == P) & d.setting.str.match(r"(standard|decay_)")
+                 & np.isclose(d.decay_rot, rot)).sum()
+        sig = 1.4826 * np.median(np.abs(e - np.median(e)))
+        boot = [1.4826 * np.median(np.abs(b - np.median(b))) for b in (rng.choice(e, len(e)) for _ in range(500))] \
+            if len(e) >= 3 else [np.nan]
+        rows.append(dict(period=P, decay_rotations=rot, decay_days=P * rot, n_runs=n_all, n_recovered=len(e),
+                         median_error_pct=np.median(e), sigma_mad_pct=sig, sigma_lo=np.percentile(boot, 16),
+                         sigma_hi=np.percentile(boot, 84)))
+    t = pd.DataFrame(rows)
+    t.round(3).to_csv(DATA / "precision_vs_lifetime.csv", index=False)
+    return t
+
+
+def fig_precision(d):
+    """Spread of the period error against spot lifetime in rotations, and against the number of rotations observed."""
+    t = precision_table(d)
+    t["n_rotations"] = 356.0 / t.period  # rotations in the year of data
+    t = t[t.n_recovered >= 5]
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5), sharey=True)
+    yerr = lambda s: [(s.sigma_mad_pct - s.sigma_lo).clip(0), (s.sigma_hi - s.sigma_mad_pct).clip(0)]  # noqa: E731
+    for P, s in t.groupby("period"):
+        axes[0].errorbar(s.decay_rotations, s.sigma_mad_pct, yerr=yerr(s), fmt="o-", color=PCOL[P], capsize=3, label=f"P = {P:g} d")
+    for i, rot in enumerate((2.0, 3.0, 5.0, 10.0)):
+        s = t[np.isclose(t.decay_rotations, rot)].sort_values("n_rotations")
+        axes[1].errorbar(s.n_rotations, s.sigma_mad_pct, yerr=yerr(s), fmt="s-", color=plt.cm.viridis(0.15 + 0.23 * i),
+                         capsize=3, label=f"spots decay in {rot:g} rotations")
+        for _, r in s.iterrows():
+            axes[1].annotate(f"{r.period:g} d", (r.n_rotations, r.sigma_mad_pct), fontsize=7, xytext=(4, 3),
+                             textcoords="offset points", color="#555")
+    for ax, xlabel in ((axes[0], "spot decay time, in rotations (decay time / P)"),
+                       (axes[1], "rotations in the year of data (356 d / P)")):
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlabel(xlabel)
+        ax.grid(alpha=0.3, which="both")
+        ax.legend(fontsize=8)
+    axes[0].set_ylabel("spread of the period error, sigma_MAD (%)")
+    axes[0].set_title("(a) at each period, longer-lived spots give a smaller spread", fontsize=10)
+    axes[1].set_title("(b) at a fixed lifetime in rotations, more rotations observed give a smaller spread", fontsize=10)
+    fig.suptitle("Precision of a single period measurement (stage A, recovered runs; points with >= 5 runs; "
+                 "bars: 68% bootstrap interval)", y=1.0)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_precision.png", dpi=110, bbox_inches="tight")
 
 
 def fig_methods(d):
@@ -491,7 +564,7 @@ def draw_all():
     d = load()
     ex = np.load(EXAMPLES, allow_pickle=True)
     tables(d)
-    for f in (fig_outcomes, fig_declines, fig_drift, fig_errors, fig_methods, fig_reach, fig_coverage, fig_ls_grid,
+    for f in (fig_outcomes, fig_declines, fig_drift, fig_errors, fig_precision, fig_methods, fig_reach, fig_coverage, fig_ls_grid,
               fig_detrend_noise_ld, fig_mdwarf):
         f(d)
     fig_gallery(ex)

@@ -5,7 +5,7 @@
 ## TL;DR
 - **Without noise, the pipeline is almost never wrong but often declines.** Of 7,780 runs, 1.7% gave a wrong period (P/2, P/3 or other), excluding the hand-placed patterns built to fool it. 32% were declined.
 - **The method finds the right period but the checks reject it.** In 99% of declines a method proposed the true period. All declines fail the half-lag check, and 93% also fail the peak-position check.
-- **Spot lifetime in rotations matters most.** Success rises from 2% (spots live half a rotation) to 95% (10 rotations). Scatter shrinks from 7% to 2%.
+- **Spot lifetime in rotations matters most.** Recovery rises from 2% (half a rotation) to 95% (10 rotations); the error's spread falls from about 5% to 2% at 15–40 d.
 - **40 d stars:** 50% succeed; removing a cubic trend lifts that to 73%, but wrong answers rise from 12 to 19 of 380.
 - **Gaps cause declines, not orbit aliases.** A finer Lomb-Scargle grid doesn't help.
 - **Your calls:** whether to test checks that tolerate evolving spots, and long-period detrending, on the dev sets.
@@ -51,48 +51,121 @@ Stage A success by period: 100% at 0.3 d, 94% at 1 d, 83% at 5 d, 78% at 15 d an
 The full per-setting table is `data/stageA_success.csv`.
 
 ### Why stars are declined
-![declines](figures/fig_declines.png)
-Left: what the final fit failed (orange) and what a fit started at the true period fails (blue). Right: in stage A,
-success against spot lifetime. The two decline lines overlap because the two checks almost always fail together.
+**How the pipeline decides.** Each candidate period from Stage 1 starts a fit of a comb (evenly spaced peaks) to the ACF.
+A fitted period is accepted only if it passes every check below; if no candidate passes, the star is declined.
 
-- **The right period is available.** Of 787 declines in stages A, D and G, 99% had the true period among the candidates.
-  A fit started exactly at the true period still fails the checks 95% of the time.
-- **So the losses are in the checks, not in candidate finding.**
-  - All 787 fail `half_lag_consistency`; 93% also fail `frac_vertex_tol`.
-  - Both test whether the ACF peaks sit on an exact comb.
-  - When spots evolve within a few rotations, the peaks drift (next figure) and the comb test fails.
-- **Are these declines a good thing?** It depends: the answer they would have given is right. On real noisy stars the same
-  checks protect precision. Whether they can be made more tolerant of spot evolution without letting in wrong answers can
-  only be decided on the dev sets (open question 1).
+| check | what it requires | what it guards against |
+|---|---|---|
+| half-lag check | for k = 1 to 6, the ACF at k P is higher than at (k − ½) P (or, failing that, higher by 0.1 on average) | P being twice the true period; a comb fitted to random ACF wiggles |
+| peak-position check | at least 60% of the ACF peaks lie within 5% × √n of P from where the fitted comb puts peak n | a comb whose teeth don't sit on real peaks |
+| mean peak height / noise | mean fitted peak height ≥ 1.02 × the standard deviation of the whole ACF | weak, noise-like peaks |
+| fraction of positive peaks | enough of the fitted peaks have positive height | combs on mostly empty lags |
+| number of peaks / few-peaks height | enough peaks in the ACF; with very few, the ACF at P must reach 0.4 | periods too long for the data |
+
+**Two ways of asking which checks failed** (left panel of the figure):
+- **(a) Orange, what the pipeline did.** On a decline, the pipeline records the checks failed by its three best-fitting
+  candidate periods (those whose combs fit the ACF best, whatever their period). A check is counted if any of the three
+  failed it.
+- **(b) Blue, a test fit at the true period.** After the pipeline ran, I fitted the comb once more, starting from the true
+  (visible-spot) period as the only candidate, and recorded the checks that this one fit failed. It asks whether the
+  true period itself could have passed.
+
+![declines](figures/fig_declines.png)
+Left: % of declined runs in which each check failed, (a) for the pipeline's candidates and (b) for the test fit at the true
+period. A run usually fails several checks, so bars add up to more than 100%. Right: stage A stars at 5, 15 and 40 d
+with only the spot lifetime changed; the share recovered and declined at each lifetime (60 runs per point).
+
+- **The true period was available.** In 99% of the 787 declined runs (stages A, D and G), at least one Stage-1 method
+  proposed a period within 10% of the true one.
+- **The true period itself fails the checks.** The test fit at the true period passed every check in only 5% of declined
+  runs. So these stars are not lost because the pipeline picked the wrong candidate.
+- **Which checks.** The pipeline's candidates fail the half-lag check in 100% of declines and the peak-position check
+  in 93%. Fitted at the true period, the commonest failures are mean peak height / noise (70%), the half-lag check (60%)
+  and the fraction of positive peaks (55%). Both point to the same cause: the ACF has weak, irregular peaks after the
+  first few, because spots change faster than the ACF can repeat (next section).
+- **Right panel:** in stage A, recovery rises from 2% to 95% as spots live from half a rotation to 10 rotations. Every
+  declined run in this panel failed both the half-lag and the peak-position checks.
+- **Are these declines a good thing?** The answer the pipeline would have given is right, so here they cost completeness.
+  On real noisy stars the same checks keep wrong answers out. Whether they can tolerate evolving spots without letting
+  in wrong answers can only be decided on the dev sets (open question 1).
 
 ### Question 1: what makes ACF peaks drift?
+If a light curve repeated exactly every P, its ACF would have peaks at lags of exactly P, 2P, 3P and so on. When spots
+grow, decay or sit at latitudes rotating at different rates, the light curve one rotation later is not an exact copy, and
+ACF peak n moves away from n × P. **Drift** is that distance: |lag of peak n − n × P|, as a percentage of P. A drift of
+10% at peak 4 means the fourth peak arrives a tenth of a rotation early or late.
+
 ![drift](figures/fig_drift.png)
-Look at how fast each line climbs: short-lived spots move the peaks by tens of percent within 2–3 peaks, and strong
-shear (0.6) does the same by peak 3.
+Median drift of ACF peak n over the stage A stars at 5, 15 and 40 d (60 stars per line, P = visible-spot period). Left:
+spot lifetime changed, shear fixed at 0.1. Right: shear changed, lifetime fixed at 5 rotations. Dashed: the
+peak-position check's tolerance, 5% × √n. Dotted, about 22%: what the median would be if there were no peak at all, since
+each peak is searched for within ±45% of n × P.
 
-- **Spot lifetime is the main driver, even with little shear.**
-  - With a decay time of 10 rotations, peak 1 sits within 0.6% of P and peak 8 within 5% (medians).
-  - With 1 rotation, peak 1 is already 5% off and later peaks are 15–30% off.
-- **Shear adds to it.** At 0.6 the drift is about three times that at 0 by peak 2, and saturates by peak 4.
-- **The number of spots barely matters:** success at 2, 20, 60 or 200 spots at once is within a few percent at every
-  period, in the stage A table.
-- **The plan's expectation holds:** lifetime and shear matter; spot count doesn't.
+- **How to read it.** A line below the dashed curve means a typical star's peak n is within the tolerance. A line near the
+  dotted level means peak n is no longer there.
+- **Spot lifetime drives the drift, even with little shear.** With spots that decay in 10 rotations, the median drift is
+  0.6% at peak 1 and 9% at peak 8, all under the tolerance. With 1 rotation, it is 5% at peak 1 and 15–30% after, at the
+  no-peak level from peak 2 or 3.
+- **Shear adds to it.** At shear 0.6 the drift at peak 2 is about four times that at shear 0 (5.7% against 1.4%), and
+  peaks vanish by peak 4.
+- **The number of spots barely matters:** recovery at 2, 20, 60 or 200 spots at once differs by a few points at every
+  period (stage A table).
+- **Note:** drift here is measured from an exact comb at the visible-spot period. The peak-position check instead measures
+  from the comb the pipeline fitted, whose spacing can adjust a little. So the dashed line is a guide, not the exact test.
 
-### Question 2 (and the period error): which methods do better for which stars?
+### Period accuracy and precision
+The **period error** of a run is answer / true period − 1, in %, where the true period is the visible-spot period. Only
+recovered runs (within 10%) are included, so these numbers describe the answers the pipeline gives, not the declined
+stars.
+
 ![errors](figures/fig_errors_by_knob.png)
-Every successful stage A run, by knob. Coloured dots are the error from the visible-spot period, grey crosses the error
-from the equatorial period, and black bars the 90% range of visible-spot periods. Look at the decay panel (scatter shrinks with
-lifetime) and the shear panel (at +0.6 the answers fall short, near the fastest spots).
+Each panel changes one knob of the standard star; the standard star is on the right of every panel. For each setting
+and period (colour):
+- **dot:** median period error;
+- **coloured bar:** the middle 68% of runs (16th to 84th percentile), the equivalent of ±1σ;
+- **open grey diamond:** median error against the equatorial period instead;
+- **grey box:** the median 90% range of the spots' own rotation periods, i.e. the answers that differential rotation alone
+  could justify;
+- **blue band:** ±10%, the window counted as correct.
 
-- **Scatter follows lifetime in rotations.** Robust scatter at P ≥ 5 d, standard star with only the lifetime changed:
-  - 7.2% at 1 rotation (11 successes);
-  - 4.9% at 2, 4.3% at 3, 3.4% at 5;
-  - 2.0% at 10.
-  - At 0.3 and 1 d, where spots last many rotations, it is 0.2–0.6%.
-  - The pilot's finding holds: the error depends on how many rotations a spot lasts.
-- **Strong shear (+0.6)** puts the answer below the visible-spot average: median offsets from -0.5% (40 d) to -8.5%
-  (0.3 d), at the fast (equatorial) end of the range, as the pilot found.
+Look at the shear panel: with strong shear the grey boxes widen and the answers sit low, near the fastest spots. Look also
+at the inclination and latitude panels: there the equatorial error (diamonds) is offset by 1–7% while the visible-spot
+error is centred near zero.
 
+- **Accuracy (the median error) is close to zero.** For every setting except shear 0.6, the median error is within ±3%,
+  and within ±1% for most. The one exception is 40 d stars whose spots decay in 3 rotations: −5.7%, from 7 recovered runs.
+- **Strong shear (+0.6) biases the answer low:** median errors from −0.5% (40 d) to −8.5% (0.3 d). The answer follows
+  the fastest (lowest-latitude) spots, as the pilot found.
+- **The equatorial period is a biased truth.** With the standard shear of 0.1, spots at 10–40° rotate 0.3–4% slower than
+  the equator, so the median equatorial error is +1 to +2% (+4 to +7% for spots at 40–70°).
+
+![precision](figures/fig_precision.png)
+The **spread** of the period error, σ_MAD = 1.4826 × the median absolute deviation of the errors from their median. For
+normally distributed errors this equals the standard deviation, but a few outliers don't inflate it. It is the typical
+precision of a single measurement. Stage A stars with only the spot lifetime changed; one point per period and lifetime,
+from 20 runs each (points with fewer than 5 recovered runs are left out). (a) Spread against the spot decay time in
+rotations. (b) The same points against the number of rotations in the year of data, joined by lifetime.
+
+- **At each period, the spread decreases as spots live longer** (panel a). From decay in 2 rotations to 10:
+  - 1 d: 3.1% to 0.6%;
+  - 5 d: 4.7% to 1.2%;
+  - 15 d: 4.3% to 2.1%;
+  - 40 d: 5.3% to 2.1%.
+  - At 0.3 d, where spots live 7 to 170 rotations, it is 0.14–0.38%.
+- **Lifetime in rotations is not the only variable** (panel b). At a fixed lifetime of 10 rotations the spread is
+  - 0.27% at 0.3 d;
+  - 0.6% at 1 d;
+  - 1.2% at 5 d;
+  - 2.1% at 15 and 40 d.
+
+  Fewer rotations fit in the year at long periods (1,187 at 0.3 d against 9 at 40 d), so the ACF averages over fewer
+  repeats.
+- **So the pilot's statement needs refining.** It said the error depends on how many rotations a spot lasts. It also
+  depends on how many rotations are observed.
+- **Caveat:** each point comes from 20 runs, fewer when stars were declined (as few as 6 at 40 d). The bootstrap intervals
+  are wide.
+
+### Question 2: which methods do better for which stars?
 ![methods](figures/fig_methods.png)
 Left: how often each method proposes the visible-spot period, per stage A setting. Right: stages A + D by period,
 with the final answer in the last column. Compare each method's column with the final answer: the gap is what the checks
@@ -237,8 +310,9 @@ grid recovers.
 2. **Long-period detrending (P80).** A cubic removed only when the candidate is long (≥ ~25 d?) gained 24 points at 40 d,
    cost 4 points at 15 d, and added wrong answers. Test this on the dev sets?
 3. **P78 (finer Lomb-Scargle grid):** no gain without noise. Lower its priority, or keep it for the noisy case?
-4. **An uncertainty from spot lifetime.** Scatter falls from 7% to 2% as spots live 1 to 10 rotations, as the pilot
-   suggested. If the ACF's peak decay can estimate lifetime, a reported uncertainty could follow. Worth a task?
+4. **An uncertainty from spot lifetime.** The spread of the period error (σ_MAD) decreases as spots live longer and as
+   more rotations are observed: from about 5% to 2% at 15–40 d, and to 0.3% at 0.3 d. If lifetime can be estimated
+   from how fast the ACF peaks decay, a reported uncertainty could follow. Worth a task?
 5. **Completeness limits to quote.** Without noise:
    - inclination below ~20° (beyond 1 d);
    - spots living a rotation or less;
