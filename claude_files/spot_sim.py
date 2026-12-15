@@ -7,11 +7,11 @@ Two uses:
   *diagnosis only*: they show which failures come from the star or the coverage
   rather than from noise. Never tune thresholds or train on them.
   Design and reasoning: reports/2026-12-14_noise-free-experiment-plan/.
-- The module is also the spot generator of the Roman rotator development set
-  romrot_v1 (tools/make_romrot_v1.py, P34), which is a development set like any
-  other: tune on its dev rows, never on its holdout. Changing anything here
-  changes that set's light curves, so `make_romrot_v1.py --build --check` must
-  still pass (and tests/test_romrot_v1.py) after any edit.
+- The module is also the spot generator of the Roman rotator development sets
+  romrot_v1 (tools/make_romrot_v1.py, P34) and romrot_v1b (tools/make_romrot_v1b.py,
+  P85), development sets like any other: tune on their dev rows, never on their
+  holdout. Changing anything here changes their light curves, so both builders'
+  `--build --check` must still pass (and tests/test_romrot_v1*.py) after any edit.
 
 A star is a `SpotSet` (a table of spots) plus `spot_flux`, which turns it into
 a light curve. Three ways to make a SpotSet:
@@ -336,3 +336,107 @@ def random_spots(p_eq: float, duration: float, seed: int, shear: float = 0.0, de
     lat = np.arcsin(rng.uniform(s_lo, s_hi, n)) * rng.choice([-1.0, 1.0], n)
     return SpotSet(lat, rng.uniform(0, 2 * np.pi, n), rng.uniform(t_lo, t_hi, n),
                    4.0 * contrast * spot_fraction, grow, decay_days)
+
+
+# --- ACF envelope e-folding time (Giles, Collier Cameron & Haywood 2017, P85) ------------------------------------------
+
+GILES_FIT_PERIODS = 2.5  # Giles et al. fit the ACF only up to a lag of 2.5 P (their Sec. 3.2)
+
+
+def acf_even(x: np.ndarray, max_lag: int) -> np.ndarray:
+    """Autocorrelation of an evenly sampled, gap-free series at lags 0..max_lag, normalised to 1 at lag 0.
+
+    Each lag is divided by its number of overlapping pairs (unbiased), as in make_roman_rotators._acf_peak.
+    """
+    x = np.asarray(x, dtype=float) - np.mean(x)
+    n = len(x)
+    f = np.fft.rfft(x, 2 * n)
+    a = np.fft.irfft(f * np.conj(f))[:max_lag + 1] / np.arange(n, n - max_lag - 1, -1)
+    return a / a[0] if a[0] > 0 else np.full(max_lag + 1, np.nan)
+
+
+def giles_acf_model(lag, tau, period, a, b, y0):
+    """Giles+2017 Eq. 2: exp(-lag / tau) (A cos(2 pi lag / P) + B cos(4 pi lag / P) + y0)."""
+    w = 2 * np.pi * np.asarray(lag, dtype=float) / period
+    return np.exp(-lag / tau) * (a * np.cos(w) + b * np.cos(2 * w) + y0)
+
+
+def acf_efold_time(flux: np.ndarray, dt: float, period: float, fit_periods: float = GILES_FIT_PERIODS,
+                   max_lag_days: float | None = None) -> dict:
+    """ACF envelope e-folding time tau_ACF of a light curve: Giles+2017's tau_AR (their Eq. 2, fit to lag 2.5 P).
+
+    Least squares (scipy curve_fit, equal weights) instead of their MCMC; noise-free light curves need no error model.
+    The period starts at `period` and may move within 0.7-1.4 of it; tau starts at Giles' Eq. 6,
+    -P / ln ACF(P), and is bounded to 0.02-1e4 P (Giles had a hard 1-d floor, which would cut our fastest stars).
+
+    Parameters
+    ----------
+    flux : evenly sampled, gap-free light curve. dt : its spacing, days. period : rotation period, days.
+    fit_periods : fit lags up to this many periods. max_lag_days : a shorter cap (e.g. for a 71-d season).
+
+    Returns
+    -------
+    dict: tau_acf (days), p_acf, a, b, y0, rms (fit residual), n_lags, at_bound (tau hit a bound), ok.
+    """
+    max_lag_d = fit_periods * period if max_lag_days is None else min(fit_periods * period, max_lag_days)
+    m = min(int(max_lag_d / dt), len(flux) - 2)
+    return fit_giles_acf(acf_even(flux, m) if m >= 8 else np.empty(0), dt, period)
+
+
+def fit_giles_acf(acf: np.ndarray, dt: float, period: float) -> dict:
+    """Fit Giles' Eq. 2 to an ACF already computed at lags 0, dt, 2 dt, ... (see acf_efold_time for the method)."""
+    from scipy.optimize import curve_fit
+
+    out = dict(tau_acf=np.nan, p_acf=np.nan, a=np.nan, b=np.nan, y0=np.nan, rms=np.nan, n_lags=0, at_bound=False, ok=False)
+    acf = np.asarray(acf, dtype=float)
+    m = len(acf) - 1
+    if m < 8 or not np.all(np.isfinite(acf)):
+        return out
+    lag = np.arange(m + 1) * dt
+    k = int(round(period / dt))
+    r = acf[k] if k <= m else np.nan
+    tau0 = -period / np.log(r) if np.isfinite(r) and 0 < r < 1 else 3.0 * period
+    lo, hi = 0.02 * period, 1e4 * period
+    tau0 = float(np.clip(tau0, 1.01 * lo, 0.99 * hi))
+    try:
+        p, _ = curve_fit(giles_acf_model, lag, acf, p0=[tau0, period, 1.0, 0.0, 0.0],
+                         bounds=([lo, 0.7 * period, -2, -2, -2], [hi, 1.4 * period, 2, 2, 2]), max_nfev=4000)
+    except (RuntimeError, ValueError):
+        return out
+    res = acf - giles_acf_model(lag, *p)
+    out.update(tau_acf=float(p[0]), p_acf=float(p[1]), a=float(p[2]), b=float(p[3]), y0=float(p[4]),
+               rms=float(np.sqrt(np.mean(res ** 2))), n_lags=m + 1,
+               at_bound=bool(p[0] < 1.05 * lo or p[0] > 0.95 * hi), ok=True)
+    return out
+
+
+def envelope_acf(grow: float, decay: float, lags: np.ndarray) -> np.ndarray:
+    """Normalised autocorrelation of one spot's area envelope (Gaussian growth `grow`, Gaussian decay `decay`) at `lags`."""
+    h = min(grow, decay) / 50.0
+    t = np.arange(-ENVELOPE_CUT * grow, ENVELOPE_CUT * decay + h, h)
+    a = np.where(t < 0, np.exp(-(t / grow) ** 2), np.exp(-(t / decay) ** 2))
+    n = len(a)
+    f = np.fft.rfft(a, 2 * n)
+    r = np.fft.irfft(f * np.conj(f))[:n]
+    return np.interp(np.asarray(lags, dtype=float), np.arange(n) * h, r / r[0], right=0.0)
+
+
+def predicted_tau_acf(p_eq: float, decay: float, grow: float, shear: float = 0.0, minlat_deg: float = 0.0,
+                      maxlat_deg: float = 0.0, n_lags: int = 400) -> float:
+    """tau_ACF (days) that Giles' Eq. 2 fit (to lag 2.5 P) gives for spots of this growth and decay, without simulating.
+
+    Spots that emerge independently at random longitudes make a light-curve ACF of (envelope ACF) x (mean over the
+    spots' latitudes of cos(2 pi f(lat) lag)); the fit of Giles' model to that curve is returned. Latitudes are taken
+    uniform between the two limits (degrees). Ignores foreshortening harmonics and the slow term from the total spot
+    area, which Giles' y0 and B absorb. Checked against simulated stars in reports/2026-12-15_p85-romrot-lifetimes/.
+    """
+    from scipy.optimize import curve_fit
+
+    lag = np.linspace(0.0, GILES_FIT_PERIODS * p_eq, n_lags)
+    lat = np.radians(np.linspace(minlat_deg, maxlat_deg, 41))
+    phase = np.cos(2 * np.pi * spot_frequency(lat, p_eq, shear)[:, None] * lag).mean(axis=0)
+    y = envelope_acf(grow, decay, lag) * phase
+    lo, hi = 0.02 * p_eq, 1e4 * p_eq
+    p, _ = curve_fit(giles_acf_model, lag, y, p0=[float(np.clip(decay, 1.01 * lo, 0.99 * hi)), p_eq, 1.0, 0.0, 0.0],
+                     bounds=([lo, 0.7 * p_eq, -2, -2, -2], [hi, 1.4 * p_eq, 2, 2, 2]), max_nfev=4000)
+    return float(p[0])

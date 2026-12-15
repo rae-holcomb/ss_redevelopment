@@ -174,3 +174,47 @@ def test_random_spots_cover_what_they_should_where_they_should():
         assert np.all((np.abs(lat) >= 50) & (np.abs(lat) <= 80)) and 0.4 < np.mean(lat > 0) < 0.6
         assert np.all(sp.tau_grow == 6.0)  # max(2 d, decay / 5)
 
+
+
+def _ou_rotator(tau, period=10.0, dt=0.25, n=80000, seed=1):
+    """A rotation signal whose ACF is exactly exp(-lag / tau) cos(2 pi lag / P): a sinusoid with an OU complex amplitude."""
+    rng = np.random.default_rng(seed)
+    a = np.exp(-dt / tau)
+    e = (rng.normal(size=n) + 1j * rng.normal(size=n)) * np.sqrt(1 - a * a)
+    z = np.empty(n, complex)
+    z[0] = e[0]
+    for i in range(1, n):
+        z[i] = a * z[i - 1] + e[i]
+    t = np.arange(n) * dt
+    return np.real(z * np.exp(2j * np.pi * t / period)), dt
+
+
+def test_acf_efold_time_recovers_a_known_envelope():
+    """Giles' Eq. 2 fit returns the e-folding time of a signal built to have it (within sampling scatter)."""
+    for tau in (5.0, 30.0):
+        x, dt = _ou_rotator(tau)
+        r = ss.acf_efold_time(x, dt, 10.0)
+        assert r["ok"] and not r["at_bound"]
+        assert r["tau_acf"] == pytest.approx(tau, rel=0.15) and r["p_acf"] == pytest.approx(10.0, rel=0.05)
+    assert ss.acf_even(x, 5)[0] == 1.0 and not ss.acf_efold_time(x[:5], dt, 10.0)["ok"]
+
+
+def test_predicted_tau_acf_scales_with_period_and_grows_with_lifetime():
+    """In rotation units the prediction depends only on decay/P and growth/P; it rises with the decay time, and shear
+    (spots at different latitudes drifting apart in phase) can only shorten it."""
+    a = ss.predicted_tau_acf(10.0, 30.0, 6.0)
+    assert ss.predicted_tau_acf(2.0, 6.0, 1.2) == pytest.approx(a / 5, rel=1e-3)
+    taus = [ss.predicted_tau_acf(10.0, 10.0 * x, max(2.0, 2.0 * x)) for x in (0.5, 1, 2, 3, 5, 10)]
+    assert np.all(np.diff(taus) > 0)
+    assert ss.predicted_tau_acf(10.0, 100.0, 20.0, shear=0.3, minlat_deg=0, maxlat_deg=50) < taus[-1]
+    assert ss.envelope_acf(2.0, 5.0, np.array([0.0]))[0] == pytest.approx(1.0)
+
+
+def test_predicted_tau_acf_matches_a_simulated_star():
+    """The semi-analytic prediction agrees with Giles' fit on a long butterpy star (no shear, 3 rotations, P = 10 d)."""
+    pytest.importorskip("butterpy")
+    P, decay = 10.0, 30.0
+    s = ss.butterpy_spots(P, 1500.0, 7, decay_rot=3.0, grow_days=6.0)
+    t = np.arange(0, 1500.0, P / 60)
+    r = ss.acf_efold_time(ss.spot_flux(s, t, P, 0.0, 60.0), P / 60, P)
+    assert r["tau_acf"] == pytest.approx(ss.predicted_tau_acf(P, decay, 6.0), rel=0.25)
