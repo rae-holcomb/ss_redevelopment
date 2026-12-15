@@ -1,0 +1,78 @@
+{
+ "giants_v1b_frac_above_50": 0.1824,
+ "giants_v1b_median_p90_max": [
+  0.2190351706,
+  0.6959278695800001,
+  3.328704687
+ ],
+ "giants_v1c_median_p90_max": [
+  0.2190351706,
+  0.5,
+  0.5
+ ],
+ "n_capped_rows": 178,
+ "capped_types": [
+  "giant"
+ ],
+ "cap_factor_median_min": [
+  0.70844444515,
+  0.1502085787
+ ],
+ "n_giant_rows": 1000,
+ "other_max_coverage_v1b": 0.4321208368,
+ "decay_ratio_median_by_Pbin": {
+  "10-15": 0.9002021011842127,
+  "15-23": 0.6477060963705741,
+  "23-35.5": 0.49283433623971507,
+  "35.5-71": 0.3339992181903947
+ },
+ "success": {
+  "v1b_m17": [
+   10,
+   55
+  ],
+  "v1b_m19": [
+   7,
+   55
+  ],
+  "v1b_m21": [
+   4,
+   55
+  ],
+  "v1c_rotations_m17": [
+   10,
+   55
+  ],
+  "v1c_rotations_m19": [
+   7,
+   55
+  ],
+  "v1c_rotations_m21": [
+   4,
+   55
+  ],
+  "v1c_days_m17": [
+   7,
+   55
+  ],
+  "v1c_days_m19": [
+   5,
+   55
+  ],
+  "v1c_days_m21": [
+   3,
+   55
+  ]
+ },
+ "paired_counts": {
+  "both": 14,
+  "rotations only": 7,
+  "days only": 1,
+  "neither": 143
+ },
+ "example_seeds": [
+  1009004,
+  1016000,
+  1021002
+ ]
+}

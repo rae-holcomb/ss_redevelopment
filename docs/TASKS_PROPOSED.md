@@ -934,3 +934,4 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   (2) a per-star lifetime-mode column (`rotations` / `days`) for slow rotators, both modes on the same seeds so results pair up; (3) rebuild as a new
   versioned table (v1b stays); (4) rehearsal per mode; success vs period by mode is the headline figure.
 - **Size:** small build (~20 min) plus a ~150-star rehearsal; the full scorecard is Rae's run. Bibliography: Giles+2017 and Basri+2022 lifetime-vs-period evidence.
+- **Status (2026-12-15):** built on branch `claude/p96-romrot-v1c-031278`, report `reports/2026-12-15_p96-romrot-v1c/` (draft, awaiting review). Open: cap level, slow threshold, resumable builder.

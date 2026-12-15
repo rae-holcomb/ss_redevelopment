@@ -782,3 +782,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   in days, next to lifetimes in rotations, to measure whether detection needs long-lived spots, plus a giant coverage cap (P96). Keep the amplitude
   features. Train the P90 retrain with log-flat query weights. Mission config (P92): try only the small version; Rae is not convinced by the design yet
   and wants to think through what varies between missions first.
+
+- **2026-12-15: P96 `romrot_v1c` built** (`tools/make_romrot_v1c.py`, `datasets/romrot_v1c.csv`, `reports/2026-12-15_p96-romrot-v1c/`): giants' peak spot coverage capped at 50% by lowering amplitude (spot count stays log-uniform 3–100); `lifetime_mode` rotations/days (days = lifetime constant in days above P = 10 d, Giles+2017 / Basri+2022), both on the same seeds for the 1,875 stars with P > 10 d. Rehearsal (55 slow stars × 3 mags): days 7/5/3 vs rotations 10/7/4 correct at F146 17/19/21; v1b outcomes identical to rotations. The build is not resumable and took ~2 h under contention. Full scorecard is Rae's run (~40 min).

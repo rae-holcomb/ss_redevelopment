@@ -104,7 +104,7 @@ def test_dataset_strings_select_dev_only(name, n):
     assert not {t["star_id"] for t in tasks} & hold
     assert all(t["star_id"].startswith("romrot1b-") and t["version"] == "v1b" for t in tasks)
     assert all((t["true_period"] > 35.5) == ("beyond" in name) for t in tasks)
-    assert sc.romrot_version("romrot_v1_m17") == "v1" and sc.parse_romrot_dataset("romrot_v1c_m17") is None
+    assert sc.romrot_version("romrot_v1_m17") == "v1" and sc.parse_romrot_dataset("romrot_v1d_m17") is None
 
 
 @pytest.mark.slow
