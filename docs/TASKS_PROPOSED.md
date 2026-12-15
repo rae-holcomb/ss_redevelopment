@@ -338,6 +338,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   **2026-12-14: rebuilt as `romrot_v1`** on physical spots (`tools/make_romrot_v1.py`, `datasets/romrot_v1.csv`, strings
   `romrot[_quick|_beyond]_v1_m<17|19|21>`; `reports/2026-12-14_romrot-v1-build/`, branch `claude/p34-romrot-v1-4ceada`, in review). Open for Rae: lifetime
   priors (v0's tau in rotations reused as spot decay; P85 proposes a calibration), season-level amplitude scaling, giants' 22% spot coverage. Then the full run.
+  **2026-12-15: rebuilt as `romrot_v1b`** (P85): lifetimes calibrated to Giles' ACF e-folding time, spot count per star 3–100 (Rae). `datasets/romrot_v1b.csv`,
+  strings `romrot[_quick|_beyond]_v1b_m<17|19|21>`, `reports/2026-12-15_p85-romrot-lifetimes/`, branch `claude/p85-romrot-lifetimes-e3d181`, in review. Open for Rae:
+  spot-count range (report recommends a fixed ~20), giants' coverage, priors in days. Then the full run (~25 min, commands in the report).
 - **Rae's answers (2026-11-19) to the report's open questions:**
   - Q4 giants: **keep the stratum.** The OGLE giants will be saturated, but the GBTDS will have many unsaturated giants.
   - Q2 long periods: **both, single season first** (P46).
@@ -890,3 +893,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** on the spot simulator, measure the ACF envelope e-folding time (Giles Eq. 1 fit) of noise-free stars against their spot decay time and
   period; invert it so the priors mean what Giles measured; rebuild `romrot_v1` (18 min). Read Giles Figs. 5, 8 and Basri+2022 for per-type values.
 - **Size:** small (a few hundred noise-free stars, no pipeline runs). Rae's call (report's open question 1).
+- **Status (2026-12-15): done, in review** (branch `claude/p85-romrot-lifetimes-e3d181`, `reports/2026-12-15_p85-romrot-lifetimes/`). Mapping on 837
+  noise-free stars: τ_ACF depends on decay/P, growth/P and shear only, crossing τ_ACF = decay near 3 rotations; a semi-analytic prediction
+  (`spot_sim.predicted_tau_acf`) matches to 0.03 dex and is inverted per star. v1's realised τ_ACF was 0.15 dex *longer* than nominal (only F and giants short).
+  Built `datasets/romrot_v1b.csv` (`tools/make_romrot_v1b.py`, strings `romrot[_quick|_beyond]_v1b_m<k>`); realised/target +0.02–0.05 dex. Rehearsal 15/13/5 of 50.
+- **Rae's decision (2026-12-15, relayed by the coordinator):** spots present at once vary per star, log-uniform 3–100, independent of period; built into v1b.
+  The report recommends against it (few-spot stars succeed 2/17 when bright; giants' coverage reaches 70% at p90, max 333%). Open: priors in days vs rotations.

@@ -33,7 +33,9 @@ low-20s d. Check this against the current survey design (T28).
 2. **Roman rotator set rebuilt as `romrot_v1` on physical spots** (P34, 2026-12-14, branch `claude/p34-romrot-v1-4ceada`, in review;
    `reports/2026-12-14_romrot-v1-build/`). butterpy spots from `spot_sim.py`, ~19 spots present at every period, growth >= 2 d, lifetimes in days for fast
    rotators; same seeds, cells, noise and blending as v0 (`romrot_v0` stays on hold, unscored). Rehearsal: 17/14/5 of 50 correct or diffrot at F146 17/19/21.
-   Left: Rae's decisions on the lifetime priors and amplitude scaling, then her full scorecard run (~25 min, commands in the report).
+   **2026-12-15: `romrot_v1b`** (P85, branch `claude/p85-romrot-lifetimes-e3d181`, in review; `reports/2026-12-15_p85-romrot-lifetimes/`): lifetimes calibrated to
+   Giles' ACF e-folding time, spot count per star 3–100 (Rae). Rehearsal 15/13/5 of 50. Left: Rae on the spot-count range (report: fixed ~20), giants'
+   coverage and priors in days; then her full scorecard run on `romrot_v1b_m<k>` (~25 min, commands in the report).
 3. **Does the ranker rely on SMARTS's spot-count trend?** (P81). Light: existing feature tables, no new runs. Rae wants it settled before the Roman set is used.
 4. **Final period checks that tolerate evolving spots** (P83, approved). Without noise, 32% of stars are declined, with the true period proposed in 99% of
    them; all fail `half_lag_consistency` and 93% `frac_vertex_tol`. This changes ranker inputs, so it lands before the next retrain.

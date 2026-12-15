@@ -653,14 +653,17 @@ def build_wg6_tasks(name) -> list:
             for r in man.itertuples()]
 
 
-ROMROT_DATASET_RE = re.compile(r"^romrot(_quick|_beyond)?_(v0|v1)_m(17|19|21)$")
+ROMROT_DATASET_RE = re.compile(r"^romrot(_quick|_beyond)?_(v0|v1|v1b)_m(17|19|21)$")
 
 
 def _romrot_module(version="v0"):
-    """The romrot generator, imported on demand: tools/make_roman_rotators.py (v0, GP spots) or tools/make_romrot_v1.py
-    (v1, physical spots)."""
+    """The romrot generator, imported on demand: tools/make_roman_rotators.py (v0, GP spots), tools/make_romrot_v1.py
+    (v1, physical spots) or tools/make_romrot_v1b.py (v1b, lifetimes calibrated to the ACF e-folding time, P85)."""
     if str(ROOT / "tools") not in sys.path:
         sys.path.insert(0, str(ROOT / "tools"))
+    if version == "v1b":
+        import make_romrot_v1b
+        return make_romrot_v1b
     if version == "v1":
         import make_romrot_v1
         return make_romrot_v1
@@ -669,7 +672,7 @@ def _romrot_module(version="v0"):
 
 
 def romrot_version(name):
-    """'v0' or 'v1' for a romrot dataset string, None if `name` isn't one."""
+    """'v0', 'v1' or 'v1b' for a romrot dataset string, None if `name` isn't one."""
     m = ROMROT_DATASET_RE.match(str(name))
     return m.group(2) if m else None
 
@@ -682,7 +685,9 @@ def parse_romrot_dataset(name):
     ``romrot_beyond_v0_m<k>``: dev stars with P_eq > 35.5 d, a decline stress test (one season can't recover them).
     The holdout rows have no dataset string. Light curves are regenerated from datasets/romrot_v0.csv (celerite2 0.3.2).
     ``romrot_v1_m<k>``, ``romrot_quick_v1_m<k>``, ``romrot_beyond_v1_m<k>``: the same selections from datasets/romrot_v1.csv
-    (physical spots, tools/make_romrot_v1.py). The version is given by `romrot_version`.
+    (physical spots, tools/make_romrot_v1.py). ``romrot[_quick|_beyond]_v1b_m<k>``: the same from datasets/romrot_v1b.csv
+    (v1 with spot lifetimes calibrated to the ACF e-folding time, tools/make_romrot_v1b.py, P85). The version is given
+    by `romrot_version`.
     """
     m = ROMROT_DATASET_RE.match(str(name))
     return ((m.group(1) or "_all")[1:], int(m.group(3))) if m else None
@@ -693,14 +698,16 @@ def build_romrot_tasks(name) -> list:
     which, f146 = parse_romrot_dataset(name)
     version = romrot_version(name)
     gen = _romrot_module(version)
-    man = gen.load() if version == "v1" else gen.load_romrot()
+    man = gen.load() if version in ("v1", "v1b") else gen.load_romrot()
     man = man[man["eval_set"] == "dev"]
     br = man["beyond_reach"].astype(bool)
     man = man[br] if which == "beyond" else man[~br & (man["quick"].astype(bool) if which == "quick" else True)]
     keep = ("stype", "p_bin", "shear", "minlat", "maxlat", "tau_spot_P", "rvar_f146_mmag", "p_best_achievable", "p_season_noisefree")
-    if version == "v1":
+    if version in ("v1", "v1b"):
         keep = ("stype", "p_bin", "shear", "minlat", "maxlat", "incl_deg", "decay_days", "decay_rot", "lifetime_set_in",
                 "rvar_f146_mmag", "rvar_season_mmag", "p_best_achievable", "p_season_noisefree", "p_visible")
+    if version == "v1b":
+        keep += ("tau_acf_target_rot", "tau_acf_long_days", "tau_acf_season_days", "spots_at_once", "spots_mean_season")
     return [dict(kind="romrot", version=version, row=r, f146=f146, path=f"{name}:{r['star_id']}", star_id=str(r["star_id"]), true_period=float(r["P_eq"]),
                  load_kwargs={}, meta=dict({k: r[k] for k in keep}, f146=f146, f_blend=r[f"f_blend_m{f146}"],
                                            sigma_mmag=r[f"sigma_mmag_m{f146}"]))

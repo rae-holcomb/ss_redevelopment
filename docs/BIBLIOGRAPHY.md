@@ -261,6 +261,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - `alpha_med`, documented as spot area × contrast (`evolve_spots` docstring).
 - **Used for:** P77 simulator (`claude_files/spot_sim.py`). We set spot counts directly by stretching butterpy's clock (P77, 2026-12-14). Its quirks are listed in `reports/2026-12-14_noise-free-experiment-plan/`.
 - **Used for:** P34 `romrot_v1` (2026-12-14): every star's spots (through `spot_sim.butterpy_spots`, no butterfly, a constant number of spots present).
+- **Used for:** P85 (2026-12-15): the noise-free stars of the decay-time → τ_ACF mapping and `romrot_v1b`. Its emergence slows sharply beyond a few thousand spots per call, so the mapping cuts long runs into independent segments of ≤ 3,000 spots.
 - **Read:** source code of v1.1.0.
 - **Also has band-dependent light curves** (`Surface.filter_flux`, with `tsurf` and `tspot`): each band's flux is a blackbody mix of photosphere and spot, with no limb darkening, using Roman effective-area curves (`photometry/core.py`, `Roman_effarea_v8_median_20240301.csv`). That data file is missing from our install. Noted for P82, the Roman multi-band idea.
 
@@ -315,6 +316,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., et al. 2020, Nature Methods, 17, 261.** "SciPy 1.0: fundamental algorithms for scientific computing in Python." [doi:10.1038/s41592-019-0686-2](https://doi.org/10.1038/s41592-019-0686-2), arXiv:1907.10121. We use scipy 1.16.0 (OpenBLAS wheel).
 - **Used:** `signal.find_peaks` for ACF peaks, `optimize.least_squares` under lmfit, FFTs.
 - **Used for:** the pipeline throughout; T14 reproducibility. `scipy.signal.cwt` was removed in recent versions, which is why `guesses._cwt_morlet` exists.
+- **Used for:** P85 (2026-12-15): `optimize.curve_fit` for the Giles Eq. 2 ACF fit and `optimize.brentq` to invert the τ_ACF mapping per star (`tools/make_romrot_v1b.py`).
 - **Read:** documentation.
 
 ## TESS mission, coverage and light-curve products
@@ -750,13 +752,15 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - The first-ACF-peak height maps to lifetime in rotations: below 0.4 means 1–4 rotations; above 0.7 means 15 or more.
 - **Used for:** P77: lifetimes set in days at short periods. Also relevant to ACF-based features and the lifetime-scatter result (P77 analysis).
 - **Used for:** P34 `romrot_v1` (2026-12-14): lifetimes have a floor in days, since faster rotators' spots last more rotations but not more days.
-- **Read:** abstract only. Worth reading in full for the ACF method.
+- **Used for:** P85 `romrot_v1b` (2026-12-15): context for the calibration, not its target. Their lifetime L_rot is the full duration of a model spot that grows linearly for half its life and then decays linearly (Sec. 2.4, models of BS20 with 6 spots, i = 60°), inferred from ACF peak heights (Sec. 2.5), so it is a third quantity, neither Giles' τ_AR nor our Gaussian decay time. Fig. 15: at a given temperature L_rot falls with P (about 15–30 rotations at 5–10 d to 3–8 at 30–40 d); Sec. 3.2: L_day is roughly constant (50–250 d, log-normal), and its lower boundary follows L_day ≈ P (Fig. 12). Sec. 3.3: differential rotation and short baselines push inferred lifetimes down, as shear does to our τ_ACF.
+- **Read:** Sec. 1, 2.4, 3.1–3.3 (partly) and Figs. 12, 15 from the arXiv HTML (arXiv:2110.13284), P85 2026-12-15. Earlier: abstract only.
 
 **Giles, H. A. C., Collier Cameron, A., & Haywood, R. D. 2017, MNRAS, 472, 1618.** "A Kepler study of starspot lifetimes with respect to light-curve amplitude and spectral type." [doi:10.1093/mnras/stx1931](https://doi.org/10.1093/mnras/stx1931), arXiv:1707.08583
 - **Used:** spot decay times from ACFs fitted with apodised periodic functions; decay time grows with spot size and depends strongly on Teff (abstract).
 - **Used for:** P34 `romrot_v0`: τ_spot per spectral type, from 1–4 P for F stars up to 5–20 P for M dwarfs, through the GP quality factor Q1 = π τ_spot / P.
 - **Used for:** P34 `romrot_v1` (2026-12-14): the same per-type lifetimes in rotations, now as the decay time of butterpy spots (`tools/make_romrot_v1.py`). What we could read supports only the ordering: their decay time τ_AR is the e-folding time of the ACF envelope, in days (Sec. 3.1, Eq. 1), measured on two samples at P = 9.5–10.5 d and 19.5–20.5 d (Sec. 2); stars hotter than ~6200 K have τ_AR under 100 d, up to a third of cooler stars' (Sec. 4.2). An ACF e-folding time is not the same as our spot-area decay time.
-- **Read:** abstract (2026-12-14 backfill); Sec. 2–3.1 and part of Sec. 4.2 from the arXiv HTML (P34 v1, through a fetch agent). Per-type values in Figs. 5 and 8 and the fitted relation (Eq. 8) were not read. Read them before the paper quotes per-type lifetimes.
+- **Used for:** P85 `romrot_v1b` (2026-12-15): the definition we calibrate to. τ_AR is the e-folding time of Eq. 2, exp(−t/τ)(A cos 2πt/P + B cos 4πt/P + y0), fitted to the ACF only up to a lag of 2.5 P (Sec. 3.1–3.2; τ starts from Eq. 6; hard lower limit 1 d). We fit the same model by least squares (`spot_sim.acf_efold_time`) and convert each per-type τ_ACF target to a spot decay time. Per-type values were read from Fig. 5 (lower panels), digitised by marker colour (`reports/2026-12-15_p85-romrot-lifetimes/digitise_giles.py`, ~60% of markers recovered): 16–84% of τ_AR/P at P ≈ 10 d is F 1.4–5.8, G 2.7–10.7, K 4.1–14.3 (M: 4 stars); at P ≈ 20 d, F 1.5–3.3, G 1.0–3.6, K 1.6–6.9, M 1.7–9.2. τ_AR in days changes little between the two samples (K median 73 vs 69 d). Fig. 8 shows τ_AR rising with RMS within each type (10–400 d).
+- **Read:** full text from the arXiv HTML rendering (ar5iv), including Figs. 4, 5 and 8, Eq. 8 (P85, 2026-12-15). Earlier: abstract (2026-12-14 backfill); Sec. 2–3.1 and part of 4.2 (P34 v1).
 
 **Ioannidis, P., & Schmitt, J. H. M. M. 2020, A&A, 644, A26.** "Keeping up with the cool stars: one TESS year in the life of AB Doradus." [doi:10.1051/0004-6361/202038175](https://doi.org/10.1051/0004-6361/202038175), arXiv:2010.16273
 - **Used:** typical spot lifetimes on AB Dor (P ≈ 0.51 d) are 10–20 days, or about 20–40 rotations (abstract; Sec. 4.3, which models lifetimes of 6, 12 and 24 days).

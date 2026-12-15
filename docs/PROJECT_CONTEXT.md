@@ -764,3 +764,9 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-15: multi-mission design agreed (D6), discussion with Rae.** Layered tool; the ranker should learn no population period prior (P91, before the
   real-TESS-noise retrain; expected fix: log-flat weights, keeping `log_period` unless its SHAP split shows it acts only as a prior); mission config for TESS constants (P92, waiting on the coordinator);
   single-target front door and the "batch is built on single" rule (P93). User-facing plan in the new `docs/PUBLIC_PACKAGE_PLAN.md`, read only when building the public package.
+- **2026-12-15: P85, spot lifetimes calibrated to Giles' ACF e-folding time; `romrot_v1b` built** (branch `claude/p85-romrot-lifetimes-e3d181`, in review).
+  On 837 noise-free spot_sim stars, Giles' τ_ACF (Eq. 2 fit to lag 2.5 P) depends on decay/P, growth/P and shear only, crossing τ_ACF = decay near 3 rotations;
+  `spot_sim.predicted_tau_acf` predicts it to 0.03 dex and is inverted per star. Spot count does not change τ_ACF. v1's realised τ_ACF was 0.15 dex longer than
+  nominal, not shorter. **Rae (2026-12-15): spots present at once vary per star, log-uniform 3–100**, in v1b; the report recommends a fixed ~20 (few-spot
+  stars fail as declines; giants' coverage reaches 70% at p90). `datasets/romrot_v1b.csv`, strings `romrot[_quick|_beyond]_v1b_m<k>`; v1 untouched.
+  `reports/2026-12-15_p85-romrot-lifetimes/`.
