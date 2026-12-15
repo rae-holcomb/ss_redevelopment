@@ -171,3 +171,32 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   by type or be drawn from a distribution, and how a P47 Kepler check or real GBTDS data could calibrate it.
 - **Decided (Rae, 2026-11-19): keep ×0.7.** P49 found it consistent with blackbody spot contrasts (0.65–0.80);
   Weiss+2025 use 0.54–0.60 for oscillations. Season-1 F087/F213 colours can measure it directly later.
+
+### D6. Multi-mission design: a layered tool (Rae, 2026-12-15; direction agreed, details open)
+- **Raised:** the two end products are Rae's TESS and Roman rotation catalogs and an open-source tool anyone can install and run on their own light
+  curves (Kepler, other TESS reductions, ARIEL, possibly high-cadence ground-based data). A ranker trained on one survey bakes in that survey.
+  Rae's two starting options were (1) a mission-agnostic ranker plus optional mission add-ons, and (2) retraining per mission with tools that make
+  retraining easy. **Agreed direction: a hybrid of both, in layers.**
+- **Key point: "mission" is three different things.**
+  - *Sampling* (cadence, baseline, gaps) is known from the timestamps: use unitless features, vary sampling widely in training.
+  - *Systematics* (TESS 13.7 d orbits, Kepler quarters, Roman seasons) are partly known: a per-mission list of systematic periods (P92).
+  - *Population prior* (how often stars have period P) differs between surveys: keep it out of the ranker (P91). A survey prior, if wanted, is applied
+    later as an explicit, optional step on calibrated scores.
+  - Distinguish the prior from *physics in days* (what a star with period P looks like): the ranker should learn physics, but SMARTS's physics is a
+    modelling assumption (spot lifetimes in units of P; spot counts grow with P, P81).
+- **Layers, and where each stands (checked 2026-12-15):**
+  1. *Core, no training:* `guesses.py`, `comb_fit.py`, `acf_utils.py`. Mostly in place; the gate thresholds were hand-tuned on SMARTS/TESS.
+  2. *Base ranker:* trained on deliberately varied sampling and noise, unitless features, no population prior. Today's ranker is a SMARTS/TESS
+     specialist; a general one can be pooled later from the mission specialists' training sets.
+  3. *Mission packs:* config (P92), optional vetting add-ons (contamination, systematics; the non-rotator / eclipsing-binary flags of T29), optional
+     specialist ranker. Loaders exist and share `PreprocessedLightCurve`; no config or add-ons yet. Rae's catalogs use the specialist packs.
+  4. *Injection / calibration kit:* mainly "measure completeness and false-positive rate on your data"; retraining is an advanced use. Parts exist
+     but are internal (`synthetic.py`, `spot_sim.py`, `coverage.py`, the noise flags, `scorecard.py`, builders in `tools/`). P90's injection step is
+     its first real piece. Pulling noise from real light curves needs a contamination screen (the `noise_exclude` lesson).
+  5. *Out-of-range warning:* is this light curve inside the training range? Inputs exist (`coverage.sampling_descriptors`); not built.
+  6. *Fallback:* hand arbitration in `fit_rotation_period`; keep it supported once the ranker is wired in.
+- **Standing rule: batch is built on single.** A star's answer never depends on what else is in the batch (P93). Population-based checks (e.g. "is
+  this period shared by many stars on the same camera and sector?") ship as precomputed tables from the catalog runs.
+- **How to judge generality:** leave-one-mission-out tests, e.g. SMARTS resampled to Kepler-like and Roman-like sampling, compared with TESS sampling.
+- **User-facing plan:** packaging, the single-target front door and the layered user guide are in `docs/PUBLIC_PACKAGE_PLAN.md`.
+- **Open:** whether catalogs report periods both with and without a survey prior (decide nearer the catalogs); when to build the general base ranker.

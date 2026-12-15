@@ -478,3 +478,21 @@ write-up here.*
   and scorecard v4 has a completeness map in period and coverage. A paper-ready completeness/reliability figure
   (recovery vs period, amplitude, noise and coverage, plus false-positive rate at a stated non-rotator prevalence)
   hasn't been made; the "headline card" proposal (P28) would fix its definitions.
+- **The ranker and the population period prior** 🟡 (design agreed with Rae 2026-12-15; P91, D6; not yet implemented).
+  A supervised ranker absorbs a period prior only if (a) its training periods are unevenly spread in some coordinate and (b) its features expose
+  that coordinate. Both hold today: `log_period` (and the redundant `period`) are features, and the training sample is stratified in period bins
+  that are 1 dex wide at the short end and 0.18 dex at the long end, with unit weights. (SMARTS itself is uniform in linear P, which in log P is
+  steeply weighted to long periods.) The prior shows up in the decision that matters most, P vs P/2 vs 2P, as a lean toward the longer or the shorter
+  candidate, and it differs between surveys, so a general tool should not carry it.
+  - *Period's two roles.* As context, period changes how other features should be read (fast and slow rotators can look different); trees learn
+    this as interactions. As a prior, its main effect says which periods are common. Removing the feature removes both; reweighting the training
+    stars to a flat distribution leaves the main effect nothing to learn while the interactions survive.
+  - *Why log-flat.* Harmonic confusions are multiplicative, so they are fixed offsets in log P. If true periods are log-uniform, a candidate pair
+    (x, 2x) is equally likely to be (true, double) or (half, true), so training cannot teach a preference for either. Other distributions break this
+    symmetry. It still breaks near the edges of the training range (near 0.1 d, 2x is likely and x/2 is not), so the weighted range should extend
+    past the range we score. No prior is truly uninformative; the point is a stated, defensible choice.
+  - *Prior versus physics.* How often stars have period P is the population prior and differs by survey. What a star with period P looks like
+    (spot evolution, amplitude) is physics in days, which the ranker should learn, but in SMARTS it is a modelling assumption: spot lifetimes are set
+    in units of P (1-10 P) and spot counts grow with P (P81), so period interactions learned from SMARTS need not hold for real stars.
+  - *Test.* Per-bin success and alias rates should not change when the test set is reweighted to a different period distribution; only the overall
+    average should. A survey prior, if wanted for a catalog, is applied afterwards as an explicit step on calibrated scores.

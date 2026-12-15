@@ -49,6 +49,11 @@ periodic variables and eclipsing binaries, and be well documented with a low sta
 first training set, not the only one: it has no non-rotators or false positives, and over-tuning to it is a standing
 risk. The agreed roadmap and sequence are at the top of `docs/TASKS.md`.
 
+**Two end products, and a layered design (Rae, 2026-12-15).** Rae's TESS and Roman catalogs, and an open-source tool anyone can run on their own
+light curves from any mission with adequate cadence and coverage. Agreed direction: a layered tool (core with no training; a general ranker with no
+population period prior; optional mission packs; an injection / calibration kit; an out-of-range warning; hand arbitration as fallback). Architecture:
+`docs/TASKS_DISCUSSIONS.md` D6; user-facing plan: `docs/PUBLIC_PACKAGE_PLAN.md`.
+
 ---
 
 ## 2. Code map
@@ -240,6 +245,11 @@ the full reasoning behind any entry if you need it.
   by `fit_rotation_period` (phase-seeding/sanity-filtering right before a
   fit) — moved to `comb_fit.py` to match actual usage, not just their old
   physical location in the file.
+- **Multi-mission layering and no population prior in the ranker (Rae, 2026-12-15)**: "mission" splits into sampling (known from the
+  timestamps: unitless features), systematics (partly known: a per-mission list of systematic periods, P92) and the population period prior
+  (differs between surveys: kept out of the general ranker by log-flat training weights, P91; a survey prior, if wanted, is a later explicit step).
+  **Batch is built on single**: a star's answer never depends on the rest of the batch, so one-target users get the same answer as a catalog run (P93).
+  Scientific reasoning in `METHODOLOGY_NOTES.md` s7; layers in `TASKS_DISCUSSIONS.md` D6.
 
 ---
 
@@ -746,3 +756,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   `docs/BIBLIOGRAPHY.md` in the same commit (CLAUDE.md, write-report skill, HANDOFF brief rules); `$ADS_API_TOKEN` is set for ADS queries.
 - **2026-12-14: roadmap reordered after the noise-free results** (Rae). Roman rotator rebuild, spot-count check (P81) and evolving-spot period checks (P83) now come before
   real TESS training noise, so the ranker is retrained once; P84 last. P80 on hold, P78 deprioritized. `docs/TASKS.md` Roadmap.
+- **2026-12-15: multi-mission design agreed (D6), discussion with Rae.** Layered tool; the ranker should learn no population period prior (P91, before the
+  real-TESS-noise retrain; expected fix: log-flat weights, keeping `log_period` unless its SHAP split shows it acts only as a prior); mission config for TESS constants (P92, waiting on the coordinator);
+  single-target front door and the "batch is built on single" rule (P93). User-facing plan in the new `docs/PUBLIC_PACKAGE_PLAN.md`, read only when building the public package.

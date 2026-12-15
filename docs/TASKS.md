@@ -36,15 +36,18 @@ low-20s d. Check this against the current survey design (T28).
 3. **Does the ranker rely on SMARTS's spot-count trend?** (P81). Light: existing feature tables, no new runs. Rae wants it settled before the Roman set is used.
 4. **Final period checks that tolerate evolving spots** (P83, approved). Without noise, 32% of stars are declined, with the true period proposed in 99% of
    them; all fail `half_lag_consistency` and 93% `frac_vertex_tol`. This changes ranker inputs, so it lands before the next retrain.
-5. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside
-   `tess_validation_v1`. TARS (P79) helps choose quiet stars. Retrain the ranker once here, with steps 3 and 4 included.
-6. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
-7. **Largest ranker losses:** right answer ranked too low (P66) or declined (P67), after recomputing them on the current model.
-8. **Period uncertainty from spot lifetime** (P84, approved). Needed for the paper, not before.
+5. **Keep the SMARTS period distribution out of the ranker** (P91, Rae 2026-12-15). Light: existing feature tables, training only. Measure whether
+   `log_period` acts as a prior or as context; the expected fix is log-flat training weights, not dropping it. Changes ranker inputs, so it lands before the retrain.
+6. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside
+   `tess_validation_v1`. TARS (P79) helps choose quiet stars. Retrain the ranker once here, with steps 3, 4 and 5 included.
+7. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
+8. **Largest ranker losses:** right answer ranked too low (P66) or declined (P67), after recomputing them on the current model.
+9. **Period uncertainty from spot lifetime** (P84, approved). Needed for the paper, not before.
 
 On hold: long-period detrending (P80; Rae expects real long-term trends, in TESS especially, to come mostly from sector offsets). Deprioritized: the finer
 LS grid (P78; no gain in P77), revisit if slow rotators we should get keep being missed.
-Waiting: wiring the ranker into `fit_rotation_period` for TESS SAP data, on step 5.
+Waiting: wiring the ranker into `fit_rotation_period` for TESS SAP data, on step 6.
+Waiting on the coordinator's opinion: the mission config replacing hard-coded TESS constants (P92), how to implement it and whether it joins the step-6 retrain (Rae, 2026-12-15).
 Open with Rae: PDCSAP as the default for SPOC stars (P64 report, question 2).
 Only one heavy job at a time across sessions.
 

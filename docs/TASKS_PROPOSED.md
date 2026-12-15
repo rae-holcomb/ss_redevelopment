@@ -793,6 +793,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   narrow ACF spike at ~13 d); (c) QLP `SYS_RM_FLUX` instead of `SAP_FLUX`. Not a blanket period cut. Trends differ from star to star, so one common-trend correction is unlikely to work.
 - **Rule:** develop on stars outside `tess_validation_v1`; judge on the validation split, and on the locked 30% only with Rae's word.
 - **Rae (2026-12-14): approved, option (a); third in the order, after `romrot_v0`.**
+- **Build for reuse (2026-12-15, D6):** the injection step (real quiet light curves as noise, injected spot signals) is the first real piece of the future
+  injection / calibration kit. Write it as a function that takes any set of noise light curves, not TESS-specific glue, and keep the contamination screen
+  (real periodic signal in the noise source, as with `noise_exclude`) as part of it. Retrain only after P91 lands.
 
 ### P82. Multi-band Roman light curves: effect on rotation detection, and what band-to-band differences tell us (Rae, 2026-12-14; idea, logged only)
 - **Idea (Rae):** Roman observes in a wide filter at high cadence and in redder and bluer filters at slower cadence. Simulate how this affects rotation detection, and what multi-band rotation signals can tell us (spot temperatures; coverage, since amplitude falls toward the red; possibly a check on spot versus other variability).
@@ -815,3 +818,66 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Why:** in the noise-free run, the spread of the period error (sigma_MAD) falls as spots live longer (about 5% to 2% at 15-40 d as decay goes from 2 to 10 rotations) and as more rotations are observed (at 10 rotations: 0.27% at 0.3 d, 2.1% at 40 d). See fig_precision.
 - **Idea:** estimate the lifetime from how fast the ACF peaks decay (or drift), and report an uncertainty from it. Check the calibration on SMARTS, where lifetimes are known.
 
+
+### P91. Keep the SMARTS period distribution out of the ranker (Rae, 2026-12-15; from the multi-mission design discussion, D6)
+- **Rae (2026-12-15): approved; lands before the real-TESS-noise retrain (P90)**, so the ranker is retrained once with it.
+- **Why:** the ranker sees absolute period (`period` and `log_period`, `PROVENANCE` in `ranking_model.py`), and its training stars have a
+  non-flat period distribution. The training sample is stratified by period bin (<1, 1-3, 3-10, 10-30, 30-60, 60-120, 120-180 d) with all query weights
+  1 (`labels_and_weights`, variant `base`). Those bins are 1 dex wide at the short end and 0.18 dex at the long end, so if quotas per bin are similar, long
+  periods get several times more stars per dex. (The SMARTS corpus itself is uniform in linear P: 1.6% of stars below 3 d.) The ranker can then learn
+  "longer candidates are more often right", which biases exactly the P vs P/2 vs 2P choice. This is a population prior, and it differs between surveys
+  (TESS, Roman bulge, Kepler), so the general ranker should not carry it.
+- **Rae's concern, to respect:** fast and slow rotators may really show different feature patterns, so period may be needed as *context*. Period does two
+  jobs: context (interactions with other features, wanted) and prior (its main effect, unwanted). Removing the feature removes both. Reweighting the
+  training stars to log-flat in true period removes the prior and keeps the context. Log-flat is the right coordinate because harmonics are fixed offsets
+  in log P: with log-uniform true periods, a candidate pair (x, 2x) is equally likely to be (true, double) or (half, true).
+- **Do:**
+  1. Count the actual training stars per period bin and plot them per dex.
+  2. Split `log_period`'s SHAP contribution into main effect and interactions (XGBoost `pred_interactions=True`). Mostly main effect means it acts as a
+     prior; mostly interactions means it is context.
+  3. Train three variants on the existing feature tables (training only, no pipeline runs): period with current weights; period with log-flat query
+     weights; no period. Drop the redundant raw `period` in all three (trees are invariant to monotonic transforms, so `log_period` carries the same
+     information).
+  4. Log-flat weights should cover a range wider than the recoverable one, so the broken harmonic symmetry at the edges (near 0.1 d, near P_max) falls
+     where we don't score. Say how the edges are handled.
+  5. Try adding a P / cadence feature (with the existing unitless `P_over_longest_segment`, `n_cycles_observed_total`, `P_over_reach`).
+  6. Prior-shift test: reweight the test set to a very different period distribution. A ranker without a prior keeps the same per-bin success and alias
+     rates; only the overall average moves.
+- **Judge:** per-bin success, wrong and declined, and the P/2-vs-2P error asymmetry, under the threshold tuning rule (tune on one dev_medium set, judge
+  on the other, both coverage modes, no regression on either). `check_goals.py --baseline` before/after on the same dataset strings. Noise-clean
+  manifests only (`*_clean_v2`).
+- **Expected outcome (not assumed):** keep `log_period`, train log-flat, add P / cadence. If the SHAP split shows period does little beyond the prior,
+  dropping it is the right call instead.
+- **Figures:** training distribution per dex (before/after weighting); SHAP main vs interaction for `log_period`; P/2-vs-2P asymmetry by period bin for
+  the three variants; prior-shift test per bin.
+- **Related:** P81 (SMARTS spot counts grow with period). SMARTS sets spot lifetime in units of P, so period interactions learned from it are SMARTS
+  physics, not necessarily real stars'. Bibliography: TreeSHAP and a source for the log-uniform convention, checked against ADS.
+- **Agent:** `ranking-model-builder`.
+
+### P92. Mission config: replace the hard-coded TESS constants (Rae, 2026-12-15; from D6; for the coordinator)
+- **Rae (2026-12-15): wants the coordinator's opinion on how to implement this, and whether it goes before the P90 retrain, before any code changes.**
+- **Why:** mission knowledge is baked into the general feature layer. `ml_features.py` defines `TESS_ORBIT_DAYS = 13.7` and `TESS_SECTOR_DAYS = 27.4`;
+  they feed `tess_timescale_rel_dist` (the orbit ladder 3.43-54.8 d) and `n_sectors_observed`. On Roman or Kepler data these features are silently
+  meaningless. Some coverage features are in days (`baseline_days`, `largest_gap_days`, `longest_contiguous_days`), which ties the ranker to TESS-like
+  sampling; others are already unitless (`P_over_longest_segment`, `P_over_reach`, `n_cycles_observed_total`).
+- **Idea:** a small mission-config object (cadence, known systematic periods, recommended flux column, maybe segment length) that each loader produces
+  alongside the shared `PreprocessedLightCurve` (`load_smarts_fits`, `tess_lc.load_tess_star`, `wg6.load_wg6_roman`), and that features consume. A generic
+  "relative distance to the nearest known systematic period" feature replaces `tess_timescale_rel_dist`; arrays with no mission get an empty list.
+- **Questions for the coordinator:** where the config lives and how it travels (loader output, argument to `fit_rotation_period` and
+  `extract_candidate_features`, or both); how to keep old feature tables comparable; whether the day-valued coverage features become ratios or stay; whether
+  this changes ranker inputs enough that it must land before the P90 retrain or can wait for the next one; how it interacts with P90's orbit-locked
+  feature option (b).
+- **Agent:** to be decided with the coordinator.
+
+### P93. Single-target front door, and "batch is built on single" (Rae, 2026-12-15; from D6; not on the Roman Season 1 critical path)
+- **Rae (2026-12-15):** one person with one light curve must be able to get a period easily, without running a target list. Full user-facing plan:
+  `docs/PUBLIC_PACKAGE_PLAN.md`.
+- **Already true (checked 2026-12-15):** the ranker scores one star per query; every feature comes from the star's own light curve (no batch
+  normalization in `ml_features.py`); the decline threshold is a fixed trained number; `fit_rotation_period` is single-star (~1.5 s per star per worker).
+- **Do:**
+  1. A test that a star gets identical output alone and inside a batch, so a batch-dependent feature can't sneak in. Cheap; can land any time.
+  2. A one-line call, `find_period(path)` / `find_period(time, flux)`, that picks the mission config from the file header (e.g. `TELESCOP`) and falls back
+     to the general config for plain arrays. Depends on P92 and on wiring the ranker into `fit_rotation_period`.
+  3. One summary diagnostic figure by default (ACF, comb fit, candidates), from `plotting.py`.
+  4. The trained ranker shipped and versioned with the package.
+  5. Later: injection-recovery on the user's own light curve (around 100 injections in a few minutes).
