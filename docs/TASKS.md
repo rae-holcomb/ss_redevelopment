@@ -40,11 +40,11 @@ low-20s d. Check this against the current survey design (T28).
 3. **Done, merged: does the ranker rely on SMARTS's spot-count trend?** (P81, `reports/2026-12-15_p81-spot-count-features/`). No:
    the amplitude features carry ~1% of the correct-vs-alias push; dropping or decorrelating them costs 0.03 success at the operating point (decline
    model). Real TESS rotators show no amplitude rise with period. Kept; recheck the decline model's amplitude use at P90.
-4. **Final period checks that tolerate evolving spots** (P83, approved). **Status (2026-12-15): done, waiting for Rae's review**
-   (`reports/2026-12-15_p83-evolving-spots/`). New comb variant `local_evo_l0x` with an early-peaks route (first 2 half-lag terms > 0.04, first 4 teeth
+4. **Final period checks that tolerate evolving spots** (P83, approved). **Status (2026-12-15): merged; Rae: adopt it as the default at the next
+   baseline refresh** (see "Batched for the next baseline refresh" below; `reports/2026-12-15_p83-evolving-spots/`). New comb variant `local_evo_l0x` with an early-peaks route (first 2 half-lag terms > 0.04, first 4 teeth
    on the comb). dev_medium_clean_v2: success +1.6 points in both modes, wrong unchanged. b_clean: +1.7 / +0.9, but +1 wrong star in full-year (its
-   noise source's own period). Noise-free stars barely gain (blocked by `mean_height_snr`, P97). Not yet the default: Rae decides. Gate values are
-   unchanged; pass flags move, so the P90 retrain should use the chosen variant.
+   noise source's own period). Noise-free stars barely gain (blocked by `mean_height_snr`, P97). Gate values are unchanged; pass flags move, so the
+   P90 retrain should use `local_evo_l0x`.
 5. **Done, merged: keep the SMARTS period distribution out of the ranker** (P91, `reports/2026-12-15_p91-period-prior/`).
    `log_period` is half prior, half context (~7% of the push), but the prior lives in the training mix: the other features rebuild the period (R² 0.998)
    and tilting the training mix moves per-bin success with or without period columns. No variant passes the two-set rule; log-flat weights (B) cost
@@ -57,6 +57,9 @@ low-20s d. Check this against the current survey design (T28).
 
 On hold: long-period detrending (P80; Rae expects real long-term trends, in TESS especially, to come mostly from sector offsets). Deprioritized: the finer
 LS grid (P78; no gain in P77), revisit if slow rotators we should get keep being missed.
+**Batched for the next baseline refresh (Rae, 2026-12-15):** baselines (`_v9` → `_v10`) are rerun only once enough method changes have built up to be
+worth it. Queue: (1) make `local_evo_l0x` the default comb variant (P83; updates the default-variant assertions in `tests/test_p44_lag0_out.py` and
+`tests/test_p59_lag0_gates.py`). Add later adopt-at-refresh changes here; until then judge new work against `_v9` with the variant named explicitly.
 Waiting: wiring the ranker into `fit_rotation_period` for TESS SAP data, on step 6.
 Mission config (P92): **Rae (2026-12-15): try the small version only** (a mission record per loaded light curve: cadence, known systematic periods,
 segment length, flux column; rename `tess_timescale_rel_dist` to a generic systematic-period distance, identical TESS values). Don't over-commit:

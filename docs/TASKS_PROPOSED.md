@@ -816,7 +816,8 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Not started.** Sources in `docs/BIBLIOGRAPHY.md` (Waalkes et al. 2024; Rackham et al. 2018).
 
 ### P83. Comb checks that tolerate evolving spots (from P77, 2026-12-14)
-- **Status (2026-12-15): done, waiting for Rae's review** (`reports/2026-12-15_p83-evolving-spots/`, variant `local_evo_l0x`, not the default).
+- **Status (2026-12-15): merged** (`reports/2026-12-15_p83-evolving-spots/`, variant `local_evo_l0x`). **Rae (2026-12-15): adopt it as the default, but
+  at the next baseline refresh, batched with other changes** (queue in `TASKS.md`, under the roadmap). Not the default until then.
   Judging set +1.6 points success in both modes with wrong unchanged; tuning set full-year +1 wrong star (noise-source period). Noise-free gain is small (P97).
 - **Rae (2026-12-14): approved, worth doing.** Order to be set with the coordinator.
 - **Why:** in the noise-free run, 99% of the 787 declined stars (stages A, D, G) had the true period proposed. All failed `half_lag_consistency` and 93% also failed `frac_vertex_tol`, because ACF peaks drift when spots live a few rotations (`reports/2026-12-14_noise-free-results/`, fig_declines, fig_drift).

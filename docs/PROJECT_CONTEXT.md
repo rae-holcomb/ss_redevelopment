@@ -782,7 +782,8 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   in days, next to lifetimes in rotations, to measure whether detection needs long-lived spots, plus a giant coverage cap (P96). Keep the amplitude
   features. Train the P90 retrain with log-flat query weights. Mission config (P92): try only the small version; Rae is not convinced by the design yet
   and wants to think through what varies between missions first.
-- **2026-12-15: P83, comb checks that tolerate evolving spots** (`reports/2026-12-15_p83-evolving-spots/`, waiting for review). New variant
+- **2026-12-15: P83, comb checks that tolerate evolving spots** (`reports/2026-12-15_p83-evolving-spots/`, merged 2026-12-15; Rae: adopt as the
+  default at the next baseline refresh, batched with other changes; queue in `TASKS.md`). New variant
   `local_evo_l0x` (constants `P83_EVO_*` in `comb_fit.py`). A candidate failing `half_lag_consistency` / `frac_vertex_tol` passes both if its first 2
   half-lag terms are > 0.04 and >= 60% of its first 4 teeth are within tolerance. Wrong candidates fail the half-lag test at k = 1 (2922 of 2980), true ones
   later. dev_medium_clean_v2: success 0.272 -> 0.289 (full-year) and 0.157 -> 0.174 (assigned), wrong unchanged. b_clean: +1 wrong star in full-year, its
