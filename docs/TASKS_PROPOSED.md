@@ -1043,6 +1043,7 @@ cap spot decay time (P96 Results 7). Make the builder resumable (v1c's took ~2 h
 in days, 3–300 d, below P = 10 d and 0.3–30 rotations above; spot decay time drawn directly instead of solved from a target ACF lifetime) and the
 shear and latitude ranges as stated assumptions (unchecked against measurements; say so in the paper's methods; calibration is a follow-up).
 Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Rae's run. Report: `reports/2026-12-15_p104-romrot-v2a/`.
+
 ### P105. Detached-EB recovery: comb gates vs ranker (from P103, 2026-12-16; needs Rae's choice)
 - P103: on the 33 unlocked TESS EBs the comb gates reject the label-rule period for 20 of the 28 stars where it is proposed. Narrow eclipse ACF spikes
   fail the parabola-tooth gates (`mean_height_snr`, `frac_positive_heights`, `half_lag`). Options: (a) an EB-aware gate variant (narrow tooth
