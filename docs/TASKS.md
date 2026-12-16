@@ -27,7 +27,8 @@ Critical path: **ranker → Roman training data → Roman validation**. TESS mul
 off the critical path: one GBTDS season is essentially one contiguous ~70 d batch, so per-season P_max = R/2 ≈
 low-20s d. Check this against the current survey design (T28).
 
-**Long-term plan (to the papers, catalogs and release): `docs/ROADMAP_LONG_TERM.md`** (Rae, 2026-12-15). Final ranker trains on our own set, no SMARTS (P99);
+**Long-term plan (to the papers, catalogs and release): `docs/ROADMAP_LONG_TERM.md`** (Rae, 2026-12-15). Final ranker trains on our own set, with no pre-computed
+SMARTS light curves (our own butterpy light curves are fine; P99);
 efficiency review (P100) and feature pruning (P101) before the freeze.
 
 **Current order (agreed with Rae, 2026-12-14, after the noise-free results; replaces the earlier versions and the sequence below):**

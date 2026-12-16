@@ -802,7 +802,8 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   narrow ACF spike at ~13 d); (c) QLP `SYS_RM_FLUX` instead of `SAP_FLUX`. Not a blanket period cut. Trends differ from star to star, so one common-trend correction is unlikely to work.
 - **Rule:** develop on stars outside `tess_validation_v1`; judge on the validation split, and on the locked 30% only with Rae's word.
 - **Rae (2026-12-14): approved, option (a); third in the order, after `romrot_v0`.**
-- **Rae (2026-12-15, later): no SMARTS in the final training set.** The injected signals come from our own spot simulations (P99), not SMARTS.
+- **Rae (2026-12-15, later): no pre-computed SMARTS light curves in the final training set.** The injected signals come from our own butterpy /
+  `spot_sim.py` light curves (P99), not the downloaded SMARTS files. Generating them SMARTS-style is fine.
 - **Build for reuse (2026-12-15, D6):** the injection step (real quiet light curves as noise, injected spot signals) is the first real piece of the future
   injection / calibration kit. Write it as a function that takes any set of noise light curves, not TESS-specific glue, and keep the contamination screen
   (real periodic signal in the noise source, as with `noise_exclude`) as part of it. Retrain only after P91 lands.
@@ -960,9 +961,11 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   question 2 (the one-star breach was a noise-source-period answer) and is the outcome P90 needs for the 13.7 d orbit.
 - **Later, for the catalogs:** a post-selection flag for detections at known systematic periods (mission config, P92, holds the periods).
 
-### P99. Our own ranker training set on real TESS noise, without SMARTS (Rae, 2026-12-15)
-- **Rae (2026-12-15):** no SMARTS in the final ranker's training set; too many issues found (contaminated noise sources, period prior, spot-count
-  trend). Cite SMARTS as a core influence; it stays usable for development and diagnostics.
+### P99. Our own ranker training set on real TESS noise, without the pre-computed SMARTS light curves (Rae, 2026-12-15)
+- **Rae (2026-12-15):** the downloaded SMARTS light curves don't go into the final ranker's training set; too many issues found (contaminated
+  noise sources, period prior, spot-count trend). What is excluded is only the **pre-computed SMARTS light curves** downloaded to the Data_Vault drive. Allowed: generating our own light
+  curves with butterpy in a SMARTS-like way (Claytor's recipe, multiplicative combination, SMARTS's parameter tables as a reference), injecting them
+  into fresh quiet-star light curves, and using the SMARTS dev sets for development, diagnostics and comparison. Cite SMARTS as a core influence.
 - **Build:** our spot simulations (`spot_sim.py`, butterpy; the corrected spot-count distribution; no butterfly pattern) injected into real quiet TESS
   light curves (SPOC and QLP, outside `tess_validation_v1`), with the contamination screen. Period distribution realistic for TESS, trained with
   log-flat weights (P91). Leave room for labelled non-rotators: quiet stars and non-rotating periodic variables (EBs, pulsators) as negatives (T29).

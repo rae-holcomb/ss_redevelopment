@@ -7,8 +7,10 @@ task details in `docs/TASKS_PROPOSED.md`. Update this file when a phase finishes
 paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by the end of Roman GBTDS Season 1.
 
 ## Standing decisions that shape the plan (Rae, 2026-12-15)
-- **No SMARTS in the final ranker's training set.** SMARTS (Claytor et al. 2022, 2024) is cited as a core influence and stays usable for development
-  and diagnostics, but the final ranker trains on our own set: our spot simulations (`spot_sim.py`, butterpy) injected into real TESS noise, with a
+- **No pre-computed SMARTS light curves in the final ranker's training set** (Rae, 2026-12-15; clarified the same day). What is excluded is only the **pre-computed SMARTS light curves** downloaded to the Data_Vault drive. Allowed: generating our own light
+  curves with butterpy in a SMARTS-like way (Claytor's recipe, multiplicative combination, SMARTS's parameter tables as a reference), injecting them
+  into fresh quiet-star light curves, and using the SMARTS dev sets for development, diagnostics and comparison.
+  SMARTS (Claytor et al. 2022, 2024) is cited as a core influence. The final ranker trains on our own set: our spot simulations (`spot_sim.py`, butterpy) injected into real TESS noise, with a
   realistic period distribution (trained with log-flat weights, P91), the corrected spot-count distribution, and no butterfly pattern needed.
   (P99.)
 - **Answers at a systematic's period are their own outcome** (`wrong_systematic`, P98), so we can decide on pre-conditioning or post-selection for
