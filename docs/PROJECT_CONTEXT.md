@@ -801,4 +801,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   "is there a trustworthy period, and which candidate is it" for any periodic signal and declines only quiet stars, noise and systematics. EBs and
   pulsators enter the training set (P99) labelled with their true period, not as negatives; EBs' true period is orbital (light curves repeat at
   P_orb/2). The type flag (T29) is a separate classifier after the ranker. New scoping task P103 (audit rotation assumptions, probe OGLE-truth EBs
-  and pulsators) runs before P99's design is fixed. Fixes a contradiction in `docs/ROADMAP_LONG_TERM.md`.
+  and pulsators) runs before P99's design is fixed. Fixes a contradiction in `docs/ROADMAP_LONG_TERM.md`. Same day: ambiguous near-sinusoidal EBs
+  train on the light curve's repeat period (type flag applies x2); pulsator scope set (P103: Tier 1 gamma Dor, RR Lyr, red-giant SR/OSARG < 100 d,
+  delta Sct >= 0.1 d, Cepheids; Tier 2 SPB, Be, beta Cep); out-of-range variables trained as "decline, out of range"; solar-like oscillations
+  as "no trustworthy period" + `pulsation`.

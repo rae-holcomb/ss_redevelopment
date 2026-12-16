@@ -67,6 +67,11 @@ For eclipsing binaries the true period is the **orbital** period (their light cu
    WG6 objects (truth from OGLE OCVS) and on known TESS EB and pulsator catalogs.
 4. **Catalog (Phase 4):** every reported period carries the type flag; EB periods are reported as orbital.
 
+**Scope and labels (Rae, 2026-12-16; details in P103):** ambiguous near-sinusoidal EBs are trained on the light curve's repeat period (P_orb/2)
+and the type flag applies the factor 2; detached EBs on P_orb. In-scope pulsators (0.1–100 d, common): Tier 1 gamma Dor, RR Lyrae, red-giant
+semi-regulars/OSARGs < 100 d, delta Sct >= 0.1 d and hybrids, Cepheids; Tier 2 SPB, Be, beta Cep. Out-of-range variables are trained as
+"decline, out of range"; solar-like oscillations in giants as "no trustworthy period" with a `pulsation` flag.
+
 ## Risks
 - Over-tuning to simulations: guarded by real TESS noise, the prior-free check set and validation on real rotators.
 - Compute: ~1 s/star x 1M stars is ~12 CPU-days; plan a bigger machine or cluster for Phase 4.

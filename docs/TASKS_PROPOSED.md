@@ -969,7 +969,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Build:** our spot simulations (`spot_sim.py`, butterpy; the corrected spot-count distribution; no butterfly pattern) injected into real quiet TESS
   light curves (SPOC and QLP, outside `tess_validation_v1`), with the contamination screen. Period distribution realistic for TESS, trained with
   log-flat weights (P91). Labels (Rae, 2026-12-16): quiet stars, noise and systematics are the decline
-  negatives; eclipsing binaries and pulsators are **not** negatives, they enter labelled with their true period (EBs: the orbital period). Their
+  negatives; eclipsing binaries and pulsators are **not** negatives, they enter labelled with their true period (EB and pulsator scope and label rules in P103). Their
   type is flagged after the ranker (T29). Size what this needs with P103 before fixing the design.
 - **Relation to P90:** replaces P90's SMARTS injections; P90's reusable injection function is the core of this build. Reuse the `romrot_v2a`
   priors approach (no spectral-type box) where it applies.
@@ -997,17 +997,30 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   it declines only quiet stars, noise and systematics. A separate type flag (T29) runs after it. Eclipsing binaries' true period is the **orbital**
   period (their light curves repeat at P_orb/2). This fixes a contradiction in `docs/ROADMAP_LONG_TERM.md`, which had EBs and pulsators as decline
   negatives. Before the training-set design (P99) is fixed, size what this changes.
+- **Scope and labels (Rae, 2026-12-16):**
+  - **EB labels:** catalog truth is P_orb. In training, detached EBs with unequal eclipses are labelled P_orb; ambiguous near-sinusoidal EBs
+    (contact, ellipsoidal) are labelled with the period the light curve repeats at (P_orb/2), and the type flag (T29) applies the factor 2.
+    This keeps the ranker from learning to double rotators' periods.
+  - **Pulsators in scope** (periodic or quasi-periodic, ~0.1–100 d, common in the survey). Tier 1: gamma Dor; RR Lyrae (RRab, RRc); red-giant
+    semi-regulars and OSARGs with P < 100 d; delta Sct with dominant P >= 0.1 d and delta Sct / gamma Dor hybrids; classical and type II Cepheids.
+    Tier 2 (low weight): SPB, Be stars, beta Cep. Labelled with the dominant-mode period; multiperiodic and quasi-periodic stars flagged.
+  - **Out of range** (delta Sct below 0.1 d, Miras and other P > 100 d): labelled "decline, out of range" in training, not left out.
+    Out of scope: roAp, sdB, white dwarfs, BLAPs, heartbeat stars.
+  - **Solar-like oscillations in red giants:** "no trustworthy period", flagged `pulsation` (no single true period).
 - **Do (read-mostly, small runs):**
   1. **Audit rotation assumptions.** List every place in `claude_files/` and `benchmarks/` that assumes the signal is rotation: outlier clipping,
      binning or smoothing, the shortest searched period and other period-range limits, comb checks and gates, features whose meaning
      depends on spots, scorecard truth and outcomes. For each: file:line, what it assumes, whether it breaks EBs or pulsators, and the likely fix.
   2. **Probe run (~5–30 stars; ask Rae before going past 5):** known EBs (detached and contact), and pulsators of a few types with periods the
      cadence can reach. Take them from the Roman-cadence WG6 non-rotating variables with OGLE OCVS truth (`tools/fetch_ogle_truth.py`; the
-     drive is needed, so check the mount), plus, if cheap, a few TESS EBs from a published catalog (none from `tess_validation_v1`'s locked
-     30%). For each star: does preprocessing keep the eclipses or pulsations, is the true period (EBs: P_orb) proposed by any method, does it
+     drive is needed, so check the mount), plus TESS EBs and in-scope TESS pulsators from published catalogs (required, since
+     P99 is a TESS set; none from `tess_validation_v1`'s locked 30%). For each star: does preprocessing keep the eclipses or pulsations, is the true period (EBs: P_orb) proposed by any method, does it
      pass the comb checks, and what does the current pipeline report (P_orb, P_orb/2, other, declined)?
 - **Figures (required):** per-star stage-by-stage outcome (survives preprocessing / proposed / passes checks / final answer) for each class;
   before/after-clipping light curves for a few EBs; reported vs true period (P_orb/2 and 2P lines marked).
+- **Also report:** the fraction of EBs that are detached-with-unequal-eclipses vs ambiguous near-sinusoidal (sets the label rule's reach); a
+  recommended source of training EBs (real catalog stars vs simulated with an eclipse model, with the dependency cost); truth catalogs for each
+  in-scope pulsator class (OGLE OCVS incl. its OSARG/SRV lists, Gaia DR3 classes, published TESS catalogs, checked against ADS).
 - **Output:** a ranked change list (must change / check / leave alone) with rough sizes, and what it means for P99's design and the scorecard
   (class-aware truth, an EB outcome; protected files, so propose, don't edit). No method changes in this task.
 - **Rules:** don't edit protected files (goals, scorecard metrics, `evaluation.py`, manifests, test assertions); bibliography entries for any
