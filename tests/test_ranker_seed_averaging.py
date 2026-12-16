@@ -1,0 +1,105 @@
+"""P94: seed averaging and the two-set rule on the mean (tools/compare_ranker_variants.py). Synthetic, no data."""
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+import compare_ranker_variants as cv  # noqa: E402
+
+
+def summ(success=0.30, wrong=0.02, at=None):
+    """Synthetic summary.csv: the same outcome at every target / set / mode, with `at` = {(target, set, mode): {...}}."""
+    rows = []
+    for p in cv.GRID:
+        for s, m in cv.SETS:
+            v = {"success": success, "wrong": wrong, **(at or {}).get((p, s, m), {})}
+            v["declined"] = 1 - v["success"] - v["wrong"]
+            rows.append(dict(rule=cv.rule(p), set=s, mode=m, bin="all", **v))
+    return pd.DataFrame(rows)
+
+
+def test_seed_stats():
+    st = cv.seed_stats([summ(0.30), summ(0.32), summ(0.37)], cv.rule(0.85), "dev_medium", "fullyear")
+    assert st["success"] == pytest.approx(0.33)
+    assert (st["success_min"], st["success_max"]) == (0.30, 0.37)
+    assert st["success_std"] == pytest.approx(np.std([0.30, 0.32, 0.37], ddof=1))
+    assert np.isnan(cv.seed_stats([summ()], cv.rule(0.85), "dev_medium", "fullyear")["success_std"])
+
+
+@pytest.mark.parametrize("diff,spreads,expected", [
+    (0.02, (0.01, 0.015), True), (-0.02, (0.01, 0.015), True), (0.012, (0.01, 0.015), False),
+    (0.015, (0.015, 0.0), False), (np.nan, (0.01, 0.01), False), (0.02, (np.nan, 0.01), False)])
+def test_resolved(diff, spreads, expected):
+    assert cv.resolved(diff, *spreads) is expected
+
+
+def test_rule_uses_the_mean_not_a_seed():
+    ref = [summ(0.30, 0.020)] * 3
+    # seed 0 alone regresses and seed 2 alone exceeds the wrong cap; their mean does neither
+    var = [summ(0.28, 0.010), summ(0.32, 0.018), summ(0.36, 0.026)]
+    t = cv.two_set_seeds(var, ref)
+    assert t.passes_wrong.all() and t.no_regression.all()
+    assert t.success.to_numpy() == pytest.approx(0.32) and t.wrong.to_numpy() == pytest.approx(0.018)
+    assert not cv.two_set_seeds(var[:1], ref).no_regression.any()
+    assert np.isnan(cv.two_set_seeds(var[2:], ref).pick).all()
+
+
+def test_difference_below_spread_is_not_resolved():
+    ref = [summ(0.29), summ(0.30), summ(0.31)]
+    small = cv.two_set_seeds([summ(0.30), summ(0.31), summ(0.32)], ref)
+    big = cv.two_set_seeds([summ(0.36), summ(0.37), summ(0.38)], ref)
+    assert not small.success_resolved.any() and big.success_resolved.all()
+    assert small.d_success.to_numpy() == pytest.approx(0.01)
+
+
+def test_one_seed_is_never_resolved():
+    t = cv.two_set_seeds([summ(0.60)], [summ(0.30)])
+    assert not t.success_resolved.any()
+
+
+def test_pick_is_shared_and_judged_on_the_other_set():
+    # target 0.80 gains on dev_medium within the cap, and costs success on dev_medium_b
+    at = {(0.80, "dev_medium", m): dict(success=0.40) for m in cv.MODES}
+    at.update({(0.80, "dev_medium_b", m): dict(success=0.20) for m in cv.MODES})
+    t = cv.two_set_seeds([summ(at=at)] * 2, [summ()] * 2).set_index(["tuned_on", "mode"])
+    row = t.loc[("dev_medium", "fullyear")]
+    assert row.pick == 0.80 and row.success == pytest.approx(0.20) and not row.no_regression
+
+
+def test_judged_wrong_above_reference_fails():
+    at = {(p, "dev_medium_b", "assigned"): dict(wrong=0.03) for p in cv.GRID}
+    t = cv.two_set_seeds([summ(at=at)] * 3, [summ()] * 3)
+    fwd = t[t.judged_on == "dev_medium_b"]
+    assert not fwd.passes_wrong.any() and not fwd.no_regression.any()
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_one_seed_matches_single_seed_rule(seed):
+    rng = np.random.default_rng(seed)
+    a, b = summ(), summ()
+    for df in (a, b):
+        df["success"] = rng.integers(20, 40, len(df)) / 100
+        df["wrong"] = rng.integers(0, 4, len(df)) / 100
+    old, new = cv.two_set(a, b), cv.two_set_seeds([a], [b])
+    cols = ["tuned_on", "judged_on", "mode", "pick", "success", "wrong", "passes_wrong", "no_regression"]
+    pd.testing.assert_frame_equal(old[cols], new[cols], check_dtype=False)
+
+
+def test_train_seeds_reuses_finished_runs(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        open(os.path.join(cmd[cmd.index("--outdir") + 1], "config.json"), "w").write("{}")
+
+    monkeypatch.setattr(cv.subprocess, "run", fake_run)
+    dirs = cv.train_seeds("B", "--query-weights logflat", str(tmp_path), 3)
+    assert [os.path.basename(d) for d in dirs] == ["B_s0", "B_s1", "B_s2"]
+    assert [c[c.index("--seed") + 1] for c in calls] == ["0", "1", "2"]
+    cv.train_seeds("B", "--query-weights logflat", str(tmp_path), 3)
+    assert len(calls) == 3
+    with pytest.raises(SystemExit):
+        cv.train_seeds("B", "--query-weights none", str(tmp_path), 3)

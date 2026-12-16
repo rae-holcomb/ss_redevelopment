@@ -789,3 +789,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   later. dev_medium_clean_v2: success 0.272 -> 0.289 (full-year) and 0.157 -> 0.174 (assigned), wrong unchanged. b_clean: +1 wrong star in full-year, its
   noise source's own period. Gate values are unchanged; only pass flags move. Not the default yet (Rae). Noise-free gain is small: `mean_height_snr`
   blocks those (P97).
+- **2026-12-15 (P94):** `tools/compare_ranker_variants.py` trains variants with several seeds and applies the two-set rule to the seed mean; single-seed path unchanged.
+  Judge ranker retrains with >= 3 seeds. Default model against itself: 95% of 3-seed success differences are below 0.013-0.022 (set/mode), the max-min "resolved" flag fires
+  11-28% of the time, and "no regression" passes only ~2%. See `reports/2026-12-15_p94-ranker-seed-averaging/`.
