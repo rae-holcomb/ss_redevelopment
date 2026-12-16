@@ -1,0 +1,23 @@
+{
+ "n": 696,
+ "errors": 0,
+ "outcomes": {
+  "17": {
+   "none": 120,
+   "correct": 81,
+   "diffrot": 29,
+   "wrong": 2
+  },
+  "19": {
+   "none": 130,
+   "correct": 76,
+   "diffrot": 26
+  },
+  "21": {
+   "none": 159,
+   "correct": 54,
+   "diffrot": 17,
+   "wrong": 2
+  }
+ }
+}

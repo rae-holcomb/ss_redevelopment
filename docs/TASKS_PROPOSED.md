@@ -941,6 +941,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   (2) a per-star lifetime-mode column (`rotations` / `days`) for slow rotators, both modes on the same seeds so results pair up; (3) rebuild as a new
   versioned table (v1b stays); (4) rehearsal per mode; success vs period by mode is the headline figure.
 - **Size:** small build (~20 min) plus a ~150-star rehearsal; the full scorecard is Rae's run. Bibliography: Giles+2017 and Basri+2022 lifetime-vs-period evidence.
+- **Status (2026-12-15):** built on branch `claude/p96-romrot-v1c-031278`, report `reports/2026-12-15_p96-romrot-v1c/` (draft, awaiting review). Open: cap level, slow threshold, resumable builder.
 
 ### P97. Early-teeth versions of mean_height_snr and frac_positive_heights (from P83, 2026-12-15; idea)
 - **Why:** after P83's early-peaks route, most dev_medium declines and 16 of 17 probed noise-free declines (spots living 1-3 rotations) still fail
@@ -1027,3 +1028,16 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   (class-aware truth, an EB outcome; protected files, so propose, don't edit). No method changes in this task.
 - **Rules:** don't edit protected files (goals, scorecard metrics, `evaluation.py`, manifests, test assertions); bibliography entries for any
   catalog or paper used (checked against ADS). **Agent:** `data-auditor` (read-only on pipeline code), or a general session on Sonnet.
+
+### P104. Type-free Roman rotator set, `romrot_v2` (Rae, 2026-12-15; from P96)
+
+Drop the six stellar types (partly invented priors and correlations). Draw period, amplitude, lifetime, shear, latitudes and spot count
+independently from broad ranges that cover and exceed the literature; apply populations afterwards by reweighting. Draft ranges and the
+McQuillan+2014 comparison: `reports/2026-12-15_p96-romrot-v1c/README.md` Results 8-9. Before building: check shear and latitude ranges
+against measurements, and get Rae's OK on the ranges. Enforce the 50% coverage limit in the amplitude draw (truncate, never clip), and
+cap spot decay time (P96 Results 7). Make the builder resumable (v1c's took ~2 h).
+
+**Status (2026-12-16): merged; `romrot_v2a` is the working Roman set (Rae), v1c is kept as history.** Rae accepted the two build choices (lifetimes
+in days, 3–300 d, below P = 10 d and 0.3–30 rotations above; spot decay time drawn directly instead of solved from a target ACF lifetime) and the
+shear and latitude ranges as stated assumptions (unchecked against measurements; say so in the paper's methods; calibration is a follow-up).
+Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Rae's run. Report: `reports/2026-12-15_p104-romrot-v2a/`.
