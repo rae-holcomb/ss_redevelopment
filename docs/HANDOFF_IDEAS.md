@@ -33,7 +33,7 @@ Rae hasn't confirmed this. It should feed the roadmap rewrite.
 - **Include known contamination as a labelled subset.**
 - **Use TARS** (P79; Boyle, Bouma & Mann 2026): about 1 million TESS periods within 500 pc, up to ~25 d. Use it for comparison, for finding fast rotators, and for removing known rotators from the quiet list. It comes from the same TESS data, so agreement isn't independent proof. Nothing has been downloaded.
 
-**Useful facts:** the ranker didn't improve from 1,000 to 3,000 SMARTS stars, so more of the same won't help. butterpy 1.1.0 takes 2–32 s per 5-year light curve. Its quirks are listed in the [experiment plan](../reports/2026-12-14_noise-free-experiment-plan/README.md).
+**Useful facts:** the ranker didn't improve from 1,000 to 3,000 SMARTS stars (Rae, 2026-12-16: likely stale; to be retested with a learning curve on our own training set, P99). butterpy 1.1.0 takes 2–32 s per 5-year light curve. Its quirks are listed in the [experiment plan](../reports/2026-12-14_noise-free-experiment-plan/README.md).
 
 ## 3. Periodic variables that aren't rotators (T29)
 **Rae's question:** detect every periodic variable and sort by type later, or look only for rotators?

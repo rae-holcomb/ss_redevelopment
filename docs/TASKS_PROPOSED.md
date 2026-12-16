@@ -971,6 +971,11 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   log-flat weights (P91). Leave room for labelled non-rotators: quiet stars and non-rotating periodic variables (EBs, pulsators) as negatives (T29).
 - **Relation to P90:** replaces P90's SMARTS injections; P90's reusable injection function is the core of this build. Reuse the `romrot_v2a`
   priors approach (no spectral-type box) where it applies.
+- **Learning curve (Rae, 2026-12-16):** the old "no gain from 1k to 3k SMARTS stars" result is likely stale (the ranker, gate features, training
+  weights and parameter distributions have changed, and P94 shows differences of ~0.013–0.022 success were unresolvable then). Retest on this set:
+  train at several sizes (e.g. 0.5k, 1k, 2k, 4k, 8k stars), varying the number of distinct noise stars and the injections per noise star separately,
+  seed-averaged (P94); report per coverage cell and period bin, and on the prior-free check set (P95). Size the final set from the curve, and size
+  the quiet-star download (P102) with headroom so the curve isn't capped by the noise pool.
 - **Size:** a design conversation with Rae first (population, noise sources, size), then a build that is probably Rae's local job at full size.
   `docs/ROADMAP_LONG_TERM.md` Phase 1.
 

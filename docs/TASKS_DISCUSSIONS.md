@@ -87,7 +87,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
     - **Star clusters are for validation, not training.** `tess_validation_v1` already has 178 cluster rotators.
     - **Choose quiet stars by catalogue and pixel checks,** not only by flat light curves; picking the flattest would make the noise unrealistically clean.
     - **Include known contamination as a labelled subset,** so the method can learn to handle it.
-    - **Aim for what SMARTS lacks:** fast rotators, contamination, real multi-year coverage. The ranker gained nothing from 1k to 3k more SMARTS stars.
+    - **Aim for what SMARTS lacks:** fast rotators, contamination, real multi-year coverage. The ranker gained nothing from 1k to 3k more SMARTS stars. (Rae, 2026-12-16: likely stale; ranker, gate features, weights and
+      parameter distributions have all changed since, and P94 shows ~0.013–0.022 success differences were unresolvable then. Retest with a learning
+      curve on our own training set, P99.)
     - **Use TARS** (P79). Wait for the noise-free experiment (P77) to show which signals are hard.
   - **Measured since:** butterpy 1.1.0 takes 2-32 s per 5-year light curve, depending on activity. SMARTS's combination is multiplicative (T20).
 
