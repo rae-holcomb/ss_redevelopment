@@ -14,6 +14,14 @@ if, in addition, success >= reference success in both modes.
 `asym = (n_double - n_half) / (n_double + n_half)` per true-period bin; positive means the ranker leans to the longer
 harmonic. Computed for the ranker alone (top-1 always answered, rule `head_none`) and at the operating point.
 
+**Seeds (P94).** A variant may have several runs that differ only in the trainer's `--seed`: give them comma-separated
+(`--runs base=<s0>,<s1>,<s2>`) or let this tool train them (`--train "B=--query-weights logflat" --train-root <dir>`, seeds
+0..`--seeds`-1, default 3; finished runs are reused). With more than one run for any variant, the same two-set rule is
+applied to the **mean over seeds** (one pick per direction, shared by the seeds) and the outputs are `two_set_seeds.csv`
+(mean, min, max, std, differences from the reference) and `seed_runs.csv` (each seed at the pick). A difference from the
+reference mean is `resolved` only if it is larger than the seed spread (the larger of the two variants' max - min);
+otherwise it is "not resolved". One run per variant takes the original single-seed path.
+
 Library use: `from compare_ranker_variants import ...`; CLI writes CSVs:
     python tools/compare_ranker_variants.py --runs base=<dir> v1=<dir> ... --out <dir> [--ref base] [--ref-target 0.85]
 """
@@ -22,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 
@@ -92,6 +101,114 @@ def two_set(variant: pd.DataFrame, ref: pd.DataFrame, ref_target: float = 0.85) 
     return pd.DataFrame(rows)
 
 
+METRICS = ("success", "wrong", "declined")
+MODES = ("fullyear", "assigned")
+
+
+def seed_stats(summs: list, r: str, s: str, m: str) -> dict:
+    """Mean, min, max and std (ddof=1; NaN for one seed) of each metric over a variant's per-seed summaries."""
+    out = {}
+    for k in METRICS:
+        v = np.array([overall(x, r, s, m)[k] for x in summs], float)
+        out.update({k: float(v.mean()), f"{k}_min": float(v.min()), f"{k}_max": float(v.max()),
+                    f"{k}_std": float(v.std(ddof=1)) if len(v) > 1 else np.nan})
+    return out
+
+
+def resolved(diff: float, *spreads: float, n_min: int = 2) -> bool:
+    """True if |diff| is larger than every seed spread (max - min). NaN spread (too few seeds) is never resolved."""
+    if n_min < 2 or not np.isfinite(diff) or not all(np.isfinite(x) for x in spreads):
+        return False
+    return abs(diff) > max(spreads) + 1e-12
+
+
+def two_set_seeds(variant: list, ref: list, ref_target: float = 0.85) -> pd.DataFrame:
+    """Two-set rule on the mean over seeds, with the seed spread. `variant` and `ref` are lists of summaries (one per seed).
+
+    Same pick and pass logic as `two_set`, with every success / wrong replaced by its mean over seeds; with one summary
+    each it gives the same picks and verdicts. `d_<metric>` is variant mean - reference mean on the judged set."""
+    rows = []
+    for tune, judge in (("dev_medium", "dev_medium_b"), ("dev_medium_b", "dev_medium")):
+        refw = {m: seed_stats(ref, rule(ref_target), tune, m)["wrong"] for m in MODES}
+        best, pick = -np.inf, np.nan
+        for p in GRID:  # ascending, so a tie keeps the lower target
+            st = {m: seed_stats(variant, rule(p), tune, m) for m in MODES}
+            tot = sum(st[m]["success"] for m in MODES)
+            if all(st[m]["wrong"] <= refw[m] + 1e-12 for m in MODES) and tot > best + 1e-12:
+                best, pick = tot, p
+        found = np.isfinite(pick)
+        judged = {m: (seed_stats(ref, rule(ref_target), judge, m),
+                      seed_stats(variant, rule(pick), judge, m) if found else None) for m in MODES}
+        passes = found and all(v["wrong"] <= r0["wrong"] + 1e-12 for r0, v in judged.values())
+        noreg = passes and all(v["success"] >= r0["success"] - 1e-12 for r0, v in judged.values())
+        for m, (r0, v) in judged.items():
+            row = dict(tuned_on=tune, judged_on=judge, mode=m, pick=pick, n_seeds=len(variant), ref_n_seeds=len(ref),
+                       passes_wrong=passes, no_regression=noreg)
+            for k in METRICS:
+                for suf in ("", "_min", "_max", "_std"):
+                    row[k + suf] = v[k + suf] if found else np.nan
+                    row[f"ref_{k}{suf}"] = r0[k + suf]
+                d = v[k] - r0[k] if found else np.nan
+                spread = (v[f"{k}_max"] - v[f"{k}_min"]) if found else np.nan
+                ref_spread = r0[f"{k}_max"] - r0[f"{k}_min"]
+                ok = resolved(d, spread, ref_spread, n_min=min(len(variant), len(ref)))
+                row.update({f"d_{k}": d, f"{k}_resolved": ok})
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def train_seeds(name: str, trainer_args: str, root: str, n_seeds: int) -> list:
+    """Run directories `<root>/<name>_s<k>` for k < n_seeds, training (under nice) those not already finished."""
+    extra = shlex.split(trainer_args)
+    if any(a.split("=")[0] in ("--seed", "--outdir") for a in extra):
+        raise SystemExit(f"--train {name}: --seed and --outdir are set by this tool")
+    dirs = []
+    for k in range(n_seeds):
+        d = os.path.join(root, f"{name}_s{k}")
+        dirs.append(d)
+        os.makedirs(d, exist_ok=True)
+        tag = os.path.join(d, "trainer_args.json")
+        if os.path.exists(tag) and json.load(open(tag)) != extra:
+            raise SystemExit(f"{d} was trained with {json.load(open(tag))}, not {extra}; use another name or --train-root")
+        if os.path.exists(os.path.join(d, "config.json")):  # the trainer's last output
+            if not os.path.exists(tag):
+                raise SystemExit(f"{d} holds a run this tool did not train; pass it with --runs")
+            continue
+        with open(tag, "w") as fh:
+            json.dump(extra, fh)
+        print(f"training {name} seed {k} -> {d}", flush=True)
+        with open(os.path.join(d, "train.log"), "w") as log:
+            subprocess.run(["nice", "-n", "15", sys.executable, os.path.join(HERE, "train_ranker_v1.py"),
+                            "--outdir", d, "--seed", str(k)] + extra, stdout=log, stderr=subprocess.STDOUT, check=True)
+    return dirs
+
+
+def compare_seeds(runs: dict, ref: str, ref_target: float, out: str) -> pd.DataFrame:
+    """Write `two_set_seeds.csv` and `seed_runs.csv` for {name: [run_dir per seed]}."""
+    summs = {n: [summary(d) for d in ds] for n, ds in runs.items()}
+    ts, per = [], []
+    for name, ss in summs.items():
+        t = two_set_seeds(ss, summs[ref], ref_target).assign(run=name)
+        ts.append(t)
+        for row in t[np.isfinite(t.pick)].itertuples():
+            for d, x in zip(runs[name], ss):
+                o = overall(x, rule(row.pick), row.judged_on, row.mode)
+                per.append(dict(run=name, run_dir=d, tuned_on=row.tuned_on, judged_on=row.judged_on, mode=row.mode,
+                                pick=row.pick, **{k: o[k] for k in METRICS}))
+    ts = pd.concat(ts)
+    ts.to_csv(os.path.join(out, "two_set_seeds.csv"), index=False)
+    pd.DataFrame(per).to_csv(os.path.join(out, "seed_runs.csv"), index=False)
+    for row in ts.itertuples():
+        def cell(k):
+            v, lo, hi, d = (getattr(row, x) for x in (k, f"{k}_min", f"{k}_max", f"d_{k}"))
+            note = "" if row.run == ref or getattr(row, f"{k}_resolved") else " not resolved"
+            return f"{k} {v:.3f} [{lo:.3f}, {hi:.3f}] ({d:+.3f}{note})"
+        verdict = "no regression" if row.no_regression else "passes wrong" if row.passes_wrong else "fails wrong"
+        print(f"{row.run:>10s} {row.tuned_on}->{row.judged_on} {row.mode:8s} pick {row.pick:.2f} n={row.n_seeds}  "
+              f"{cell('success')}  {cell('wrong')}  {cell('declined')}  {verdict}")
+    return ts
+
+
 def fine_bin(p) -> np.ndarray:
     return pd.cut(np.asarray(p, float), FINE_EDGES, labels=FINE_LABELS, right=False).astype(str)
 
@@ -150,13 +267,28 @@ def check_goals(new: str, old: str) -> str:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--runs", nargs="+", required=True, help="name=run_dir ...")
+    ap.add_argument("--runs", nargs="+", default=[], help="name=run_dir ... (several seeds: name=dir0,dir1,dir2)")
+    ap.add_argument("--train", nargs="+", default=[], help='P94: "name=<train_ranker_v1.py args>" trained with --seeds seeds')
+    ap.add_argument("--train-root", help="P94: parent directory of the runs made by --train")
+    ap.add_argument("--seeds", type=int, default=3, help="P94: seeds per --train variant (0..n-1)")
     ap.add_argument("--ref", default="base")
     ap.add_argument("--ref-target", type=float, default=0.85)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)
     runs = dict(x.split("=", 1) for x in args.runs)
+    if args.train and not args.train_root:
+        ap.error("--train needs --train-root")
+    for x in args.train:
+        name, targs = x.split("=", 1)
+        if name in runs:
+            ap.error(f"variant {name} given twice")
+        runs[name] = ",".join(train_seeds(name, targs, args.train_root, args.seeds))
+    if args.ref not in runs:
+        ap.error(f"--ref {args.ref} is not among the variants")
     os.makedirs(args.out, exist_ok=True)
+    if any("," in v for v in runs.values()):
+        compare_seeds({n: v.split(",") for n, v in runs.items()}, args.ref, args.ref_target, args.out)
+        return
     ref = summary(runs[args.ref])
     ts, pb, cg = [], [], []
     for name, run in runs.items():

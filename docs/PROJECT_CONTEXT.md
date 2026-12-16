@@ -797,6 +797,9 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   trains on our own set: our spot simulations in real TESS noise, realistic periods with log-flat weights, corrected spot counts (P99, replaces P90's
   SMARTS injections). SMARTS stays a cited influence and a development set. Before the freeze: efficiency review (P100) and feature pruning (P101).
   Other periodic variables: see the next entry (superseded).
+- **2026-12-15 (P94):** `tools/compare_ranker_variants.py` trains variants with several seeds and applies the two-set rule to the seed mean; single-seed path unchanged.
+  Judge ranker retrains with >= 3 seeds. Default model against itself: 95% of 3-seed success differences are below 0.013-0.022 (set/mode), the max-min "resolved" flag fires
+  11-28% of the time, and "no regression" passes only ~2%. See `reports/2026-12-15_p94-ranker-seed-averaging/`.
 - **2026-12-16: the ranker finds any periodic signal; type is flagged separately** (Rae, from a side chat with coordinator #5). The ranker answers
   "is there a trustworthy period, and which candidate is it" for any periodic signal and declines only quiet stars, noise and systematics. EBs and
   pulsators enter the training set (P99) labelled with their true period, not as negatives; EBs' true period is orbital (light curves repeat at
