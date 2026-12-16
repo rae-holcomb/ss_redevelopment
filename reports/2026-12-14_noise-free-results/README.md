@@ -202,6 +202,8 @@ repeats at P/2, P/3 and P/6, and one_dying.
   - 75–95% of them are declined for half-lag consistency. The light curve is dominated by slow changes in area, not rotation.
   - At 0.3 d they all succeed, because spots last 17 rotations.
   - This is a completeness limit that noise can only make worse.
+  - Stage A tested only 10°, 30°, 50°, 70° and 90°. In stages D and G, whose inclinations are random, recovery beyond 1 d
+    is 0% at 10° or below (13 runs), 0–29% at 10–20°, and 25–67% at 20–30°: a gradual decline, not a sharp limit.
 - **The hand-placed polar spot (80°)** and the 1-long-many-short pattern are recovered.
 
 ![failures](figures/fig_failures.png)
@@ -316,7 +318,8 @@ grid recovers.
    more rotations are observed: from about 5% to 2% at 15–40 d, and to 0.3% at 0.3 d. If lifetime can be estimated
    from how fast the ACF peaks decay, a reported uncertainty could follow. Worth a task?
 5. **Completeness limits to quote.** Without noise:
-   - inclination below ~20° (beyond 1 d);
+   - nearly pole-on stars (beyond 1 d): none recovered at 10° or below; recovery rises gradually between 10° and 30°, with
+     no sharp cut-off (stage A tested only 10° and 30°; stages D and G, with random inclinations, fill in between);
    - spots living a rotation or less;
    - under ~2.5 rotations in the ACF;
    - evenly spaced spots (P/n).
