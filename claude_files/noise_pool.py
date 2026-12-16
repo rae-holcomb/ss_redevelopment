@@ -20,7 +20,8 @@ Classes (``CLASSES``):
 - ``periodic_low_amplitude``  out of the noise pool (persistent weak periodicity of its own).
 - ``variable``                out of the noise pool (catalogue variable / rotator, or clear light-curve variability:
                               EB-like dips, strong periodicity, flaring). Clear EBs and pulsators are future labelled
-                              negatives.
+                              periodic variables with their true period (EBs: orbital), not decline negatives
+                              (Rae, 2026-12-16): the ranker reports any periodic signal and a type flag runs after it.
 
 ``catalog_class`` is applied to every candidate from catalogues alone; ``lc_class`` refines it for stars whose light
 curves were checked.

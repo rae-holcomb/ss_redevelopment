@@ -3,11 +3,10 @@
 **Date:** 2026-12-16 · **Author:** P102 session (started by the coordinator) · **Branch:** `claude/p102-quiet-stars-1270d3` · **Status:** draft
 
 ## TL;DR
-- **Candidate table built:** 18,978 TIC stars (Tmag 8–15, SPOC or QLP light curves) from a stratified 500-cone sky sample. Each has a class, reasons, coverage signature and all-sky weight (`datasets/proposed/p102_noise_candidates.csv.gz`). Catalogue classes: 15,664 `quiet`, 1,942 `contaminated_neighbour`, 1,372 `variable`.
-- **Pilot (200 stars, light curves checked):** 71% of catalogue-quiet stars stay in the noise pool, 38% `quiet` and 33% `systematic_common_mode`. 15% are `periodic_low_amplitude` and 14% `variable`. The kept set still shows the 13.7 d orbit hump; its noise is close to the parent's (median RMS ratio 0.89 vs 1.02).
-- **Periodicity test** catches 76% of the 34 T20 misses on 3 sectors.
-- **Sizing:** a 5,000-star draw is 14.1 GB (11.5 GB at a 12-sector cap), ~2 h on the drive.
-- **For Rae:** the bulk download, the TARS download (136 MB, not yet applied), the sector cap, the draw size.
+- **Candidate table built:** 18,978 TIC stars (Tmag 8–15, SPOC or QLP light curves) from a stratified 500-cone sky sample. Each has a class, reasons, coverage signature and all-sky weight (`datasets/proposed/p102_noise_candidates.csv.gz`). Catalogue classes: 15,272 `quiet`, 1,889 `contaminated_neighbour`, 1,817 `variable` (TARS Table 2 applied).
+- **Pilot (200 stars, light curves checked):** 72% of catalogue-quiet stars stay in the noise pool, 40% `quiet` and 33% `systematic_common_mode`. 15% are `periodic_low_amplitude` and 12% `variable`. The kept set still shows the 13.7 d orbit hump. The periodicity test catches 76% of the 34 T20 misses.
+- **Sizing:** a noise pool of 2k / 5k / 10k stars costs 8.5 / 19.3 / 39.3 GB uncapped (6.0 / 16.5 / 33.8 GB at a 12-sector cap), 1.4 / 3.1 / 6.4 h on the drive.
+- **For Rae:** the pool size and bulk download, and the sector cap.
 
 ## Question / goal
 `docs/TASKS_PROPOSED.md` **P102** (the first step of P99; P90 option (a)): choose real quiet TESS stars to use as injection noise.
@@ -28,9 +27,9 @@ persistent periodicity, neighbour common mode, BLS with dip-vs-bump, flares, exc
      - TIC contamination ratio > 0.2;
      - Gaia neighbours within 42″ (2 px): brighter than ΔG 2.5, or variable (Gaia or VSX) and brighter than ΔG 4, which gives `contaminated_neighbour`;
      - RUWE > 1.4, giants, LMC/SMC.
-   - **TARS:** wired in, but not applied (open question 2).
+   - **TARS:** Table 2 only (the default catalogue, 136 MB; Rae, 2026-12-16). Each star's adopted period and quality flags are recorded. 689 candidates are TARS stars, and 445 of them were not already `variable`. Table 4 (the looser per-sector layer, 8.4 GB) was not used, so the brief's "any quality layer" is only partly met. The light-curve persistence check is the backstop for faint rotators that only Table 4 would list.
 2. **Products and coverage** (`products.py`). Candidates' exact sector lists come from their MAST SPOC and QLP observations. The parent's geometric coverage comes from TESScut at each cone centre. tess-point turned out not to be needed: the installed 0.8.0 stops at S83, and nothing was installed.
-3. **Draw** (`plan_draw.py`, `noise_pool.stratified_draw`). Strata = sky cell × coverage stratum (single sector, single sector 200-s only, single-year multi, multi-year, CVZ multi-year). Each stratum's share is proportional to the all-sky candidates it represents, with a floor of 30, and records `restore_weight`. Default: 5,000 stars from `quiet` + `contaminated_neighbour`.
+3. **Draw** (`plan_draw.py`, `noise_pool.stratified_draw`). Strata = sky cell × coverage stratum (single sector, single sector 200-s only, single-year multi, multi-year, CVZ multi-year). Each stratum's share is proportional to the all-sky candidates it represents, with a floor of 30, and records `restore_weight`. Drawn from `quiet` + `contaminated_neighbour`. Sized for noise-pool targets of 2k, 5k and 10k stars (each drawn as target / 0.707, the pilot's survival rate); the 5k draw (7,074 stars) is the default `draw.csv`.
 4. **Pilot** (`pilot.py`).
    - **Selection:** 40 cones (one per cell, the rest by population), 5 stars per cone: 4 catalogue-quiet stars spread in Tmag, plus 1 control (`contaminated_neighbour` or `variable`) where the cone has one. Same-cone stars share a CCD, which gives the neighbour test.
    - **Sectors:** up to 3 per cone, one per cadence era where possible.
@@ -65,8 +64,8 @@ Left: catalogue stages as all-sky estimates, with a 95% bootstrap over cones. Ri
 | TIC Tmag 8–15 | 56,968 | 62.4M (57.5–67.5M) |
 | after removals | 55,358 | 60.4M |
 | with a SPOC or QLP light curve | 18,978 | 20.0M (18.6–21.4M) |
-| catalogue class not `variable` | 17,606 | 18.4M |
-| catalogue `quiet` | 15,664 | 15.3M |
+| catalogue class not `variable` | 17,161 | 18.0M (16.9–19.3M) |
+| catalogue `quiet` | 15,272 | 15.0M (14.2–15.7M) |
 
 - **Removals:** 1,442 TIC duplicates, artifacts or splits; 156 non-stars; 11 TOIs or hosts; 1 validation star.
 - **The all-sky TIC count may be high.** QLP's T < 13.5 count suggests roughly 1.5× fewer stars. The estimate rests on only 12–15 cones per plane cell, so treat it as rough. The weights matter only for the *mix*.
@@ -77,11 +76,13 @@ Left: catalogue stages as all-sky estimates, with a 95% bootstrap over cones. Ri
 | | contaminated_neighbour | periodic_low_amplitude | quiet | systematic_common_mode | variable |
 |---|---|---|---|---|---|
 | contaminated_neighbour (18) | 10 | 4 | 0 | 0 | 4 |
-| quiet (164) | 0 | 25 | 62 | 54 | 23 |
-| variable (18) | 0 | 0 | 0 | 0 | 18 |
+| quiet (156) | 0 | 24 | 62 | 51 | 19 |
+| variable (26) | 0 | 0 | 0 | 0 | 26 |
 
-- The light-curve tests alone flag 9 of the 18 catalogue variables as persistent. The catalogues are not redundant.
-- **Giants:** 42 of 76 pilot giants (55%) stay in the pool, against 74 of 124 dwarfs (60%).
+- **TARS moved 8 pilot stars from catalogue-quiet to `variable`.** Before TARS, the light-curve checks had put 3 of them in `systematic_common_mode`, 1 in `periodic_low_amplitude` and 4 in `variable`.
+- **The catalogues are not redundant:** the light-curve tests alone flag only 17 of the 26 catalogue variables as persistent.
+- **Giants:** 41 of 76 pilot giants (54%) stay in the pool, against 72 of 124 dwarfs (58%).
+- **EBs and pulsators** (`variable` and `periodic_low_amplitude`) stay out of the noise pool. They are future *labelled periodic variables with their true period* (EBs: orbital), not decline negatives: the ranker should report any periodic signal, and a type flag runs after it (Rae, 2026-12-16; P103).
 
 ### The kept set is not unrealistically clean
 ![stacked periodograms](figures/fig_stacked_periodograms.png)
@@ -91,7 +92,7 @@ Mean normalised LS power per star-sector, kept versus all non-variable pilot sta
 - **QLP:** the narrow parent spikes at 0.16–0.3 d are `periodic_low_amplitude` stars, which are removed.
 
 ![noise level](figures/fig_noise_level.png)
-- **Noise:** the kept stars follow the same RMS–magnitude locus as the non-variable parent. RMS relative to the peer fit has median **0.89** (kept) vs **1.02** (parent), and 90th percentile 1.71 vs 2.70. The cut trims the noisy tail and slightly lowers the typical star (~13%). It does not select flat stars.
+- **Noise:** the kept stars follow the same RMS–magnitude locus as the non-variable parent. RMS relative to the peer fit has median **0.89** (kept) vs **1.01** (parent), and 90th percentile 1.69 vs 2.66. The cut trims the noisy tail and slightly lowers the typical star (~13%). It does not select flat stars.
 - **Magnitudes:** the pilot spread its picks in Tmag on purpose. The draw restores the real mix.
 
 ### Persistent periodicity catches the T20 misses
@@ -101,12 +102,12 @@ Mean normalised LS power per star-sector, kept versus all non-variable pilot sta
 - **T20 "quiet" sources** are flagged at 8.7% (3 sectors). That is an upper bound on false positives:
   - P65 found coherent signals in many T20-quiet sources (one here has S/N 313 at 0.24 d);
   - many of the rest sit at 2.74 d, the Year-1 momentum-dump spacing that all stacks share. In real data the neighbour test sends such signals to `systematic_common_mode`.
-- **Pilot `periodic_low_amplitude` stars:** median P_persist 0.30 d (range 0.05–3.3 d), median amplitude 1,170 ppm. They are mostly δ Sct / γ Dor-like pulsators and ellipsoidal or blended signals. Two same-cone neighbours share a 0.167-d signal (a blend).
+- **Pilot `periodic_low_amplitude` stars:** median P_persist 0.27 d (range 0.05–3.3 d), median amplitude 1,000 ppm. They are mostly δ Sct / γ Dor-like pulsators and ellipsoidal or blended signals. Two same-cone neighbours share a 0.167-d signal (a blend).
 
 ### Coverage
 ![coverage](figures/fig_coverage.png)
 - **The draw with restore weights reproduces the candidates' coverage** in every panel: sectors, years, longest run, cadence mix.
-- **The unweighted draw oversamples single-sector and 30-min-only stars** (via the strata floors). The CVZ multi-year stratum also gets 178 stars in the 5,000-star draw (restore weights 0.04–1.15).
+- **The unweighted draw oversamples single-sector and 30-min-only stars** (via the strata floors). The CVZ multi-year stratum also gets 178 stars in the default 7,074-star draw (restore weights 0.06–1.21).
 - **Candidates have fewer years than the geometric parent** (e.g. 0.5% vs 2% at ≥ 6 years). Not every on-silicon sector has a product, and SPOC stops at S86.
 - **Cadence mix of the candidates:** 46% have all three cadences, 21% only 200 s, 3% only 30 min.
 
@@ -117,25 +118,37 @@ Pilot classes per cone; each cone's five stars are drawn in a row. Common-mode s
 One pilot star per class, on its primary flux; the class reasons are in each title.
 
 ### Sizing (bulk download: needs Rae's OK)
-Downloads are SPOC (SAP + PDCSAP in one file) plus QLP for every sector. Median file sizes from the pilot: SPOC 0.15 / 0.41 / 1.18 MB and QLP 0.08 / 0.21 / 0.67 MB (30 min / 10 min / 200 s). Measured throughput 1.7 MB/s, 0.27 s per file.
+**What is downloaded:** SPOC (SAP + PDCSAP in one file) plus QLP for every sector.
+- **File sizes** (pilot medians, 30 min / 10 min / 200 s): SPOC 0.15 / 0.41 / 1.18 MB; QLP 0.08 / 0.21 / 0.67 MB.
+- **Throughput:** 1.7 MB/s and 0.27 s per file, measured on the pilot download.
 
-| set | stars | GB uncapped | GB with 12-sector cap | files (cap) |
-|---|---|---|---|---|
-| default draw | 5,000 | 14.1 | 11.5 | 25,850 |
-| whole candidate pool (quiet + contaminated) | 17,606 | 69.7 | 46.4 | — |
+**Pool size.** Rae (2026-12-16): the ranker's learning curve will be retested up to ~8k stars, so the noise pool must not cap it. Sizes are therefore given for several noise-pool targets, counted *after* the light-curve checks. Each target is drawn as target / 0.707, the share of downloaded quiet + contaminated pilot stars that end up `quiet`, `systematic_common_mode` or `contaminated_neighbour`.
+
+![sizing](figures/fig_sizing.png)
+Download size by coverage stratum for each target, uncapped (left) and with a 12-sector cap (right). CVZ stars carry most of the uncapped excess.
+
+| noise pool wanted | stars drawn | GB uncapped | GB cap 12 | files (cap 12) | drive time uncapped / cap 12 |
+|---|---|---|---|---|---|
+| 2,000 | 2,830 | 8.5 | 6.0 | 14,040 | 1.4 h / 1.0 h |
+| 5,000 | 7,074 | 19.3 | 16.5 | 36,775 | 3.1 h / 2.7 h |
+| 10,000 | 14,147 | 39.3 | 33.8 | 74,806 | 6.4 h / 5.5 h |
+| all eligible (quiet + contaminated) | 17,161 | 66.5 | 44.6 | — | — |
+
+- **The 10k target uses 14,147 of the 17,161 eligible stars** in the 500-cone sample. Some strata are nearly exhausted, e.g. CVZ multi-year gets 314 because of the floors.
+- **Beyond ~12k, add cones first.** That is cheap: ~1 h of cached-catalogue queries per 500 cones, then products and the draw.
+- **Per stratum and target:** `data/sizing_by_target.csv`.
 
 Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 
-| stratum | stars | median sectors | frac SPOC/PDCSAP | GB uncapped | GB cap 12 | h cap 12 |
-|---|---|---|---|---|---|---|
-| cvz_multiyear | 1,592 | 41 | 0.41 | 32.3 | 10.6 | 1.7 |
-| multiyear | 12,164 | 5 | 0.29 | 34.8 | 33.3 | 5.4 |
-| single_sector | 665 | 1 | 0.19 | 0.12 | 0.12 | 0.02 |
-| single_sector_200s | 2,559 | 1 | 0.02 | 1.8 | 1.8 | 0.3 |
-| single_year_multi(+_200s) | 626 | 2 | 0.01–0.06 | 0.65 | 0.65 | 0.1 |
+| stratum | stars | median sectors | frac SPOC/PDCSAP | GB uncapped | GB cap 12 |
+|---|---|---|---|---|---|
+| cvz_multiyear | 1,508 | 41 | 0.40 | 30.3 | 9.9 |
+| multiyear | 11,840 | 5 | 0.28 | 33.7 | 32.2 |
+| single_sector | 659 | 1 | 0.19 | 0.12 | 0.12 |
+| single_sector_200s | 2,535 | 1 | 0.02 | 1.8 | 1.8 |
+| single_year_multi(+_200s) | 619 | 2 | 0.00–0.06 | 0.65 | 0.65 |
 
-- **CVZ stars are 9% of the pool but 46% of its uncapped bytes.** A 12-sector cap cuts them by two thirds. The cap keeps the multi-year baseline: it goes round-robin over years, taking each year's latest sector first.
-- **Only ~71% of catalogue-quiet stars survive the light-curve checks**, so plan ~1.4× the wanted noise-pool size.
+**The 12-sector cap.** CVZ stars are 9% of the pool but 46% of its uncapped bytes, and the cap cuts them by two thirds. It keeps the multi-year baseline: it goes round-robin over years, taking each year's latest sector first.
 
 ### Mixed cadences and `tess_lc`
 - **What `tess_lc` does:** `load_tess_star` puts every sector on one even grid (default 1800 s) by averaging all points in each bin. So 10-min and 200-s sectors are binned down, which is D3's "bin to a common cadence".
@@ -150,12 +163,13 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 - **Per-observation MAST product lists for the pilot plan:** ~30 s per 40 observations. Replaced by the data URIs from the observation query.
 
 ## Open questions for Rae
-1. **Bulk download:** which size? The 5,000-star draw is 14 GB uncapped (~2.3 h); the whole 17.6k pool is 70 GB (46 GB capped). Each also needs the light-curve checks afterwards. **Cap at 12 sectors?** Alternatives: 13 (one SMARTS-like year) or uncapped for a CVZ subset only. If the training set needs more than ~17k noise stars, more cones are cheap (~1 h of queries per 500 cones).
-2. **TARS (P79):** OK to download Table 2 (136 MB, Zenodo 19917941) for the `known_rotator` flag? It is not applied yet (`tars_checked = False`). Gaia rotation modulation flags only 0.2% of candidates, so known rotators are under-flagged now; the light-curve checks catch the strong ones.
-3. **QLP for every sector, or only where SPOC is missing?** 70 vs 62 GB for the pool. The brief said both products, so the sizes above assume every sector.
-4. **`contaminated_neighbour` share:** 11% of candidates, 16% of the default draw. Gaia or VSX variable within 42″ and ΔG < 4: is that the subset size you want, or a tighter ΔG?
-5. **Thresholds** were set on the T20 stacks (persistence) and the pilot (common-mode fraction 0.3, dip/bump 2). The pilot is small; worth re-checking on the first bulk batch before the classes are frozen.
-6. **Bright stars with SPOC only and no SPOC neighbours** are compared with their neighbours' QLP flux in the common-mode test. That compares different apertures and detrending.
+1. **Pool size and bulk download:** which noise-pool target (2k, 5k, 10k; table above)? The 10k pool is 39 GB uncapped (~6.4 h) or 34 GB capped (~5.5 h). The light-curve checks run after the download. More than ~12k needs more cones first.
+2. **Sector cap:** 12? Alternatives: 13 (one SMARTS-like year), or uncapped for a CVZ subset only.
+3. **QLP for every sector, or only where SPOC is missing?** For all eligible stars that is 66.5 vs 59.0 GB. The brief said both products, so the sizes above assume every sector.
+4. **`contaminated_neighbour` share:** 10% of candidates, 16% of the default draw. Is a Gaia or VSX variable within 42″ and ΔG < 4 the subset you want, or should ΔG be tighter?
+5. **Thresholds** were set on the T20 stacks (persistence) and on the pilot (common-mode fraction 0.3, dip/bump 2). The pilot is small, so re-check them on the first bulk batch before freezing the classes.
+6. **Bright SPOC-only stars without SPOC neighbours** are compared with their neighbours' QLP flux in the common-mode test. That mixes apertures and detrending.
+7. **TARS Table 4 was not used** (Table 2 only, as approved). Faint rotators only Table 4 lists rely on the light-curve persistence check.
 
 ## Reproduce
 ```bash

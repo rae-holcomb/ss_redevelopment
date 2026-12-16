@@ -12,6 +12,7 @@ Resumable and atomic (``.part`` then rename; present files are skipped). Root: `
 ``/Volumes/Data_Vault/p102_quiet_pilot`` when the drive is mounted, else the main checkout's ``data/p102/pilot_lc``.
 
 Usage: python tools/quiet_stars/pilot.py draw [--n-cones 40 --per-cone 5 --seed 1021]
+       python tools/quiet_stars/pilot.py refresh-catalog   # after a catalogue flag changes; keeps the drawn stars
        python tools/quiet_stars/pilot.py download [--root DIR]
 """
 from __future__ import annotations
@@ -104,6 +105,19 @@ def draw(n_cones: int, per_cone: int, seed: int) -> None:
     print(stars.catalog_class.value_counts().to_dict())
 
 
+def refresh_catalog() -> None:
+    """Update the pilot stars' catalogue columns from the current ``candidates.csv.gz`` (e.g. after a new flag such as
+    TARS), keeping the drawn stars and sectors."""
+    stars = pd.read_csv(OUT / "pilot_stars.csv")
+    cand = pd.read_csv(OUT / "candidates.csv.gz", low_memory=False).set_index("tic")
+    cols = [c for c in cand.columns if c.startswith(("f_", "tars_")) or c in ("catalog_class", "catalog_reasons",
+                                                                               "tars_checked")]
+    keep = [c for c in stars.columns if c not in cols]
+    stars = stars[keep].join(cand[cols], on="tic")
+    stars.to_csv(OUT / "pilot_stars.csv", index=False)
+    print(stars.catalog_class.value_counts().to_dict())
+
+
 def resolve_root(arg) -> Path:
     if arg:
         return Path(arg)
@@ -155,11 +169,14 @@ def main(argv=None) -> int:
     d.add_argument("--n-cones", type=int, default=40)
     d.add_argument("--per-cone", type=int, default=5)
     d.add_argument("--seed", type=int, default=1021)
+    sub.add_parser("refresh-catalog")
     w = sub.add_parser("download")
     w.add_argument("--root", default=None)
     a = ap.parse_args(argv)
     if a.cmd == "draw":
         draw(a.n_cones, a.per_cone, a.seed)
+    elif a.cmd == "refresh-catalog":
+        refresh_catalog()
     else:
         download(a.root)
     return 0

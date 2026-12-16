@@ -15,7 +15,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Boyle, A. W., Bouma, L. G., & Mann, A. W. 2026, ApJS, 284, 75.** "The TESS All-Sky Rotation Survey: Periods for 1,046,317 Stars within 500 pc" (TARS). [doi:10.3847/1538-4365/ae6657](https://doi.org/10.3847/1538-4365/ae6657), arXiv:2603.05586. Data: [doi:10.5281/zenodo.19917941](https://doi.org/10.5281/zenodo.19917941) (use v2).
 - **Used:** 1,046,317 TESS periods for stars with T < 16 within 500 pc; the authors estimate 93% are rotation periods (abstract). Stricter quality layers and a half-period correction come with the tables (P79 text; not yet checked by us).
 - **Used for:** P79 and D3 (Rae, 2026-12-14): star-by-star comparison including P/2 and 2P, choosing real fast rotators, removing known rotators from the quiet-star list, and a benchmark for our catalogue. It is another pipeline's answer from the same TESS data, so it is kept apart from the independent truth in `tess_validation_v1`.
-- **Used for (P102, 2026-12-16):** the planned known-rotator flag (`known_rotator`, any quality layer) on quiet-star candidates. Table 2 (`tars_table_2.csv.zip`, 136 MB) needs Rae's OK to download; until then the flag is not applied (recorded as `tars_checked = False`). Read: Zenodo `HOW_TO_USE.md` (table roles, quality columns).
+- **Used for (P102, 2026-12-16):** the known-rotator flag (`known_rotator`) on quiet-star candidates, from **Table 2 only** (the default catalogue, `tars_table_2.csv.zip`, 136 MB; Rae's OK 2026-12-16), with its adopted period and quality flags recorded per star. Table 4 (the looser per-sector layer, 8.4 GB) was not used, so the brief's "any quality layer" is only partly met; the light-curve persistence check is the backstop for rotators only Table 4 would list. 445 more candidates (2.3%) became `variable`. Read: Zenodo `HOW_TO_USE.md` (table roles, quality columns) and the Table 2 column header.
 - **Read:** abstract (2026-12-14 backfill). P79's first step is to read the validation section and the column definitions.
 
 **Claytor, Z. R., van Saders, J. L., Llama, J., & Sadowski, P. 2022,** "Stellar Magnetism, Activity, and Rotation with Time Series (SMARTS)", MAST High Level Science Product. [doi:10.17909/davg-m919](https://doi.org/10.17909/davg-m919) (checked on DataCite; not indexed by ADS).
@@ -898,7 +898,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 
 **Kovács, G., Zucker, S., & Mazeh, T. 2002, A&A, 391, 369.** "A box-fitting algorithm in the search for periodic transits." [doi:10.1051/0004-6361:20020802](https://doi.org/10.1051/0004-6361:20020802), arXiv:astro-ph/0206099
 - **Used:** the BLS method, through astropy's `BoxLeastSquares` (objective "snr").
-- **Used for:** P102: the box-dip search (`noise_pool.box_dip_search`) that sends eclipsing or transiting pilot stars to `variable` (future labelled negatives).
+- **Used for:** P102: the box-dip search (`noise_pool.box_dip_search`) that sends eclipsing or transiting pilot stars to `variable` (future labelled periodic variables with their true, orbital period; Rae, 2026-12-16).
 - **Read:** not read. Citation verified only.
 
 **Lindegren, L., Klioner, S. A., Hernández, J., Bombrun, A., et al. 2021, A&A, 649, A2.** "Gaia Early Data Release 3. The astrometric solution." [doi:10.1051/0004-6361/202039709](https://doi.org/10.1051/0004-6361/202039709), arXiv:2012.03380

@@ -10,7 +10,7 @@ turns cone counts into all-sky counts (cell area / total cone area in the cell).
 
 Removed outright: non-stars (TIC objType != STAR, including the SMARTS galaxies), TIC duplicates/artifacts/splits, every star
 in ``datasets/tess_validation_v1.csv`` (TIC list only; no light curve is opened), TOIs and confirmed-planet hosts.
-Flags (catalogue only): TARS rotators (if the TARS table is present), Gaia DR3 variability class / rotation modulation /
+Flags (catalogue only): TARS rotators (Table 2, the default catalogue, with its period and quality flags), Gaia DR3 variability class / rotation modulation /
 unclassified variable flag, VSX, Prsa+2022 TESS EBs, TIC contamination ratio, Gaia neighbours within ``--nb-radius``
 (brightness and variability), RUWE, giants, LMC/SMC proximity.
 
@@ -125,15 +125,22 @@ def cone_flags(stars: pd.DataFrame, gaia: pd.DataFrame, vsx: pd.DataFrame, nb_ra
     return pd.DataFrame(rows, index=stars.index)
 
 
-def load_tars_tics() -> set | None:
-    """TIC IDs of every TARS star (any quality layer), or None when the table hasn't been downloaded."""
+TARS_COLS = ["TICID", "adopted_period", "flag_multiple_periods", "flag_possible_binary", "final_n_contams",
+             "flag_one_cvz_sector", "flag_doubled_period", "n_secs"]
+
+
+def load_tars() -> pd.DataFrame | None:
+    """TARS Table 2 (the default catalogue, Boyle, Bouma & Mann 2026; Rae 2026-12-16: Table 2 only, not the looser
+    per-sector Table 4): TIC, adopted period and quality columns, or None when the file hasn't been downloaded."""
     if not TARS_PATH.exists():
         return None
-    d = pd.read_csv(TARS_PATH, usecols=lambda c: c.lower() in ("tic", "tic_id", "ticid"))
-    return set(pd.to_numeric(d.iloc[:, 0], errors="coerce").dropna().astype(np.int64))
+    d = pd.read_csv(TARS_PATH, usecols=TARS_COLS)
+    d = d.rename(columns={"TICID": "tic", **{c: "tars_" + c for c in TARS_COLS[1:]}})
+    d["tic"] = d.tic.astype(np.int64)
+    return d.drop_duplicates("tic")
 
 
-def flags_and_class(df: pd.DataFrame, tars: set | None, gaia_cls: pd.DataFrame, gaia_rot: set, ebs: set) -> pd.DataFrame:
+def flags_and_class(df: pd.DataFrame, tars: pd.DataFrame | None, gaia_cls: pd.DataFrame, gaia_rot: set, ebs: set) -> pd.DataFrame:
     """Boolean catalogue flags, provisional class and reasons."""
     cls = gaia_cls.set_index("source_id")["best_class_name"].to_dict() if len(gaia_cls) else {}
     df["gaia_class"] = df.gaia_dr3.map(lambda s: cls.get(int(s), "") if pd.notna(s) else "")
@@ -141,7 +148,7 @@ def flags_and_class(df: pd.DataFrame, tars: set | None, gaia_cls: pd.DataFrame, 
     d_lmc = cat.angsep_deg(df.ra, df.dec, *LMC)
     d_smc = cat.angsep_deg(df.ra, df.dec, *SMC)
     f = pd.DataFrame(index=df.index)
-    f["known_rotator"] = df.tic.isin(tars) if tars is not None else False
+    f["known_rotator"] = df.tic.isin(set(tars.tic)) if tars is not None else False
     f["gaia_variable_class"] = df.gaia_class.ne("")
     f["gaia_rotation_modulation"] = df.gaia_dr3.map(lambda s: pd.notna(s) and int(s) in gaia_rot)
     f["gaia_varflag_unclassified"] = df.gaia_varflag.astype(bool) & ~f.gaia_variable_class
@@ -205,7 +212,9 @@ def main(argv=None) -> int:
     ids = df.loc[df.gaia_varflag.astype(bool), "gaia_dr3"].dropna().astype("int64")
     gcls = cat.gaia_vari_by_id("vari_classifier_result", "source_id, best_class_name, best_class_score", ids)
     grot = cat.gaia_vari_by_id("vari_rotation_modulation", "source_id, best_rotation_period", ids)
-    tars = load_tars_tics()
+    tars = load_tars()
+    if tars is not None:
+        df = df.merge(tars, on="tic", how="left")
     if tars is None:
         print("WARNING: TARS table not present; known_rotator flag not applied", flush=True)
     df = flags_and_class(df, tars, gcls, set(grot.source_id.astype("int64")), cat.prsa_eb_tics())

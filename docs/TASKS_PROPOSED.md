@@ -991,7 +991,8 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **What:** the first step of P99: choose real quiet TESS stars (Tmag 8–15, TESS-SPOC and QLP FFI light curves) to use as injection
   noise. **Label, don't just cut:** a candidate table with a class and reasons, not a short list of the flattest stars (that would make
   the noise unrealistically clean and keep the ~13.7 d orbit problem, P90). Classes `quiet` and `systematic_common_mode` (noise pool),
-  `contaminated_neighbour` (labelled subset), `periodic_low_amplitude` and `variable` (out; EBs and pulsators as future negatives).
+  `contaminated_neighbour` (labelled subset), `periodic_low_amplitude` and `variable` (out; EBs and pulsators are future labelled periodic
+  variables with their true period, not negatives: Rae, 2026-12-16; see P103).
 - **Rae (2026-12-15):** Tmag 8–15; giants included as a flagged subset; SPOC SAP + PDCSAP and the matching QLP fluxes; stars only; a quiet
   star's own weak periodicity is accepted and recorded (`P_ref`-like).
 - **Do:** catalogue parent sample (minus `tess_validation_v1`, TOIs, hosts) with flags (TARS, Gaia DR3 variability, VSX, TESS EBs,

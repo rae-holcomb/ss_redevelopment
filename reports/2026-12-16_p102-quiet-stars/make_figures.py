@@ -344,6 +344,36 @@ def fig_calibration():
     pd.DataFrame(rows).to_csv(DAT / "calibration_curves.csv", index=False)
 
 
+def fig_sizing():
+    """Download size and drive time for several noise-pool targets, stacked by coverage stratum, uncapped vs capped."""
+    t = pd.read_csv(DAT / "sizing_by_target.csv")
+    t = t[t.cov_stratum.ne("TOTAL")]
+    capc = [c for c in t.columns if c.startswith("gb_cap")][0]
+    strata = list(t.groupby("cov_stratum").gb_uncapped.sum().sort_values(ascending=False).index)
+    cols = plt.cm.tab10(np.arange(len(strata)))
+    fig, ax = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
+    for a, col, title in zip(ax, ("gb_uncapped", capc), ("uncapped", f"capped at {capc[6:]} sectors per star")):
+        piv = t.pivot(index="target_pool", columns="cov_stratum", values=col)[strata]
+        bottom = np.zeros(len(piv))
+        for k, st in enumerate(strata):
+            a.bar(piv.index.astype(str), piv[st], bottom=bottom, color=cols[k], label=st)
+            bottom += piv[st].values
+        hrs = t.groupby("target_pool")[col.replace("gb_", "hours_")].sum()
+        n = t.groupby("target_pool").n_draw.first()
+        for x, (tg, b) in enumerate(zip(piv.index, bottom)):
+            a.text(x, b, f"{b:.1f} GB\n{hrs[tg]:.1f} h\n(draw {n[tg]:,})", ha="center", va="bottom", fontsize=7)
+        a.set_title(title, fontsize=9)
+        a.set_xlabel("noise-pool stars wanted after the light-curve checks")
+        a.set_ylim(0, bottom.max() * 1.35)
+    ax[0].set_ylabel("download (GB), SPOC + QLP every sector")
+    ax[1].legend(fontsize=7, loc="upper left")
+    fig.suptitle("Bulk-download sizing by coverage stratum (draw = target / pilot survival 0.71; time at the pilot's 1.7 MB/s)",
+                 fontsize=9)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_sizing.png")
+    plt.close(fig)
+
+
 def main(skip_lc: bool = False):
     if (D / "pilot_classes.csv").exists():
         export_tables()
@@ -352,6 +382,7 @@ def main(skip_lc: bool = False):
     from pilot import resolve_root
     root = resolve_root(None)
     fig_calibration()
+    fig_sizing()
     fig_funnel(parent, cand, cones, pil)
     fig_coverage(parent, cand, cones, cc, draw)
     fig_sky(cand, pil)

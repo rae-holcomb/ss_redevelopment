@@ -13,8 +13,8 @@ candidate, uncapped and with a
 per-star sector cap (``--cap``: the most recent sectors of each year first, round-robin over years, so a capped CVZ star
 keeps its multi-year baseline). File sizes per (product, cadence) and the throughput are measured on the pilot download.
 
-Writes ``data/p102/draw.csv`` (gitignored) and ``reports/2026-12-16_p102-quiet-stars/data/sizing_*.csv`` (counts only).
-Usage: python tools/quiet_stars/plan_draw.py [--n 5000 --floor 30 --cap 12 --seed 1022]
+Sizes are given for several noise-pool targets (``--targets``, default 2k / 5k / 10k stars after the light-curve checks): each\ntarget is drawn as target / (pilot survival rate). Writes ``data/p102/draw.csv`` (the ``--default-target`` draw; gitignored)\nand ``reports/2026-12-16_p102-quiet-stars/data/sizing_*.csv`` (counts only).
+Usage: python tools/quiet_stars/plan_draw.py [--targets 2000 5000 10000 --default-target 5000 --floor 30 --cap 12 --seed 1022]
 """
 from __future__ import annotations
 
@@ -90,7 +90,10 @@ def star_size(spoc: list, qlp: list, sizes: dict, cap: int | None, qlp_all: bool
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--n", type=int, default=5000)
+    ap.add_argument("--targets", type=int, nargs="+", default=[2000, 5000, 10000],
+                    help="noise-pool sizes wanted after the light-curve checks (Rae 2026-12-16: size for a learning curve "
+                         "up to ~8k stars); each is drawn as target / pilot survival rate")
+    ap.add_argument("--default-target", type=int, default=5000, help="target whose draw is written to draw.csv")
     ap.add_argument("--floor", type=int, default=30)
     ap.add_argument("--cap", type=int, default=12)
     ap.add_argument("--seed", type=int, default=1022)
@@ -102,7 +105,16 @@ def main(argv=None) -> int:
     cand["cov_stratum"] = [npl.coverage_stratum(s) for s in sigs]
     cand["stratum"] = cand.cell + "|" + cand.cov_stratum
     elig = cand.catalog_class.isin(["quiet", "contaminated_neighbour"]).values
-    sel, rw = npl.stratified_draw(cand.stratum[elig].values, cand.weight[elig].values, a.n, a.floor, a.seed)
+    # survival through the light-curve checks, measured on the pilot: eligible -> quiet, common mode or contaminated
+    pil = pd.read_csv(OUT / "pilot_classes.csv")
+    pe = pil[pil.catalog_class.isin(["quiet", "contaminated_neighbour"])]
+    survival = float(pe.lc_class.isin(["quiet", "systematic_common_mode", "contaminated_neighbour"]).mean())
+    draws = {}
+    for tgt in a.targets:
+        n = int(np.ceil(tgt / survival))
+        sel, rw = npl.stratified_draw(cand.stratum[elig].values, cand.weight[elig].values, n, a.floor, a.seed)
+        draws[tgt] = (sel, rw)
+    sel, rw = draws[a.default_target]
     cand["drawn"] = False
     cand["restore_weight"] = np.nan
     cand.loc[elig, "drawn"] = sel
@@ -141,6 +153,22 @@ def main(argv=None) -> int:
     s1.to_csv(REPORT / "sizing_pool_by_coverage.csv", index=False)
     s2.to_csv(REPORT / "sizing_draw_by_coverage.csv", index=False)
     s3.to_csv(REPORT / "sizing_pool_by_cell.csv", index=False)
+    by_target = []
+    for tgt, (sel_t, _) in draws.items():
+        d_t = pool[sel_t]
+        t_cov = summarize(d_t, "cov_stratum")
+        tot = t_cov.sum(numeric_only=True)
+        t_cov = pd.concat([t_cov, pd.DataFrame([{**tot.to_dict(), "cov_stratum": "TOTAL",
+                                                  "sectors_median": d_t.n_sectors.median()}])], ignore_index=True)
+        by_target.append(t_cov.assign(target_pool=tgt, n_draw=int(sel_t.sum()))[
+            ["target_pool", "n_draw", "cov_stratum", "n_sample", "sectors_median", "gb_uncapped", f"gb_cap{a.cap}",
+             "files_uncapped", f"files_cap{a.cap}", "hours_uncapped", f"hours_cap{a.cap}"]])
+    bt = pd.concat(by_target, ignore_index=True)
+    for c in bt.columns:
+        if c.startswith(("gb_", "hours_")):
+            bt[c] = bt[c].round(2)
+    bt.to_csv(REPORT / "sizing_by_target.csv", index=False)
+    print(bt[bt.cov_stratum.eq("TOTAL")].to_string())
     fb = [star_size(s_, q, sizes, None, qlp_all=False) for s_, q in zip(spoc[elig], qlp[elig])]
     tot = lambda df, c: round(float(df[c].sum()) / 1e3, 2)  # noqa: E731
     meta = dict(gb_pool_uncapped=tot(pool, "mb_uncapped"), gb_pool_cap=tot(pool, f"mb_cap{a.cap}"),
@@ -150,7 +178,8 @@ def main(argv=None) -> int:
                 file_mb_median={f"{k[0]}_{k[1]}s": round(v, 3) for k, v in sizes.items()},
                 pilot_mb_per_s=round(mbps, 3) if np.isfinite(mbps) else None,
                 pilot_s_per_file=round(spf, 2) if np.isfinite(spf) else None,
-                n_draw=int(cand.drawn.sum()), n_pool=int(elig.sum()), floor=a.floor, cap=a.cap,
+                n_draw=int(cand.drawn.sum()), default_target=a.default_target, pilot_survival=round(survival, 3),
+                n_pool=int(elig.sum()), floor=a.floor, cap=a.cap,
                 n_candidates=int(len(cand)), n_allsky_candidates_est=float(cand.weight.sum().round()),
                 n_allsky_pool_est=float(pool.weight.sum().round()))
     (REPORT / "sizing_meta.json").write_text(json.dumps(meta, indent=1))
