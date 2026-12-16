@@ -1,0 +1,8 @@
+gate,n_fails,n_candidates
+mean_height_snr,22,26
+frac_positive_heights,18,26
+half_lag_consistency,17,26
+frac_vertex_tol,14,26
+few_peaks_height,6,26
+n_peaks,1,26
+fit_error,1,26

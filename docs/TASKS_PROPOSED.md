@@ -995,7 +995,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   others, or unavailable for some missions without benefit). Be generous about keeping the rest. Retrain, judge with seed averaging (P94) and
   the two-set rule; also trims feature-extraction cost (P100). **When:** after P99/P90, before the freeze. **Agent:** `ranking-model-builder`.
 
-### P103. Scoping: can the pipeline find all periodic variables, not only rotators? (Rae, 2026-12-16; draft, not started)
+### P103. Scoping: can the pipeline find all periodic variables, not only rotators? (Rae, 2026-12-16)
+- **Status (2026-12-16):** done (draft report, awaiting Rae's review): audit + 30-star probe, `reports/2026-12-16_p103-periodic-vars-scope/`, branch
+  `claude/p103-periodic-vars-scope-493134`. Open for Rae: gates vs ranker for detached EBs (P105), near-equal EB label, short-period floor (P106).
 - **Decision behind it (Rae, 2026-12-16):** the ranker answers "is there a trustworthy period, and which candidate is it" for any periodic signal;
   it declines only quiet stars, noise and systematics. A separate type flag (T29) runs after it. Eclipsing binaries' true period is the **orbital**
   period (their light curves repeat at P_orb/2). This fixes a contradiction in `docs/ROADMAP_LONG_TERM.md`, which had EBs and pulsators as decline
@@ -1041,3 +1043,13 @@ cap spot decay time (P96 Results 7). Make the builder resumable (v1c's took ~2 h
 in days, 3–300 d, below P = 10 d and 0.3–30 rotations above; spot decay time drawn directly instead of solved from a target ACF lifetime) and the
 shear and latitude ranges as stated assumptions (unchecked against measurements; say so in the paper's methods; calibration is a follow-up).
 Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Rae's run. Report: `reports/2026-12-15_p104-romrot-v2a/`.
+### P105. Detached-EB recovery: comb gates vs ranker (from P103, 2026-12-16; needs Rae's choice)
+- P103: on the 33 unlocked TESS EBs the comb gates reject the label-rule period for 20 of the 28 stars where it is proposed. Narrow eclipse ACF spikes
+  fail the parabola-tooth gates (`mean_height_snr`, `frac_positive_heights`, `half_lag`). Options: (a) an EB-aware gate variant (narrow tooth
+  window, height vs local ACF baseline), judged on dev_medium so rotators don't regress; (b) the ranker scores gate-failing candidates and the gates
+  become features only (fits P99). See `reports/2026-12-16_p103-periodic-vars-scope/` (open question 1).
+
+### P106. Short-period pass for delta Sct 0.1–0.125 d (from P103, 2026-12-16; needs Rae's choice)
+- On the 30-min grid a ±0.25 P comb window holds < 4 ACF points below P ≈ 0.125 d (`comb_fit._build_windows`), so these delta Sct can't be fit
+  (the floor is ~6 x cadence: the same fit is correct at 0.115 d on Roman's 12.1-min grid). P103's recommendation: a cadence-dependent `p_min`
+  now (P99 labels below it "decline, out of range"); this task, a 10-min pass for stars with 10-min/200-s sectors (S27+), only if 0.1–0.125 d matters.
