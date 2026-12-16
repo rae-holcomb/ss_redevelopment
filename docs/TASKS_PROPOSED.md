@@ -968,7 +968,9 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   into fresh quiet-star light curves, and using the SMARTS dev sets for development, diagnostics and comparison. Cite SMARTS as a core influence.
 - **Build:** our spot simulations (`spot_sim.py`, butterpy; the corrected spot-count distribution; no butterfly pattern) injected into real quiet TESS
   light curves (SPOC and QLP, outside `tess_validation_v1`), with the contamination screen. Period distribution realistic for TESS, trained with
-  log-flat weights (P91). Leave room for labelled non-rotators: quiet stars and non-rotating periodic variables (EBs, pulsators) as negatives (T29).
+  log-flat weights (P91). Labels (Rae, 2026-12-16): quiet stars, noise and systematics are the decline
+  negatives; eclipsing binaries and pulsators are **not** negatives, they enter labelled with their true period (EBs: the orbital period). Their
+  type is flagged after the ranker (T29). Size what this needs with P103 before fixing the design.
 - **Relation to P90:** replaces P90's SMARTS injections; P90's reusable injection function is the core of this build. Reuse the `romrot_v2a`
   priors approach (no spectral-type box) where it applies.
 - **Learning curve (Rae, 2026-12-16):** the old "no gain from 1k to 3k SMARTS stars" result is likely stale (the ranker, gate features, training
@@ -989,3 +991,24 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Do:** on the final training set (P99), drop features that are obviously useless (near-zero importance across seeds and folds, duplicates of
   others, or unavailable for some missions without benefit). Be generous about keeping the rest. Retrain, judge with seed averaging (P94) and
   the two-set rule; also trims feature-extraction cost (P100). **When:** after P99/P90, before the freeze. **Agent:** `ranking-model-builder`.
+
+### P103. Scoping: can the pipeline find all periodic variables, not only rotators? (Rae, 2026-12-16; draft, not started)
+- **Decision behind it (Rae, 2026-12-16):** the ranker answers "is there a trustworthy period, and which candidate is it" for any periodic signal;
+  it declines only quiet stars, noise and systematics. A separate type flag (T29) runs after it. Eclipsing binaries' true period is the **orbital**
+  period (their light curves repeat at P_orb/2). This fixes a contradiction in `docs/ROADMAP_LONG_TERM.md`, which had EBs and pulsators as decline
+  negatives. Before the training-set design (P99) is fixed, size what this changes.
+- **Do (read-mostly, small runs):**
+  1. **Audit rotation assumptions.** List every place in `claude_files/` and `benchmarks/` that assumes the signal is rotation: outlier clipping,
+     binning or smoothing, the shortest searched period and other period-range limits, comb checks and gates, features whose meaning
+     depends on spots, scorecard truth and outcomes. For each: file:line, what it assumes, whether it breaks EBs or pulsators, and the likely fix.
+  2. **Probe run (~5–30 stars; ask Rae before going past 5):** known EBs (detached and contact), and pulsators of a few types with periods the
+     cadence can reach. Take them from the Roman-cadence WG6 non-rotating variables with OGLE OCVS truth (`tools/fetch_ogle_truth.py`; the
+     drive is needed, so check the mount), plus, if cheap, a few TESS EBs from a published catalog (none from `tess_validation_v1`'s locked
+     30%). For each star: does preprocessing keep the eclipses or pulsations, is the true period (EBs: P_orb) proposed by any method, does it
+     pass the comb checks, and what does the current pipeline report (P_orb, P_orb/2, other, declined)?
+- **Figures (required):** per-star stage-by-stage outcome (survives preprocessing / proposed / passes checks / final answer) for each class;
+  before/after-clipping light curves for a few EBs; reported vs true period (P_orb/2 and 2P lines marked).
+- **Output:** a ranked change list (must change / check / leave alone) with rough sizes, and what it means for P99's design and the scorecard
+  (class-aware truth, an EB outcome; protected files, so propose, don't edit). No method changes in this task.
+- **Rules:** don't edit protected files (goals, scorecard metrics, `evaluation.py`, manifests, test assertions); bibliography entries for any
+  catalog or paper used (checked against ADS). **Agent:** `data-auditor` (read-only on pipeline code), or a general session on Sonnet.

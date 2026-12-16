@@ -796,4 +796,9 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   coordinator #5). Only the downloaded SMARTS files are excluded; our own SMARTS-style butterpy light curves are fine (Rae's clarification). The final ranker
   trains on our own set: our spot simulations in real TESS noise, realistic periods with log-flat weights, corrected spot counts (P99, replaces P90's
   SMARTS injections). SMARTS stays a cited influence and a development set. Before the freeze: efficiency review (P100) and feature pruning (P101).
-  Other periodic variables enter as training negatives (P99), as flags (T29) and as catalog type flags.
+  Other periodic variables: see the next entry (superseded).
+- **2026-12-16: the ranker finds any periodic signal; type is flagged separately** (Rae, from a side chat with coordinator #5). The ranker answers
+  "is there a trustworthy period, and which candidate is it" for any periodic signal and declines only quiet stars, noise and systematics. EBs and
+  pulsators enter the training set (P99) labelled with their true period, not as negatives; EBs' true period is orbital (light curves repeat at
+  P_orb/2). The type flag (T29) is a separate classifier after the ranker. New scoping task P103 (audit rotation assumptions, probe OGLE-truth EBs
+  and pulsators) runs before P99's design is fixed. Fixes a contradiction in `docs/ROADMAP_LONG_TERM.md`.

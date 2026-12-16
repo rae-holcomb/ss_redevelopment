@@ -56,6 +56,8 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
 6. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside
    `tess_validation_v1`. TARS (P79) helps choose quiet stars. Retrain the ranker once here, with steps 3, 4 and 5 included.
 7. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
+   **Rae (2026-12-16):** the ranker finds any trustworthy period (EBs: orbital); it declines only quiet stars, noise and systematics; the type flag is a
+   separate classifier after it. Scope it first with P103 (rotation-assumption audit + OGLE-truth probe), before P99's training-set design is fixed.
 8. **Largest ranker losses:** right answer ranked too low (P66) or declined (P67), after recomputing them on the current model.
 9. **Period uncertainty from spot lifetime** (P84, approved). Needed for the paper, not before.
 

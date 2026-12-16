@@ -23,8 +23,9 @@ paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by 
 - Roman set (`romrot_v1c`, then the type-free `romrot_v2a`) and Rae's scorecards.
 - Seed-averaged ranker comparisons (P94), a check set without a period prior (P95), the small mission config (P92).
 - Baseline refresh to `_v10`: new comb check as default (P83), `wrong_systematic` (P98), possibly the early-teeth checks (P97).
-- **Build our own training set (P99)** on real TESS noise, including labelled non-rotating periodic variables as negatives (see "Other periodic
-  variables" below). This replaces the SMARTS injections in P90.
+- **Scope periodic variables first (P103):** can the pipeline find EB and pulsator periods, and what assumes rotation? Before P99's design is fixed.
+- **Build our own training set (P99)** on real TESS noise. Decline negatives are quiet stars, noise and systematics; EBs and pulsators enter
+  labelled with their true period (see "Other periodic variables" below). This replaces the SMARTS injections in P90.
 - **Ranker retrain on it (P90)**, log-flat weights; wire the ranker into `fit_rotation_period` for TESS.
 
 ## Phase 2: breadth (what a catalog needs)
@@ -55,12 +56,16 @@ paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by 
 - TESS catalog paper (or folded into the methods paper). Roman Season 1 rotators paper.
 
 ## Other periodic variables (rotators vs EBs, pulsators, etc.)
-"Detect everything, then flag the type" (T29). It enters in three places:
-1. **Training (Phase 1):** the final training set holds labelled non-rotating variables (EBs, pulsators) and quiet stars, so the ranker learns to
-   decline or flag them instead of reporting a rotation period. Design P99 with room for these labels.
-2. **Flags (Phase 2):** a separate rotation-like / EB / other classification on each detection. Develop on the 1,417 Roman-cadence WG6 objects
-   (truth from OGLE OCVS) and on known TESS EB and pulsator catalogs. Open: one model with the ranker, or a separate classifier after it.
-3. **Catalog (Phase 4):** every reported period carries the type flag; EB periods are reported as orbital (light curves show P_orb/2).
+"Detect everything, then flag the type" (T29). **Rae (2026-12-16):** the ranker answers "is there a trustworthy period, and which candidate
+is it" for **any** periodic signal; it declines only quiet stars, noise and systematics. The type flag is a **separate** step after the ranker.
+For eclipsing binaries the true period is the **orbital** period (their light curves repeat at P_orb/2).
+1. **Scoping (Phase 1, P103):** audit what in the pipeline assumes rotation (clipping, binning, period floor, comb checks, features, scorecard
+   truth) and probe 5–30 OGLE-truth EBs and pulsators, before P99's design is fixed.
+2. **Training (Phase 1, P99):** EBs and pulsators enter labelled with their true period, not as decline negatives. Quiet stars, noise and
+   systematics are the negatives.
+3. **Flags (Phase 2, T29):** a separate rotation-like / EB / pulsator / other classifier on each detection. Develop on the 1,417 Roman-cadence
+   WG6 objects (truth from OGLE OCVS) and on known TESS EB and pulsator catalogs.
+4. **Catalog (Phase 4):** every reported period carries the type flag; EB periods are reported as orbital.
 
 ## Risks
 - Over-tuning to simulations: guarded by real TESS noise, the prior-free check set and validation on real rotators.
