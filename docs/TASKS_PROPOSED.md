@@ -920,6 +920,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Rae (2026-12-15, after the report): keep 3–100.** Slow rotators get two lifetime modes (P96).
 
 ### P94. Average ranker two-set judgements over 2–3 seeds (from P81/P91, 2026-12-15)
+- **Addendum (2026-12-16):** null test centred, noise tolerance in the tool, null table committed, on `claude/p94-null-tolerance`, awaiting review.
 - **Status (2026-12-15):** done on `claude/p94-ranker-seed-avg-003108`, awaiting review. `compare_ranker_variants.py --train`, rule on the seed mean. Through the full rule 3 seeds resolve
   0.013–0.022 in success; "no regression" rejects an unchanged model ~98% of the time (open question for Rae). Report: `reports/2026-12-15_p94-ranker-seed-averaging/`.
 - **Why:** a seed-1 retrain of the unchanged default model already fails "no regression" in one direction; B vs its seed-1 rerun differs by 0.014

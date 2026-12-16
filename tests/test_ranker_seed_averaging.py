@@ -103,3 +103,82 @@ def test_train_seeds_reuses_finished_runs(tmp_path, monkeypatch):
     assert len(calls) == 3
     with pytest.raises(SystemExit):
         cv.train_seeds("B", "--query-weights none", str(tmp_path), 3)
+
+
+# ---- null table and tolerance (Rae, 2026-12-16)
+
+def null_table(success=0.02, wrong=0.005, declined=0.02, cap=0.02):
+    return pd.DataFrame([dict(n_var=a, n_ref=b, judged_on=s, mode=m, ref_target=0.85, cap_wrong=cap, success_p95=success,
+                              wrong_p95=wrong, declined_p95=declined)
+                         for a in (1, 2, 3) for b in (1, 2, 3) for s, m in cv.SETS])
+
+
+def test_pick_target_respects_cap_in_both_modes():
+    at = {(p, "dev_medium", "fullyear"): dict(success=0.50 - (p - 0.80), wrong=0.02 + 0.5 * (0.90 - p)) for p in cv.GRID}
+    assert cv.pick_target([summ(at=at)], "dev_medium", {"fullyear": 0.0201, "assigned": 0.02}) == 0.90
+    assert np.isnan(cv.pick_target([summ(at=at)], "dev_medium", {"fullyear": 0.5, "assigned": 0.001}))
+
+
+@pytest.mark.parametrize("success,expected", [(0.29, True), (0.281, True), (0.27, False), (0.40, True)])
+def test_success_drop_fails_only_beyond_null_range(success, expected):
+    t = cv.two_set_null([summ(success)] * 3, [summ(0.30)] * 3, null_table(success=0.02))
+    assert t.passes_wrong.all() and (t.no_regression == expected).all()
+
+
+@pytest.mark.parametrize("wrong,expected", [(0.012, True), (0.0149, True), (0.017, False), (0.001, True)])
+def test_wrong_rise_fails_only_beyond_null_range(wrong, expected):
+    t = cv.two_set_null([summ(wrong=wrong)] * 3, [summ(wrong=0.010)] * 3, null_table(wrong=0.005))
+    assert (t.passes_wrong == expected).all() and (t.no_regression == expected).all()
+
+
+def test_one_bad_mode_fails_the_direction_only():
+    at = {(p, "dev_medium_b", "assigned"): dict(success=0.20) for p in cv.GRID}
+    t = cv.two_set_null([summ(at=at)] * 3, [summ()] * 3, null_table())
+    assert not t[t.judged_on == "dev_medium_b"].no_regression.any()
+    assert t[t.judged_on == "dev_medium"].no_regression.all()
+
+
+def test_resolved_comes_from_null_range_not_seed_spread():
+    tight = cv.two_set_null([summ(0.315)] * 3, [summ(0.30)] * 3, null_table(success=0.02))
+    wide = cv.two_set_null([summ(x) for x in (0.30, 0.33, 0.36)], [summ(0.30)] * 3, null_table(success=0.02))
+    assert not tight.success_resolved.any()  # zero seed spread, but inside the null range
+    assert wide.success_resolved.all()       # seed spread 0.06, but the mean is outside it
+
+
+def test_reference_goes_through_the_same_pick():
+    at = {(0.80, s, m): dict(success=0.35) for s, m in cv.SETS}
+    t = cv.two_set_null([summ(at=at)] * 3, [summ(at=at)] * 3, null_table())
+    assert (t.pick == 0.80).all() and (t.ref_pick == 0.80).all() and (t.d_success == 0).all()
+
+
+def test_no_feasible_pick_fails():
+    t = cv.two_set_null([summ(wrong=0.10)] * 3, [summ()] * 3, null_table(cap=0.02))
+    assert np.isnan(t.pick).all() and not t.passes_wrong.any() and not t.no_regression.any()
+
+
+def test_seed_counts_above_the_table_use_the_largest_row():
+    nt = null_table()
+    nt.loc[(nt.n_var == 3) & (nt.n_ref == 3), "success_p95"] = 0.011
+    t = cv.two_set_null([summ()] * 6, [summ()] * 5, nt)
+    assert (t.null95_success == 0.011).all()
+
+
+def test_build_null_table_identical_seeds_has_zero_range():
+    tab = cv.build_null_table([summ()] * 4, max_seeds=2)
+    assert set(zip(tab.n_var, tab.n_ref)) == {(1, 1), (1, 2), (2, 1), (2, 2)}
+    assert (tab[["success_p95", "wrong_p95", "declined_p95"]].to_numpy() == 0).all()
+    assert tab.cap_wrong.to_numpy() == pytest.approx(0.02)
+
+
+def test_build_null_table_is_symmetric_in_the_two_sides():
+    rng = np.random.default_rng(0)
+    seeds = []
+    for _ in range(5):
+        df = summ()
+        df["success"], df["wrong"] = rng.uniform(0.2, 0.4, len(df)), rng.uniform(0, 0.04, len(df))
+        seeds.append(df)
+    tab = cv.build_null_table(seeds, max_seeds=2).set_index(["n_var", "n_ref", "judged_on", "mode"])
+    cols = ["success_p95", "wrong_p95", "declined_p95"]
+    for s, m in cv.SETS:
+        assert tab.loc[(1, 2, s, m), cols].to_numpy(float) == pytest.approx(tab.loc[(2, 1, s, m), cols].to_numpy(float),
+                                                                           nan_ok=True)
