@@ -15,6 +15,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Boyle, A. W., Bouma, L. G., & Mann, A. W. 2026, ApJS, 284, 75.** "The TESS All-Sky Rotation Survey: Periods for 1,046,317 Stars within 500 pc" (TARS). [doi:10.3847/1538-4365/ae6657](https://doi.org/10.3847/1538-4365/ae6657), arXiv:2603.05586. Data: [doi:10.5281/zenodo.19917941](https://doi.org/10.5281/zenodo.19917941) (use v2).
 - **Used:** 1,046,317 TESS periods for stars with T < 16 within 500 pc; the authors estimate 93% are rotation periods (abstract). Stricter quality layers and a half-period correction come with the tables (P79 text; not yet checked by us).
 - **Used for:** P79 and D3 (Rae, 2026-12-14): star-by-star comparison including P/2 and 2P, choosing real fast rotators, removing known rotators from the quiet-star list, and a benchmark for our catalogue. It is another pipeline's answer from the same TESS data, so it is kept apart from the independent truth in `tess_validation_v1`.
+- **Used for (P102, 2026-12-16):** the planned known-rotator flag (`known_rotator`, any quality layer) on quiet-star candidates. Table 2 (`tars_table_2.csv.zip`, 136 MB) needs Rae's OK to download; until then the flag is not applied (recorded as `tars_checked = False`). Read: Zenodo `HOW_TO_USE.md` (table roles, quality columns).
 - **Read:** abstract (2026-12-14 backfill). P79's first step is to read the validation section and the column definitions.
 
 **Claytor, Z. R., van Saders, J. L., Llama, J., & Sadowski, P. 2022,** "Stellar Magnetism, Activity, and Rotation with Time Series (SMARTS)", MAST High Level Science Product. [doi:10.17909/davg-m919](https://doi.org/10.17909/davg-m919) (checked on DataCite; not indexed by ADS).
@@ -254,6 +255,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Astropy Collaboration, Price-Whelan, A. M., Lim, P. L., Earl, N., et al. 2022, ApJ, 935, 167.** "The Astropy Project: Sustaining and Growing a Community-oriented Open-source Project and the Latest Major Release (v5.0) of the Core Package." [doi:10.3847/1538-4357/ac7c74](https://doi.org/10.3847/1538-4357/ac7c74), arXiv:2206.14220. We use astropy 7.1.0.
 - **Used:** `LombScargle` (periodogram and Baluev FAP), FITS I/O, tables, coordinates.
 - **Used for:** `guess_lombscargle`, loaders for SMARTS and TESS FITS, the validation-set tools. Also cite the earlier Astropy papers (2013, 2018) when the paper is written; not verified here.
+- **Used for (P102):** `LombScargle` (S/N spectra, persistent periodicity) and `BoxLeastSquares` (box-dip search) in `claude_files/noise_pool.py`; coordinates for the sky strata.
 - **Read:** documentation.
 
 **Burke, C. J., Levine, A., Fausnaugh, M., Vanderspek, R., et al. 2020,** "TESS-Point: High precision TESS pointing tool", Astrophysics Source Code Library, ascl:2003.001.
@@ -290,6 +292,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Ginsburg, A., Sipőcz, B. M., Brasseur, C. E., Cowperthwaite, P. S., et al. 2019, AJ, 157, 98.** "astroquery: An Astronomical Web-querying Package in Python." [doi:10.3847/1538-3881/aafc33](https://doi.org/10.3847/1538-3881/aafc33), arXiv:1901.04520. We use astroquery 0.4.11.
 - **Used:** MAST and VizieR queries.
 - **Used for:** P27 validation-set downloads (Rae OK, 2026-11-12); T20 noise-source catalogue lookups (`tools/audit/tic_lookup.py`).
+- **Used for (P102):** MAST observation queries for TESS-SPOC and QLP products of ~55k parent stars and the pilot download (`tools/quiet_stars/products.py`, `pilot.py`).
 - **Read:** documentation.
 
 **Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., et al. 2020, Nature, 585, 357.** "Array programming with NumPy." [doi:10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2), arXiv:2006.10256. We use numpy 1.26.4 (OpenBLAS build, T14).
@@ -341,6 +344,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Caldwell, D. A., Tenenbaum, P., Twicken, J. D., Jenkins, J. M., et al. 2020, RNAAS, 4, 201.** "TESS Science Processing Operations Center FFI Target List Products." [doi:10.3847/2515-5172/abc9b3](https://doi.org/10.3847/2515-5172/abc9b3), arXiv:2011.05495
 - **Used:** TESS-SPOC FFI light curves. PDCSAP removes or distorts signals longer than ~10–13 d, so we use `SAP_FLUX`.
 - **Used for:** P27 `tess_validation_v1` light curves (`claude_files/tess_lc.py`).
+- **Used for (P102):** quiet-star candidates' SPOC FFI light curves (`SAP_FLUX` and `PDCSAP_FLUX`; S1-S86 at MAST on 2026-12-16).
 - **Read:** not recorded (P27 scoping).
 
 **Feinstein, A. D., Montet, B. T., Foreman-Mackey, D., Bedell, M. E., et al. 2019, PASP, 131, 094502.** "eleanor: An Open-source Tool for Extracting Light Curves from the TESS Full-frame Images." [doi:10.1088/1538-3873/ab291c](https://doi.org/10.1088/1538-3873/ab291c), arXiv:1903.09152
@@ -364,6 +368,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Huang, C. X., Vanderburg, A., Pál, A., Sha, L., et al. 2020, RNAAS, 4, 204.** "Photometry of 10 Million Stars from the First Two Years of TESS Full Frame Images: Part I." [doi:10.3847/2515-5172/abca2e](https://doi.org/10.3847/2515-5172/abca2e), arXiv:2011.06459
 - **Used:** QLP light curves. `KSPSAP_FLUX` is spline-detrended for transit searches and removes rotation beyond ~1 d; raw `SAP_FLUX` is kept.
 - **Used for:** P27 `tess_validation_v1` light curves; `tess_lc` refuses `KSPSAP_FLUX`. P64/P90: orbit-locked systematics on QLP-only stars.
+- **Used for (P102):** quiet-star candidates' QLP `SAP_FLUX` (S1-S104 at MAST on 2026-12-16); QLP covers 99.9% of the candidates.
 - **Read:** not recorded (P27 scoping).
 
 **Kunimoto, M., Huang, C., Tey, E., Fong, W., et al. 2021, RNAAS, 5, 234.** "Quick-look Pipeline Lightcurves for 9.1 Million Stars Observed over the First Year of the TESS Extended Mission." [doi:10.3847/2515-5172/ac2ef0](https://doi.org/10.3847/2515-5172/ac2ef0), arXiv:2110.05542
@@ -373,6 +378,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Paegert, M., Stassun, K. G., Collins, K. A., Pepper, J., et al. 2021, arXiv:2108.04778.** "TESS Input Catalog versions 8.1 and 8.2: Phantoms in the 8.0 Catalog and How to Handle Them." [doi:10.48550/arXiv.2108.04778](https://doi.org/10.48550/arXiv.2108.04778)
 - **Used:** TIC v8.2, the version of every TIC lookup (Teff, Tmag, `contratio`, `lumclass`).
 - **Used for:** T20 noise-source audit; P27 cuts (Tmag ≤ 14, `contratio` < 0.2) and the check of Zach Claytor's list.
+- **Used for (P102):** the parent sample: TIC v8.2 cones (CfA VizieR mirror of IV/39/tic82), Tmag 8-15, `objType`, `Disp` (duplicates/artifacts/splits removed), `Rcont` (contamination ratio > 0.2 flagged), `LClass` (giants flagged).
 - **Read:** not read. Citation verified only.
 
 **Powell, B. P., Kruse, E., Montet, B. T., Feinstein, A. D., et al. 2022, RNAAS, 6, 111.** "The NASA GSFC TESS Full Frame Image Light Curve Data Set." [doi:10.3847/2515-5172/ac74c4](https://doi.org/10.3847/2515-5172/ac74c4)
@@ -428,6 +434,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Distefano, E., Lanzafame, A. C., Brugaletta, E., Holl, B., et al. 2023, A&A, 674, A20.** "Gaia Data Release 3. Rotational modulation and patterns of colour variation in solar-like variables." [doi:10.1051/0004-6361/202244178](https://doi.org/10.1051/0004-6361/202244178), arXiv:2206.05500
 - **Used:** the Gaia DR3 rotation-modulation table (474,026 stars, queried in P27).
 - **Used for:** P27: flagging rotators in Zach Claytor's quiet list (34 rotation-modulation matches); T20 noise-source audit.
+- **Used for (P102):** the `gaia_rotation_modulation` flag (Gaia DR3 `vari_rotation_modulation`, ESA archive) on quiet-star candidates.
 - **Read:** not read. Citation verified only.
 
 **Douglas, S. T., Agüeros, M. A., Covey, K. R., Cargile, P. A., et al. 2016, ApJ, 822, 47.** "K2 Rotation Periods for Low-mass Hyads and the Implications for Gyrochronology." [doi:10.3847/0004-637X/822/1/47](https://doi.org/10.3847/0004-637X/822/1/47), arXiv:1603.00419
@@ -448,6 +455,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Eyer, L., Audard, M., Holl, B., Rimoldini, L., et al. 2023, A&A, 674, A13.** "Gaia Data Release 3. Summary of the variability processing and analysis." [doi:10.1051/0004-6361/202244242](https://doi.org/10.1051/0004-6361/202244242), arXiv:2206.06416
 - **Used:** the Gaia DR3 variability tables (11.75M sources in `vari_summary`, queried in P27).
 - **Used for:** P27 and T20, with Rimoldini et al. 2023.
+- **Used for (P102):** Gaia DR3 `phot_variable_flag` of candidates and of their neighbours within 42″ (`variable_neighbour`), with Rimoldini et al. 2023.
 - **Read:** not read. Citation verified only.
 
 **Fetherolf, T., Pepper, J., Simpson, E., Kane, S. R., et al. 2023, ApJS, 268, 4.** "Variability Catalog of Stars Observed during the TESS Prime Mission." [doi:10.3847/1538-4365/acdee5](https://doi.org/10.3847/1538-4365/acdee5), arXiv:2208.11721
@@ -468,6 +476,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Gaia Collaboration, Vallenari, A., Brown, A. G. A., Prusti, T., et al. 2023, A&A, 674, A1.** "Gaia Data Release 3. Summary of the content and survey properties." [doi:10.1051/0004-6361/202243940](https://doi.org/10.1051/0004-6361/202243940), arXiv:2208.00211
 - **Used:** Gaia DR3 sources and photometry (VizieR I/355).
 - **Used for:** T20 noise-source audit (neighbours within a radius of each SMARTS noise source); P27 colours and cross-matches.
+- **Used for (P102):** Gaia DR3 neighbours (G < 19, CfA VizieR mirror of I/355/gaiadr3) within 42″ (2 TESS pixels) of each candidate: brightness (`bright_neighbour`, ΔG < 2.5), summed flux ratio, variability flag; and RUWE (flag > 1.4, Lindegren et al. 2021).
 - **Read:** not read. Citation verified only.
 
 **Gaulme, P., Jackiewicz, J., Spada, F., Chojnowski, D., et al. 2020, A&A, 639, A63.** "Active red giants: Close binaries versus single rapid rotators." [doi:10.1051/0004-6361/202037781](https://doi.org/10.1051/0004-6361/202037781), arXiv:2004.13792
@@ -551,6 +560,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Rimoldini, L., Holl, B., Gavras, P., Audard, M., et al. 2023, A&A, 674, A14.** "Gaia Data Release 3. All-sky classification of 12.4 million variable sources into 25 classes." [doi:10.1051/0004-6361/202245591](https://doi.org/10.1051/0004-6361/202245591), arXiv:2211.17238
 - **Used:** the classifier's best class (VizieR I/358/vclassre). It is itself built with XGBoost and random forests (abstract).
 - **Used for:** P27 v1: pulsators come from the Gaia DR3 class, not from a Teff cut (Rae, 2026-11-19); Zach Claytor's list checked against it (294 matches); T20 noise-source audit.
+- **Used for (P102):** the `gaia_variable_class` flag (any `vari_classifier_result` class) that puts a quiet-star candidate in `variable`.
 - **Read:** abstract (2026-12-14 backfill).
 
 **Romero, A. D., Kepler, S. O., Hermes, J. J., Amaral, L. A., et al. 2022, MNRAS, 511, 1574.** "Discovery of 74 new bright ZZ Ceti stars in the first three years of TESS." [doi:10.1093/mnras/stac093](https://doi.org/10.1093/mnras/stac093), arXiv:2201.04158
@@ -868,6 +878,48 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used:** inflated radii of Hyades M dwarfs fit SPOTS models with up to 20% coverage for 76% of stars, and 20–40% for the most inflated (abstract).
 - **Used for:** P77: real covering fractions.
 - **Read:** abstract only.
+
+## Quiet-star noise pool (P102)
+
+**Brasseur, C. E., Phillip, C., Fleming, S. W., Mullally, S. E., et al. 2019,** "Astrocut: Tools for creating cutouts of TESS images", Astrophysics Source Code Library, ascl:1905.007 (TESScut service; checked on ADS, 2019ascl.soft05007B).
+- **Used:** the TESScut sector API (FFI sectors on silicon at a position, through the latest sector MAST serves).
+- **Used for:** P102: the geometric coverage signature of the all-sky catalogue parent, at each sampling-cone centre (`tools/quiet_stars/products.py`). Replaced tess-point here, whose installed copy (0.8.0) stops at S83.
+- **Read:** API documentation.
+
+**Christiansen, J. L., McElroy, D. L., Harbut, M., Ciardi, D. R., et al. 2025, PSJ, 6, 186.** "The NASA Exoplanet Archive and Exoplanet Follow-up Observing Program: Data, Tools, and Usage." [doi:10.3847/PSJ/ade3c2](https://doi.org/10.3847/PSJ/ade3c2), arXiv:2506.03299
+- **Used:** the archive's TAP tables `toi` (TIC of every TOI, all dispositions) and `pscomppars` (confirmed-planet hosts).
+- **Used for:** P102: removing TOIs and known planet hosts from the quiet-star parent sample (8,183 TOIs on 2026-12-16).
+- **Read:** not read. Citation verified only.
+
+**Guerrero, N. M., Seager, S., Huang, C. X., Vanderburg, A., et al. 2021, ApJS, 254, 39.** "The TESS Objects of Interest Catalog from the TESS Prime Mission." [doi:10.3847/1538-4365/abefe1](https://doi.org/10.3847/1538-4365/abefe1), arXiv:2103.12538
+- **Used:** the TOI catalogue (queried through the NASA Exoplanet Archive, which serves the live version).
+- **Used for:** P102: TOIs removed from the quiet-star parent sample, false positives included, to be safe.
+- **Read:** not read. Citation verified only.
+
+**Kovács, G., Zucker, S., & Mazeh, T. 2002, A&A, 391, 369.** "A box-fitting algorithm in the search for periodic transits." [doi:10.1051/0004-6361:20020802](https://doi.org/10.1051/0004-6361:20020802), arXiv:astro-ph/0206099
+- **Used:** the BLS method, through astropy's `BoxLeastSquares` (objective "snr").
+- **Used for:** P102: the box-dip search (`noise_pool.box_dip_search`) that sends eclipsing or transiting pilot stars to `variable` (future labelled negatives).
+- **Read:** not read. Citation verified only.
+
+**Lindegren, L., Klioner, S. A., Hernández, J., Bombrun, A., et al. 2021, A&A, 649, A2.** "Gaia Early Data Release 3. The astrometric solution." [doi:10.1051/0004-6361/202039709](https://doi.org/10.1051/0004-6361/202039709), arXiv:2012.03380
+- **Used:** RUWE as the goodness-of-fit indicator, with the conventional RUWE > 1.4 limit for a possibly non-single source.
+- **Used for:** P102: the `high_ruwe` flag (recorded, not class-changing).
+- **Read:** not read. Citation verified only; the 1.4 value is the community convention from the Gaia DPAC technical note (Lindegren 2018, GAIA-C3-TN-LU-LL-124), not yet checked by us.
+
+**Ochsenbein, F., Bauer, P., & Marcout, J. 2000, A&AS, 143, 23.** "The VizieR database of astronomical catalogues." [doi:10.1051/aas:2000169](https://doi.org/10.1051/aas:2000169), arXiv:astro-ph/0002122
+- **Used:** VizieR (CfA mirror, ASU-TSV cone queries) for TIC v8.2, Gaia DR3, VSX and the Prša et al. 2022 table.
+- **Used for:** P102 catalogue queries (the CDS TAP service hung on 2026-12-16).
+- **Read:** not read. Citation verified only.
+
+**Prša, A., Kochoska, A., Conroy, K. E., Eisner, N., et al. 2022, ApJS, 258, 16.** "TESS Eclipsing Binary Stars. I. Short-cadence Observations of 4584 Eclipsing Binaries in Sectors 1-26." [doi:10.3847/1538-4365/ac324a](https://doi.org/10.3847/1538-4365/ac324a), arXiv:2110.13382. VizieR J/ApJS/258/16.
+- **Used:** the TIC IDs of the 4,584 TESS EBs (VizieR table `tess-ebs`).
+- **Used for:** P102: the `eb_catalog` flag (puts a candidate in `variable`). Also P27 (validation-set EBs; entry added in this backfill).
+- **Read:** not read. Citation verified only.
+
+**Watson, C. L., Henden, A. A., & Price, A. 2006, SASS, 25, 47.** "The International Variable Star Index (VSX)." ADS 2006SASS...25...47W (no DOI). VizieR B/vsx.
+- **Used:** VSX entries within 3″ (the star itself: `vsx_variable`) and within 42″ (a variable neighbour: `variable_neighbour`, unless more than ~5 mag fainter by VSX's max magnitude).
+- **Used for:** P102 catalogue flags.
+- **Read:** not read. Citation verified only.
 
 ## Not yet obtained or verified (don't cite until checked)
 - **Harvey, K. L. 1993**, PhD thesis (cited by Weber et al. 2023 for active-region rise times, Ch. 3, Table III). Full reference not checked; not read.

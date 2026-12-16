@@ -797,3 +797,10 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   trains on our own set: our spot simulations in real TESS noise, realistic periods with log-flat weights, corrected spot counts (P99, replaces P90's
   SMARTS injections). SMARTS stays a cited influence and a development set. Before the freeze: efficiency review (P100) and feature pruning (P101).
   Other periodic variables enter as training negatives (P99), as flags (T29) and as catalog type flags.
+- **2026-12-16: P102 quiet-star noise selection (draft, branch `claude/p102-quiet-stars-1270d3`).** First step of P99. A 500-cone stratified
+  sky sample of TIC stars, Tmag 8–15, gives 18,978 candidates with SPOC or QLP light curves (`datasets/proposed/p102_noise_candidates.csv.gz`;
+  class, reasons, coverage signature, all-sky weight). Catalogue classes: 15,664 `quiet`, 1,942 `contaminated_neighbour`, 1,372 `variable`; TARS is not yet applied.
+  On a 200-star pilot, 71% of catalogue-quiet stars stay in the noise pool (`quiet` 38%, `systematic_common_mode` 33%), and the kept set keeps the
+  13.7 d orbit hump. New survey-agnostic module `claude_files/noise_pool.py`. Its persistence test (joint S/N across independent segments)
+  catches 76% of the 34 T20 coherent-quiet misses; top-peak matching caught 26%. A 5,000-star draw is 14 GB (11.5 GB at a 12-sector cap). Bulk download
+  needs Rae's OK. `tess_lc` bins mixed cadences by averaging; proposed: inject at native cadence, then bin. Report: `reports/2026-12-16_p102-quiet-stars/`.

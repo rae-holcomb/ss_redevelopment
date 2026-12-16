@@ -55,6 +55,9 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
    0.01–0.02 success. **Rae (2026-12-15): train the P90 retrain with log-flat weights**; judge it also on a set without the SMARTS prior (P95).
 6. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside
    `tess_validation_v1`. TARS (P79) helps choose quiet stars. Retrain the ranker once here, with steps 3, 4 and 5 included.
+   **First step, P102 (2026-12-16, in review: `reports/2026-12-16_p102-quiet-stars/`):** candidate table of 18,978 TESS stars (Tmag 8–15) with
+   classes and reasons (`datasets/proposed/p102_noise_candidates.csv.gz`), 200-star pilot checked (71% of catalogue-quiet stars kept as noise,
+   13.7 d orbit hump preserved), stratified 5,000-star draw sized at 14 GB. **The bulk download waits for Rae's OK** (size, sector cap, TARS).
 7. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
 8. **Largest ranker losses:** right answer ranked too low (P66) or declined (P67), after recomputing them on the current model.
 9. **Period uncertainty from spot lifetime** (P84, approved). Needed for the paper, not before.

@@ -1,0 +1,7 @@
+cov_stratum,n_sample,n_allsky_est,sectors_median,sectors_p90,frac_spoc_pdcsap,frac_qlp,frac_after_s96,mb_per_star_uncapped,mb_per_star_cap12,gb_uncapped,gb_cap12,files_uncapped,files_cap12,hours_uncapped,hours_cap12
+cvz_multiyear,178,63401.0,39.0,43.0,0.388,1.0,0.663,15.5,4.9,3.44,1.15,8180,2539,0.56,0.19
+multiyear,3576,6160255.0,5.0,9.0,0.213,1.0,0.306,2.4,2.4,9.97,9.67,22301,21574,1.62,1.57
+single_sector,345,519644.0,1.0,1.0,0.136,0.988,0.0,0.1,0.1,0.05,0.05,388,388,0.01,0.01
+single_sector_200s,642,1040355.0,1.0,1.0,0.031,1.0,0.031,0.7,0.7,0.46,0.46,662,662,0.07,0.07
+single_year_multi,170,210231.0,2.0,3.0,0.047,0.994,0.0,0.2,0.2,0.06,0.06,505,505,0.01,0.01
+single_year_multi_200s,89,91257.0,2.0,2.0,0.011,1.0,0.034,1.3,1.3,0.12,0.12,182,182,0.02,0.02
