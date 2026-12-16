@@ -943,3 +943,5 @@ independently from broad ranges that cover and exceed the literature; apply popu
 McQuillan+2014 comparison: `reports/2026-12-15_p96-romrot-v1c/README.md` Results 8-9. Before building: check shear and latitude ranges
 against measurements, and get Rae's OK on the ranges. Enforce the 50% coverage limit in the amplitude draw (truncate, never clip), and
 cap spot decay time (P96 Results 7). Make the builder resumable (v1c's took ~2 h).
+
+**Status (2026-12-15):** built as `romrot_v2a` on branch `claude/p96-romrot-v1c-031278`, awaiting review and Rae's full run. Shear and latitude ranges still unchecked. Report: `reports/2026-12-15_p97-romrot-v2a/`.

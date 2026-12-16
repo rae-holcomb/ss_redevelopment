@@ -36,7 +36,7 @@ low-20s d. Check this against the current survey design (T28).
    **2026-12-15: `romrot_v1b` merged** (P85, `reports/2026-12-15_p85-romrot-lifetimes/`): lifetimes calibrated to Giles' ACF e-folding time,
    spot count per star log-uniform 3–100. Rehearsal 15/13/5 of 50. **Rae (2026-12-15): keep 3–100** (against the report's fixed ~20). Next (P96): cap giants'
    coverage, and add a second slow-rotator mode with lifetimes in days next to the current lifetimes in rotations, to see whether we detect slow rotators
-   only when spots are long-lived. **2026-12-15: `romrot_v1c` built (P96, branch awaiting review/merge):** giants' coverage capped at 50% (amplitude), `lifetime_mode`
+   only when spots are long-lived. **2026-12-15: `romrot_v2a` built (P97, branch awaiting review/merge): no stellar types, broad independent parameter ranges; full scorecard is Rae's run. Likely replaces v1c.** **2026-12-15: `romrot_v1c` built (P96, branch awaiting review/merge):** giants' coverage capped at 50% (amplitude), `lifetime_mode`
    rotations/days for stars with P > 10 d on the same seeds, `datasets/romrot_v1c.csv`, strings `romrot[_quick|_beyond]_v1c[_days]_m<k>`; rehearsal days 7/5/3 vs rotations 10/7/4 of 55 slow stars
    at F146 17/19/21. Then Rae's full scorecard run (~40 min, commands in `reports/2026-12-15_p96-romrot-v1c/`).
 3. **Done, merged: does the ranker rely on SMARTS's spot-count trend?** (P81, `reports/2026-12-15_p81-spot-count-features/`). No:
