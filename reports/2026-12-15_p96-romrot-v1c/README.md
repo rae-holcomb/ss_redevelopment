@@ -100,7 +100,7 @@ Draft ranges, each parameter drawn independently. These are deliberately wide ch
 | inclination | isotropic | geometry |
 | brightness | every star at F146 17, 19, 21 | unchanged |
 
-Results are then reported against period, amplitude/noise and lifetime. A population (e.g. "bulge G dwarfs") can be applied afterwards by reweighting, without new simulations. Logged as P97.
+Results are then reported against period, amplitude/noise and lifetime. A population (e.g. "bulge G dwarfs") can be applied afterwards by reweighting, without new simulations. Logged as P104.
 
 ## What didn't work
 - First version of the lifetime test assumed days-mode decay ≤ rotations-mode decay for every star. One active star (shear 0.29) breaks it: its rotations target is unreachable (decay set at 95% of the shear-saturated maximum), while the smaller days target is reachable and solves a little higher. Test now allows that case.

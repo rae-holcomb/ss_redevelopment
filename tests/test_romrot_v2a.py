@@ -1,4 +1,4 @@
-"""romrot_v2a (P97: type-free ranges): draws, amplitude truncation, resumable build, committed table, dataset strings. No drive."""
+"""romrot_v2a (P104: type-free ranges): draws, amplitude truncation, resumable build, committed table, dataset strings. No drive."""
 import sys
 from pathlib import Path
 from types import SimpleNamespace

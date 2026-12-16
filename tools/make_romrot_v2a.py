@@ -1,4 +1,4 @@
-"""romrot_v2a: the Roman rotator development set drawn from broad, type-free parameter ranges (P97, Rae 2026-12-15).
+"""romrot_v2a: the Roman rotator development set drawn from broad, type-free parameter ranges (P104, Rae 2026-12-15).
 
 There are no stellar types. Every parameter is drawn independently, from a range meant to cover and exceed what the
 literature vouches for (comparison with McQuillan+2014: reports/2026-12-15_p96-romrot-v1c/README.md, Results 8):

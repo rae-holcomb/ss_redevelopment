@@ -936,7 +936,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Size:** small build (~20 min) plus a ~150-star rehearsal; the full scorecard is Rae's run. Bibliography: Giles+2017 and Basri+2022 lifetime-vs-period evidence.
 - **Status (2026-12-15):** built on branch `claude/p96-romrot-v1c-031278`, report `reports/2026-12-15_p96-romrot-v1c/` (draft, awaiting review). Open: cap level, slow threshold, resumable builder.
 
-### P97. Type-free Roman rotator set, `romrot_v2` (Rae, 2026-12-15; from P96)
+### P104. Type-free Roman rotator set, `romrot_v2` (Rae, 2026-12-15; from P96)
 
 Drop the six stellar types (partly invented priors and correlations). Draw period, amplitude, lifetime, shear, latitudes and spot count
 independently from broad ranges that cover and exceed the literature; apply populations afterwards by reweighting. Draft ranges and the
@@ -944,4 +944,4 @@ McQuillan+2014 comparison: `reports/2026-12-15_p96-romrot-v1c/README.md` Results
 against measurements, and get Rae's OK on the ranges. Enforce the 50% coverage limit in the amplitude draw (truncate, never clip), and
 cap spot decay time (P96 Results 7). Make the builder resumable (v1c's took ~2 h).
 
-**Status (2026-12-15):** built as `romrot_v2a` on branch `claude/p96-romrot-v1c-031278`, awaiting review and Rae's full run. Shear and latitude ranges still unchecked. Report: `reports/2026-12-15_p97-romrot-v2a/`.
+**Status (2026-12-15):** built as `romrot_v2a` on branch `claude/p96-romrot-v1c-031278`, awaiting review and Rae's full run. Shear and latitude ranges still unchecked. Report: `reports/2026-12-15_p104-romrot-v2a/`.

@@ -1,4 +1,4 @@
-# romrot_v2a: a type-free Roman rotator set (P97)
+# romrot_v2a: a type-free Roman rotator set (P104)
 
 ## TL;DR
 - **Built `datasets/romrot_v2a.csv`**: 3,000 dev + 750 holdout stars, no stellar types, every parameter drawn independently from a broad range. Each star exists at F146 17, 19 and 21. Built in 64 min at 3 workers; the builder is resumable.
@@ -55,7 +55,7 @@ None blocking. Whether v2a replaces v1c as the standard Roman set is yours to co
 ## Reproduce
 Figures and rehearsal:
 ```bash
-nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python reports/2026-12-15_p97-romrot-v2a/figures.py
+nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python reports/2026-12-15_p104-romrot-v2a/figures.py
 ```
 Full scorecard, dev stars with P <= 35.5 d (2,318 stars x 3 magnitudes, about 30 min by the rehearsal's CPU time):
 ```bash

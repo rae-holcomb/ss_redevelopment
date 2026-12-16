@@ -695,7 +695,7 @@ def parse_romrot_dataset(name):
     (v1 with spot lifetimes calibrated to the ACF e-folding time, tools/make_romrot_v1b.py, P85). The version is given
     by `romrot_version`. ``romrot[_quick|_beyond]_v1c_m<k>``: datasets/romrot_v1c.csv, every star in its ``rotations`` lifetime mode (v1b's rule,
     giants' spot coverage capped, tools/make_romrot_v1c.py, P96); ``romrot[_quick|_beyond]_v1c_days_m<k>``: the stars with P > 10 d in ``days`` mode.
-    ``romrot[_quick|_beyond]_v2a_m<k>``: datasets/romrot_v2a.csv, type-free broad ranges (tools/make_romrot_v2a.py, P97).
+    ``romrot[_quick|_beyond]_v2a_m<k>``: datasets/romrot_v2a.csv, type-free broad ranges (tools/make_romrot_v2a.py, P104).
     """
     m = ROMROT_DATASET_RE.match(str(name))
     return ((m.group(1) or "_all")[1:], int(m.group(4))) if m else None

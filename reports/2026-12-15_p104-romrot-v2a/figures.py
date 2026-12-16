@@ -1,4 +1,4 @@
-"""P97: rehearse the romrot_v2a quick set (every 10th dev star, P <= 35.5 d) at F146 17, 19, 21 and make the report's figures.
+"""P104: rehearse the romrot_v2a quick set (every 10th dev star, P <= 35.5 d) at F146 17, 19, 21 and make the report's figures.
 
 Writes data/rehearsal.csv (delete it to re-score), data/summary.json and figures/*.png."""
 import json
