@@ -6,7 +6,7 @@
 - **Candidate table built:** 18,978 TIC stars (Tmag 8–15, SPOC or QLP light curves) from a stratified 500-cone sky sample. Each has a class, reasons, coverage signature and all-sky weight (`datasets/proposed/p102_noise_candidates.csv.gz`). Catalogue classes: 15,272 `quiet`, 1,889 `contaminated_neighbour`, 1,817 `variable` (TARS Table 2 applied).
 - **Pilot (200 stars, light curves checked):** 72% of catalogue-quiet stars stay in the noise pool, 40% `quiet` and 33% `systematic_common_mode`. 15% are `periodic_low_amplitude` and 12% `variable`. The kept set still shows the 13.7 d orbit hump. The periodicity test catches 76% of the 34 T20 misses.
 - **Sizing:** a noise pool of 2k / 5k / 10k stars costs 8.5 / 19.3 / 39.3 GB uncapped (6.0 / 16.5 / 33.8 GB at a 12-sector cap), 1.4 / 3.1 / 6.4 h on the drive.
-- **For Rae:** the pool size and bulk download, and the sector cap.
+- **For Rae:** the sector cap. Rae chose the 10k pool; its bulk download (14,147 stars, 88,495 files, uncapped) started 2026-12-16.
 
 ## Question / goal
 `docs/TASKS_PROPOSED.md` **P102** (the first step of P99; P90 option (a)): choose real quiet TESS stars to use as injection noise.
@@ -163,7 +163,7 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 - **Per-observation MAST product lists for the pilot plan:** ~30 s per 40 observations. Replaced by the data URIs from the observation query.
 
 ## Open questions for Rae
-1. **Pool size and bulk download:** which noise-pool target (2k, 5k, 10k; table above)? The 10k pool is 39 GB uncapped (~6.4 h) or 34 GB capped (~5.5 h). The light-curve checks run after the download. More than ~12k needs more cones first.
+1. **Pool size and bulk download:** answered: 10k (Rae, 2026-12-16). Downloading all sectors uncapped to `/Volumes/Data_Vault/p102_quiet_noise` (`python tools/quiet_stars/pilot.py bulk --target 10000`; rerun the same command to resume), so a cap can be chosen afterwards when reading. Original question: which noise-pool target (2k, 5k, 10k; table above)? The 10k pool is 39 GB uncapped (~6.4 h) or 34 GB capped (~5.5 h). The light-curve checks run after the download. More than ~12k needs more cones first.
 2. **Sector cap:** 12? Alternatives: 13 (one SMARTS-like year), or uncapped for a CVZ subset only.
 3. **QLP for every sector, or only where SPOC is missing?** For all eligible stars that is 66.5 vs 59.0 GB. The brief said both products, so the sizes above assume every sector.
 4. **`contaminated_neighbour` share:** 10% of candidates, 16% of the default draw. Is a Gaia or VSX variable within 42″ and ΔG < 4 the subset you want, or should ΔG be tighter?

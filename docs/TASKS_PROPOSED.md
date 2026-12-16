@@ -987,7 +987,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 
 ### P102. Quiet TESS stars as real noise for our own ranker training set (from P99/P90, 2026-12-16)
 - **Status (2026-12-16): in review** (`reports/2026-12-16_p102-quiet-stars/`, branch `claude/p102-quiet-stars-1270d3`). Candidate table,
-  pilot classes, draw and sizing done; bulk download, TARS download and the sector cap wait for Rae.
+  pilot classes, draw, sizing and TARS Table 2 done. **Bulk download for the 10k target started 2026-12-16** (Rae's OK; 14,147 stars, 88,495 files, all sectors uncapped, ~39 GB, `/Volumes/Data_Vault/p102_quiet_noise`, `pilot.py bulk --target 10000`); light-curve checks on it are next; the sector cap is still open.
 - **What:** the first step of P99: choose real quiet TESS stars (Tmag 8–15, TESS-SPOC and QLP FFI light curves) to use as injection
   noise. **Label, don't just cut:** a candidate table with a class and reasons, not a short list of the flattest stars (that would make
   the noise unrealistically clean and keep the ~13.7 d orbit problem, P90). Classes `quiet` and `systematic_common_mode` (noise pool),
@@ -997,6 +997,6 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   star's own weak periodicity is accepted and recorded (`P_ref`-like).
 - **Do:** catalogue parent sample (minus `tess_validation_v1`, TOIs, hosts) with flags (TARS, Gaia DR3 variability, VSX, TESS EBs,
   contamination, neighbours, RUWE, LMC); coverage-aware stratified draw with restoring weights; light-curve checks on a ~200-star pilot
-  (persistent periodicity that catches the T20 misses, excess RMS, common-mode, box dips, flares); figures; sizing. **The bulk download
-  needs Rae's OK.** Code: `claude_files/noise_pool.py` (survey-agnostic) + `tools/quiet_stars/`.
+  (persistent periodicity that catches the T20 misses, excess RMS, common-mode, box dips, flares); figures; sizing. The bulk download
+  of the 10k target was approved by Rae on 2026-12-16. Code: `claude_files/noise_pool.py` (survey-agnostic) + `tools/quiet_stars/`.
 - **Agent:** `data-auditor`.

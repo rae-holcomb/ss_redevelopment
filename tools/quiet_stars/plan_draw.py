@@ -120,6 +120,9 @@ def main(argv=None) -> int:
     cand.loc[elig, "drawn"] = sel
     cand.loc[elig, "restore_weight"] = rw
     cand[cand.drawn].to_csv(OUT / "draw.csv", index=False)
+    for tgt, (sel_t, rw_t) in draws.items():  # one file per target, for the bulk download (``pilot.py bulk``)
+        d_t = cand[elig][sel_t].assign(restore_weight=rw_t[sel_t], drawn=True)
+        d_t.to_csv(OUT / f"draw_target{tgt}.csv", index=False)
 
     sizes, mbps, spf = file_sizes(resolve_root(a.root))
     spoc = cand.sectors_spoc.map(json.loads)

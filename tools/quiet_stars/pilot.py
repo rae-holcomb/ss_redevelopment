@@ -14,6 +14,12 @@ Resumable and atomic (``.part`` then rename; present files are skipped). Root: `
 Usage: python tools/quiet_stars/pilot.py draw [--n-cones 40 --per-cone 5 --seed 1021]
        python tools/quiet_stars/pilot.py refresh-catalog   # after a catalogue flag changes; keeps the drawn stars
        python tools/quiet_stars/pilot.py download [--root DIR]
+       python tools/quiet_stars/pilot.py bulk [--target 10000] [--root DIR]
+
+``bulk``: every SPOC and QLP file, all sectors (no cap; a cap can be applied when reading), of the stars in
+``data/p102/draw_target<N>.csv`` from ``plan_draw.py``. Root: ``--root``, else ``/Volumes/Data_Vault/p102_quiet_noise``.
+The drive is required. Resumable: rerun the same command and present files are skipped. Approved by Rae for the 10k
+target, 2026-12-16.
 """
 from __future__ import annotations
 
@@ -35,6 +41,7 @@ import noise_pool as npl  # noqa: E402
 
 OUT = cat.main_checkout() / "data" / "p102"
 DRIVE_ROOT = Path("/Volumes/Data_Vault/p102_quiet_pilot")
+BULK_ROOT = Path("/Volumes/Data_Vault/p102_quiet_noise")
 
 
 def era(s: int) -> int:
@@ -126,13 +133,17 @@ def resolve_root(arg) -> Path:
     return OUT / "pilot_lc"
 
 
-def plan_from_products(stars: pd.DataFrame) -> pd.DataFrame:
+def plan_from_products(stars: pd.DataFrame, all_sectors: bool = False) -> pd.DataFrame:
     """Download plan (``download_tess_validation.PLAN_COLS``) from the products table's MAST data URIs, kept to each
     pilot star's chosen sectors. No product-list calls (they took ~30 s per 40 observations); sizes are filled from the
     downloaded files afterwards (``size_bytes`` 0 = accept any size)."""
     obs = pd.read_csv(OUT / "products_long.csv.gz")
-    want = {(int(t), int(s)) for t, ss in zip(stars.tic, stars.pilot_sectors) for s in json.loads(ss)}
-    obs = obs[[(int(t), int(s)) in want for t, s in zip(obs.tic, obs.sector)]]
+    if all_sectors:
+        obs = obs[obs.tic.isin(set(stars.tic.astype(int)))]
+    else:
+        want = {(int(t), int(s)) for t, ss in zip(stars.tic, stars.pilot_sectors) for s in json.loads(ss)}
+        obs = obs[[(int(t), int(s)) in want for t, s in zip(obs.tic, obs.sector)]]
+    obs = obs.drop_duplicates("dataURL")
     prod = obs.provenance.map({"TESS-SPOC": "spoc", "QLP": "qlp"})
     fn = obs.dataURL.str.split("/").str[-1]
     plan = pd.DataFrame(dict(star_id="TIC" + obs.tic.astype(str), tic=obs.tic.astype(int), product=prod,
@@ -141,18 +152,24 @@ def plan_from_products(stars: pd.DataFrame) -> pd.DataFrame:
     return plan.sort_values(["tic", "product", "sector"]).reset_index(drop=True)
 
 
-def download(root_arg) -> None:
+def download(root_arg, target: int | None = None) -> None:
     import download_tess_validation as dtv
-    root = resolve_root(root_arg)
+    if target is None:
+        root = resolve_root(root_arg)
+        stars = pd.read_csv(OUT / "pilot_stars.csv")
+    else:
+        root = Path(root_arg) if root_arg else BULK_ROOT
+        stars = pd.read_csv(OUT / f"draw_target{target}.csv", low_memory=False)
     dtv.check_mount(root)
     root.mkdir(parents=True, exist_ok=True)
     log = dtv.Log(root / "download.log")
-    stars = pd.read_csv(OUT / "pilot_stars.csv")
     plan_path = root / "files_plan.csv"
     if plan_path.exists():
         plan = pd.read_csv(plan_path)
     else:
-        plan = plan_from_products(stars)
+        plan = plan_from_products(stars, all_sectors=target is not None)
+        if target is not None:
+            stars.to_csv(root / "stars.csv", index=False)
         plan.to_csv(plan_path, index=False)
     log(dtv.summarize(plan, stars))
     res = dtv.download(plan, root, log)
@@ -172,11 +189,16 @@ def main(argv=None) -> int:
     sub.add_parser("refresh-catalog")
     w = sub.add_parser("download")
     w.add_argument("--root", default=None)
+    b = sub.add_parser("bulk")
+    b.add_argument("--target", type=int, default=10000)
+    b.add_argument("--root", default=None)
     a = ap.parse_args(argv)
     if a.cmd == "draw":
         draw(a.n_cones, a.per_cone, a.seed)
     elif a.cmd == "refresh-catalog":
         refresh_catalog()
+    elif a.cmd == "bulk":
+        download(a.root, a.target)
     else:
         download(a.root)
     return 0
