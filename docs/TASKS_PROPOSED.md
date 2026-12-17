@@ -1106,8 +1106,11 @@ on P102 (pipeline recorded per star and per sector).
 
 ### P110. ~1k quiet-star TIC list for Robby's pipeline (Rae, 2026-12-17; due end of 2026-12-17; criteria under discussion)
 Robby runs his TGLC-like pipeline on a ~1k TIC list of quiet stars for our training and dev light curves; scale up later. Draw from P102's checked
-stars (`datasets/proposed/p102_noise_pool_v3.csv.gz` on `claude/p102-quiet-stars-1270d3`). Never include `tess_validation_v1` stars. Criteria
-(source classes, stratification, Tmag range, extra comparison stars, train/dev split) are being settled with Rae before an agent builds it.
+stars (`datasets/proposed/p102_noise_pool_v3.csv.gz` on `claude/p102-quiet-stars-1270d3`). Never include `tess_validation_v1` stars. 
+**Criteria (Rae, 2026-12-17):** (1) the full magnitude range, Tmag 8 to 16, as evenly as practical; T 15–16 is new (catalogue vetting only, plus
+light-curve checks where SPOC or QLP light curves exist; `lc_checked` column). (2) Good sky coverage across all P102 sky cells. Draw 8–15 from all
+stars that passed P102's checks, without the common-mode cap. Coverage group and distance (within 500 pc, TARS overlap) recorded, not targeted.
+No known-signal stars. Built by the P102 session.
 Output: the TIC list (CSV with the selection columns), a short README of how it was drawn, and a figure of its Tmag / coverage / sky mix vs the pool.
 
 ### P111. Working on the Roman Research Nexus / TIKE (Rae, 2026-12-17; to discuss)
