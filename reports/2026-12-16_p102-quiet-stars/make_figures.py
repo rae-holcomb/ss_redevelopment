@@ -775,7 +775,9 @@ POOL_COLS = ["tic", "cone", "cell", "cov_stratum", "Tmag", "restore_weight", "ca
              "lc_reasons", "persistent", "P_persist", "snr_persist", "nb_leak", "nb_leak_id", "nb_leak_period",
              "nb_leak_frac", "common_mode", "noise_common_mode", "n_sectors_noise_shared", "excess_rms"]
 KEEP_CLS = ("quiet", "systematic_common_mode")
-CM_MAX_SHARE, CM_FLOOR, CM_SEED = 1 / 3, 100, 102  # Rae, 2026-12-17: common mode <= 1/3 per coverage stratum, floor 100
+# Rae, 2026-12-17: common mode <= 1/3 of each coverage stratum's pool, <= 1/2 in the two strata with few quiet stars; no floor
+CM_MAX_SHARE = {"default": 1 / 3, "cvz_multiyear": 0.5, "single_year_multi_200s": 0.5}
+CM_FLOOR, CM_SEED = 0, 102
 
 
 def add_pool(f):
@@ -879,7 +881,7 @@ def fig_pool_cap(f):
     a.set_yticks(y, st, fontsize=8)
     a.set_xlabel("stars (symlog)")
     a.legend(fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
-    a.set_title(f"(a) common mode capped at 1/3 per stratum, floor {CM_FLOOR}: "
+    a.set_title("(a) common mode <= 1/3 per stratum (1/2 in CVZ and single-year 200 s): "
                 f"{int(f.lc_class.isin(KEEP_CLS).sum()):,} kept -> {int(f.in_pool.sum()):,} in pool", fontsize=9)
     a = ax[1]
     ct = pd.crosstab(f.pipeline[f.in_pool], f.lc_class[f.in_pool]).reindex(columns=order, fill_value=0)

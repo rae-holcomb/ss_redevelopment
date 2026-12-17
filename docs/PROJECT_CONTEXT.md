@@ -815,5 +815,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   `contaminated_neighbour` only when the star's own light curve shows a catalogued variable neighbour's period; excess noise shared by
   the cone discounted, Rae 2026-12-16). 9,445 kept (66.8%; `quiet` 2,991, `systematic_common_mode` 6,454, almost all QLP);
   `datasets/proposed/p102_noise_pool_v3.csv.gz`. SPOC stars keep 85%, QLP 66%. Rae (2026-12-17): common mode capped at 1/3 per coverage
-  stratum, floor 100 (`noise_pool.cap_class_share`): pool 4,417 (3,793 QLP, 624 SPOC). Rae leans away from QLP for the final catalogue, so the
+  stratum, 1/2 in CVZ and single-year 200 s (`noise_pool.cap_class_share`): pool 4,257 (3,635 QLP, 622 SPOC). Rae leans away from QLP for the final catalogue, so the
   final noise pool will be redrawn from the chosen pipeline.

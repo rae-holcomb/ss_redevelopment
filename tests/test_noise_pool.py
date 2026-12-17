@@ -283,3 +283,14 @@ def test_cap_class_share_with_floor():
     assert (m2 == m3).all()                                 # seeded
     with pytest.raises(ValueError):
         npl.cap_class_share(groups, classes, "scm", ("quiet",), max_share=1.0)
+
+
+def test_cap_class_share_per_group():
+    groups = ["a"] * 9 + ["b"] * 12
+    classes = ["quiet"] * 4 + ["scm"] * 5 + ["quiet"] * 3 + ["scm"] * 9
+    g, c = np.array(groups), np.array(classes)
+    m = npl.cap_class_share(groups, classes, "scm", ("quiet", "scm"), {"b": 0.5, "default": 1 / 3}, seed=3)
+    assert (m & (g == "a") & (c == "scm")).sum() == 2      # default 1/3: 4 quiet -> 2
+    assert (m & (g == "b") & (c == "scm")).sum() == 3      # 1/2: 3 quiet -> 3
+    with pytest.raises(KeyError):
+        npl.cap_class_share(groups, classes, "scm", ("quiet", "scm"), {"b": 0.5})

@@ -3,10 +3,10 @@
 **Date:** 2026-12-16 · **Author:** P102 session (started by the coordinator) · **Branch:** `claude/p102-quiet-stars-1270d3` · **Status:** draft
 
 ## TL;DR
-- **Noise pool: 4,417 stars** after capping common mode at 1/3 of each coverage stratum, with a floor of 100 stars per stratum (Rae, 2026-12-17): 2,991 `quiet` + 1,426 `systematic_common_mode`. Before the cap, 9,445 of the 14,147 drawn stars passed the checks (66.8%). Table: `datasets/proposed/p102_noise_pool_v3.csv.gz` (`in_pool`, `pool_weight`).
-- **Pipelines:** the pool is 3,793 QLP and 624 SPOC stars. Rae now leans away from QLP for the final catalogue, so a final noise pool will need redrawing from the chosen pipeline.
+- **Noise pool: 4,257 stars** after capping common mode at 1/3 of each coverage stratum, 1/2 in CVZ and single-year 200 s (Rae, 2026-12-17): 2,991 `quiet` + 1,266 `systematic_common_mode`. Before the cap, 9,445 of the 14,147 drawn stars passed the checks (66.8%). Table: `datasets/proposed/p102_noise_pool_v3.csv.gz` (`in_pool`, `pool_weight`).
+- **Pipelines:** the pool is 3,635 QLP and 622 SPOC stars. Rae now leans away from QLP for the final catalogue, so a final noise pool will need redrawing from the chosen pipeline.
 - **Contaminated neighbours, from the light curve:** 566 stars show a variable neighbour's period; 153 stay `contaminated_neighbour`. 740 stars the old ΔG < 4 cut removed now pass.
-- **Thin strata:** CVZ has 4 quiet stars, so its 100 are 96% common mode.
+- **Thin strata:** CVZ keeps 8 stars and single-year 200 s keeps 32, because they have only 4 and 16 quiet stars.
 
 ## Question / goal
 `docs/TASKS_PROPOSED.md` **P102** (the first step of P99; P90 option (a)): choose real quiet TESS stars to use as injection noise.
@@ -175,7 +175,7 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 | `contaminated_neighbour` | 153 | 1% |
 | `no_data` | 2 | |
 
-- **Before the cap:** 9,445 stars pass, above the ~9,300 Rae accepted; the cap below brings the pool to 4,417.
+- **Before the cap:** 9,445 stars pass, above the ~9,300 Rae accepted; the cap below brings the pool to 4,257.
 - **By coverage:** kept 78% of `single_sector`, 68% of `multiyear`, 63% of `cvz_multiyear`, 58% of `single_sector_200s` (still the lowest).
 - **By pipeline:** 85% of the 776 SPOC stars are kept, 66% of the 13,369 QLP stars. Almost all the difference is common mode. SPOC's kept fraction climbs with Tmag (0.57 at Tmag 8–10, ~0.95 at 13–14); QLP's is flat near 0.63–0.67 and 0.75 at 14–15.
 - **By Tmag:** kept 56% at 8–10, rising to 75% at 14–15.
@@ -189,8 +189,9 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 ![pool cap](figures/fig_pool_cap.png)
 (a) Per coverage stratum, the stars that pass the checks (pale) and the pool after the cap (solid). (b) The pool by pipeline.
 
-- **Rule** (`noise_pool.cap_class_share`, seed 102): every `quiet` star enters. `systematic_common_mode` stars enter, chosen at random, up to half the stratum's quiet count (so they are at most 1/3 of the stratum's pool), topped up where needed so each stratum has at least 100 stars. Rae chose 1/3 with a floor of 100 over 1/2 (≈ 5,300 stars) and no floor (CVZ would keep 5 stars).
-- **Pool: 4,417 stars,** 32% common mode overall.
+- **Rule** (`noise_pool.cap_class_share`, seed 102): every `quiet` star enters. `systematic_common_mode` stars enter, chosen at random, up to half the stratum's quiet count, so they are at most 1/3 of the stratum's pool. In `cvz_multiyear` and `single_year_multi_200s` the limit is 1/2 (as many common-mode stars as quiet ones). No floor.
+- **History:** a first version had a floor of 100 stars per stratum. Rae dropped it (2026-12-17) because common mode then made up 96% and 84% of those two strata.
+- **Pool: 4,257 stars,** 30% common mode overall.
 
 | coverage stratum | passed | pool | quiet | common mode |
 |---|---|---|---|---|
@@ -198,13 +199,13 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 | single_sector_200s | 993 | 993 | 728 | 265 |
 | single_sector | 465 | 465 | 403 | 62 |
 | single_year_multi | 124 | 118 | 79 | 39 |
-| cvz_multiyear | 199 | 100 | 4 | 96 |
-| single_year_multi_200s | 239 | 100 | 16 | 84 |
+| single_year_multi_200s | 239 | 32 | 16 | 16 |
+| cvz_multiyear | 199 | 8 | 4 | 4 |
 
-- **The floor overrides the cap in two strata:** CVZ and single-year 200-s have so few quiet stars (4 and 16) that their 100 are mostly common mode. Long QLP baselines almost always pick up orbit systematics.
+- **Two strata are thin:** CVZ and single-year 200 s have so few quiet stars (4 and 16) that the pool keeps only 8 and 32 stars there. Long QLP baselines almost always pick up orbit systematics. Their `pool_weight`s are large (CVZ: ~17 each), so all-sky numbers rest on few stars there.
 - **Weights:** `pool_weight` rescales each pool star's `restore_weight` so that each stratum carries the same total weight as before the cap. Use it in place of `restore_weight` for all-sky numbers.
-- **By pipeline:** 3,793 QLP (2,375 quiet, 1,418 common mode) and 624 SPOC (616 quiet, 8 common mode).
-- **By Tmag:** 139 / 258 / 637 / 1,521 / 1,558 / 304 at Tmag 8–10 / 10–11 / 11–12 / 12–13 / 13–14 / 14–15.
+- **By pipeline:** 3,635 QLP (2,375 quiet, 1,260 common mode) and 622 SPOC (616 quiet, 6 common mode).
+- **By Tmag:** 138 / 249 / 611 / 1,458 / 1,503 / 298 at Tmag 8–10 / 10–11 / 11–12 / 12–13 / 13–14 / 14–15.
 
 ### Batch 1: the checks on every sector (1,002 stars)
 ![batch 1](figures/fig_batch1.png)
@@ -306,9 +307,9 @@ Twelve flagged stars across ΔG and separation (where possible, one where the pe
    - **`contaminated_neighbour`:** option (c), flagged per star from the light curve rather than by the ΔG cut.
    - **Excess-noise rule:** adopted.
    - **Pool size:** about 9,300 noise stars is enough (before the common-mode cap).
-   - **Common-mode cap (2026-12-17):** at most 1/3 per coverage stratum, floor 100 stars per stratum: pool 4,417.
+   - **Common-mode cap (2026-12-17):** at most 1/3 per coverage stratum, 1/2 in CVZ and single-year 200 s, no floor: pool 4,257.
    - **Full run:** the checks on all 14,147 stars, with these rules (`bulk_checks.py --all`, version v3), done 2026-12-17: 9,445 kept.
-2. **Pipeline for the final catalogue** (Rae, 2026-12-17: leaning away from QLP, keeping some QLP in the investigation). Common mode is almost entirely a QLP feature (SPOC: 43 of 659 passing stars). The noise stars should come from the same pipeline as the light curves the catalogue will use, so this pool is for the investigation; the final pool needs a redraw once the pipeline is chosen. SPOC alone gives 624 pool stars here; about 10k SPOC stars would take about 19 times as many cones.
+2. **Pipeline for the final catalogue** (Rae, 2026-12-17: leaning away from QLP, keeping some QLP in the investigation). Common mode is almost entirely a QLP feature (SPOC: 43 of 659 passing stars). The noise stars should come from the same pipeline as the light curves the catalogue will use, so this pool is for the investigation; the final pool needs a redraw once the pipeline is chosen. SPOC alone gives 622 pool stars here; about 10k SPOC stars would take about 19 times as many cones.
 3. **Stars with a catalogued variable neighbour but no testable period** (Gaia `VARIABLE` flag only, a VSX entry without a period, or a period outside 0.04–13 d) can no longer be `contaminated_neighbour`. Under option (c) they are classed on their own light curve, and the catalogue flag stays in `catalog_reasons`.
 4. **SPOC and QLP mixed across neighbours:** the common-mode test compares a SPOC star with neighbours that may be QLP. The light curves themselves are never mixed.
 5. **TARS Table 4 was not used** (Table 2 only, as approved). Faint rotators only Table 4 lists rely on the light-curve persistence check.

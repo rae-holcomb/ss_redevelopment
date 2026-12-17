@@ -196,15 +196,17 @@ def pick_groups(group_sizes: Mapping, n_min: Optional[int], seed: int) -> list:
     return sorted(order[:k].tolist())
 
 
-def cap_class_share(groups, classes, capped: str, keep: Sequence[str], max_share: float, floor: int = 0,
+def cap_class_share(groups, classes, capped: str, keep: Sequence[str], max_share, floor: int = 0,
                     seed: int = 0) -> np.ndarray:
     """Which kept stars go into the pool when class ``capped`` may be at most ``max_share`` of each group's pool.
+    ``max_share`` is one float, or a mapping group -> share with an optional ``"default"`` entry.
 
     Stars whose class is in ``keep`` are eligible; all eligible non-``capped`` stars enter. Per group, ``capped`` stars
     enter up to ``floor(max_share / (1 - max_share) * n_other)``, raised (if needed) so the group's pool reaches ``floor``
     stars; which ones is a seeded random choice. Returns a boolean array aligned with the inputs.
     """
-    if not 0 <= max_share < 1:
+    shares = dict(max_share) if isinstance(max_share, Mapping) else {"default": max_share}
+    if any(not 0 <= v < 1 for v in shares.values()):
         raise ValueError("max_share must be in [0, 1)")
     g = np.asarray(groups, dtype=object)
     c = np.asarray(classes, dtype=object)
@@ -215,7 +217,8 @@ def cap_class_share(groups, classes, capped: str, keep: Sequence[str], max_share
     for grp in sorted(set(g[elig].tolist()), key=str):
         idx = np.flatnonzero(is_cap & (g == grp))
         n_other = int((out & (g == grp)).sum())
-        n_cap = max(int(np.floor(max_share / (1 - max_share) * n_other + 1e-9)), floor - n_other, 0)
+        sh = shares[grp] if grp in shares else shares["default"]
+        n_cap = max(int(np.floor(sh / (1 - sh) * n_other + 1e-9)), floor - n_other, 0)
         out[rng.permutation(idx)[:min(n_cap, len(idx))]] = True
     return out
 
