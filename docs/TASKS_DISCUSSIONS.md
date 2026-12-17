@@ -204,6 +204,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Open:** whether catalogs report periods both with and without a survey prior (decide nearer the catalogs); when to build the general base ranker.
 
 ### D7. Gaia DR4 after detection: types, populations, checks (Rae, 2026-12-17; idea, not scheduled)
+- **Rae (2026-12-17): likes the coordinator's suggestions below; keep them as the starting plan.**
 - **Rae's position:** stellar parameters stay out of the ranker. Simulating them realistically for training is hard, they would bias the ranker
   toward populations, and the tool must not depend on stars with no or poor parameters (early Roman data). Use Gaia DR4 *after* periods are found.
 - **Coordinator's suggestions** (check DR4's actual contents and release date against the Gaia documentation before planning; nothing here is verified):
@@ -221,10 +222,14 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
     benchmarks for gyrochronology), activity from the Ca II triplet index. These are the catalog paper's science.
   - **Selection function:** per-star completeness from our injections can be expressed in Gaia parameter space, so the catalog states which
     populations it measures well and which it misses.
-- **Roman:** Gaia barely reaches GBTDS dwarfs at F146 18–23, so this stays a TESS-side add-on; the pipeline must not need it.
+- **Roman:** Gaia barely reaches GBTDS dwarfs at F146 18–23, so this is mainly a TESS-side add-on and the pipeline must not need it.
+  **Rae (2026-12-17):** where Gaia and the GBTDS fields do overlap (few stars, the brighter end), Gaia's colours, parameters and BP/RP epoch
+  photometry help interpret the colour dependence of the variability in the GBTDS's bluer and redder filter light curves. They calibrate
+  the spot-versus-pulsation-versus-eclipse colour signatures that the type flag then applies to the Roman stars without Gaia.
 - **When:** Phase 5 (catalog science), or a catalog add-on in Phase 4. Bibliography entries for DR4 once it's used.
 
 ### D8. Stars with more than one period (Rae, 2026-12-17; idea, not scheduled)
+- **Rae (2026-12-17): likes the coordinator's suggestions below; keep them as the starting plan.**
 - **Cases:** two stars in one aperture or an unresolved binary (each rotating), an EB with a spotted component, pulsators with several modes,
   rotation plus differential rotation (already a band, not a second period).
 - **Coordinator's view:**
@@ -241,6 +246,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
     for the EB-plus-rotator science case. Unresolved binaries are common, so the catalog should at least flag them.
 
 ### D9. Contaminated stars: whose signal is it? (Rae, 2026-12-17; extends P76, P72 and P102)
+- **Rae (2026-12-17): likes the coordinator's suggestions below; keep them as the starting plan.**
 - **Rae's question:** a ranker feature, or an extra layer at the end that looks at the neighbours and decides?
 - **Coordinator's recommendation: an attribution layer after the ranker, not ranker features.**
   - It fits the standing decisions. The ranker finds any trustworthy periodic signal in the light curve (2026-12-16). The pipeline depends only
