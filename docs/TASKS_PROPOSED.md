@@ -1042,3 +1042,18 @@ cap spot decay time (P96 Results 7). Make the builder resumable (v1c's took ~2 h
 in days, 3–300 d, below P = 10 d and 0.3–30 rotations above; spot decay time drawn directly instead of solved from a target ACF lifetime) and the
 shear and latitude ranges as stated assumptions (unchecked against measurements; say so in the paper's methods; calibration is a follow-up).
 Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Rae's run. Report: `reports/2026-12-15_p104-romrot-v2a/`.
+
+### P107. How much does the light-curve pipeline matter? (Rae, 2026-12-16)
+
+The quiet-star noise pool (P102) uses SPOC, with QLP only where SPOC is missing. Rae is concerned that mixing pipelines lets the ranker learn
+pipeline signatures rather than astrophysics. The catalog run will mostly use FFI light curves, so the training noise should match the
+pipeline the catalog actually uses. Run quick tests on a few hundred stars that have several reductions: SPOC 2-min, TESS-SPOC FFI, QLP, TGLC,
+and others worth a look (e.g. eleanor, GSFC-ELEANOR-LITE, T16). For each pipeline, measure:
+- The noise and systematics periodograms of quiet stars, stacked by pipeline.
+- Recovery of the same injected signals in each pipeline: success, wrong and decline rates by period bin.
+- Whether the ranker trained on one pipeline transfers to the others, and whether a pipeline flag or per-pipeline features would be needed.
+
+**Output:** a recommendation for (a) the training pool's pipeline mix and (b) the catalog run's input pipeline, plus each reduction's coverage and
+availability at the ~1M-star scale. **Figures (required):** stacked periodograms by pipeline, the same star's light curve in each pipeline, and
+recovery by period bin per pipeline. Bibliography entries for every pipeline paper, checked against ADS. Depends on P102 (pipeline recorded per
+star and per sector).
