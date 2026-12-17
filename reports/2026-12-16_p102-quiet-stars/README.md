@@ -3,11 +3,11 @@
 **Date:** 2026-12-16 · **Author:** P102 session (started by the coordinator) · **Branch:** `claude/p102-quiet-stars-1270d3` · **Status:** draft
 
 ## TL;DR
-- **Candidate table:** 18,978 TIC stars (Tmag 8–15) from a stratified 500-cone sky sample, each with a class and reasons.
-- **10k bulk download done:** 14,147 stars, 88,495 files, 37 GB, all sectors. One pipeline per star: 753 SPOC, 13,394 QLP (2,510 switched from SPOC).
-- **Batch 1 (1,002 stars, every sector):** 65.6% kept (pilot 71%), so the full draw would give about 9,300 noise stars. Thresholds hold. Excess noise shared across a cone currently counts as `variable`; a proposed rule would return 48 stars.
-- **Variable neighbours show up well beyond ΔG 4:** the neighbour's period appears in 75 / 63 / 52 / 38% of stars at ΔG < 2 / 2–4 / 4–5.5 / 5.5–7, against 15% by chance.
-- **Rae's decisions (2026-12-16):** flag contaminated stars from their light curves, discount shared excess noise; the full 14,147-star run is under way.
+- **Noise pool done: 9,445 of 14,147 drawn stars kept** (66.8%; restore-weighted 63.0%), `quiet` 2,991 + `systematic_common_mode` 6,454, under Rae's 2026-12-16 rules (v3). Table: `datasets/proposed/p102_noise_pool_v3.csv.gz`, with class and reasons for every star.
+- **One pipeline per star:** 776 SPOC (85% kept), 13,369 QLP (66% kept); QLP keeps more orbit systematics.
+- **Contaminated neighbours, from the light curve:** 566 stars show a variable neighbour's period; 153 stay `contaminated_neighbour`, the rest are already `periodic_low_amplitude` or `variable`. 740 of the 1,691 stars the old ΔG < 4 cut removed are now kept.
+- **Shared excess noise** is discounted in 1,834 stars; batch 1's kept fraction rose 65.6% → 67.8%.
+- **For Rae:** whether 6,454 common-mode stars (68% of the pool) is the mix she wants for training noise.
 
 ## Question / goal
 `docs/TASKS_PROPOSED.md` **P102** (the first step of P99; P90 option (a)): choose real quiet TESS stars to use as injection noise.
@@ -53,6 +53,7 @@ persistent periodicity, neighbour common mode, BLS with dip-vs-bump, flares, exc
 11. **Full run, v3** (`bulk_checks.py --all`, Rae's decisions of 2026-12-16), with two changes from batch 1's v2:
     - **`contaminated_neighbour` from the light curve** (`noise_pool.neighbour_leak`): the star shows a catalogued variable neighbour's period (Gaia `VARIABLE` within 42″ and ΔG < 7, or VSX within 3–42″, period 0.04–13 d; P/2 too for eclipsing neighbours) at S/N ≥ 8 in ≥ 30% of its sectors. The class keeps its old precedence, so a neighbour signal that is persistent and strong still makes the star `periodic_low_amplitude` or `variable`.
     - **Shared excess noise** (`noise_pool.shared_noise`): a sector ≥ 3× noisy, where ≥ 50% of the cone's other stars (at least 3) are ≥ 2× noisy in that sector, doesn't count against the star. It makes the star `systematic_common_mode` (`lc_shared_noise`).
+    - 476 cones, 14,147 stars, 4.8 h at 3 workers (`caffeinate -i`, resumable per cone).
 
 ```
 nice -n 15 python tools/quiet_stars/build_parent.py            # ~1 h of catalogue queries (cached)
@@ -161,6 +162,30 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 
 **The 12-sector cap.** CVZ stars are 9% of the pool but 46% of its uncapped bytes, and the cap cuts them by two thirds. It keeps the multi-year baseline: it goes round-robin over years, taking each year's latest sector first.
 
+### Full run: the noise pool (14,147 stars, v3)
+![full run](figures/fig_full.png)
+(a) Classes by coverage stratum. (b) Kept fraction against Tmag for each pipeline. (c) Batch 1's stars under batch 1's rules (v2) and the final rules (v3).
+
+| class (v3) | stars | share |
+|---|---|---|
+| `systematic_common_mode` | 6,454 | 46% |
+| `quiet` | 2,991 | 21% |
+| **kept** | **9,445** | **66.8%** (restore-weighted 63.0%) |
+| `periodic_low_amplitude` | 2,471 | 17% |
+| `variable` | 2,076 | 15% |
+| `contaminated_neighbour` | 153 | 1% |
+| `no_data` | 2 | |
+
+- **Pool size:** 9,445 noise stars, above the ~9,300 Rae accepted.
+- **By coverage:** kept 78% of `single_sector`, 68% of `multiyear`, 63% of `cvz_multiyear`, 58% of `single_sector_200s` (still the lowest).
+- **By pipeline:** 85% of the 776 SPOC stars are kept, 66% of the 13,369 QLP stars. Almost all the difference is common mode. SPOC's kept fraction climbs with Tmag (0.57 at Tmag 8–10, ~0.95 at 13–14); QLP's is flat near 0.63–0.67 and 0.75 at 14–15.
+- **By Tmag:** kept 56% at 8–10, rising to 75% at 14–15.
+- **Giants** (6,166 stars, a flagged subset): 63.5% kept, against 69.3% of the rest.
+- **Why stars are `variable`** (a star can have several light-curve reasons): excess noise 912, box dips 847, flaring 405, strong periodic 276, neighbour leak 158.
+- **Variable neighbours (option c):** 566 stars show a neighbour's period at S/N ≥ 8 in ≥ 30% of sectors. 153 become `contaminated_neighbour`; the other 413 already fall as `periodic_low_amplitude` (255) or `variable` (158). Of the 1,691 stars that the ΔG < 4 catalogue cut flagged, 740 are now kept (130 `quiet`, 610 `systematic_common_mode`). 55 catalogue-quiet stars become `contaminated_neighbour`.
+- **Shared excess noise:** 1,834 stars have at least one shared noisy sector; 873 `systematic_common_mode` stars carry `lc_shared_noise`, 77 of them for that reason alone.
+- **Batch 1 under the new rules** (panel c): 64 of its 71 `contaminated_neighbour` stars return (19 `quiet`, 45 `systematic_common_mode`); 34 `variable` stars return (32 of them as `systematic_common_mode`), and 15 more become `periodic_low_amplitude`. Kept 657 → 679 (65.6% → 67.8%).
+
 ### Batch 1: the checks on every sector (1,002 stars)
 ![batch 1](figures/fig_batch1.png)
 (a) Light-curve classes of catalogue-quiet stars in the pilot and in batch 1. (b) The kept fraction does not fall as the number of segments grows. (c) How many segments reach S/N 12 at the persistent period. (d) Persistent periods by class; common-mode periods sit near half the 13.7-d orbit.
@@ -261,10 +286,11 @@ Twelve flagged stars across ΔG and separation (where possible, one where the pe
    - **`contaminated_neighbour`:** option (c), flagged per star from the light curve rather than by the ΔG cut.
    - **Excess-noise rule:** adopted.
    - **Pool size:** about 9,300 noise stars is enough.
-   - **Full run:** the checks on all 14,147 stars, with these rules (`bulk_checks.py --all`, version v3), started 2026-12-16.
-2. **Stars with a catalogued variable neighbour but no testable period** (Gaia `VARIABLE` flag only, a VSX entry without a period, or a period outside 0.04–13 d) can no longer be `contaminated_neighbour`. Under option (c) they are classed on their own light curve, and the catalogue flag stays in `catalog_reasons`.
-3. **SPOC and QLP mixed across neighbours:** the common-mode test compares a SPOC star with neighbours that may be QLP. The light curves themselves are never mixed.
-4. **TARS Table 4 was not used** (Table 2 only, as approved). Faint rotators only Table 4 lists rely on the light-curve persistence check.
+   - **Full run:** the checks on all 14,147 stars, with these rules (`bulk_checks.py --all`, version v3), done 2026-12-17: 9,445 kept.
+2. **The pool is two-thirds `systematic_common_mode`** (6,454 of 9,445), almost all QLP orbit systematics shared by the cone. That is real TESS noise, which is why it is kept, but it is not a neutral mix: a ranker trained on it sees half-orbit (5–8 d) systematics far more often than `quiet` noise. Options: keep as is; cap the common-mode share per stratum; or weight by class. Your call.
+3. **Stars with a catalogued variable neighbour but no testable period** (Gaia `VARIABLE` flag only, a VSX entry without a period, or a period outside 0.04–13 d) can no longer be `contaminated_neighbour`. Under option (c) they are classed on their own light curve, and the catalogue flag stays in `catalog_reasons`.
+4. **SPOC and QLP mixed across neighbours:** the common-mode test compares a SPOC star with neighbours that may be QLP. The light curves themselves are never mixed.
+5. **TARS Table 4 was not used** (Table 2 only, as approved). Faint rotators only Table 4 lists rely on the light-curve persistence check.
 
 ## Reproduce
 ```bash
@@ -280,11 +306,12 @@ nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/pilot.py
 caffeinate -i nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/bulk_checks.py --batch 1000 --tag batch1   # ~26 min
 caffeinate -i nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/nb_variables.py pairs
 caffeinate -i nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/nb_variables.py test   # ~15 min
-# in make_figures: export_tables(), export_pipeline(), export_batch1(), export_nb() refresh data/ from the local runs
+caffeinate -i nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/bulk_checks.py --all   # ~4.8 h, resumable
+# in make_figures: export_tables(), export_pipeline(), export_batch1(), export_nb(), export_full() refresh data/ from the local runs
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python reports/2026-12-16_p102-quiet-stars/make_figures.py   # --skip-lc without the drive
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python -m pytest -q tests/test_noise_pool.py
 ```
-Catalogue queries are cached in the main checkout's `data/p102_cache/`, intermediate tables in `data/p102/` (both gitignored). Committed: `datasets/proposed/p102_noise_candidates.csv.gz` (catalogue values, classes and per-star summary statistics only; no light-curve values) and `data/` here.
+Catalogue queries are cached in the main checkout's `data/p102_cache/`, intermediate tables in `data/p102/` (both gitignored). Committed: `datasets/proposed/p102_noise_candidates.csv.gz`, `datasets/proposed/p102_noise_pool_v3.csv.gz` (catalogue values, classes and per-star summary statistics only; no light-curve values) and `data/` here.
 
 ## Citations
 Boyle et al. 2026 (TARS); Brasseur et al. 2019 (TESScut); Caldwell et al. 2020 (TESS-SPOC); Christiansen et al. 2025 (NASA

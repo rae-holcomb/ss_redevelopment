@@ -769,6 +769,82 @@ def fig_sizing():
     plt.close(fig)
 
 
+POOL_OUT = REPO / "datasets" / "proposed" / "p102_noise_pool_v3.csv.gz"
+POOL_COLS = ["tic", "cone", "cell", "cov_stratum", "Tmag", "restore_weight", "catalog_class", "catalog_reasons",
+             "pipeline", "primary", "n_sectors_available", "n_sectors_used", "sectors", "cadences", "lc_class",
+             "lc_reasons", "persistent", "P_persist", "snr_persist", "nb_leak", "nb_leak_id", "nb_leak_period",
+             "nb_leak_frac", "common_mode", "noise_common_mode", "n_sectors_noise_shared", "excess_rms"]
+KEEP_CLS = ("quiet", "systematic_common_mode")
+
+
+def export_full():
+    """Full run (``bulk_checks.py --all``, v3 rules) -> the per-star noise-pool table (classes and summary statistics,
+    no light-curve values) in ``datasets/proposed/``, and the batch-1 v2 -> v3 class transitions in ``data/``."""
+    src = cat.main_checkout() / "data" / "p102" / "bulk_checks"
+    f = pd.read_csv(src / "classes_all_v3.csv")
+    f[POOL_COLS].to_csv(POOL_OUT, index=False)
+    (DAT / "full_meta.json").write_text((src / "meta_all_v3.json").read_text())
+    b2 = pd.read_csv(src / "classes_batch1_v2.csv")[["tic", "lc_class"]].rename(columns={"lc_class": "v2"})
+    t = b2.merge(f[["tic", "lc_class"]].rename(columns={"lc_class": "v3"}), on="tic")
+    t.groupby(["v2", "v3"]).size().rename("n").reset_index().to_csv(DAT / "batch1_v2_to_v3.csv", index=False)
+
+
+def fig_full(f, tr):
+    """(a) classes by coverage stratum, (b) kept fraction vs Tmag by pipeline, (c) batch 1 under v2 vs v3 rules."""
+    f = f.copy()
+    f["kept"] = f.lc_class.isin(KEEP_CLS)
+    order = list(CLS_COLORS)
+    fig, ax = plt.subplots(1, 3, figsize=(14, 4.2), gridspec_kw={"width_ratios": [1.3, 1, 1]})
+    a = ax[0]
+    ct = pd.crosstab(f.cov_stratum, f.lc_class).reindex(columns=[c for c in order if c in set(f.lc_class)])
+    frac = ct.div(ct.sum(axis=1), axis=0)
+    left = np.zeros(len(frac))
+    for c in frac.columns:
+        a.barh(frac.index, frac[c], left=left, color=CLS_COLORS[c], label=c.replace("_", " "))
+        left += frac[c].values
+    for k, st in enumerate(frac.index):
+        a.text(1.01, k, f"n={ct.loc[st].sum()}", va="center", fontsize=7)
+    a.set_xlim(0, 1.15)
+    a.set_xlabel("fraction of stars")
+    a.set_title(f"(a) classes by coverage (kept = quiet + common mode: {f.kept.sum():,} of {len(f):,})", fontsize=9)
+    a.legend(fontsize=6.5, loc="lower center", bbox_to_anchor=(0.5, -0.42), ncol=3)
+    a = ax[1]
+    bins = [8, 10, 11, 12, 13, 14, 15.01]
+    mid = 0.5 * (np.array(bins[:-1]) + np.array(bins[1:]))
+    for pl, col in (("qlp", "#e8a33d"), ("spoc", "#2a78b5")):
+        g = f[f.pipeline.eq(pl)].groupby(pd.cut(f.Tmag, bins), observed=False).kept
+        k, n = g.sum().values, g.size().values
+        lo, hi = zip(*[wilson(ki, ni) if ni else (np.nan, np.nan) for ki, ni in zip(k, n)])
+        p = np.where(n > 0, k / np.maximum(n, 1), np.nan)
+        a.errorbar(mid, p, yerr=[p - np.array(lo), np.array(hi) - p], marker="o", color=col, capsize=2,
+                   label=f"{pl.upper()} (n={int(n.sum()):,})")
+    a.set_ylim(0, 1)
+    a.set_xlabel("Tmag")
+    a.set_ylabel("kept fraction (1-sigma Wilson)")
+    a.legend(fontsize=7)
+    a.set_title("(b) kept fraction vs Tmag, by the star's pipeline", fontsize=9)
+    a = ax[2]
+    m = tr.pivot(index="v2", columns="v3", values="n").fillna(0).astype(int)
+    lab = [c for c in order if c in set(m.index) | set(m.columns)]
+    m = m.reindex(index=lab, columns=lab, fill_value=0)
+    a.imshow(np.log10(m.values + 1), cmap="Blues")
+    for i in range(len(lab)):
+        for j in range(len(lab)):
+            if m.values[i, j]:
+                a.text(j, i, m.values[i, j], ha="center", va="center", fontsize=8,
+                       color="w" if m.values[i, j] > 100 else "k")
+    short = [c.replace("systematic_common_mode", "sys. CM").replace("periodic_low_amplitude", "PLA")
+             .replace("contaminated_neighbour", "contam.") for c in lab]
+    a.set_xticks(range(len(lab)), short, fontsize=7, rotation=30)
+    a.set_yticks(range(len(lab)), short, fontsize=7)
+    a.set_xlabel("v3 (Rae's 2026-12-16 rules)")
+    a.set_ylabel("v2")
+    a.set_title("(c) batch 1 (1,002 stars): class under v2 vs v3", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_full.png")
+    plt.close(fig)
+
+
 def main(skip_lc: bool = False):
     if (D / "pilot_classes.csv").exists():
         export_tables()
@@ -786,6 +862,10 @@ def main(skip_lc: bool = False):
         b1 = pd.read_csv(DAT / "batch1_classes.csv")
         fig_batch1(pil, b1)
         fig_batch1_noise(b1, pd.read_csv(DAT / "batch1_noise_sharing.csv"))
+    if (cat.main_checkout() / "data" / "p102" / "bulk_checks" / "classes_all_v3.csv").exists():
+        export_full()
+    if POOL_OUT.exists():
+        fig_full(pd.read_csv(POOL_OUT), pd.read_csv(DAT / "batch1_v2_to_v3.csv"))
     if (DAT / "pipeline_per_star.csv").exists():
         fig_pipeline(pd.read_csv(DAT / "pipeline_per_star.csv"))
     if (DAT / "nb_leak_test.csv").exists():

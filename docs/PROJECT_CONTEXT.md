@@ -811,3 +811,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   a proposed rule (not applied) would return 48 stars. 753 of 14,147 drawn stars are SPOC; 2,510 switch to QLP. Variable neighbours leak well
   beyond the ΔG < 4 cut (neighbour's period found in 75/63/52/38% at ΔG <2/2–4/4–5.5/5.5–7 vs 15% by chance; `nb_variables.py`). The cut, the
   excess-noise rule and running the other 13,145 stars wait for Rae. Report: `reports/2026-12-16_p102-quiet-stars/`.
+- **2026-12-17: P102 noise pool (draft, same branch).** Full light-curve checks on all 14,147 drawn stars (476 cones, 4.8 h, v3 rules:
+  `contaminated_neighbour` only when the star's own light curve shows a catalogued variable neighbour's period; excess noise shared by
+  the cone discounted, Rae 2026-12-16). 9,445 kept (66.8%; `quiet` 2,991, `systematic_common_mode` 6,454, almost all QLP);
+  `datasets/proposed/p102_noise_pool_v3.csv.gz`. SPOC stars keep 85%, QLP 66%. Open for Rae: the common-mode share of the pool.
