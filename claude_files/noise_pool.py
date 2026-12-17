@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Iterable, Mapping, Optional, Sequence
 
 import numpy as np
+import pandas as pd
 
 CLASSES = ("quiet", "systematic_common_mode", "contaminated_neighbour", "periodic_low_amplitude", "variable")
 NOISE_POOL_CLASSES = ("quiet", "systematic_common_mode")
@@ -456,6 +457,56 @@ def common_mode_from_snr(neighbour_snr: Sequence[float], snr_min: float = 8.0, m
                 common_mode=bool(v.size >= min_neighbours and frac >= min_frac))
 
 
+def is_eclipsing_class(cls) -> bool:
+    """Gaia DR3 ``ECL``; VSX EA / EB / EW / E / ELL (and their uncertain or combined forms). Their strongest
+    photometric peak is often at half the orbital period, so leak tests also try P/2."""
+    c = str(cls).upper().split("|")[0].split("+")[0].rstrip(":")
+    return c.startswith(("ECL", "EA", "EB", "EW", "ELL")) or c == "E"
+
+
+def neighbour_leak(segments: Sequence[tuple], periods: Sequence[tuple], snr_min: float = 8.0,
+                   min_frac: float = 0.3) -> dict:
+    """Does a catalogued variable neighbour's period show up in the star's own light curve?
+
+    ``segments``: the star's sectors as ``(t, y)``; ``periods``: ``(neighbour_id, period, is_eclipsing)``. For each
+    neighbour, the share of sectors where the star's S/N (``snr_at``) at the period (or at P/2 for eclipsing
+    neighbours) reaches ``snr_min``; the star leaks when any neighbour reaches ``min_frac`` (the common-mode rule).
+    Replaces the catalogue dG cut for ``contaminated_neighbour`` (Rae, 2026-12-16: a variable's period was found in
+    75 / 63 / 52 / 38% of stars at dG < 2 / 2-4 / 4-5.5 / 5.5-7, against ~15% by chance).
+    """
+    best = dict(nb_leak=False, nb_leak_id=None, nb_leak_period=np.nan, nb_leak_frac=np.nan, n_nb_var_tested=0)
+    n_tested = 0
+    for nb_id, P, eb in periods:
+        trial = [P, P / 2] if eb else [P]
+        snr = []
+        for t, y in segments:
+            v = [x for x in (snr_at(t, y, q) for q in trial) if np.isfinite(x)]
+            if v:
+                snr.append(max(v))
+        if not snr:
+            continue
+        n_tested += 1
+        frac = float(np.mean(np.array(snr) >= snr_min))
+        if not np.isfinite(best["nb_leak_frac"]) or frac > best["nb_leak_frac"]:
+            best.update(nb_leak_id=nb_id, nb_leak_period=float(P), nb_leak_frac=frac)
+    best["n_nb_var_tested"] = n_tested
+    best["nb_leak"] = bool(np.isfinite(best["nb_leak_frac"]) and best["nb_leak_frac"] >= min_frac)
+    return best
+
+
+def shared_noise(excess, cone, sector, ex_star: float = 3.0, ex_nb: float = 2.0, min_frac: float = 0.5,
+                 min_nb: int = 3) -> np.ndarray:
+    """Per sector row: is its excess noise shared by the cone? True when the row is >= ``ex_star`` and >= ``min_frac``
+    of the other stars of the same cone and sector (at least ``min_nb``) are >= ``ex_nb``: a sector/CCD systematic,
+    not the star (Rae, 2026-12-16; P102 batch 1: 48 of 90 stars 'variable' only through excess noise)."""
+    df = pd.DataFrame(dict(ex=np.asarray(excess, float), cone=np.asarray(cone), sector=np.asarray(sector)))
+    hi = (df.ex >= ex_nb).astype(float)
+    g = hi.groupby([df.cone, df.sector])
+    n_other = g.transform("size") - 1
+    frac = (g.transform("sum") - hi) / np.maximum(n_other, 1)
+    return ((df.ex >= ex_star) & (n_other >= min_nb) & (frac >= min_frac)).values
+
+
 def box_dip_search(t, y, pmin: float = 0.3, pmax: Optional[float] = None,
                    durations: Sequence[float] = (0.04, 0.08, 0.16, 0.3)) -> dict:
     """BLS search for periodic box-shaped dips (eclipses, transits), with a dip-versus-bump check.
@@ -625,7 +676,7 @@ def lc_class(cat_cls: str, cat_reasons: str, lc: Mapping, th: LCThresholds = LCT
 
     ``lc`` keys used: ``persistent``, ``amp_persist`` (or ``amp_ref``), ``common_mode`` (bool: the persistent or
     strongest signal is shared by neighbours), ``excess_rms``, ``bls_depth_snr``, ``bls_n_events``, ``bls_dip_to_bump``,
-    ``flare_rate_per_day``. Precedence: catalogue ``variable`` > light-curve variable (EB-like dips, flaring,
+    ``flare_rate_per_day``, optionally ``noise_common_mode``. Precedence: catalogue ``variable`` > light-curve variable (EB-like dips, flaring,
     excess RMS, strong persistent signal) > ``periodic_low_amplitude`` (persistent, not common mode) >
     ``contaminated_neighbour`` > ``systematic_common_mode`` (persistent or strongest signal shared) > ``quiet``.
     """
@@ -642,6 +693,7 @@ def lc_class(cat_cls: str, cat_reasons: str, lc: Mapping, th: LCThresholds = LCT
         var.append("lc_excess_rms")
     persistent = bool(lc.get("persistent", False))
     cm = bool(lc.get("common_mode", False))
+    noise_cm = bool(lc.get("noise_common_mode", False))  # excess noise shared by the cone (``shared_noise``)
     amp = lc.get("amp_persist", lc.get("amp_ref", np.nan))
     if persistent and not cm and np.isfinite(amp) and amp >= th.strong_amp:
         var.append("lc_strong_periodic")
@@ -651,8 +703,9 @@ def lc_class(cat_cls: str, cat_reasons: str, lc: Mapping, th: LCThresholds = LCT
         return "periodic_low_amplitude", ";".join(reasons + ["lc_persistent_periodic"])
     if cat_cls == "contaminated_neighbour":
         return "contaminated_neighbour", ";".join(reasons + (["lc_common_mode"] if cm else []))
-    if cm:
-        return "systematic_common_mode", ";".join(reasons + ["lc_common_mode"])
+    if cm or noise_cm:
+        return "systematic_common_mode", ";".join(reasons + (["lc_common_mode"] if cm else [])
+                                                   + (["lc_shared_noise"] if noise_cm else []))
     return "quiet", ";".join(reasons)
 
 

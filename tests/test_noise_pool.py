@@ -242,3 +242,27 @@ def test_choose_pipeline_one_per_star():
     assert npl.choose_pipeline({"spoc": [1, 2, 3], "qlp": [1]}) == "spoc"
     assert npl.choose_pipeline({"spoc": [1], "qlp": []}) == "spoc"  # no QLP at all: keep what exists
     assert npl.choose_pipeline({}) == "none"
+
+
+def test_neighbour_leak_and_eclipsing_class():
+    assert npl.is_eclipsing_class("ECL") and npl.is_eclipsing_class("EW|ELL") and npl.is_eclipsing_class("E")
+    assert not npl.is_eclipsing_class("RRAB") and not npl.is_eclipsing_class("ROT")
+    rng = np.random.default_rng(11)
+    t = np.arange(0, 25, 1 / 48)
+    segs = [(t, rng.normal(0, 1e-3, t.size) + 2e-3 * np.sin(4 * np.pi * t / 1.6)) for _ in range(3)]  # peak at P/2
+    r = npl.neighbour_leak(segs, [("a", 3.7, False), ("eb", 1.6, True)])
+    assert r["nb_leak"] and r["nb_leak_id"] == "eb" and r["n_nb_var_tested"] == 2
+    r = npl.neighbour_leak(segs, [("eb_as_other", 1.6, False)])  # P itself not in the light curve
+    assert not r["nb_leak"]
+    assert not npl.neighbour_leak(segs, [("long", 100.0, False)])["nb_leak"]  # untestable period
+
+
+def test_shared_noise_and_class():
+    ex = [3.5, 2.5, 2.2, 2.1, 1.0, 3.5, 1.0, 1.0, 1.0, 1.0]
+    cone = [1] * 5 + [2] * 5
+    sh = npl.shared_noise(ex, cone, [10] * 10)
+    assert sh[0] and not sh[5] and not sh[1]  # cone 1: 3 of 4 others >= 2; cone 2: none
+    base = dict(persistent=False, common_mode=False, excess_rms=1.0, bls_depth_snr=3, bls_n_events=1,
+                flare_rate_per_day=0.0, noise_common_mode=True)
+    c, why = npl.lc_class("quiet", "", base)
+    assert c == "systematic_common_mode" and "lc_shared_noise" in why

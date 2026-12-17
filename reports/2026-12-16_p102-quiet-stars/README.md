@@ -7,7 +7,7 @@
 - **10k bulk download done:** 14,147 stars, 88,495 files, 37 GB, all sectors. One pipeline per star: 753 SPOC, 13,394 QLP (2,510 switched from SPOC).
 - **Batch 1 (1,002 stars, every sector):** 65.6% kept (pilot 71%), so the full draw would give about 9,300 noise stars. Thresholds hold. Excess noise shared across a cone currently counts as `variable`; a proposed rule would return 48 stars.
 - **Variable neighbours show up well beyond ΔG 4:** the neighbour's period appears in 75 / 63 / 52 / 38% of stars at ΔG < 2 / 2–4 / 4–5.5 / 5.5–7, against 15% by chance.
-- **For Rae:** the contaminated-neighbour cut, the excess-noise rule, then the other 13,145 stars.
+- **Rae's decisions (2026-12-16):** flag contaminated stars from their light curves, discount shared excess noise; the full 14,147-star run is under way.
 
 ## Question / goal
 `docs/TASKS_PROPOSED.md` **P102** (the first step of P99; P90 option (a)): choose real quiet TESS stars to use as injection noise.
@@ -49,6 +49,9 @@ persistent periodicity, neighbour common mode, BLS with dip-vs-bump, flares, exc
 7. **Bulk download** (`pilot.py bulk --target 10000`, Rae's OK 2026-12-16): every SPOC and QLP file, all sectors, of the 14,147 stars drawn for a 10k pool. 88,495 files, 37 GB, in `/Volumes/Data_Vault/p102_quiet_noise`, no failures.
 8. **One pipeline per star** (Rae, 2026-12-16; `noise_pool.choose_pipeline`): SPOC (PDCSAP primary, SAP recorded) only when SPOC covers every sector the star has; otherwise QLP for all its sectors. Pipelines are never mixed within a light curve. The pilot keeps its original rule (SPOC wherever it exists) so its numbers above stand.
 9. **Batch 1** (`bulk_checks.py --batch 1000`): the light-curve checks of step 5 on whole cones in a seeded random order (seed 1023) until ≥ 1,000 stars, giving 31 cones and 1,002 stars, on every sector. It was run under both rules: `v1` (pilot rule) and `v2` (one pipeline per star; the result used below). Common mode uses at most 12 neighbours per star, those sharing the most sectors. ~26 min at 3 workers.
+11. **Full run, v3** (`bulk_checks.py --all`, Rae's decisions of 2026-12-16), with two changes from batch 1's v2:
+    - **`contaminated_neighbour` from the light curve** (`noise_pool.neighbour_leak`): the star shows a catalogued variable neighbour's period (Gaia `VARIABLE` within 42″ and ΔG < 7, or VSX within 3–42″, period 0.04–13 d; P/2 too for eclipsing neighbours) at S/N ≥ 8 in ≥ 30% of its sectors. The class keeps its old precedence, so a neighbour signal that is persistent and strong still makes the star `periodic_low_amplitude` or `variable`.
+    - **Shared excess noise** (`noise_pool.shared_noise`): a sector ≥ 3× noisy, where ≥ 50% of the cone's other stars (at least 3) are ≥ 2× noisy in that sector, doesn't count against the star. It makes the star `systematic_common_mode` (`lc_shared_noise`).
 10. **Variable-neighbour leak test** (`nb_variables.py`): for every drawn star, every Gaia DR3 `VARIABLE` source within 42″ with ΔG < 7, and every VSX entry within 3–42″. The neighbour's period comes from the Gaia DR3 variability table of its type (EB, RR Lyrae, Cepheid, LPV, rotation, MS oscillator, short timescale), else VSX. For the 1,899 pairs (994 stars) with a period of 0.04–13 d, the star's own S/N is measured at that period (and at P/2 for EBs) in every sector of its pipeline. "Found" means S/N ≥ 8 in ≥ 30% of sectors, the common-mode rule. Control: the same star at the period of a random other pair.
 
 ```
@@ -253,24 +256,15 @@ Twelve flagged stars across ΔG and separation (where possible, one where the pe
 - **Per-observation MAST product lists for the pilot plan:** ~30 s per 40 observations. Replaced by the data URIs from the observation query.
 
 ## Open questions for Rae
-1. **Pool size, sector cap, QLP:** answered (Rae, 2026-12-16).
-   - **Pool:** 10k, downloaded.
-   - **Sector cap:** none.
-   - **Pipeline:** one per star, as above.
-2. **The rest of the draw:** run the checks on the other 13,145 stars?
-   - **How:** `bulk_checks.py --all`, which resumes from batch 1's cones; about 6–7 h at 3 workers.
-   - **Settle first:** questions 3 and 4, so the classes don't have to be recomputed.
-3. **`contaminated_neighbour` cut** (figures above).
-   - **Options:**
-     - (a) keep the catalogue rule, ΔG < 4;
-     - (b) widen it to ΔG < 6 or 7, which moves 472 or 543 more drawn stars (3.3% or 3.8%) into the subset, on top of its current 1,691;
-     - (c) flag per star, from the light curve: a star that shows a catalogued neighbour's period at S/N ≥ 8 in ≥ 30% of its sectors;
-     - (d) (b) and (c) together.
-   - **What the evidence says:** the light-curve checks already remove most stars where the neighbour shows (13 of 18 in batch 1). So (c) mainly catches the remainder, and it would also make the subset a measured property rather than a catalogue guess.
-4. **Excess noise shared across a cone:** apply the proposed rule? A sector whose noise is ≥ 2× in ≥ 50% of the cone's other stars would not make the star `variable`. That returns 48 of 1,002 batch-1 stars to the pool.
-5. **Will about 9,300 noise stars do?** That is what the 14,147-star draw gives at 65.6% (or about 10,000 with question 4's rule). If not, the remaining 3,014 eligible stars from these cones can be drawn, or more cones added.
-6. **SPOC and QLP mixed across neighbours:** the common-mode test compares a SPOC star with neighbours that may be QLP. The light curves themselves are never mixed.
-7. **TARS Table 4 was not used** (Table 2 only, as approved). Faint rotators only Table 4 lists rely on the light-curve persistence check.
+1. **Answered (Rae, 2026-12-16):**
+   - **Pool, cap and pipeline:** 10k stars, no sector cap, one pipeline per star.
+   - **`contaminated_neighbour`:** option (c), flagged per star from the light curve rather than by the ΔG cut.
+   - **Excess-noise rule:** adopted.
+   - **Pool size:** about 9,300 noise stars is enough.
+   - **Full run:** the checks on all 14,147 stars, with these rules (`bulk_checks.py --all`, version v3), started 2026-12-16.
+2. **Stars with a catalogued variable neighbour but no testable period** (Gaia `VARIABLE` flag only, a VSX entry without a period, or a period outside 0.04–13 d) can no longer be `contaminated_neighbour`. Under option (c) they are classed on their own light curve, and the catalogue flag stays in `catalog_reasons`.
+3. **SPOC and QLP mixed across neighbours:** the common-mode test compares a SPOC star with neighbours that may be QLP. The light curves themselves are never mixed.
+4. **TARS Table 4 was not used** (Table 2 only, as approved). Faint rotators only Table 4 lists rely on the light-curve persistence check.
 
 ## Reproduce
 ```bash

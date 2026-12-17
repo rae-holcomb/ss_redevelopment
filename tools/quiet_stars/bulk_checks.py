@@ -12,6 +12,11 @@ Same checks and classes as the pilot (``noise_pool.lc_class``), on **every** dow
   covers every sector the star has, else QLP for all sectors (``noise_pool.choose_pipeline``); ``pipeline``,
   ``has_spoc`` and ``sectors_dropped`` are recorded. Common-mode neighbours are still compared on their own flux in that
   sector (the same pipeline when they have it, else QLP).
+* **v3** (Rae, 2026-12-16): ``contaminated_neighbour`` comes from the light curve: the star shows the period of a
+  catalogued variable neighbour (Gaia DR3 ``VARIABLE`` within 42" and dG < 7, or VSX within 3-42"; ``nb_variables.py
+  pairs`` must have run) at S/N >= 8 in >= 30% of its sectors. The catalogue dG < 4 flag is only recorded. Excess noise
+  shared by the cone in a sector (``noise_pool.shared_noise``) does not count against the star; it makes it
+  ``systematic_common_mode`` (``lc_shared_noise``).
 * ``n_seg_above`` (segments reaching the persistence S/N at P_persist) is recorded, since 2 agreeing segments out of
   many is a lower bar than 2 out of 2-3.
 
@@ -50,7 +55,17 @@ from pilot import BULK_ROOT  # noqa: E402
 WORK = OUT / "bulk_checks"
 #: checkpoint version: v1 = pilot rule (SPOC PDCSAP whenever the star has any SPOC sector); v2 = one pipeline per star
 #: (``noise_pool.choose_pipeline``: SPOC only when it covers every sector, else QLP for all sectors; Rae, 2026-12-16)
-CHECK_VERSION = "v2"
+#: v3 = v2 + ``contaminated_neighbour`` from the light curve (``noise_pool.neighbour_leak`` on the variable neighbours of
+#: ``nb_variables.py pairs``) instead of the catalogue dG < 4 cut, and excess noise shared by the cone counted as common
+#: mode (``noise_pool.shared_noise``) (both Rae, 2026-12-16)
+CHECK_VERSION = "v3"
+NB_PAIRS = OUT / "nb_variables" / "pairs.csv"
+
+
+def neighbour_periods(pairs: pd.DataFrame, tic: int) -> list:
+    """``(id, period, is_eclipsing)`` of the star's catalogued variable neighbours with a testable period."""
+    p = pairs[pairs.tic.eq(tic) & pairs.nb_period.between(0.04, 13.0)]
+    return [(r.nb_id, float(r.nb_period), npl.is_eclipsing_class(r.nb_class)) for r in p.itertuples()]
 
 
 def pipeline_keys(L: dict) -> tuple:
@@ -87,7 +102,7 @@ def neighbours(stars: pd.DataFrame, s, lcs: dict, key, my_secs: set, max_nb: int
     return cand[:max_nb]
 
 
-def run_cone(cone: int, stars: pd.DataFrame, index: pd.DataFrame, root: Path, a: dict) -> tuple:
+def run_cone(cone: int, stars: pd.DataFrame, index: pd.DataFrame, root: Path, a: dict, pairs: pd.DataFrame) -> tuple:
     """Per-sector rows and per-star partial records (everything but excess RMS and the class) for one cone."""
     lcs = {int(t): load_star(index[index.tic.eq(t)], root) for t in stars.tic}
     rows = []
@@ -129,13 +144,15 @@ def run_cone(cone: int, stars: pd.DataFrame, index: pd.DataFrame, root: Path, a:
             rec.update(sap_flux=f"{sap_key[0]}:SAP_FLUX", sap_persistent=sp["persistent"], sap_P_persist=sp["P_persist"],
                        sap_snr_persist=sp["snr_persist"], sap_P_ref=sp["P_ref"], sap_snr_ref=sp["snr_ref"])
         rec.update(sectors=json.dumps(sorted(x[0] for x in secs)), cadences=json.dumps(sorted({round(x[3]) for x in secs})))
+        rec.update(npl.neighbour_leak([(t, y) for _, t, y, _ in secs], neighbour_periods(pairs, int(s.tic)),
+                                      snr_min=a["cm_snr"], min_frac=a["cm_frac"]))
         recs.append(rec)
     return rows, recs
 
 
-def _job(cone, stars, index, root, a, path):
+def _job(cone, stars, index, root, a, path, pairs):
     t0 = time.time()
-    rows, recs = run_cone(cone, stars, index, root, a)
+    rows, recs = run_cone(cone, stars, index, root, a, pairs)
     tmp = path.with_suffix(".tmp")
     with open(tmp, "wb") as fh:
         pickle.dump((rows, recs), fh)
@@ -148,6 +165,13 @@ def finish(rows: list, recs: list) -> tuple:
     sec_df = pd.DataFrame(rows)
     grp = sec_df["product"] + "_" + sec_df.flux_column + "_" + sec_df.cadence_s.astype(str)
     sec_df["excess_rms"] = npl.excess_rms(sec_df.rms_1h.values, sec_df.Tmag.values, grp.values)
+    # shared excess noise: on each star's primary flux, compared with the cone's other stars in the same sector
+    prim = {r["tic"]: tuple(r["primary"].split(":")) for r in recs if r.get("primary")}
+    is_prim = np.array([prim.get(t) == (p, c) for t, p, c in zip(sec_df.tic, sec_df["product"], sec_df.flux_column)])
+    sec_df["is_primary"] = is_prim
+    sec_df["noise_shared"] = False
+    sec_df.loc[is_prim, "noise_shared"] = npl.shared_noise(sec_df.excess_rms[is_prim].values, sec_df.cone[is_prim].values,
+                                                           sec_df.sector[is_prim].values)
     by = {k: g for k, g in sec_df.groupby(["tic", "product", "flux_column"])}
     out = []
     for rec in recs:
@@ -157,9 +181,16 @@ def finish(rows: list, recs: list) -> tuple:
             continue
         prod, col = rec["primary"].split(":")
         m = by[(rec["tic"], prod, col)]
-        rec.update(excess_rms=float(m.excess_rms.median()), rms_1h=float(m.rms_1h.median()), **best_bls(m),
+        own = m[~m.noise_shared]
+        rec.update(excess_rms=float(own.excess_rms.median()) if len(own) else np.nan,
+                   excess_rms_all=float(m.excess_rms.median()), noise_common_mode=bool(m.noise_shared.any()),
+                   n_sectors_noise_shared=int(m.noise_shared.sum()), rms_1h=float(m.rms_1h.median()), **best_bls(m),
                    flare_rate_per_day=float(m.n_flares.sum() / max(1e-9, m.n_points.sum() * m.cadence_s.median() / 86400)))
-        rec["lc_class"], rec["lc_reasons"] = npl.lc_class(rec["catalog_class"], rec["catalog_reasons"], rec)
+        # contaminated_neighbour from the light curve, not the catalogue dG cut (v3)
+        cat_cls = "variable" if rec["catalog_class"] == "variable" else (
+            "contaminated_neighbour" if rec.get("nb_leak") else "quiet")
+        reasons = rec["catalog_reasons"] + (f";lc_nb_leak:{rec['nb_leak_id']}" if rec.get("nb_leak") else "")
+        rec["lc_class"], rec["lc_reasons"] = npl.lc_class(cat_cls, reasons.strip(";"), rec)
         out.append(rec)
     return sec_df, pd.DataFrame(out)
 
@@ -187,6 +218,7 @@ def main(argv=None) -> int:
     stars["cov_stratum"] = [npl.coverage_stratum(s) for s in sigs]
     index = pd.read_csv(root / "files_index.csv")
     index = index[index.status.isin(["done", "skipped"])]
+    pairs = pd.read_csv(NB_PAIRS, dtype={"nb_id": str})
     cones = pick_cones(stars, None if a.all else a.batch, a.seed)
     sel = stars[stars.cone.isin(cones)]
     print(f"{tag}: {len(cones)} cones, {len(sel)} stars, {index.tic.isin(sel.tic).sum()} files", flush=True)
@@ -197,7 +229,7 @@ def main(argv=None) -> int:
     t0 = time.time()
     with ProcessPoolExecutor(a.n_workers, initializer=determinism.init_worker) as ex:
         futs = [ex.submit(_job, c, stars[stars.cone.eq(c)], index[index.tic.isin(stars.tic[stars.cone.eq(c)])], root,
-                          pars, cdir / f"cone_{c}.pkl") for c in todo]
+                          pars, cdir / f"cone_{c}.pkl", pairs[pairs.cone.eq(c)]) for c in todo]
         for k, f in enumerate(as_completed(futs), 1):
             c, n, dt = f.result()
             print(f"  cone {c}: {n} stars, {dt:.0f} s ({k}/{len(todo)}, {time.time() - t0:.0f} s elapsed)", flush=True)
