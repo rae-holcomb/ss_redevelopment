@@ -257,6 +257,52 @@ def fig_coverage(parent, cand, cones, cc, draw):
     plt.close(fig)
 
 
+def fig_sky_cells(cones):
+    """The 28 sky cells of the parent sample (ecliptic band x hemisphere x galactic band) and the 500 cone centres,
+    in ecliptic coordinates."""
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    from matplotlib.colors import ListedColormap, to_rgb
+    from matplotlib.patches import Patch
+    lon = np.linspace(-180, 180, 721)
+    lat = np.linspace(-90, 90, 361)
+    L, B = np.meshgrid(lon, lat)
+    c = SkyCoord(lon=L.ravel() * u.deg, lat=B.ravel() * u.deg, frame="barycentrictrueecliptic")
+    gb = c.galactic.b.deg.reshape(L.shape)
+    ie = np.clip(np.searchsorted(npl.ECL_EDGES, np.abs(B), side="right") - 1, 0, len(npl.ECL_LABELS) - 1)
+    ig = np.clip(np.searchsorted(npl.GAL_EDGES, np.abs(gb), side="right") - 1, 0, len(npl.GAL_LABELS) - 1)
+    hues = ["#4c72b0", "#55a868", "#c4a000", "#dd8452", "#c44e52"]  # one per ecliptic band
+    cols = []
+    for h in hues:
+        r = np.array(to_rgb(h))
+        cols += [tuple(r * 0.6), tuple(r), tuple(1 - (1 - r) * 0.35)]  # plane darkened, mid as is, high blended to white
+    cols = [tuple(np.clip(x, 0, 1)) for x in cols]
+    cmap = ListedColormap(cols)
+    code = ie * 3 + ig
+    fig = plt.figure(figsize=(11, 5.6))
+    ax = fig.add_subplot(111, projection="mollweide")
+    # Mollweide x runs right-to-left in longitude here, as in fig_sky
+    ax.pcolormesh(-np.radians(L), np.radians(B), code, cmap=cmap, vmin=-0.5, vmax=14.5, shading="auto", rasterized=True)
+    ax.contour(-np.radians(L), np.radians(B), np.abs(gb), levels=[10, 30], colors="k", linewidths=[1.0, 0.6], linestyles=["-", "--"])
+    ax.plot(np.radians([-180, 180]), [0, 0], color="k", lw=0.8, ls=":")
+    cc = SkyCoord(np.asarray(cones.ra) * u.deg, np.asarray(cones.dec) * u.deg).barycentrictrueecliptic
+    x = -np.radians(((cc.lon.deg + 180) % 360) - 180)
+    ax.scatter(x, np.radians(cc.lat.deg), s=5, color="k", zorder=3, label=f"cone centres ({len(cones)})")
+    ax.grid(alpha=0.25)
+    ax.set_xticklabels([])
+    ax.set_title("Parent-sample sky cells in ecliptic coordinates. Colour = ecliptic-latitude band; shade = galactic band\n"
+                 "(dark = plane, |b| < 10; mid = 10-30; light = |b| > 30). Solid / dashed lines: |b| = 10 / 30 deg; dotted: "
+                 "ecliptic equator (N/S split).\n5 bands x 2 hemispheres x 3 galactic bands = 30 combinations, 28 non-empty "
+                 "(the CVZs never reach the plane). Dots: the 500 cone centres.", fontsize=8.5)
+    handles = [Patch(color=cols[3 * k + 1], label=f"|beta| {npl.ECL_EDGES[k]:g}-{min(npl.ECL_EDGES[k + 1], 90):.0f} deg"
+                     + (" (CVZ)" if k == 4 else "")) for k in range(5)]
+    handles += [Patch(color=cols[3 * 1 + g], label=f"galactic {npl.GAL_LABELS[g]} (|b| {npl.GAL_EDGES[g]:g}-{min(npl.GAL_EDGES[g + 1], 90):.0f})") for g in range(3)]
+    ax.legend(handles=handles + [ax.collections[-1]], fontsize=7, loc="lower right", bbox_to_anchor=(1.16, -0.08))
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_sky_cells.png", dpi=130)
+    plt.close(fig)
+
+
 def fig_sky(cand, pil):
     from astropy.coordinates import SkyCoord
     import astropy.units as u
@@ -385,6 +431,7 @@ def main(skip_lc: bool = False):
     fig_sizing()
     fig_funnel(parent, cand, cones, pil)
     fig_coverage(parent, cand, cones, cc, draw)
+    fig_sky_cells(cones)
     fig_sky(cand, pil)
     if pil is not None:
         fig_noise_level(pil, cand)

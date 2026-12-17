@@ -19,6 +19,9 @@ persistent periodicity, neighbour common mode, BLS with dip-vs-bump, flares, exc
 `tests/test_noise_pool.py`) and `tools/quiet_stars/` (TESS/catalogue glue).
 
 1. **Parent sample** (`build_parent.py`). The sky is cut into 28 cells: ecliptic band (0–6, 6–30, 30–54, 54–78, 78–90°) × ecliptic hemisphere × galactic band (|b| < 10, 10–30, > 30°). There are 500 random cones, area-proportional with a floor of 12 per cell. Cones have radius 0.2°, or 0.1° in the plane. Every TIC v8.2 star with 8 ≤ Tmag ≤ 15 in a cone is a parent star, with weight = cell area / cone area in that cell.
+
+   ![sky cells](figures/fig_sky_cells.png)
+   The 28 cells in ecliptic coordinates: colour is the ecliptic band, shade the galactic band. The plane cells are the dark S-shaped strip, and the CVZs are the red caps. Cone centres cover every cell; the plane cells get their floor of 12 or more.
    - **Removed:** non-stars (the SMARTS galaxies among them), TIC duplicates, artifacts and splits, every `tess_validation_v1` TIC (as an ID list; no light curve opened), and TOIs and planet hosts.
    - **Flags:**
      - Gaia DR3 variability class, rotation modulation and unclassified variable flag;
