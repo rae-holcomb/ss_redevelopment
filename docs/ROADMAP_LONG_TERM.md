@@ -45,6 +45,8 @@ paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by 
 ## Phase 4: catalog production
 - TESS catalog: Rae's runs at scale (likely after the move to the Apple Silicon workstation, F2), with systematic-period post-selection and flags.
 - Roman Season 1 catalog: the same frozen pipeline once the data exist.
+- **Open (Rae, 2026-12-16): the TESS catalog's light-curve source is not chosen.** Candidates are FFI reductions (TESS-SPOC FFI, QLP,
+  TGLC, eleanor-lite, ...). P107 compares them; the training noise pool should match the choice. Training uses one pipeline per star (P102).
 
 ## Phase 5: SpinSpotter 2.0 release (can overlap Phases 3–4)
 - Packaging (`PUBLIC_PACKAGE_PLAN.md` Sec. 7), single-target front door with "batch is built on single" (P93), public loaders, injection and
