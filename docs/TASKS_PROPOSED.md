@@ -1045,6 +1045,8 @@ Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Ra
 
 ### P107. How much does the light-curve pipeline matter? (Rae, 2026-12-16)
 
+**Priority (Rae, 2026-12-16): moved up, before P99 and the P90 retrain** (roadmap step 6). Rae is opening a separate session to discuss the target pipeline first.
+
 The quiet-star noise pool (P102) uses SPOC, with QLP only where SPOC is missing. Rae is concerned that mixing pipelines lets the ranker learn
 pipeline signatures rather than astrophysics. The catalog run will mostly use FFI light curves, so the training noise should match the
 pipeline the catalog actually uses. Run quick tests on a few hundred stars that have several reductions: SPOC 2-min, TESS-SPOC FFI, QLP, TGLC,

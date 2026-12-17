@@ -24,6 +24,8 @@ paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by 
 - Seed-averaged ranker comparisons (P94), a check set without a period prior (P95), the small mission config (P92).
 - Baseline refresh to `_v10`: new comb check as default (P83), `wrong_systematic` (P98), possibly the early-teeth checks (P97).
 - **Scope periodic variables first (P103):** can the pipeline find EB and pulsator periods, and what assumes rotation? Before P99's design is fixed.
+- **Choose the light-curve pipeline (P107; moved up by Rae, 2026-12-16):** which FFI reduction the catalog run uses, so the training noise
+  pool matches it. Discussion session first, then quick tests. Before P99's training set and the P90 retrain are fixed.
 - **Build our own training set (P99)** on real TESS noise. Decline negatives are quiet stars, noise and systematics; EBs and pulsators enter
   labelled with their true period (see "Other periodic variables" below). This replaces the SMARTS injections in P90.
 - **Ranker retrain on it (P90)**, log-flat weights; wire the ranker into `fit_rotation_period` for TESS.
@@ -46,7 +48,7 @@ paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by 
 - TESS catalog: Rae's runs at scale (likely after the move to the Apple Silicon workstation, F2), with systematic-period post-selection and flags.
 - Roman Season 1 catalog: the same frozen pipeline once the data exist.
 - **Open (Rae, 2026-12-16): the TESS catalog's light-curve source is not chosen.** Candidates are FFI reductions (TESS-SPOC FFI, QLP,
-  TGLC, eleanor-lite, ...). P107 compares them; the training noise pool should match the choice. Training uses one pipeline per star (P102).
+  TGLC, eleanor-lite, ...). P107 (Phase 1) chooses; the training noise pool should match the choice. Training uses one pipeline per star (P102).
 
 ## Phase 5: SpinSpotter 2.0 release (can overlap Phases 3–4)
 - Packaging (`PUBLIC_PACKAGE_PLAN.md` Sec. 7), single-target front door with "batch is built on single" (P93), public loaders, injection and

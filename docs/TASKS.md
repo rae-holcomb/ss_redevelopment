@@ -58,6 +58,9 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
    0.01–0.02 success. **Rae (2026-12-15): train the P90 retrain with log-flat weights**; judge it also on a set without the SMARTS prior (P95).
 6. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside
    `tess_validation_v1`. TARS (P79) helps choose quiet stars. Retrain the ranker once here, with steps 3, 4 and 5 included.
+   **Before the retrain (Rae, 2026-12-16): choose the light-curve pipeline (P107).** The catalog run's source is undecided (TESS-SPOC FFI, QLP,
+   TGLC, ...), and the training noise must match it. Rae is opening a separate discussion session on it; P107's quick tests follow. Training uses
+   one pipeline per star (SPOC where it covers every sector, else QLP for all sectors).
 7. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
    **Rae (2026-12-16):** the ranker finds any trustworthy period (EBs: orbital); it declines only quiet stars, noise and systematics; the type flag is a
    separate classifier after it. Scope it first with P103 (rotation-assumption audit + OGLE-truth probe), before P99's training-set design is fixed.
