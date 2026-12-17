@@ -818,3 +818,8 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-16 (P94 addendum):** multi-seed ranker verdicts use the noise tolerance: both sides pick their target against one fixed cap, and rise / regress / resolved mean
   beyond the null 95% range in `benchmarks/baselines/ranker_seed_null_p94.csv` (rebuild with `--make-null` when the default model or its tables change). The first null test
   was off centre because only the variant re-picked. 3-seed ranges: 0.011-0.020 success, 0.003-0.006 wrong; an unchanged model passes no-regression ~92% per direction.
+- **2026-12-17: P107 phase 1, light-curve pipeline census** (`reports/2026-12-17_p107-pipeline-phase1/`, branch `claude/hungry-kapitsa-3bd17c`, not merged).
+  TARS covers 95% of its T < 16, < 500 pc targets (49% >= 4 sectors); QLP 50%, TESS-SPOC 23%, other HLSPs only parts of S1-26. TARS files have bad
+  cadences pre-removed (98.9% of SPOC-good kept, 87% of default-flagged dropped), sector jumps ~4x smaller than SPOC SAP, white noise ~2x higher
+  (`APERTURE = 1`), long-period power 9-16x below SAP/QLP (systematics or signal: phase 2). Only 21% of the P102 pool lies inside TARS's selection.
+  Own reductions: CPU cheap, TESScut access dominates. `tess_lc` reads TARS files; QLP `DET_FLUX` refused. Follow-ups P108, P109.

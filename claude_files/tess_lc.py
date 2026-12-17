@@ -1,4 +1,4 @@
-"""Loader for real TESS light curves (TESS-SPOC FFI and QLP HLSP FITS) -> ``PreprocessedLightCurve``.
+"""Loader for real TESS light curves (TESS-SPOC FFI, QLP and TARS HLSP FITS) -> ``PreprocessedLightCurve``.
 
 Counterpart of ``preprocessing.load_smarts_fits`` for the P27 real-TESS validation set
 (``datasets/tess_validation_v0.csv``). It returns the same container with the same conventions:
@@ -13,6 +13,16 @@ Flux column (``flux_column``)
 ``"SAP_FLUX"`` (default; closest to the SMARTS noise, Rae 2026-11-12) or ``"PDCSAP_FLUX"`` (TESS-SPOC only; for the paired
 comparison). Columns that are detrended on short windows (QLP ``KSPSAP_FLUX``, TGLC ``cal_*``) erase rotation beyond a few
 days and are refused outright.
+
+TARS files (P107)
+-----------------
+TARS (Boyle, Bouma & Mann 2026; MAST HLSP ``tars``, doi:10.17909/2sff-fn29) are ``unpopular`` causal-pixel-model FFI light
+curves with only ``TIME`` (BTJD) and ``FLUX`` (normalised, median ~1) in HDU ``LIGHTCURVE``: no raw flux, no error, no
+``QUALITY`` column. They are recognised from ``HLSPID = 'TARS'`` or a ``hlsp_tars`` file name. Their one flux column is read
+whatever ``flux_column`` says, as long as it is the default ``"SAP_FLUX"`` or ``"FLUX"`` (``meta['flux_column']`` records
+``"FLUX"``); ``"PDCSAP_FLUX"`` is refused. ``quality`` has nothing to act on (all cadences count as unflagged); non-finite
+cadences are still dropped. ``FLUX`` is already systematics-corrected by the CPM, so it is not comparable to SPOC/QLP
+``SAP_FLUX``: never mix TARS and SPOC/QLP sectors in one star (``load_tess_star`` refuses mixed products).
 
 Quality masking (``quality``)
 -----------------------------
@@ -42,7 +52,7 @@ import numpy as np
 from preprocessing import NoUsableSectorsError, PreprocessedLightCurve
 
 FLUX_COLUMNS = ("SAP_FLUX", "PDCSAP_FLUX")
-REFUSED_COLUMNS = ("KSPSAP_FLUX", "CAL_PSF_FLUX", "CAL_APER_FLUX", "CORR_FLUX", "FLUX")  # short-window detrended
+REFUSED_COLUMNS = ("KSPSAP_FLUX", "DET_FLUX", "CAL_PSF_FLUX", "CAL_APER_FLUX", "CORR_FLUX", "FLUX")  # short-window detrended (QLP DET_FLUX: newer files)
 SPOC_BITMASKS = {"default": 175, "hard": 7407, "hardest": 0xFFFFFFFF, "none": 0}
 DEFAULT_ROOT = "/Volumes/Data_Vault/tess_validation"
 
@@ -59,9 +69,11 @@ def tess_validation_root(root: Union[str, Path, None] = None) -> Path:
 
 
 def _detect_product(header, path) -> str:
-    """``"qlp"`` or ``"spoc"``, from the primary header (ORIGIN/AUTHOR/PROCVER text) and then the file name."""
+    """``"tars"``, ``"qlp"`` or ``"spoc"``, from the primary header (HLSPID, ORIGIN/AUTHOR/PROCVER text), then the file name."""
     blob = " ".join(str(header.get(k, "")) for k in ("ORIGIN", "AUTHOR", "CREATOR", "PROCVER")).lower()
     name = Path(str(path)).name.lower()
+    if str(header.get("HLSPID", "")).strip().upper() == "TARS" or name.startswith("hlsp_tars"):
+        return "tars"
     if "qlp" in blob or "qlp" in name:
         return "qlp"
     return "spoc"
@@ -81,19 +93,23 @@ def _bad_mask(quality: np.ndarray, quality_arg: Union[str, int], product: str) -
 
 def load_tess_sector(path: Union[str, Path], flux_column: str = "SAP_FLUX", quality: Union[str, int] = "default",
                      lightcurve_hdu: str = "LIGHTCURVE", product: str = "auto") -> dict:
-    """Read one SPOC/QLP light-curve FITS: ``dict(time, flux, sector, product, n_total, n_flagged, n_nan, median)``.
+    """Read one SPOC/QLP/TARS light-curve FITS: ``dict(time, flux, sector, product, n_total, n_flagged, n_nan, median)``.
 
     ``flux`` is relative flux - 1 (divided by the median of the unflagged finite cadences); flagged and non-finite cadences
     are removed (not NaN-filled: the regrid does that). ``time`` is BTJD in days.
     """
     from astropy.io import fits
     col = str(flux_column).upper()
-    if col in REFUSED_COLUMNS:
-        raise ValueError(f"{flux_column} is detrended on a short window and erases rotation: use SAP_FLUX or PDCSAP_FLUX")
-    if col not in FLUX_COLUMNS:
-        raise ValueError(f"flux_column must be one of {FLUX_COLUMNS}, got {flux_column!r}")
     with fits.open(path) as h:
         prod = _detect_product(h[0].header, path) if product == "auto" else product
+        if prod == "tars":
+            if col not in ("SAP_FLUX", "FLUX"):
+                raise ValueError(f"TARS files have one FLUX column (CPM-corrected); {flux_column!r} is not available")
+            col = "FLUX"
+        elif col in REFUSED_COLUMNS:
+            raise ValueError(f"{flux_column} is detrended on a short window and erases rotation: use SAP_FLUX or PDCSAP_FLUX")
+        elif col not in FLUX_COLUMNS:
+            raise ValueError(f"flux_column must be one of {FLUX_COLUMNS}, got {flux_column!r}")
         sector = h[0].header.get("SECTOR")
         if sector is None:
             sector = h[1].header.get("SECTOR")
@@ -132,7 +148,7 @@ def _regrid_mean(time: np.ndarray, flux: np.ndarray, timestep: float) -> tuple:
 def load_tess_star(paths: Sequence[Union[str, Path]], flux_column: str = "SAP_FLUX", quality: Union[str, int] = "default",
                    sectors: Optional[Sequence[int]] = None, timestep: float = 1800, true_period: Optional[float] = None,
                    tic: Optional[int] = None, lightcurve_hdu: str = "LIGHTCURVE", product: str = "auto") -> TessLightCurve:
-    """One call: the per-sector SPOC/QLP FITS files of one star -> pipeline-ready ``PreprocessedLightCurve``.
+    """One call: the per-sector SPOC/QLP/TARS FITS files of one star -> pipeline-ready ``PreprocessedLightCurve``.
 
     Each sector is median-normalised on its own (relative flux - 1), the sectors are concatenated in time order, and the
     result is put on an even ``timestep`` grid (NaN in empty slots, so sector gaps stay as gaps). ``time`` runs in days from
@@ -178,7 +194,8 @@ def load_tess_star(paths: Sequence[Union[str, Path]], flux_column: str = "SAP_FL
     time_even, flux_even = _regrid_mean(t, f, timestep)
     t0 = float(t[0])
     segments = [(s["time"] - t0, s["flux"]) for s in usable]
-    meta = dict(tic=tic, product=usable[0]["product"], flux_column=str(flux_column).upper(), quality=quality,
+    meta = dict(tic=tic, product=usable[0]["product"],
+                flux_column="FLUX" if usable[0]["product"] == "tars" else str(flux_column).upper(), quality=quality,
                 t0_btjd=t0, timestep_s=float(timestep), n_files=len(secs),
                 per_sector={s["sector"]: dict(n=int(s["time"].size), n_flagged=s["n_flagged"], n_nan=s["n_nan"]) for s in secs})
     diag = dict(n_cadences_kept=int(t.size), n_flagged=int(sum(s["n_flagged"] for s in secs)),
