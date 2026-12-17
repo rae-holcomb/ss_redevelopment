@@ -1110,7 +1110,9 @@ stars (`datasets/proposed/p102_noise_pool_v3.csv.gz` on `claude/p102-quiet-stars
 **Criteria (Rae, 2026-12-17):** (1) the full magnitude range, Tmag 8 to 16, as evenly as practical; T 15–16 is new (catalogue vetting only, plus
 light-curve checks where SPOC or QLP light curves exist; `lc_checked` column). (2) Good sky coverage across all P102 sky cells. Draw 8–15 from all
 stars that passed P102's checks, without the common-mode cap. Coverage group and distance (within 500 pc, TARS overlap) recorded, not targeted.
-No known-signal stars. Built by the P102 session.
+No known-signal stars. Built by the P102 session. T 8–9 has only 112 stars (66 checked + 46 unchecked; Rae fine with it).
+**Overweight coverage (Rae, 2026-12-17):** many sectors can be degraded to fewer in training, not the reverse. Within each Tmag bin take every
+star with >= 13 sectors first, then fill in proportion to the sector count, keeping the sky spread; selection weights restore the all-sky mix.
 Output: the TIC list (CSV with the selection columns), a short README of how it was drawn, and a figure of its Tmag / coverage / sky mix vs the pool.
 
 ### P111. Working on the Roman Research Nexus / TIKE (Rae, 2026-12-17; to discuss)
