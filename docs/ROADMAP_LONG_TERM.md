@@ -49,7 +49,11 @@ paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by 
   v sin i check, populations); D8 second periods (cheap `P2` flag first); D9 a source-attribution layer for blends (extends P76).
 - TESS catalog: Rae's runs at scale (likely after the move to the Apple Silicon workstation, F2), with systematic-period post-selection and flags.
 - Roman Season 1 catalog: the same frozen pipeline once the data exist.
-- **Open (Rae, 2026-12-16): the TESS catalog's light-curve source is not chosen.** Candidates are FFI reductions (TESS-SPOC FFI, QLP,
+- **Light-curve source (Rae, 2026-12-17): not QLP** (kept only as a comparison point). Leading options: TARS (`unpopular`, within 500 pc) and
+  Robby's in-house TGLC-like pipeline (access agreed 2026-12-17; already run on ~3M light curves; he can tweak it for rotation recovery, so feed
+  findings back to him). Cutout-based reductions run on the Roman Research Nexus / TIKE (STScI cloud next to the MAST buckets): build training
+  light curves there and download them for local dev work; run the full catalog there (P111).
+- **Earlier note (Rae, 2026-12-16): the TESS catalog's light-curve source is not chosen.** Candidates are FFI reductions (TESS-SPOC FFI, QLP,
   TGLC, eleanor-lite, ...). P107 (Phase 1) chooses; the training noise pool should match the choice. Training uses one pipeline per star (P102).
 
 ## Phase 5: SpinSpotter 2.0 release (can overlap Phases 3–4)

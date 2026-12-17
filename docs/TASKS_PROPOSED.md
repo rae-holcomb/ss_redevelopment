@@ -1051,6 +1051,13 @@ The quiet-star noise pool (P102) uses SPOC, with QLP only where SPOC is missing.
 pipeline signatures rather than astrophysics. The catalog run will mostly use FFI light curves, so the training noise should match the
 pipeline the catalog actually uses.
 
+**Update (Rae, 2026-12-17):**
+- **QLP is out for the final training set and catalog.** Keep only enough QLP analysis for a useful comparison with the other pipelines (how much the
+  pipeline changes rotation detection); spend no more on it than that.
+- **Robby's pipeline (TGLC-like) is in.** He is giving us access; another collaborator used it for ~3M light curves. He can still tweak it, so record
+  anything that would improve rotation recovery as feedback for him (a running list in the reports). First use: P110.
+- **Cutout-based reductions (`unpopular`, ...) run on the Roman Research Nexus / TIKE** (P111), not the laptop.
+
 **Direction from the scoping discussion (Rae, 2026-12-16):**
 - **TARS light curves are the leading candidate** (Boyle, Bouma & Mann 2026; MAST HLSP `tars`, doi:10.17909/2sff-fn29, CC BY 4.0). These are
   `unpopular` causal-pixel-model FFI light curves for 7.48M TIC targets at T < 16 within 500 pc, Sectors 1-96, one FITS file per star-sector
@@ -1096,3 +1103,15 @@ availability at the ~1M-star scale. **Figures (required):** phase 1: coverage (s
 each pipeline, sector offsets in TARS vs SPOC raw flux, and compute cost per reduction; phase 2: stacked periodograms by pipeline and recovery by
 period bin per pipeline. Bibliography entries for every pipeline paper and for TARS (light curves and catalog), checked against ADS. Phase 2 depends
 on P102 (pipeline recorded per star and per sector).
+
+### P110. ~1k quiet-star TIC list for Robby's pipeline (Rae, 2026-12-17; due end of 2026-12-17; criteria under discussion)
+Robby runs his TGLC-like pipeline on a ~1k TIC list of quiet stars for our training and dev light curves; scale up later. Draw from P102's checked
+stars (`datasets/proposed/p102_noise_pool_v3.csv.gz` on `claude/p102-quiet-stars-1270d3`). Never include `tess_validation_v1` stars. Criteria
+(source classes, stratification, Tmag range, extra comparison stars, train/dev split) are being settled with Rae before an agent builds it.
+Output: the TIC list (CSV with the selection columns), a short README of how it was drawn, and a figure of its Tmag / coverage / sky mix vs the pool.
+
+### P111. Working on the Roman Research Nexus / TIKE (Rae, 2026-12-17; to discuss)
+STScI's cloud platform next to the MAST buckets, for reductions that need TESScut cutouts (P107 phase 1: the P102 pool needs ~24 TB of cutouts,
+~77 h through TESScut from the laptop). Rae's plan: build training light curves on the RRN and download them for local dev work; run the full
+catalog on the RRN. To work out together: how the Claude workflow fits (where code runs, how agents hand jobs to the RRN, how results and
+reports come back to the repo), environment and pins (`ss_openblas`), storage and quotas, and costs. Start with a discussion, then a small pilot.
