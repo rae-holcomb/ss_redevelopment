@@ -1045,17 +1045,54 @@ Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Ra
 
 ### P107. How much does the light-curve pipeline matter? (Rae, 2026-12-16)
 
-**Priority (Rae, 2026-12-16): moved up, before P99 and the P90 retrain** (roadmap step 6). Rae is opening a separate session to discuss the target pipeline first.
+**Priority (Rae, 2026-12-16): moved up, before P99 and the P90 retrain** (roadmap step 6). **Phase 1 is the next step.**
 
 The quiet-star noise pool (P102) uses SPOC, with QLP only where SPOC is missing. Rae is concerned that mixing pipelines lets the ranker learn
 pipeline signatures rather than astrophysics. The catalog run will mostly use FFI light curves, so the training noise should match the
-pipeline the catalog actually uses. Run quick tests on a few hundred stars that have several reductions: SPOC 2-min, TESS-SPOC FFI, QLP, TGLC,
-and others worth a look (e.g. eleanor, GSFC-ELEANOR-LITE, T16). For each pipeline, measure:
+pipeline the catalog actually uses.
+
+**Direction from the scoping discussion (Rae, 2026-12-16):**
+- **TARS light curves are the leading candidate** (Boyle, Bouma & Mann 2026; MAST HLSP `tars`, doi:10.17909/2sff-fn29, CC BY 4.0). These are
+  `unpopular` causal-pixel-model FFI light curves for 7.48M TIC targets at T < 16 within 500 pc, Sectors 1-96, one FITS file per star-sector
+  (39.06M files). HDU 1 holds **only `TIME` (BTJD) and `FLUX` (normalised, median ~1)**: no raw flux, no flux error, no quality column. The header
+  holds their own 0.1-20 d periodogram results. `unpopular` settings (README): 50x50 TESScut cutout, background from the 300 faintest pixels, 100
+  regressor pixels of similar brightness outside 5 px, regularisation 0.1, 100 time segments. Access: MAST portal or astroquery
+  (`provenance_name="tars"`); no bulk script or cloud copy found. Catalog tables and catalog-rebuild scripts are on Zenodo
+  (doi:10.5281/zenodo.19917941); the light-curve extraction code may be in github.com/awboyle/TARS (not yet checked).
+- **Our own extraction** stays an option, explored cautiously because of the compute load.
+- **An all-SPOC catalog** (TESS-SPOC FFI, probably plus SPOC 2-min) for completeness and comparison. Scope it later as its own task.
+- A collaborator of Rae's has an in-house "TGLC-like" pipeline; Rae is asking about access (2026-12-17). Add it to the comparison if available.
+- The strengths to test, not assume: the multi-sector search (sector-to-sector offsets in stitching are a known risk and depend on the
+  pipeline), variable-star classification, and per-star completeness with non-detections. Long-period gains and better alias handling are
+  not claimed until measured (P/2 dominates the aliases).
+- Rae has contacted Andrew Boyle (TARS) to talk; questions for him can go in the report.
+
+**Phase 1 (do first; small runs only, no pipeline scorecards):**
+1. **Coverage census of available products.** For TESS-SPOC FFI, SPOC 2-min, QLP, TGLC (MAST HLSP), GSFC-eleanor-lite, TASOC, CDIPS, T16 and TARS:
+   the number of stars and star-sectors by Tmag bin (and distance, using the TARS target list as the reference population), sectors covered,
+   cadence, flux columns (raw vs detrended), crowding cuts, total volume and access route. Use MAST metadata and the HLSP target lists, not
+   bulk downloads. Report the fraction of TARS's 1,046,317 catalog stars, and of its 7.48M targets, that each product covers in >= 1, >= 4 and
+   >= 13 sectors.
+2. **What the TARS light curves are like.** On ~5 stars (run freely) that also have TESS-SPOC and QLP files (pick from `tess_validation_v1`,
+   unlocked 70% only): the same star in each reduction; per-sector normalisation and the sector-to-sector offsets our stitching sees; whether
+   bad cadences (scattered light, momentum dumps) are already masked, given that there is no quality column; stacked periodograms of a few quiet
+   stars by pipeline. Needs a small reader for the two-column TARS files (add to `tess_lc.py` with a test). Then propose (not run) the TARS download
+   for all 480 validation stars, with its file count, volume and time, as Rae's job.
+3. **Compute cost of doing our own reductions.** Time per star-sector, memory and disk for: `unpopular` with the TARS settings, `tglc` run
+   locally (raw flux), simple aperture photometry plus PCA regression (the Claytor et al. 2024 / SMARTS-noise recipe), and the collaborator's
+   pipeline if available. Benchmark on a few TESScut cutouts (under `nice -n 15`, 3 workers; see the machine-safety rules), including the cutout
+   download time and TESScut rate limits. Extrapolate to (a) the quiet-star noise pool, (b) the validation set, (c) a full TARS-sized run, and say
+   what hardware (laptop, cluster, cloud via astrocut on AWS) each would need.
+
+**Phase 2 (after phase 1 and Rae's choice of candidates):** run quick tests on a few hundred stars with several reductions. For each pipeline, measure:
 - The noise and systematics periodograms of quiet stars, stacked by pipeline.
-- Recovery of the same injected signals in each pipeline: success, wrong and decline rates by period bin.
+- Recovery on the long-period validation stars (15-70 d) per pipeline. Does `unpopular` (or another detrender) weaken long signals?
+- Recovery of the same injected signals in each pipeline: success, wrong and decline rates by period bin. For detrended products, injection after
+  detrending misses any signal loss in the detrender. If the long-period test shows loss, inject into a few pixel cutouts before extraction.
 - Whether the ranker trained on one pipeline transfers to the others, and whether a pipeline flag or per-pipeline features would be needed.
 
 **Output:** a recommendation for (a) the training pool's pipeline mix and (b) the catalog run's input pipeline, plus each reduction's coverage and
-availability at the ~1M-star scale. **Figures (required):** stacked periodograms by pipeline, the same star's light curve in each pipeline, and
-recovery by period bin per pipeline. Bibliography entries for every pipeline paper, checked against ADS. Depends on P102 (pipeline recorded per
-star and per sector).
+availability at the ~1M-star scale. **Figures (required):** phase 1: coverage (stars and star-sectors) vs Tmag per product, the same star in
+each pipeline, sector offsets in TARS vs SPOC raw flux, and compute cost per reduction; phase 2: stacked periodograms by pipeline and recovery by
+period bin per pipeline. Bibliography entries for every pipeline paper and for TARS (light curves and catalog), checked against ADS. Phase 2 depends
+on P102 (pipeline recorded per star and per sector).
