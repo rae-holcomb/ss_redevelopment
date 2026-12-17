@@ -257,6 +257,355 @@ def fig_coverage(parent, cand, cones, cc, draw):
     plt.close(fig)
 
 
+def export_pipeline():
+    """One pipeline per star (``noise_pool.choose_pipeline``) for every drawn star of the bulk download, from its file
+    index (which sectors have SPOC and QLP files): ``data/pipeline_per_star.csv`` and ``data/pipeline_counts.csv``."""
+    root = Path("/Volumes/Data_Vault/p102_quiet_noise")
+    ix = pd.read_csv(root / "files_index.csv")
+    ix = ix[ix.status.isin(["done", "skipped"])]
+    st = pd.read_csv(root / "stars.csv", low_memory=False)
+    sigs = st[["n_sectors", "n_years", "longest_run", "cadence_mix"]].to_dict("records")
+    st["cov_stratum"] = [npl.coverage_stratum(x) for x in sigs]
+    by = {t: {p: sorted(g.sector[g["product"].eq(p)].unique().tolist()) for p in ("spoc", "qlp")}
+          for t, g in ix.groupby("tic")}
+    rows = []
+    for t, d in by.items():
+        pipe = npl.choose_pipeline(d)
+        allsec = set(d["spoc"]) | set(d["qlp"])
+        rows.append(dict(tic=t, pipeline=pipe, n_sectors_any=len(allsec), n_spoc=len(d["spoc"]), n_qlp=len(d["qlp"]),
+                         has_spoc=bool(d["spoc"]), switched_to_qlp=bool(d["spoc"]) and pipe == "qlp",
+                         n_sectors_dropped=len(allsec - set(d[pipe]))))
+    pp = st[["tic", "Tmag", "cov_stratum", "catalog_class", "restore_weight"]].merge(pd.DataFrame(rows), on="tic")
+    pp.to_csv(DAT / "pipeline_per_star.csv", index=False)
+    pp["Tmag_bin"] = pd.cut(pp.Tmag, [8, 10, 11, 12, 13, 13.5, 14, 15], include_lowest=True).astype(str)
+    out = []
+    for by_col in ("Tmag_bin", "cov_stratum"):
+        g = pp.groupby(by_col)
+        out.append(pd.DataFrame({"by": by_col, "value": g.size().index, "n": g.size().values,
+                                 "spoc": g.pipeline.apply(lambda x: (x == "spoc").sum()).values,
+                                 "qlp": g.pipeline.apply(lambda x: (x == "qlp").sum()).values,
+                                 "has_some_spoc": g.has_spoc.sum().values,
+                                 "switched_spoc_to_qlp": g.switched_to_qlp.sum().values,
+                                 "stars_losing_sectors": g.n_sectors_dropped.apply(lambda x: (x > 0).sum()).values}))
+    c = pd.concat(out, ignore_index=True)
+    c.to_csv(DAT / "pipeline_counts.csv", index=False)
+    return pp, c
+
+
+def fig_pipeline(pp):
+    """Pipeline per star (one per star) by Tmag and by coverage stratum, all 14,147 drawn stars."""
+    fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
+    cols = {"SPOC (every sector)": "#2a78b5", "QLP, switched from SPOC": "#e8a33d", "QLP (no SPOC)": "#bbbbbb"}
+    lab = np.where(pp.pipeline.eq("spoc"), "SPOC (every sector)",
+                   np.where(pp.switched_to_qlp, "QLP, switched from SPOC", "QLP (no SPOC)"))
+    for a, (col, bins) in zip(ax, (("Tmag", np.arange(8, 15.01, 0.5)), ("cov_stratum", None))):
+        if bins is not None:
+            a.hist([pp.Tmag[lab == k] for k in cols], bins=bins, stacked=True, color=list(cols.values()),
+                   label=list(cols))
+            a.set_xlabel("Tmag")
+            a.axvline(13.5, color="k", ls=":", lw=1)
+            a.text(13.55, a.get_ylim()[1] * 0.6, "QLP's T = 13.5\nlimit before\nCycle 4", fontsize=7)
+        else:
+            ct = pd.crosstab(pp.cov_stratum, lab)[list(cols)]
+            ct.plot.barh(stacked=True, ax=a, color=list(cols.values()), legend=False)
+            a.set_xscale("log")
+            a.set_ylabel("")
+            for i, (st, r) in enumerate(ct.iterrows()):
+                a.text(r.sum() * 1.05, i, f"SPOC {r.iloc[0]}, switched {r.iloc[1]}", va="center", fontsize=7)
+            a.set_xlim(right=a.get_xlim()[1] * 8)
+        a.set_ylabel("stars" if bins is not None else "")
+    ax[0].legend(fontsize=7)
+    ax[0].set_title("One pipeline per star, by Tmag (all drawn stars)", fontsize=9)
+    ax[1].set_title("by coverage stratum (log scale)", fontsize=9)
+    ax[1].set_xlabel("stars")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_pipeline.png")
+    plt.close(fig)
+
+
+DG_BINS = [-10, 2, 4, 5.5, 7]
+DG_LABELS = ["< 2", "2-4", "4-5.5", "5.5-7"]
+SEP_BINS = [0, 14, 28, 42]
+SEP_LABELS = ["< 14\"", "14-28\"", "28-42\""]
+
+
+def export_nb():
+    """Copy the variable-neighbour leak test (``nb_variables.py``) into ``data/``."""
+    src = cat.main_checkout() / "data" / "p102" / "nb_variables" / "leak_test.csv"
+    pd.read_csv(src, dtype={"nb_id": str}).to_csv(DAT / "nb_leak_test.csv", index=False)
+
+
+def wilson(k, n, z=1.0):
+    n = np.maximum(n, 1)
+    p = k / n
+    d = 1 + z ** 2 / n
+    c = (p + z ** 2 / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z ** 2 / (4 * n ** 2)) / d
+    return c - h, c + h
+
+
+def fig_nb_leak(lk):
+    """Share of stars whose light curve shows the variable neighbour's period, vs dG and separation, with the control."""
+    d = lk[lk.dG.notna() & lk.n_sectors_tested.gt(0)].copy()
+    d["dG_bin"] = pd.cut(d.dG, DG_BINS, labels=DG_LABELS)
+    d["sep_bin"] = pd.cut(d.sep_arcsec, SEP_BINS, labels=SEP_LABELS)
+    fig, ax = plt.subplots(1, 3, figsize=(13, 4.8), gridspec_kw=dict(width_ratios=[1.2, 1.2, 1]))
+    for a, col, title in ((ax[0], "leaks", "(a) neighbour's period found in the star"),
+                          (ax[1], "ctrl_leaks", "(b) control: a random other pair's period")):
+        g = d.groupby(["dG_bin", "sep_bin"], observed=False)[col]
+        frac, n = g.mean().unstack(), g.size().unstack()
+        im = a.imshow(frac.values, vmin=0, vmax=0.85, cmap="viridis", origin="lower", aspect="auto")
+        for i in range(frac.shape[0]):
+            for j in range(frac.shape[1]):
+                v, m = frac.values[i, j], n.values[i, j]
+                a.text(j, i, f"{v:.0%}\nn={m}" if m else "-", ha="center", va="center", fontsize=8,
+                       color="w" if (not np.isfinite(v) or v < 0.5) else "k")
+        a.set_xticks(range(3), SEP_LABELS)
+        a.set_yticks(range(4), DG_LABELS)
+        a.axhline(1.5, color="r", lw=1.5)
+        a.text(2.45, 1.55, "current cut dG < 4", color="r", fontsize=7, ha="right", va="bottom")
+        a.set_xlabel("separation")
+        a.set_ylabel("dG = G(neighbour) - G(star)")
+        a.set_title(title, fontsize=9)
+    fig.colorbar(im, ax=ax[:2], orientation="horizontal", fraction=0.05, pad=0.2,
+                 label="share of pairs with S/N >= 8 at the period in >= 30% of the star's sectors")
+    a = ax[2]
+    xs = np.arange(4)
+    for (lab, m), dx, c in zip((("eclipsing", d.nb_class.str.upper().str.match(r"^(ECL|EA|EB|EW|ELL|E$)")),
+                                ("other periodic", ~d.nb_class.str.upper().str.match(r"^(ECL|EA|EB|EW|ELL|E$)"))),
+                               (-0.1, 0.1), ("#c23b22", "#2a78b5")):
+        g = d[m].groupby("dG_bin", observed=False)
+        k, n = g.leaks.sum().values, g.size().values
+        lo, hi = wilson(k, n)
+        fr = k / np.maximum(n, 1)
+        a.errorbar(xs + dx, fr, yerr=[fr - lo, hi - fr], fmt="o-", color=c, label=f"{lab} ({m.sum()} pairs)", capsize=2)
+    g = d.groupby("dG_bin", observed=False)
+    a.plot(xs, g.ctrl_leaks.mean().values, "k:", label="control (all)")
+    a.axvline(1.5, color="r", lw=1)
+    a.set_xticks(xs, DG_LABELS)
+    a.set_xlabel("dG")
+    a.set_ylabel("share found (1-sigma Wilson errors)")
+    a.set_ylim(0, None)
+    a.legend(fontsize=7)
+    a.set_title("(c) by neighbour type", fontsize=9)
+    fig.savefig(FIG / "fig_nb_leak.png", bbox_inches="tight")
+    plt.close(fig)
+
+
+def gallery_pick(lk, seed=7):
+    """~12 pairs inside the cut spread over dG and separation (one found, one not, where possible) + 4 just outside."""
+    rng = np.random.default_rng(seed)
+    d = lk[lk.dG.notna() & lk.n_sectors_tested.gt(0)].copy()
+    d["dG_bin"] = pd.cut(d.dG, DG_BINS, labels=DG_LABELS)
+    d["sep_bin"] = pd.cut(d.sep_arcsec, SEP_BINS, labels=SEP_LABELS)
+    pick = []
+    for dgb in ("< 2", "2-4"):
+        for sb in SEP_LABELS:
+            cell = d[d.dG_bin.eq(dgb) & d.sep_bin.eq(sb)]
+            for lk_val in (True, False):
+                c = cell[cell.leaks.eq(lk_val)]
+                if len(c):
+                    pick.append(c.iloc[int(rng.integers(len(c)))])
+    # just outside: stars the catalogue calls quiet, with a Gaia variable at dG 4-5.5 (VSX dG uses mixed bands)
+    out = d[d.dG_bin.eq("4-5.5") & d.source.eq("gaia") & d.catalog_class.eq("quiet")]
+    for lk_val in (True, True, False, False):
+        c = out[out.leaks.eq(lk_val) & ~out.tic.isin([p.tic for p in pick])]
+        if len(c):
+            pick.append(c.iloc[int(rng.integers(len(c)))])
+    return pd.DataFrame(pick).drop_duplicates(["tic", "nb_id"])
+
+
+def fig_nb_gallery(lk, root=Path("/Volumes/Data_Vault/p102_quiet_noise")):
+    sys.path.insert(0, str(REPO / "tools" / "quiet_stars"))
+    from lc_checks import load_star
+    from bulk_checks import pipeline_keys
+    sel = gallery_pick(lk)
+    ix = pd.read_csv(root / "files_index.csv")
+    ix = ix[ix.status.isin(["done", "skipped"])]
+    n = len(sel)
+    fig, axes = plt.subplots(n, 2, figsize=(12, 1.55 * n), gridspec_kw=dict(width_ratios=[2.2, 1]))
+    for (_, r), (a1, a2) in zip(sel.iterrows(), axes):
+        L = load_star(ix[ix.tic.eq(r.tic)], root)
+        pipe, key, _, _ = pipeline_keys(L)
+        sec, t, y, _ = max(L[key], key=lambda x: x[1].size)
+        b = np.floor((t - t[0]) * 48).astype(int)
+        c = np.bincount(b)
+        m = c > 0
+        tb, yb = np.bincount(b, t)[m] / c[m], np.bincount(b, y)[m] / c[m]
+        a1.plot(tb - tb[0], (yb - np.median(yb)) * 1e3, ".", ms=1.5, color="k")
+        a1.set_ylabel("ppt", fontsize=7)
+        out = "OUTSIDE cut" if r.dG >= 4 else "inside cut"
+        a1.set_title(f"TIC {r.tic} (Tmag {r.Tmag:.1f}, {pipe.upper()} S{sec}, {r.catalog_class}) | neighbour "
+                     f"{r.source} {r.nb_class}, P = {r.nb_period:.3f} d, dG = {r.dG:.1f}, sep = {r.sep_arcsec:.0f}\" | "
+                     f"{out}; found in {r.frac_sectors_peak:.0%} of {r.n_sectors_tested} sectors",
+                     fontsize=7, loc="left")
+        T = t.max() - t.min()
+        f = np.arange(2 / T, 25, 1 / (5 * T))
+        snr, _ = npl.snr_spectrum(t, y, f)
+        a2.plot(1 / f, snr, color="0.3", lw=0.6)
+        eb = str(r.nb_class).upper().startswith(("ECL", "EA", "EB", "EW", "ELL")) or str(r.nb_class).upper() == "E"
+        for q, ls in ((r.nb_period, "-"),) + (((r.nb_period / 2, "--"),) if eb else ()):
+            a2.axvline(q, color="#c23b22", ls=ls, lw=1)
+        a2.axhline(8, color="0.6", ls=":", lw=0.8)
+        a2.set_xscale("log")
+        a2.set_xlim(0.04, T / 2)
+        a2.set_ylabel("S/N", fontsize=7)
+        a1.tick_params(labelsize=6)
+        a2.tick_params(labelsize=6)
+    axes[-1, 0].set_xlabel("days since sector start (30-min bins)")
+    axes[-1, 1].set_xlabel("period (d); red: neighbour P\n(dashed: P/2 for EBs); dotted: S/N 8")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_nb_gallery.png", dpi=120)
+    plt.close(fig)
+
+
+KEPT = ["quiet", "systematic_common_mode", "contaminated_neighbour"]
+
+
+def export_batch1():
+    """First bulk batch (``bulk_checks.py --batch 1000``, one pipeline per star = v2) into ``data/``: per-star classes,
+    the v1 classes (pilot flux rule) for comparison, and the excess-noise sharing as aggregate counts only."""
+    src = cat.main_checkout() / "data" / "p102" / "bulk_checks"
+    b = pd.read_csv(src / "classes_batch1_v2.csv")
+    s = pd.read_csv(src / "lc_sectors_batch1_v2.csv.gz")
+    prim = b.set_index("tic").primary.str.split(":", expand=True).rename(columns={0: "pp", 1: "pc"})
+    s = s.merge(prim, left_on="tic", right_index=True)
+    s = s[(s["product"] == s.pp) & (s.flux_column == s.pc)].copy()
+    g = s.groupby(["cone", "sector"])
+    # share of the star's same-cone neighbours, same sector, whose 1-h noise is also >= 2x their peers'
+    s["nb_frac_ex2"] = g.excess_rms.transform(lambda x: ((x >= 2).sum() - (x >= 2)) / np.maximum(len(x) - 1, 1))
+    s["shared"] = s.nb_frac_ex2 >= 0.5
+    b["excess_rms_unshared"] = b.tic.map(s[~s.shared].groupby("tic").excess_rms.median())
+    b["n_sectors_noise_shared"] = b.tic.map(s.groupby("tic").shared.sum()).fillna(0).astype(int)
+    b.drop(columns=[c for c in ("catalog_reasons",) if c in b]).to_csv(DAT / "batch1_classes.csv", index=False)
+    v1 = pd.read_csv(src / "classes_batch1_v1.csv")[["tic", "primary", "lc_class"]]
+    v1.to_csv(DAT / "batch1_classes_v1.csv", index=False)
+    s["grp"] = s["product"].str.upper() + " " + s.cadence_s.astype(str) + " s"
+    s["ex_bin"] = pd.cut(s.excess_rms, [0, 1.5, 3, np.inf], labels=["< 1.5", "1.5-3", ">= 3"], right=False)
+    s["nb_bin"] = pd.cut(s.nb_frac_ex2, np.linspace(0, 1, 11), include_lowest=True).astype(str)
+    agg = s.groupby(["grp", "ex_bin", "nb_bin"], observed=True).size().rename("n_sectors").reset_index()
+    agg.to_csv(DAT / "batch1_noise_sharing.csv", index=False)
+    (DAT / "batch1_meta.json").write_text((src / "meta_batch1_v2.json").read_text())
+
+
+def fig_batch1_noise(b1, agg):
+    """Excess 1-h noise: how often each product/cadence is >= 3x its peers, and whether the cone's other stars are
+    noisy in the same sector (then it is a sector/CCD systematic, not the star)."""
+    fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
+    a = ax[0]
+    t = agg.groupby(["grp", "ex_bin"]).n_sectors.sum().unstack()
+    frac = (t[">= 3"] / t.sum(axis=1)).sort_values()
+    a.barh(frac.index, frac.values, color=["#2a78b5" if g.startswith("SPOC") else "#e8a33d" for g in frac.index])
+    for k, (g, v) in enumerate(frac.items()):
+        a.text(v + 0.003, k, f"{v:.0%} of {int(t.loc[g].sum())}", va="center", fontsize=7)
+    a.set_xlabel("share of sectors with 1-h noise >= 3x the Tmag peers (primary flux)")
+    a.set_title("(a) excess noise by pipeline and cadence (batch 1)", fontsize=9)
+    a = ax[1]
+    for ex, col in ((">= 3", "#c23b22"), ("< 1.5", "0.5")):
+        d = agg[agg.ex_bin.eq(ex)].groupby("nb_bin").n_sectors.sum()
+        d = d / d.sum()
+        a.step(range(len(d)), d.values, where="mid", color=col, lw=1.6, label=f"sectors with excess {ex}")
+        a.set_xticks(range(len(d)), [f"{max(0.0, float(x.split(',')[0].strip('(['))):.1f}" for x in d.index], fontsize=7)
+    a.axvline(4.5, color="k", ls=":", lw=1)
+    a.set_xlabel("share of same-cone neighbours in that sector\nwith excess >= 2 (bin lower edge; dotted: 0.5)")
+    a.set_ylabel("fraction of sectors")
+    a.legend(fontsize=7)
+    n_only = int((b1.lc_class.eq("variable") & b1.catalog_class.ne("variable")
+                  & b1.lc_reasons.fillna("").str.contains("lc_excess_rms")
+                  & ~b1.lc_reasons.fillna("").str.contains("lc_box_dips|lc_flaring|lc_strong_periodic")).sum())
+    n_back = int((b1.lc_class.eq("variable") & b1.catalog_class.ne("variable")
+                  & b1.lc_reasons.fillna("").str.contains("lc_excess_rms")
+                  & ~b1.lc_reasons.fillna("").str.contains("lc_box_dips|lc_flaring|lc_strong_periodic")
+                  & ~(b1.excess_rms_unshared >= 3)).sum())
+    a.set_title(f"(b) is the excess shared by the cone? {n_back} of the {n_only} stars that are\n'variable' only "
+                f"through excess noise fall below 3x without the shared sectors", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_batch1_noise.png")
+    plt.close(fig)
+
+
+def seg_bin(n):
+    return pd.cut(n, [0, 2, 3, 5, 12, 99], labels=["2", "3", "4-5", "6-12", "13+"])
+
+
+def fig_batch1(pil, b1):
+    """First bulk batch vs the pilot: class mix, kept fraction vs number of segments, how many segments agree, periods."""
+    fig, ax = plt.subplots(2, 2, figsize=(11, 7.5))
+    # (a) class mix of catalogue-quiet stars
+    a = ax[0, 0]
+    sets = [("pilot\n(<=3 sectors)", pil[pil.catalog_class.eq("quiet")], None),
+            ("batch 1\n(all sectors)", b1[b1.catalog_class.eq("quiet")], None),
+            ("batch 1,\nrestore-weighted", b1[b1.catalog_class.eq("quiet")], "restore_weight")]
+    for k, (lab, d, w) in enumerate(sets):
+        ww = d[w] if w else pd.Series(1.0, index=d.index)
+        frac = ww.groupby(d.lc_class).sum() / ww.sum()
+        bottom = 0
+        for c, col in CLS_COLORS.items():
+            v = float(frac.get(c, 0))
+            if v > 0:
+                a.bar(k, v, bottom=bottom, color=col, label=c if k == 0 or c not in pil.lc_class.values else None)
+                if v > 0.04:
+                    a.text(k, bottom + v / 2, f"{v:.0%}", ha="center", va="center", fontsize=8, color="w")
+                bottom += v
+        a.text(k, 1.01, f"n={len(d)}", ha="center", fontsize=8)
+    a.set_xticks(range(3), [x[0] for x in sets])
+    a.set_ylabel("fraction of catalogue-quiet stars")
+    a.set_ylim(0, 1.08)
+    a.legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    a.set_title("(a) light-curve classes of catalogue-quiet stars", fontsize=9)
+    # (b) kept fraction vs number of segments
+    a = ax[0, 1]
+    for d, lab, col, dx in ((pil, "pilot", "0.5", -0.15), (b1, "batch 1", "k", 0.15)):
+        e = d[d.catalog_class.isin(["quiet", "contaminated_neighbour"]) & d.n_segments.ge(2)]
+        g = e.groupby(seg_bin(e.n_segments), observed=False).lc_class
+        kept = g.apply(lambda x: x.isin(KEPT).mean())
+        n = g.size()
+        kept[n < 5] = np.nan  # too few stars to show
+        x = np.arange(len(kept))
+        se = np.sqrt(kept * (1 - kept) / n.replace(0, np.nan))
+        a.errorbar(x + dx, kept, yerr=se, fmt="o", color=col, label=lab, capsize=2)
+        for xi, (v, m) in enumerate(zip(kept, n)):
+            if m:
+                if np.isfinite(v):
+                    a.text(xi + dx, v + 0.06, str(m), ha="center", fontsize=7, color=col)
+    a.set_xticks(range(5), ["2", "3", "4-5", "6-12", "13+"])
+    a.set_xlabel("segments in the persistence test\n(sectors; a single sector = its 2 orbits)")
+    a.set_ylabel("kept in the noise pool")
+    a.set_ylim(0, 1.05)
+    a.legend(fontsize=8)
+    a.set_title("(b) kept fraction vs number of segments\n(numbers = stars; bins with < 5 stars hidden)", fontsize=9)
+    # (c) how many segments agree, persistent stars
+    a = ax[1, 0]
+    p = b1[b1.persistent.astype(bool) & b1.n_segments.ge(3)]
+    fr = p.n_seg_above / p.n_segments
+    bins = np.linspace(0, 1, 11)
+    for c in ("systematic_common_mode", "periodic_low_amplitude", "variable"):
+        m = p.lc_class.eq(c)
+        a.hist(fr[m], bins=bins, histtype="step", lw=1.6, color=CLS_COLORS[c], label=f"{c} ({m.sum()})")
+    a.set_xlabel("fraction of segments with S/N >= 12 at P_persist")
+    a.set_ylabel("stars (batch 1, persistent, >= 3 segments)")
+    a.legend(fontsize=7)
+    a.set_title("(c) how many segments agree (the test needs only 2)", fontsize=9)
+    # (d) persistent periods
+    a = ax[1, 1]
+    q = b1[b1.persistent.astype(bool)]
+    bins = np.logspace(np.log10(0.04), np.log10(15), 40)
+    for c in ("systematic_common_mode", "periodic_low_amplitude", "variable", "contaminated_neighbour"):
+        m = q.lc_class.eq(c)
+        a.hist(q.P_persist[m], bins=bins, histtype="step", lw=1.6, color=CLS_COLORS[c], label=f"{c} ({m.sum()})")
+    for P, lab in ((13.7, "orbit"), (13.7 / 2, "orbit/2")):
+        a.axvline(P, color="0.4", ls=":", lw=1)
+        a.text(P, a.get_ylim()[1] * 0.95, lab, rotation=90, fontsize=7, ha="right", va="top")
+    a.set_xscale("log")
+    a.set_xlabel("P_persist (d)")
+    a.set_ylabel("stars (batch 1, persistent)")
+    a.legend(fontsize=7)
+    a.set_title("(d) persistent periods by class", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_batch1.png")
+    plt.close(fig)
+
+
 def fig_sky_cells(cones):
     """The 28 sky cells of the parent sample (ecliptic band x hemisphere x galactic band) and the 500 cone centres,
     in ecliptic coordinates."""
@@ -433,6 +782,17 @@ def main(skip_lc: bool = False):
     fig_coverage(parent, cand, cones, cc, draw)
     fig_sky_cells(cones)
     fig_sky(cand, pil)
+    if (DAT / "batch1_classes.csv").exists():
+        b1 = pd.read_csv(DAT / "batch1_classes.csv")
+        fig_batch1(pil, b1)
+        fig_batch1_noise(b1, pd.read_csv(DAT / "batch1_noise_sharing.csv"))
+    if (DAT / "pipeline_per_star.csv").exists():
+        fig_pipeline(pd.read_csv(DAT / "pipeline_per_star.csv"))
+    if (DAT / "nb_leak_test.csv").exists():
+        lk = pd.read_csv(DAT / "nb_leak_test.csv", dtype={"nb_id": str})
+        fig_nb_leak(lk)
+        if not skip_lc:
+            fig_nb_gallery(lk)
     if pil is not None:
         fig_noise_level(pil, cand)
         if not skip_lc:  # these read the pilot light curves on the drive

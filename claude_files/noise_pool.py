@@ -170,6 +170,31 @@ def allocate(pop_counts: Mapping[str, float], n_total: int, floor: int, availabl
     return n
 
 
+def choose_pipeline(sectors_by_pipeline: Mapping[str, Sequence[int]], preferred: str = "spoc",
+                    fallback: str = "qlp") -> str:
+    """One pipeline per star, never mixed within a light curve (Rae, 2026-12-16): ``preferred`` when it covers every
+    sector the star has in any pipeline, else ``fallback`` for all sectors (``none`` when neither has any sector).
+    A fallback star loses the sectors only ``preferred`` has; the caller should record that."""
+    allsec = set().union(*[set(v) for v in sectors_by_pipeline.values()]) if sectors_by_pipeline else set()
+    if not allsec:
+        return "none"
+    if allsec <= set(sectors_by_pipeline.get(preferred, ())):
+        return preferred
+    return fallback if sectors_by_pipeline.get(fallback) else preferred
+
+
+def pick_groups(group_sizes: Mapping, n_min: Optional[int], seed: int) -> list:
+    """Whole groups (e.g. sky cones, whose members are each other's common-mode neighbours) in a seeded random order
+    until their sizes sum to at least ``n_min``; all groups when ``n_min`` is None. Returns the sorted group ids."""
+    ids = np.array(sorted(group_sizes))
+    if n_min is None:
+        return ids.tolist()
+    order = np.random.default_rng(seed).permutation(ids)
+    cum = np.cumsum([group_sizes[g] for g in order])
+    k = int(min(np.searchsorted(cum, n_min) + 1, len(order)))
+    return sorted(order[:k].tolist())
+
+
 def restore_weights(pop_counts: Mapping[str, float], drawn_counts: Mapping[str, int]) -> dict:
     """Per-star weight for each cell so that weighted drawn counts reproduce the population mix (mean weight 1)."""
     cells = [c for c in drawn_counts if drawn_counts[c] > 0 and pop_counts.get(c, 0) > 0]
@@ -337,7 +362,7 @@ def persistent_periodicity(segments: Sequence[tuple], snr_min: float = 12.0, pmi
 
     Also returns the strongest single-segment peak (``P_ref``, ``snr_ref``, ``amp_ref``: the star's own weak
     periodicity, recorded even when not persistent, like T20's ``P_ref``) and ``amp_persist``, the median best-fit
-    semi-amplitude at ``P_persist`` over the segments.
+    semi-amplitude at ``P_persist`` over the segments, and ``n_seg_above``, how many segments reach ``snr_min`` there.
     """
     from scipy.ndimage import maximum_filter1d
     segs = []
@@ -347,7 +372,7 @@ def persistent_periodicity(segments: Sequence[tuple], snr_min: float = 12.0, pmi
         if ok.sum() >= 50:
             segs.append((t[ok], y[ok]))
     out = dict(n_segments=len(segs), persistent=False, P_persist=np.nan, snr_persist=np.nan, amp_persist=np.nan,
-               P_ref=np.nan, snr_ref=np.nan, amp_ref=np.nan)
+               P_ref=np.nan, snr_ref=np.nan, amp_ref=np.nan, n_seg_above=0)
     if not segs:
         return out
     Tmin = min(t.max() - t.min() for t, _ in segs)
@@ -375,7 +400,8 @@ def persistent_periodicity(segments: Sequence[tuple], snr_min: float = 12.0, pmi
         fk = f[lo + int(np.argmax(s_k[lo:hi]))]
         amps.append(np.hypot(*ls.model_parameters(fk)[1:3]))
     out.update(P_persist=float(1 / f[j]), snr_persist=float(joint[j]), amp_persist=float(np.median(amps)),
-               persistent=bool(joint[j] >= snr_min))
+               persistent=bool(joint[j] >= snr_min),
+               n_seg_above=int((W[:, j] >= snr_min).sum()))  # recorded: with many segments, 2 agreeing ones is a low bar
     return out
 
 

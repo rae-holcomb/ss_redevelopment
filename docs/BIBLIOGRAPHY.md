@@ -456,6 +456,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** the Gaia DR3 variability tables (11.75M sources in `vari_summary`, queried in P27).
 - **Used for:** P27 and T20, with Rimoldini et al. 2023.
 - **Used for (P102):** Gaia DR3 `phot_variable_flag` of candidates and of their neighbours within 42″ (`variable_neighbour`), with Rimoldini et al. 2023.
+- **Used for (P102, 2026-12-16, contaminated-neighbour evidence):** periods of Gaia DR3 `VARIABLE` neighbours from the per-type variability tables (`vari_eclipsing_binary` frequency = orbital, `vari_rrlyrae` pf, `vari_cepheid` pf, `vari_long_period_variable`, `vari_rotation_modulation`, `vari_ms_oscillator` frequency1, `vari_short_timescale`; `tools/quiet_stars/nb_variables.py`). Each type's own DR3 paper was not read; column meanings are taken from the archive's table descriptions.
 - **Read:** not read. Citation verified only.
 
 **Fetherolf, T., Pepper, J., Simpson, E., Kane, S. R., et al. 2023, ApJS, 268, 4.** "Variability Catalog of Stars Observed during the TESS Prime Mission." [doi:10.3847/1538-4365/acdee5](https://doi.org/10.3847/1538-4365/acdee5), arXiv:2208.11721
@@ -561,6 +562,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** the classifier's best class (VizieR I/358/vclassre). It is itself built with XGBoost and random forests (abstract).
 - **Used for:** P27 v1: pulsators come from the Gaia DR3 class, not from a Teff cut (Rae, 2026-11-19); Zach Claytor's list checked against it (294 matches); T20 noise-source audit.
 - **Used for (P102):** the `gaia_variable_class` flag (any `vari_classifier_result` class) that puts a quiet-star candidate in `variable`.
+- **Used for (P102, 2026-12-16):** the class of each variable neighbour in the leak test and its gallery (EB neighbours are also tested at P/2).
 - **Read:** abstract (2026-12-14 backfill).
 
 **Romero, A. D., Kepler, S. O., Hermes, J. J., Amaral, L. A., et al. 2022, MNRAS, 511, 1574.** "Discovery of 74 new bright ZZ Ceti stars in the first three years of TESS." [doi:10.1093/mnras/stac093](https://doi.org/10.1093/mnras/stac093), arXiv:2201.04158
@@ -920,6 +922,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used:** VSX entries within 3″ (the star itself: `vsx_variable`) and within 42″ (a variable neighbour: `variable_neighbour`, unless more than ~5 mag fainter by VSX's max magnitude).
 - **Used for:** P102 catalogue flags.
 - **Read:** not read. Citation verified only.
+- **Used for (P102, 2026-12-16):** type and period of VSX entries 3–42″ from each drawn star, for the variable-neighbour leak test (`nb_variables.py`); VSX ΔG uses the catalogue maximum (mixed bands).
 
 ## Not yet obtained or verified (don't cite until checked)
 - **Harvey, K. L. 1993**, PhD thesis (cited by Weber et al. 2023 for active-region rise times, Ch. 3, Table III). Full reference not checked; not read.

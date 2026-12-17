@@ -803,5 +803,11 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   On a 200-star pilot, 72% of catalogue-quiet stars stay in the noise pool (`quiet` 40%, `systematic_common_mode` 33%), and the kept set keeps the
   13.7 d orbit hump. New survey-agnostic module `claude_files/noise_pool.py`. Its persistence test (joint S/N across independent segments)
   catches 76% of the 34 T20 coherent-quiet misses; top-peak matching caught 26%. Noise pools of 2k / 5k / 10k stars cost 8.5 / 19.3 / 39.3 GB
-  uncapped (6.0 / 16.5 / 33.8 GB at a 12-sector cap); more than ~12k needs more cones. Bulk download needs Rae's OK. EBs and pulsators are kept out as
+  uncapped (6.0 / 16.5 / 33.8 GB at a 12-sector cap); more than ~12k needs more cones. Rae chose 10k, no sector cap and one pipeline per star (SPOC only if it covers every sector, else QLP; never mixed). Downloaded: 14,147 stars, 37 GB. EBs and pulsators are kept out as
   future labelled periodic variables (true period), not negatives (Rae, 2026-12-16). `tess_lc` bins mixed cadences by averaging; proposed: inject at native cadence, then bin. Report: `reports/2026-12-16_p102-quiet-stars/`.
+- **2026-12-16: P102 batch 1 + variable-neighbour evidence (draft, same branch).** Checks on 1,002 bulk stars (31 cones, every sector, one
+  pipeline per star; `tools/quiet_stars/bulk_checks.py`) keep 65.6% (pilot 71%), so the 10k draw gives ~9,300 noise stars. The persistence test
+  holds with many segments (kept fraction flat in segment count). The excess-noise flag partly catches cone-wide sector systematics;
+  a proposed rule (not applied) would return 48 stars. 753 of 14,147 drawn stars are SPOC; 2,510 switch to QLP. Variable neighbours leak well
+  beyond the ΔG < 4 cut (neighbour's period found in 75/63/52/38% at ΔG <2/2–4/4–5.5/5.5–7 vs 15% by chance; `nb_variables.py`). The cut, the
+  excess-noise rule and running the other 13,145 stars wait for Rae. Report: `reports/2026-12-16_p102-quiet-stars/`.

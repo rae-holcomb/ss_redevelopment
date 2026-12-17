@@ -65,6 +65,9 @@ def load_star(idx: pd.DataFrame, root: Path) -> dict:
                 print(f"  skip {r.relpath} {col}: {e}")
                 continue
             t, y = d["time"], d["flux"]
+            if t.size < 3:  # an (almost) empty sector file: no cadence, nothing to test (bulk batch 1, 2026-12-16)
+                print(f"  skip {r.relpath} {col}: {t.size} points")
+                continue
             if col == "SAP_FLUX" or r.product == "qlp":
                 y = npl.detrend_segments(t, y, gap_days=0.5, deg=2) if r.product == "qlp" else y
             ok = npl.sigma_clip_mask(y, 5.0) if r.product == "qlp" else np.isfinite(y)

@@ -211,3 +211,34 @@ def test_box_dip_search_red_noise_is_symmetric():
     y = red * 0.2 + rng.normal(0, 3e-4, t.size)
     y[((t % 3.1) < 0.1)] -= 6e-3
     assert npl.box_dip_search(t, y)["bls_dip_to_bump"] > 2.0
+
+
+def test_pick_groups_whole_groups_reaching_n_min():
+    sizes = {c: n for c, n in zip(range(50), np.random.default_rng(0).integers(2, 40, 50))}
+    sel = npl.pick_groups(sizes, 200, seed=1)
+    tot = sum(sizes[c] for c in sel)
+    assert tot >= 200 and tot - max(sizes[c] for c in sel) < 200 + max(sizes.values())
+    assert sel == npl.pick_groups(sizes, 200, seed=1) and sel != npl.pick_groups(sizes, 200, seed=2)
+    assert npl.pick_groups(sizes, None, seed=1) == list(range(50))
+    assert npl.pick_groups(sizes, 10 ** 6, seed=1) == list(range(50))
+
+
+def test_persistent_periodicity_counts_segments_above():
+    rng = np.random.default_rng(3)
+    segs = []
+    for k in range(6):
+        t = np.arange(0, 13, 1 / 48) + 30 * k
+        amp = 3e-3 if k < 4 else 0.0  # signal in 4 of 6 segments
+        segs.append((t, amp * np.sin(2 * np.pi * t / 1.7) + rng.normal(0, 1e-3, t.size)))
+    r = npl.persistent_periodicity(segs)
+    assert r["persistent"] and r["P_persist"] == pytest.approx(1.7, rel=0.08)  # grid + the +-2-bin maximum filter
+    assert r["n_seg_above"] == 4
+
+
+def test_choose_pipeline_one_per_star():
+    assert npl.choose_pipeline({"spoc": [1, 2, 3], "qlp": [1, 2, 3]}) == "spoc"
+    assert npl.choose_pipeline({"spoc": [1, 2], "qlp": [1, 2, 3]}) == "qlp"  # SPOC missing in one sector -> QLP
+    assert npl.choose_pipeline({"spoc": [], "qlp": [5]}) == "qlp"
+    assert npl.choose_pipeline({"spoc": [1, 2, 3], "qlp": [1]}) == "spoc"
+    assert npl.choose_pipeline({"spoc": [1], "qlp": []}) == "spoc"  # no QLP at all: keep what exists
+    assert npl.choose_pipeline({}) == "none"
