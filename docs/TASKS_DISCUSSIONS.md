@@ -251,7 +251,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **The layer: cheap tiers first, pixels only for the doubtful cases.**
   1. **Catalog matching:** does the period match a known variable neighbour (Gaia, VSX)? Weight by ΔG and separation.
   2. **Our own catalog:** after a full run, compare each star's period with its neighbours' periods. The source is usually the one with the
-     largest diluted-corrected amplitude. This ships as a precomputed table (D6 rule).
+     largest dilution-corrected amplitude. This ships as a precomputed table (D6 rule).
   3. **Amplitude plausibility:** if the signal came from a neighbour with flux ratio f, that neighbour's real amplitude would be A_obs / f. If
      that is impossible for its type, the target is the source.
   4. **Gaia DR4 epoch photometry** of the neighbours (D7): at sub-arcsecond resolution, it shows which star varies at P.
