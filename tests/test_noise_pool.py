@@ -266,3 +266,20 @@ def test_shared_noise_and_class():
                 flare_rate_per_day=0.0, noise_common_mode=True)
     c, why = npl.lc_class("quiet", "", base)
     assert c == "systematic_common_mode" and "lc_shared_noise" in why
+
+
+def test_cap_class_share_with_floor():
+    groups = ["a"] * 10 + ["b"] * 12
+    classes = (["quiet"] * 4 + ["scm"] * 5 + ["variable"]
+               + ["quiet"] * 1 + ["scm"] * 11)
+    m = npl.cap_class_share(groups, classes, "scm", ("quiet", "scm"), max_share=1 / 3, floor=0, seed=1)
+    g, c = np.array(groups), np.array(classes)
+    assert not m[c == "variable"].any() and m[c == "quiet"].all()
+    assert (m & (g == "a") & (c == "scm")).sum() == 2      # 1/3 share: 2 scm with 4 quiet
+    assert (m & (g == "b") & (c == "scm")).sum() == 0      # 1 quiet -> 0.5, floors to 0
+    m2 = npl.cap_class_share(groups, classes, "scm", ("quiet", "scm"), max_share=1 / 3, floor=6, seed=1)
+    assert (m2 & (g == "b")).sum() == 6 and (m2 & (g == "a")).sum() == 6
+    m3 = npl.cap_class_share(groups, classes, "scm", ("quiet", "scm"), max_share=1 / 3, floor=6, seed=1)
+    assert (m2 == m3).all()                                 # seeded
+    with pytest.raises(ValueError):
+        npl.cap_class_share(groups, classes, "scm", ("quiet",), max_share=1.0)

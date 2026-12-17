@@ -59,7 +59,8 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
    classes and reasons (`datasets/proposed/p102_noise_candidates.csv.gz`), 200-star pilot checked (72% of catalogue-quiet stars kept as noise,
    13.7 d orbit hump preserved; TARS Table 2 applied), noise pools of 2k / 5k / 10k stars sized at 8.5 / 19.3 / 39.3 GB. **Bulk download for the 10k target started 2026-12-16** (Rae's OK; 14,147 stars, 88,495 files, all sectors uncapped, ~39 GB, `/Volumes/Data_Vault/p102_quiet_noise`, `pilot.py bulk --target 10000`);
    full run done 2026-12-17 under Rae's rules (contaminated from the light curve, shared excess noise discounted): **9,445 of 14,147 kept**
-   (`datasets/proposed/p102_noise_pool_v3.csv.gz`); open: the pool is two-thirds `systematic_common_mode`.
+   (`datasets/proposed/p102_noise_pool_v3.csv.gz`); common mode capped at 1/3 per coverage stratum (floor 100): **pool 4,417** (Rae, 2026-12-17).
+   Rae leans away from QLP for the final catalogue: the final noise pool will be redrawn from the chosen pipeline.
 7. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
 8. **Largest ranker losses:** right answer ranked too low (P66) or declined (P67), after recomputing them on the current model.
 9. **Period uncertainty from spot lifetime** (P84, approved). Needed for the paper, not before.

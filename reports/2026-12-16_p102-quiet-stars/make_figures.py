@@ -775,6 +775,20 @@ POOL_COLS = ["tic", "cone", "cell", "cov_stratum", "Tmag", "restore_weight", "ca
              "lc_reasons", "persistent", "P_persist", "snr_persist", "nb_leak", "nb_leak_id", "nb_leak_period",
              "nb_leak_frac", "common_mode", "noise_common_mode", "n_sectors_noise_shared", "excess_rms"]
 KEEP_CLS = ("quiet", "systematic_common_mode")
+CM_MAX_SHARE, CM_FLOOR, CM_SEED = 1 / 3, 100, 102  # Rae, 2026-12-17: common mode <= 1/3 per coverage stratum, floor 100
+
+
+def add_pool(f):
+    """``in_pool``: kept stars after the common-mode cap per coverage stratum; ``pool_weight``: restore weight rescaled
+    per coverage stratum so the pool carries the same total weight as the kept stars it stands for."""
+    f = f.copy()
+    f["in_pool"] = npl.cap_class_share(f.cov_stratum, f.lc_class, "systematic_common_mode", KEEP_CLS,
+                                       CM_MAX_SHARE, CM_FLOOR, CM_SEED)
+    kept = f.lc_class.isin(KEEP_CLS)
+    wk = f.restore_weight.where(kept, 0).groupby(f.cov_stratum).transform("sum")
+    wp = f.restore_weight.where(f.in_pool, 0).groupby(f.cov_stratum).transform("sum")
+    f["pool_weight"] = np.where(f.in_pool, f.restore_weight * wk / wp.replace(0, np.nan), 0.0)
+    return f
 
 
 def export_full():
@@ -782,7 +796,7 @@ def export_full():
     no light-curve values) in ``datasets/proposed/``, and the batch-1 v2 -> v3 class transitions in ``data/``."""
     src = cat.main_checkout() / "data" / "p102" / "bulk_checks"
     f = pd.read_csv(src / "classes_all_v3.csv")
-    f[POOL_COLS].to_csv(POOL_OUT, index=False)
+    add_pool(f)[POOL_COLS + ["in_pool", "pool_weight"]].to_csv(POOL_OUT, index=False)
     (DAT / "full_meta.json").write_text((src / "meta_all_v3.json").read_text())
     b2 = pd.read_csv(src / "classes_batch1_v2.csv")[["tic", "lc_class"]].rename(columns={"lc_class": "v2"})
     t = b2.merge(f[["tic", "lc_class"]].rename(columns={"lc_class": "v3"}), on="tic")
@@ -845,6 +859,44 @@ def fig_full(f, tr):
     plt.close(fig)
 
 
+def fig_pool_cap(f):
+    """Kept stars vs the capped pool, per coverage stratum and by class; and the pool's pipeline mix."""
+    order = ["quiet", "systematic_common_mode"]
+    fig, ax = plt.subplots(1, 2, figsize=(12, 4.6), gridspec_kw={"width_ratios": [1.6, 1]})
+    a = ax[0]
+    st = sorted(f.cov_stratum.unique())
+    y = np.arange(len(st))
+    for off, sel, lab in ((0.2, f.lc_class.isin(KEEP_CLS), "kept (v3)"), (-0.2, f.in_pool, "pool (capped)")):
+        ct = pd.crosstab(f.cov_stratum[sel], f.lc_class[sel]).reindex(index=st, columns=order, fill_value=0)
+        left = np.zeros(len(st))
+        for c in order:
+            a.barh(y + off, ct[c], left=left, height=0.38, color=CLS_COLORS[c], alpha=1 if off < 0 else 0.45,
+                   label=f"{c.replace('_', ' ')}, {lab}")
+            left += ct[c].values
+        for k in range(len(st)):
+            a.text(left[k] * 1.05 + 5, y[k] + off, f"{int(left[k]):,}", va="center", fontsize=7)
+    a.set_xscale("symlog", linthresh=100)
+    a.set_yticks(y, st, fontsize=8)
+    a.set_xlabel("stars (symlog)")
+    a.legend(fontsize=6.5, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
+    a.set_title(f"(a) common mode capped at 1/3 per stratum, floor {CM_FLOOR}: "
+                f"{int(f.lc_class.isin(KEEP_CLS).sum()):,} kept -> {int(f.in_pool.sum()):,} in pool", fontsize=9)
+    a = ax[1]
+    ct = pd.crosstab(f.pipeline[f.in_pool], f.lc_class[f.in_pool]).reindex(columns=order, fill_value=0)
+    left = np.zeros(len(ct))
+    for c in order:
+        a.barh(ct.index.str.upper(), ct[c], left=left, color=CLS_COLORS[c])
+        left += ct[c].values
+    for k, v in enumerate(left):
+        a.text(v + 30, k, f"{int(v):,}", va="center", fontsize=8)
+    a.set_xlim(0, left.max() * 1.15)
+    a.set_xlabel("stars in pool")
+    a.set_title("(b) pool by pipeline", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_pool_cap.png")
+    plt.close(fig)
+
+
 def main(skip_lc: bool = False):
     if (D / "pilot_classes.csv").exists():
         export_tables()
@@ -865,7 +917,9 @@ def main(skip_lc: bool = False):
     if (cat.main_checkout() / "data" / "p102" / "bulk_checks" / "classes_all_v3.csv").exists():
         export_full()
     if POOL_OUT.exists():
-        fig_full(pd.read_csv(POOL_OUT), pd.read_csv(DAT / "batch1_v2_to_v3.csv"))
+        pool = pd.read_csv(POOL_OUT)
+        fig_full(pool, pd.read_csv(DAT / "batch1_v2_to_v3.csv"))
+        fig_pool_cap(pool)
     if (DAT / "pipeline_per_star.csv").exists():
         fig_pipeline(pd.read_csv(DAT / "pipeline_per_star.csv"))
     if (DAT / "nb_leak_test.csv").exists():

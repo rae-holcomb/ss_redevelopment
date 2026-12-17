@@ -5,7 +5,7 @@ Drafts for Rae to review. They are **not** frozen and nothing scores against the
 | File | What | Built by |
 |---|---|---|
 | `p102_noise_candidates.csv.gz` | P102 quiet-star candidates: 18,978 TIC stars (Tmag 8–15) with catalogue class and reasons | `tools/quiet_stars/`; see `reports/2026-12-16_p102-quiet-stars/` |
-| `p102_noise_pool_v3.csv.gz` | P102 noise pool: 14,147 drawn stars with pipeline, sectors, light-curve class and reasons (summary statistics only); kept = `quiet` + `systematic_common_mode` (9,445) | `tools/quiet_stars/bulk_checks.py --all` |
+| `p102_noise_pool_v3.csv.gz` | P102 noise pool: 14,147 drawn stars with pipeline, sectors, light-curve class and reasons (summary statistics only); pass = `quiet` + `systematic_common_mode` (9,445); `in_pool` = after the common-mode cap (4,417), weights `pool_weight` | `tools/quiet_stars/bulk_checks.py --all` |
 | `p27_validation_draft.csv` | P27 real-TESS validation set draft: 480 TIC IDs (rotators with literature periods + method/data-set provenance, Kepler-quiet negatives, candidate negatives, Prša+2022 EBs) with FFI sectors and HLSP availability per star | `tools/validation_set/build_manifest.py` (seed 27); see `reports/2026-11-12_validation-set-scoping/` |
 
 Rows are keyed by TIC ID, not file paths. The light curves don't exist locally yet (download plan in the report).

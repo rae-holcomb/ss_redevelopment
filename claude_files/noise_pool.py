@@ -196,6 +196,30 @@ def pick_groups(group_sizes: Mapping, n_min: Optional[int], seed: int) -> list:
     return sorted(order[:k].tolist())
 
 
+def cap_class_share(groups, classes, capped: str, keep: Sequence[str], max_share: float, floor: int = 0,
+                    seed: int = 0) -> np.ndarray:
+    """Which kept stars go into the pool when class ``capped`` may be at most ``max_share`` of each group's pool.
+
+    Stars whose class is in ``keep`` are eligible; all eligible non-``capped`` stars enter. Per group, ``capped`` stars
+    enter up to ``floor(max_share / (1 - max_share) * n_other)``, raised (if needed) so the group's pool reaches ``floor``
+    stars; which ones is a seeded random choice. Returns a boolean array aligned with the inputs.
+    """
+    if not 0 <= max_share < 1:
+        raise ValueError("max_share must be in [0, 1)")
+    g = np.asarray(groups, dtype=object)
+    c = np.asarray(classes, dtype=object)
+    elig = np.isin(c, list(keep))
+    is_cap = elig & (c == capped)
+    out = elig & ~is_cap
+    rng = np.random.default_rng(seed)
+    for grp in sorted(set(g[elig].tolist()), key=str):
+        idx = np.flatnonzero(is_cap & (g == grp))
+        n_other = int((out & (g == grp)).sum())
+        n_cap = max(int(np.floor(max_share / (1 - max_share) * n_other + 1e-9)), floor - n_other, 0)
+        out[rng.permutation(idx)[:min(n_cap, len(idx))]] = True
+    return out
+
+
 def restore_weights(pop_counts: Mapping[str, float], drawn_counts: Mapping[str, int]) -> dict:
     """Per-star weight for each cell so that weighted drawn counts reproduce the population mix (mean weight 1)."""
     cells = [c for c in drawn_counts if drawn_counts[c] > 0 and pop_counts.get(c, 0) > 0]
