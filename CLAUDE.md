@@ -125,7 +125,7 @@ task from `docs/TASKS.md`:
   and assigned), and a change is adopted only if it does not regress on either set.
   **Noise tolerance for ranker judgements (Rae, 2026-12-16):** ranker retrains are judged on the mean of >= 3 seeds
   (`tools/compare_ranker_variants.py`, P94), and "regress" / "rise" means a change larger than the measured seed noise: the 95%
-  range of the default model against itself in the same set and mode (P94 null test; 0.013-0.022 success as of 2026-12-15),
+  range of the default model against itself in the same set and mode (P94 null test, centred: 0.011-0.020 success and 0.003-0.006 wrong rate as of 2026-12-16),
   applied to success and to the wrong rate. Deterministic pipeline scorecards keep the strict rule.
 - Any claim of improvement needs a before/after `check_goals.py --baseline`
   on the same dataset string.
