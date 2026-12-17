@@ -202,3 +202,62 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **How to judge generality:** leave-one-mission-out tests, e.g. SMARTS resampled to Kepler-like and Roman-like sampling, compared with TESS sampling.
 - **User-facing plan:** packaging, the single-target front door and the layered user guide are in `docs/PUBLIC_PACKAGE_PLAN.md`.
 - **Open:** whether catalogs report periods both with and without a survey prior (decide nearer the catalogs); when to build the general base ranker.
+
+### D7. Gaia DR4 after detection: types, populations, checks (Rae, 2026-12-17; idea, not scheduled)
+- **Rae's position:** stellar parameters stay out of the ranker. Simulating them realistically for training is hard, they would bias the ranker
+  toward populations, and the tool must not depend on stars with no or poor parameters (early Roman data). Use Gaia DR4 *after* periods are found.
+- **Coordinator's suggestions** (check DR4's actual contents and release date against the Gaia documentation before planning; nothing here is verified):
+  - **An optional layer after the ranker**, like the survey prior in D6: it adds columns and flags and never changes the ranker's answer.
+  - **Type flag (T29):** the colour dependence of the amplitude separates the classes. Spot modulation is stronger in BP than in RP, pulsators
+    have their own colour and phase patterns, and eclipse depth ratios depend on colour. Gaia's variability classes are truth, or features, for
+    the flag classifier; keep them out of its test truth if they are used as features.
+  - **Is P right? A v sin i check.** Radius plus P gives the equatorial velocity. If v sin i is above it, the period is too long; this catches a
+    reported 2P. RVS line broadening (DR3 `vbroad`) gives v sin i for brighter stars. A per-star sin i also feeds inclination studies.
+  - **Epoch photometry:** 5.5 years of sparse G/BP/RP points per source can confirm or break an alias, especially for long periods.
+    Gaia resolves stars at sub-arcsecond scale, so its epoch photometry of the *neighbours* shows which star varies (see D9).
+  - **Binarity:** non-single-star orbits, epoch radial velocities, RUWE and the binary sequence flag binaries. These matter for tidal
+    synchronisation, for stars with two rotation periods (D8) and for blends (D9).
+  - **Populations:** kinematics (thin or thick disk, halo), GSP-Spec metallicity, ages, cluster and comoving-group membership (coeval
+    benchmarks for gyrochronology), activity from the Ca II triplet index. These are the catalog paper's science.
+  - **Selection function:** per-star completeness from our injections can be expressed in Gaia parameter space, so the catalog states which
+    populations it measures well and which it misses.
+- **Roman:** Gaia barely reaches GBTDS dwarfs at F146 18–23, so this stays a TESS-side add-on; the pipeline must not need it.
+- **When:** Phase 5 (catalog science), or a catalog add-on in Phase 4. Bibliography entries for DR4 once it's used.
+
+### D8. Stars with more than one period (Rae, 2026-12-17; idea, not scheduled)
+- **Cases:** two stars in one aperture or an unresolved binary (each rotating), an EB with a spotted component, pulsators with several modes,
+  rotation plus differential rotation (already a band, not a second period).
+- **Coordinator's view:**
+  - **First measure the harm.** How often does a second signal make the pipeline report the wrong period for the main one? P99's injections can
+    include two-signal stars (a spotted rotator plus a weaker second rotator or EB). This is cheap once P99 exists, and it says whether the
+    machinery is needed.
+  - **Cheap version:** after the ranker picks P1, report the best remaining candidate that is not a harmonic or alias of P1 as `P2`, with its
+    score and an `independent_second_signal` flag. It uses the ranker scores we already compute and needs no retraining. It is enough for the
+    catalog to say "this star has a second signal".
+  - **Full version: prewhitening.** Remove P1's signal and rerun on the residuals. This is easy for EBs and coherent pulsators (subtract a
+    phase-folded template) and hard for evolving spots (they need a per-segment smooth fit or a GP). It also needs two-truth labels in the
+    scorecard (protected files: propose, don't edit).
+  - **Worth it?** The cheap version, yes, around the catalog stage. The full version only if the harm measured in the first step is large, or
+    for the EB-plus-rotator science case. Unresolved binaries are common, so the catalog should at least flag them.
+
+### D9. Contaminated stars: whose signal is it? (Rae, 2026-12-17; extends P76, P72 and P102)
+- **Rae's question:** a ranker feature, or an extra layer at the end that looks at the neighbours and decides?
+- **Coordinator's recommendation: an attribution layer after the ranker, not ranker features.**
+  - It fits the standing decisions. The ranker finds any trustworthy periodic signal in the light curve (2026-12-16). The pipeline depends only
+    on the input light curve (P76). A star's answer doesn't depend on the batch (D6). The ranker answers "is there a real period here?"; the
+    layer answers "which star is it from?".
+  - Neighbour features inside the ranker would need realistic simulated contamination and catalogs the ranker can't rely on for Roman. They
+    would also blur the two questions together.
+- **The layer: cheap tiers first, pixels only for the doubtful cases.**
+  1. **Catalog matching:** does the period match a known variable neighbour (Gaia, VSX)? Weight by ΔG and separation.
+  2. **Our own catalog:** after a full run, compare each star's period with its neighbours' periods. The source is usually the one with the
+     largest diluted-corrected amplitude. This ships as a precomputed table (D6 rule).
+  3. **Amplitude plausibility:** if the signal came from a neighbour with flux ratio f, that neighbour's real amplitude would be A_obs / f. If
+     that is impossible for its type, the target is the source.
+  4. **Gaia DR4 epoch photometry** of the neighbours (D7): at sub-arcsecond resolution, it shows which star varies at P.
+  5. **Pixels** (TESScut or TPF): per-pixel periodogram maps or difference images, only for flagged stars. The P73 `pixel_check.py` is the seed.
+- **Output:** `source = target / neighbour <TIC> / ambiguous`, with a probability and the tier that decided it.
+- **Data to calibrate it already exists:** P102's 1,899 star–neighbour pairs with "neighbour's period found" and a chance-rate control.
+- **Relation to P72:** the coherence feature helps the ranker reject non-spot lines. It doesn't say where a signal comes from, so it doesn't
+  replace this layer.
+- **Roman:** the bulge is crowded, so this is needed there too. The tiers change (no Gaia; the GBTDS source catalog and difference imaging instead).

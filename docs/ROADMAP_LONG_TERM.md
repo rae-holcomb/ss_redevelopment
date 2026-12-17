@@ -45,6 +45,8 @@ paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by 
 - **Freeze a method version** that the papers and catalogs cite.
 
 ## Phase 4: catalog production
+- **Ideas parked for this phase (Rae, 2026-12-17; `docs/TASKS_DISCUSSIONS.md`):** D7 Gaia DR4 as an after-detection layer (types,
+  v sin i check, populations); D8 second periods (cheap `P2` flag first); D9 a source-attribution layer for blends (extends P76).
 - TESS catalog: Rae's runs at scale (likely after the move to the Apple Silicon workstation, F2), with systematic-period post-selection and flags.
 - Roman Season 1 catalog: the same frozen pipeline once the data exist.
 - **Open (Rae, 2026-12-16): the TESS catalog's light-curve source is not chosen.** Candidates are FFI reductions (TESS-SPOC FFI, QLP,
