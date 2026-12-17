@@ -815,3 +815,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   train on the light curve's repeat period (type flag applies x2); pulsator scope set (P103: Tier 1 gamma Dor, RR Lyr, red-giant SR/OSARG < 100 d,
   delta Sct >= 0.1 d, Cepheids; Tier 2 SPB, Be, beta Cep); out-of-range variables trained as "decline, out of range"; solar-like oscillations
   as "no trustworthy period" + `pulsation`.
+- **2026-12-16 (P94 addendum):** multi-seed ranker verdicts use the noise tolerance: both sides pick their target against one fixed cap, and rise / regress / resolved mean
+  beyond the null 95% range in `benchmarks/baselines/ranker_seed_null_p94.csv` (rebuild with `--make-null` when the default model or its tables change). The first null test
+  was off centre because only the variant re-picked. 3-seed ranges: 0.011-0.020 success, 0.003-0.006 wrong; an unchanged model passes no-regression ~92% per direction.

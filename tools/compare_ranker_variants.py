@@ -16,11 +16,21 @@ harmonic. Computed for the ranker alone (top-1 always answered, rule `head_none`
 
 **Seeds (P94).** A variant may have several runs that differ only in the trainer's `--seed`: give them comma-separated
 (`--runs base=<s0>,<s1>,<s2>`) or let this tool train them (`--train "B=--query-weights logflat" --train-root <dir>`, seeds
-0..`--seeds`-1, default 3; finished runs are reused). With more than one run for any variant, the same two-set rule is
-applied to the **mean over seeds** (one pick per direction, shared by the seeds) and the outputs are `two_set_seeds.csv`
-(mean, min, max, std, differences from the reference) and `seed_runs.csv` (each seed at the pick). A difference from the
-reference mean is `resolved` only if it is larger than the seed spread (the larger of the two variants' max - min);
-otherwise it is "not resolved". One run per variant takes the original single-seed path.
+0..`--seeds`-1, default 3; finished runs are reused). With more than one run for any variant, the two-set rule is applied
+to the **mean over seeds** with the noise tolerance Rae adopted on 2026-12-16 (`two_set_null`):
+
+- Variant and reference go through the *same* pick: per direction, the target with the most mean tuning-set success whose
+  mean wrong rate is <= one fixed cap (the default model's mean wrong at 0.85, from the null table). Letting only the
+  variant re-pick, against a cap taken from the reference's own seeds, biases it stricter (about -0.005 to -0.009 success
+  for an unchanged model).
+- On the judged set, "rise" / "regress" / "resolved" mean a difference of means larger than the 95% range of |difference|
+  for the default model against itself, in the same set, mode, metric and seed counts. Those ranges and the cap are
+  read from `--null-table` (committed: `benchmarks/baselines/ranker_seed_null_p94.csv`). Rebuild the table when the default
+  model or its feature tables change: `--make-null <default_s0>,...,<default_s7> --null-table <csv>`.
+
+Outputs: `two_set_seeds.csv` and `seed_runs.csv` (each seed at its variant's pick). One run per variant takes the original
+single-seed path. `two_set_seeds()` is the first P94 version (no tolerance, reference fixed at 0.85), kept as a library
+function for that report.
 
 Library use: `from compare_ranker_variants import ...`; CLI writes CSVs:
     python tools/compare_ranker_variants.py --runs base=<dir> v1=<dir> ... --out <dir> [--ref base] [--ref-target 0.85]
@@ -28,6 +38,7 @@ Library use: `from compare_ranker_variants import ...`; CLI writes CSVs:
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import os
 import shlex
@@ -157,6 +168,96 @@ def two_set_seeds(variant: list, ref: list, ref_target: float = 0.85) -> pd.Data
     return pd.DataFrame(rows)
 
 
+NULL_TABLE = os.path.join(ROOT, "benchmarks", "baselines", "ranker_seed_null_p94.csv")
+DIRECTIONS = (("dev_medium", "dev_medium_b"), ("dev_medium_b", "dev_medium"))
+
+
+def pick_target(summs: list, tune: str, cap: dict) -> float:
+    """Target with the most mean tuning-set success (modes summed) whose mean wrong is <= cap[mode] in both modes; else NaN."""
+    best, pick = -np.inf, np.nan
+    for p in GRID:  # ascending, so a tie keeps the lower target
+        st = {m: seed_stats(summs, rule(p), tune, m) for m in MODES}
+        tot = sum(st[m]["success"] for m in MODES)
+        if all(st[m]["wrong"] <= cap[m] + 1e-12 for m in MODES) and tot > best + 1e-12:
+            best, pick = tot, p
+    return pick
+
+
+def build_null_table(summs: list, ref_target: float = 0.85, max_seeds: int = 4) -> pd.DataFrame:
+    """95% ranges of |difference of seed means| for one model against itself, through the full two-set procedure.
+
+    `summs`: one summary per seed of the default model. Every ordered pair of disjoint seed groups of sizes
+    (n_var, n_ref) <= max_seeds is compared. `cap_wrong` is the all-seed mean wrong at `ref_target` on the row's set; it
+    caps the pick when that set is the tuning set, for both sides alike."""
+    n = len(summs)
+    if n < 2:
+        raise ValueError("a null table needs at least 2 seeds")
+    cap = {s: {m: seed_stats(summs, rule(ref_target), s, m)["wrong"] for m in MODES} for s, _ in DIRECTIONS}
+    sizes = range(1, min(max_seeds, n - 1) + 1)
+    point = {}  # (group, judged set, mode) -> seed stats at the group's own pick
+    for k in sizes:
+        for g in itertools.combinations(range(n), k):
+            sub_ = [summs[i] for i in g]
+            for tune, judge in DIRECTIONS:
+                p = pick_target(sub_, tune, cap[tune])
+                for m in MODES:
+                    point[g, judge, m] = seed_stats(sub_, rule(p), judge, m) if np.isfinite(p) else None
+    rows = []
+    for na, nb in itertools.product(sizes, sizes):
+        if na + nb > n:
+            continue
+        pairs = [(a, b) for a in itertools.combinations(range(n), na)
+                 for b in itertools.combinations([i for i in range(n) if i not in a], nb)]
+        for _, judge in DIRECTIONS:
+            for m in MODES:
+                ok = [(point[a, judge, m], point[b, judge, m]) for a, b in pairs
+                      if point[a, judge, m] is not None and point[b, judge, m] is not None]
+                row = dict(n_var=na, n_ref=nb, judged_on=judge, mode=m, n_splits=len(ok), n_seeds_total=n,
+                           ref_target=ref_target, cap_wrong=cap[judge][m])
+                for q in METRICS:
+                    d = np.abs([x[q] - y[q] for x, y in ok])
+                    row[f"{q}_p95"] = float(np.quantile(d, 0.95)) if len(d) else np.nan
+                rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def two_set_null(variant: list, ref: list, null: pd.DataFrame) -> pd.DataFrame:
+    """Two-set rule on seed means with the null-test tolerance. `variant`, `ref`: lists of summaries, one per seed.
+
+    Both sides pick their target with `pick_target` against the table's cap. On the judged set, the wrong rate has risen
+    if the variant mean exceeds the reference mean by more than `wrong_p95`, success has regressed if it falls short by
+    more than `success_p95`, and a difference is resolved if its size exceeds the metric's p95. Seed counts above the
+    largest in the table use the largest (a wider, conservative range)."""
+    nmax = int(null.n_var.max())
+    na, nb = min(len(variant), nmax), min(len(ref), nmax)
+    t = null[(null.n_var == na) & (null.n_ref == nb)].set_index(["judged_on", "mode"])
+    if t.empty:
+        raise ValueError(f"null table has no row for {na} variant seeds against {nb} reference seeds")
+    rows = []
+    for tune, judge in DIRECTIONS:
+        cap = {m: t.loc[(tune, m), "cap_wrong"] for m in MODES}
+        pv, pr = pick_target(variant, tune, cap), pick_target(ref, tune, cap)
+        found = np.isfinite(pv) and np.isfinite(pr)
+        block = []
+        for m in MODES:
+            row = dict(tuned_on=tune, judged_on=judge, mode=m, pick=pv, ref_pick=pr, n_seeds=len(variant),
+                       ref_n_seeds=len(ref))
+            v = seed_stats(variant, rule(pv), judge, m) if np.isfinite(pv) else None
+            r0 = seed_stats(ref, rule(pr), judge, m) if np.isfinite(pr) else None
+            for k in METRICS:
+                for suf in ("", "_min", "_max", "_std"):
+                    row[k + suf] = v[k + suf] if v else np.nan
+                    row[f"ref_{k}{suf}"] = r0[k + suf] if r0 else np.nan
+                d = v[k] - r0[k] if found else np.nan
+                p95 = float(t.loc[(judge, m), f"{k}_p95"])
+                row.update({f"d_{k}": d, f"null95_{k}": p95, f"{k}_resolved": resolved(d, p95)})
+            block.append(row)
+        passes = found and all(x["d_wrong"] <= x["null95_wrong"] + 1e-12 for x in block)
+        noreg = passes and all(x["d_success"] >= -x["null95_success"] - 1e-12 for x in block)
+        rows += [dict(x, passes_wrong=passes, no_regression=noreg) for x in block]
+    return pd.DataFrame(rows)
+
+
 def train_seeds(name: str, trainer_args: str, root: str, n_seeds: int) -> list:
     """Run directories `<root>/<name>_s<k>` for k < n_seeds, training (under nice) those not already finished."""
     extra = shlex.split(trainer_args)
@@ -183,12 +284,14 @@ def train_seeds(name: str, trainer_args: str, root: str, n_seeds: int) -> list:
     return dirs
 
 
-def compare_seeds(runs: dict, ref: str, ref_target: float, out: str) -> pd.DataFrame:
+def compare_seeds(runs: dict, ref: str, null: pd.DataFrame, out: str) -> pd.DataFrame:
     """Write `two_set_seeds.csv` and `seed_runs.csv` for {name: [run_dir per seed]}."""
     summs = {n: [summary(d) for d in ds] for n, ds in runs.items()}
     ts, per = [], []
     for name, ss in summs.items():
-        t = two_set_seeds(ss, summs[ref], ref_target).assign(run=name)
+        if len(ss) < 3:
+            print(f"warning: {name} has {len(ss)} seed(s); ranker retrains are judged on >= 3")
+        t = two_set_null(ss, summs[ref], null).assign(run=name)
         ts.append(t)
         for row in t[np.isfinite(t.pick)].itertuples():
             for d, x in zip(runs[name], ss):
@@ -273,8 +376,17 @@ def main(argv=None):
     ap.add_argument("--seeds", type=int, default=3, help="P94: seeds per --train variant (0..n-1)")
     ap.add_argument("--ref", default="base")
     ap.add_argument("--ref-target", type=float, default=0.85)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--null-table", default=NULL_TABLE, help="P94: seed-noise ranges and pick cap for multi-seed judgements")
+    ap.add_argument("--make-null", help="P94: comma-separated default-model seed runs; write --null-table from them and exit")
     args = ap.parse_args(argv)
+    if args.make_null:
+        tab = build_null_table([summary(d) for d in args.make_null.split(",")], args.ref_target)
+        tab.to_csv(args.null_table, index=False)
+        print(tab.round(4).to_string(index=False))
+        return
+    if not args.out:
+        ap.error("--out is required")
     runs = dict(x.split("=", 1) for x in args.runs)
     if args.train and not args.train_root:
         ap.error("--train needs --train-root")
@@ -287,7 +399,10 @@ def main(argv=None):
         ap.error(f"--ref {args.ref} is not among the variants")
     os.makedirs(args.out, exist_ok=True)
     if any("," in v for v in runs.values()):
-        compare_seeds({n: v.split(",") for n, v in runs.items()}, args.ref, args.ref_target, args.out)
+        null = pd.read_csv(args.null_table)
+        if not np.allclose(null.ref_target, args.ref_target):
+            ap.error(f"{args.null_table} was built at target {null.ref_target.iloc[0]}, not --ref-target {args.ref_target}")
+        compare_seeds({n: v.split(",") for n, v in runs.items()}, args.ref, null, args.out)
         return
     ref = summary(runs[args.ref])
     ts, pb, cg = [], [], []

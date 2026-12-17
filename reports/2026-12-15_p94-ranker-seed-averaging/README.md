@@ -95,3 +95,54 @@ Runs are in `runs/p94_seeds/` in the main checkout.
 
 ## Citations
 No new sources.
+
+---
+
+## Addendum (2026-12-16): centred null test and the noise tolerance
+
+Branch `claude/p94-null-tolerance`. After the merge Rae adopted a noise tolerance for ranker judgements (CLAUDE.md, threshold tuning rule). This addendum fixes the off-centre null test and puts the tolerance into the tool. **It supersedes the "resolved" flag, the null ranges and the no-regression rates above.** No new training runs.
+
+### Why the null was off centre
+The two sides were treated differently. The reference stayed at target 0.85, while the variant re-picked its target under a cap equal to the reference seeds' own noisy wrong rate in both modes. An unchanged model often misses that cap at 0.85 by chance, so the variant moved to a stricter target in about 65% of splits and lost success. With both sides held at 0.85 the mean difference is exactly zero.
+
+**Fix:** both sides go through the same pick, against one fixed cap (the mean wrong rate at 0.85 of all 8 default seeds).
+
+![null before and after](figures/fig_null_centred.png)
+Top row is the old procedure, bottom the fixed one; the orange mean moves from −0.005…−0.009 to 0.000 in every panel. The symmetry is by construction (every ordered pair is included), so the informative part is the dashed width.
+
+### New ranges and rates, 3 seeds against 3
+| judged on | mode | mean Δ success, before | after | 95% range, success | 95% range, wrong | called resolved, success / wrong |
+|---|---|---|---|---|---|---|
+| dev_medium_clean_v2 | full-year | −0.0093 | 0.0000 | 0.0196 | 0.0055 | 5.0% / 4.3% |
+| dev_medium_clean_v2 | assigned | −0.0047 | 0.0000 | 0.0106 | 0.0031 | 5.0% / 2.1% |
+| dev_medium_b_clean | full-year | −0.0056 | 0.0000 | 0.0170 | 0.0057 | 5.0% / 4.6% |
+| dev_medium_b_clean | assigned | −0.0051 | 0.0000 | 0.0127 | 0.0030 | 5.0% / 5.0% |
+
+"Resolved" now means larger than the 95% range (it was 11–28% false with the min/max flag). The ~5% is in-sample: the ranges come from these same splits.
+
+An unchanged model passes "no regression" in **92–93% of splits per direction and 85% in both directions at once** (about 2% per direction under the strict rule). `data/null_fix.csv`.
+
+### Log-flat (B) under the new verdict
+![log-flat against the tolerance](figures/fig_tolerance_verdict.png)
+Grey bars are the null ranges; the one red point is the only cell that fails.
+
+B is "no regression" judged on `dev_medium_b_clean` and fails the wrong-rate condition judged on `dev_medium_clean_v2`, on the assigned mode (+0.0035 against a range of 0.0031). That failure is marginal: in that direction the reference's own pick is 0.86 and B's is 0.85. No success drop exceeds its range. `data/compare_tolerance/two_set_seeds.csv`.
+
+### How it is used
+- `tools/compare_ranker_variants.py --runs base=s0,s1,s2 new=s0,s1,s2 --out <dir>` reads the committed table `benchmarks/baselines/ranker_seed_null_p94.csv` (ranges for 1–4 seeds per side, plus the cap). The null test is not rerun.
+- **The table belongs to the current default model and feature tables.** When either changes (P90), rebuild it from 8 seeds of the new default with `--make-null` (~2 min after training).
+- Single-seed invocations are unchanged (byte-identical on P91's runs).
+
+### Notes for review
+- The reference is judged at its own pick under the fixed cap, which need not be the shipped 0.85 (it is 0.86 in one direction here). That is what makes the comparison symmetric.
+- The tolerance is applied on the judged set only. The tuning-set cap has no tolerance.
+- CLAUDE.md quotes "0.013–0.022 success as of 2026-12-15". The corrected 3-seed ranges are **0.011–0.020**. I have not edited CLAUDE.md.
+- The ranges come from 8 seeds (overlapping splits), so they are approximate.
+
+### Reproduce
+```bash
+PY=/opt/anaconda3/envs/ss_openblas/bin/python; M=/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/p94_seeds; R=reports/2026-12-15_p94-ranker-seed-averaging
+nice -n 15 $PY tools/compare_ranker_variants.py --make-null $M/base_s0,$M/base_s1,$M/base_s2,$M/base_s3,$M/base_s4,$M/base_s5,$M/base_s6,$M/base_s7
+nice -n 15 $PY tools/compare_ranker_variants.py --runs base=$M/base_s0,$M/base_s1,$M/base_s2 B=$M/B_s0,$M/B_s1,$M/B_s2 --out $R/data/compare_tolerance
+nice -n 15 $PY $R/figures_addendum.py
+```
