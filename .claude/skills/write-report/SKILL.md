@@ -22,10 +22,13 @@ This creates `reports/YYYY-MM-DD_<slug>/` with `README.md`, `notebook.ipynb`,
 
 - **TL;DR**: the answer first, with the headline number. "acf_fft_highpass
   recall below 1 d went 0.62 → 0.81 on synthetic n=200 seed 0; no
-  regressions." Not "I investigated...". **At most ~150 words** (count them:
-  `wc -w`): the answer, the headline numbers, and what Rae needs to decide.
-  Everything else (per-bin tables, caveats, secondary findings, method
-  detail) goes under Results, which can be as long as it needs.
+  regressions." Not "I investigated...". **About 300 words at most** (Rae,
+  2026-12-16, loosened from 150 because summaries were getting too compressed
+  to follow): the answer, the headline numbers, enough context to understand
+  them, and what Rae needs to decide. **Clarity beats brevity:** write full
+  sentences, say what each number measures, and name tasks by what they do,
+  not only by ID. Everything else (per-bin tables, caveats, secondary
+  findings, method detail) goes under Results, which can be as long as it needs.
 - **Question / goal**: name the task in `docs/TASKS.md` and the goal IDs from
   `benchmarks/goals.json`.
 - **What I did**: datasets by their exact scorecard dataset string, and the

@@ -33,7 +33,7 @@ README_TEMPLATE = """# {title}
 **Date:** {date} · **Author:** <agent/session name or Rae> · **Branch:** <git branch> · **Status:** draft
 
 ## TL;DR
-<!-- 2-4 bullets. Lead with the answer and the headline number(s). -->
+<!-- About 300 words at most, full sentences. Lead with the answer and the headline number(s); say what each number measures and what Rae needs to decide. -->
 
 ## Question / goal
 <!-- What was asked, and which goal(s) in benchmarks/goals.json or task in docs/TASKS.md this addresses. -->
