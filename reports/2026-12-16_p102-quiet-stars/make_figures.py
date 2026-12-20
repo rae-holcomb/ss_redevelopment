@@ -770,6 +770,8 @@ def fig_sizing():
 
 
 POOL_OUT = REPO / "datasets" / "proposed" / "p102_noise_pool_v3.csv.gz"
+#: v3.1 (2026-12-20): the 14 cones whose Gaia/VSX queries had cached VizieR error pages, re-vetted (``revet_pool.py``)
+POOL_V31 = REPO / "datasets" / "proposed" / "p102_noise_pool_v3_1.csv.gz"
 POOL_COLS = ["tic", "cone", "cell", "cov_stratum", "Tmag", "restore_weight", "catalog_class", "catalog_reasons",
              "pipeline", "primary", "n_sectors_available", "n_sectors_used", "sectors", "cadences", "lc_class",
              "lc_reasons", "persistent", "P_persist", "snr_persist", "nb_leak", "nb_leak_id", "nb_leak_period",
@@ -803,6 +805,27 @@ def export_full():
     b2 = pd.read_csv(src / "classes_batch1_v2.csv")[["tic", "lc_class"]].rename(columns={"lc_class": "v2"})
     t = b2.merge(f[["tic", "lc_class"]].rename(columns={"lc_class": "v3"}), on="tic")
     t.groupby(["v2", "v3"]).size().rename("n").reset_index().to_csv(DAT / "batch1_v2_to_v3.csv", index=False)
+
+
+def export_v31():
+    """Pool v3.1 (``revet_pool.py``): v3 with the re-vetted cones; adds ``revetted`` and ``nb_leak_pending``.
+
+    Membership is v3's, minus stars that are no longer eligible (class changed or leak test pending), so the
+    re-vet does not reshuffle the seeded common-mode draw; the cap is checked to still hold. ``pool_weight`` is
+    recomputed as in ``add_pool``."""
+    f = pd.read_csv(cat.main_checkout() / "data" / "p102" / "bulk_checks" / "classes_all_v3_1.csv", low_memory=False)
+    v3 = pd.read_csv(POOL_OUT, usecols=["tic", "in_pool"]).set_index("tic").in_pool
+    elig = f.lc_class.isin(KEEP_CLS) & ~f.nb_leak_pending.astype(bool)
+    f["in_pool"] = f.tic.map(v3).fillna(False).astype(bool) & elig
+    for st, g in f[f.in_pool].groupby("cov_stratum"):  # the cap still holds after removals
+        share = CM_MAX_SHARE.get(st, CM_MAX_SHARE["default"])
+        n_q, n_cm = int(g.lc_class.eq("quiet").sum()), int(g.lc_class.eq("systematic_common_mode").sum())
+        assert n_cm <= np.floor(share / (1 - share) * n_q + 1e-9), st
+    kept = f.lc_class.isin(KEEP_CLS)
+    wk = f.restore_weight.where(kept, 0).groupby(f.cov_stratum).transform("sum")
+    wp = f.restore_weight.where(f.in_pool, 0).groupby(f.cov_stratum).transform("sum")
+    f["pool_weight"] = np.where(f.in_pool, f.restore_weight * wk / wp.replace(0, np.nan), 0.0)
+    f[POOL_COLS + ["revetted", "nb_leak_pending", "in_pool", "pool_weight"]].to_csv(POOL_V31, index=False)
 
 
 def fig_full(f, tr):
@@ -1001,8 +1024,10 @@ def main(skip_lc: bool = False):
         fig_batch1_noise(b1, pd.read_csv(DAT / "batch1_noise_sharing.csv"))
     if (cat.main_checkout() / "data" / "p102" / "bulk_checks" / "classes_all_v3.csv").exists():
         export_full()
+    if (cat.main_checkout() / "data" / "p102" / "bulk_checks" / "classes_all_v3_1.csv").exists():
+        export_v31()
     if POOL_OUT.exists():
-        pool = pd.read_csv(POOL_OUT)
+        pool = pd.read_csv(POOL_V31 if POOL_V31.exists() else POOL_OUT)
         fig_full(pool, pd.read_csv(DAT / "batch1_v2_to_v3.csv"))
         fig_pool_cap(pool)
         if ROBBY.exists():

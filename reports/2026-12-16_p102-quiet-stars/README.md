@@ -3,7 +3,7 @@
 **Date:** 2026-12-16 · **Author:** P102 session (started by the coordinator) · **Branch:** `claude/p102-quiet-stars-1270d3` · **Status:** draft
 
 ## TL;DR
-- **Noise pool: 4,257 stars** after capping common mode at 1/3 of each coverage stratum, 1/2 in CVZ and single-year 200 s (Rae, 2026-12-17): 2,991 `quiet` + 1,266 `systematic_common_mode`. Before the cap, 9,445 of the 14,147 drawn stars passed the checks (66.8%). Table: `datasets/proposed/p102_noise_pool_v3.csv.gz` (`in_pool`, `pool_weight`).
+- **Noise pool: 4,255 stars** (v3.1, 2026-12-20) after capping common mode at 1/3 of each coverage stratum, 1/2 in CVZ and single-year 200 s (Rae, 2026-12-17). v3 had 4,257; the re-vet below removed 2. Before the cap, 9,445 of the 14,147 drawn stars passed the checks (66.8%). Table: `datasets/proposed/p102_noise_pool_v3_1.csv.gz` (`in_pool`, `pool_weight`, `revetted`, `nb_leak_pending`); v3 is kept unchanged for the record.
 - **Pipelines:** the pool is 3,635 QLP and 622 SPOC stars. Rae now leans away from QLP for the final catalogue, so a final noise pool will need redrawing from the chosen pipeline.
 - **Contaminated neighbours, from the light curve:** 566 stars show a variable neighbour's period; 153 stay `contaminated_neighbour`. 740 stars the old ΔG < 4 cut removed now pass.
 - **Thin strata:** CVZ keeps 8 stars and single-year 200 s keeps 32, because they have only 4 and 16 quiet stars.
@@ -255,7 +255,13 @@ Per bin: `data/p110_sector_mix.csv`. The gain is largest at Tmag 11–14. At 8�
 - **Consequences:** 10 cones lost their stars. Stars in up to 19 cones may lack Gaia or VSX variability and neighbour flags.
 - **Fix:** `catalogs.check_asu` now rejects such pages; queries retry, and an error is never cached. The cache tmp file is also made unique per process.
 - **For this list:** the 29 cones were re-vetted (`faint_extension.py --tmin 8 --tmax 15 --cones ...` → `data/p102/revet_8_15.csv.gz`). Stars from those cones enter only if they come out catalogue-`quiet` on the re-vet.
-- **Still to do:** the P102 pool table (`p102_noise_pool_v3`) still carries the old flags for those cones. Re-vetting it is the next step (coordinator, 2026-12-17).
+- **Pool re-vet, v3.1** (2026-12-20, `tools/quiet_stars/revet_pool.py` → `datasets/proposed/p102_noise_pool_v3_1.csv.gz`). 14 of the 29 cones hold drawn stars: 345 stars (column `revetted`).
+  - **Catalogue flags:** their `catalog_class` and `catalog_reasons` are replaced by the re-vetted ones. The added flags are mostly informational: `bright_neighbour` 31, `high_ruwe` 22. One star (TIC 189804843) is now a Gaia and VSX variable, so it moves from `quiet` to `variable`. One more is now catalogue `contaminated_neighbour`, which under the v3 rule changes nothing.
+  - **Classes:** `lc_class` is recomputed with the v3 rule. The same function reproduces v3's class and reasons for 3,000 of 3,000 randomly chosen unaffected stars.
+  - **Neighbours the leak test never saw:** the refreshed cones add 82 Gaia or VSX variable neighbours on 57 stars; 39 have a testable period (0.04–13 d), on 37 stars. 30 of those 37 are already out (`periodic_low_amplitude` 15, `variable` 10, `contaminated_neighbour` 5). For the other 7 the leak test needs their light curves on the Data_Vault drive, which wasn't mounted. They get `nb_leak_pending` = True and stay out of the pool until `nb_variables.py test` is rerun for them.
+  - **Pool membership:** v3's membership minus the newly ineligible stars, rather than a fresh seeded draw. A fresh draw would have reshuffled 889 memberships, because the random selection depends on the whole group. Result: 4,255 stars (v3: 4,257). The two removed are TIC 189804843 and one pending common-mode star. The per-stratum caps still hold; `pool_weight` is recomputed.
+  - **Not fixed:** the 10 cones whose TIC query failed never had stars drawn, so they stay out of the pool; adding them needs light-curve downloads. Robby's list contains none of the changed or pending stars.
+  - **Still to do:** rerun the leak test for the 7 pending stars when the drive is plugged in.
 
 ### Batch 1: the checks on every sector (1,002 stars)
 ![batch 1](figures/fig_batch1.png)
@@ -383,6 +389,7 @@ caffeinate -i nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/faint_extension.py --tmin 8 --tmax 15 --cones 59,64,65,145,146,147,148,149,150,151,152,172,173,174,175,242,243,246,384,385,387,415,417,418,419,421,423,425,426 --out revet_8_15.csv.gz
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/faint_extension.py   # T 15-16 in all cones (VizieR, MAST fallback)
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/robby_list.py       # P110 list
+nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/revet_pool.py       # pool v3.1 (then make_figures export_v31)
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python reports/2026-12-16_p102-quiet-stars/make_figures.py   # --skip-lc without the drive
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python -m pytest -q tests/test_noise_pool.py
 ```

@@ -822,4 +822,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   (`tools/quiet_stars/robby_list.py`, `datasets/proposed/p110_robby_tic_list.csv` + `p110_robby_tics.txt`). Part 2 (Tmag 15-16, 125
   catalogue-only stars, every sky cell >= 2 then many-sector first) added 2026-12-20: 986 stars in all; 8-15 unchanged.
   Bug found: the CfA VizieR mirror's outage pages were cached as empty results in the P102 parent build (38 queries, 29 cones); now
-  rejected and retried (`catalogs.check_asu`); the list uses re-vetted classes for those cones; the P102 pool still needs the re-vet.
+  rejected and retried (`catalogs.check_asu`); the list uses re-vetted classes for those cones.
+- **2026-12-20: P102 pool v3.1 (same branch).** The 345 drawn stars in the 14 affected cones re-vetted (`tools/quiet_stars/revet_pool.py`,
+  `datasets/proposed/p102_noise_pool_v3_1.csv.gz`): 1 star becomes `variable`; 7 kept stars have newly found variable neighbours whose
+  leak test needs the drive (`nb_leak_pending`, out of the pool for now). Pool 4,255 (v3: 4,257); v3 membership kept, not redrawn.
