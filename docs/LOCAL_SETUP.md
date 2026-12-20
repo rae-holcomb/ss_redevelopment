@@ -53,7 +53,7 @@ Rae is moving the project to a new, more powerful machine. Git holds the code an
   `CLAUDE.md` for the new core count and memory.
 
 **Not migrated:** Claude agent sessions and their worktrees stay on the old laptop. Every branch under review was pushed on 2026-12-20
-(`claude/p102-quiet-stars-1270d3`, `claude/p103-periodic-vars-scope-493134`, `claude/hungry-kapitsa-3bd17c`); the old unmerged
+(`claude/p102-quiet-stars-1270d3` @ `a00ce18`, `claude/p103-periodic-vars-scope-493134`, `claude/hungry-kapitsa-3bd17c`); the old unmerged
 `quiet-noise-followups` is archived as `archive/quiet-noise-followups-2026-11-10`.
 
 ## Working conventions

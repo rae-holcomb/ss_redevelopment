@@ -18,9 +18,9 @@ For a **fresh coordinator session, on Rae's new workstation.** Coordinator #5 ra
   (Gaia DR4 after detection, multi-period stars, blend attribution).
 
 ## Waiting for Rae's review (pushed, not merged)
-1. **Quiet TESS noise pool (P102)**, `claude/p102-quiet-stars-1270d3` @ `790b518`. Pool v3.1 = 4,255 stars (`datasets/proposed/p102_noise_pool_v3_1.csv.gz`),
+1. **Quiet TESS noise pool (P102)**, `claude/p102-quiet-stars-1270d3` @ `a00ce18`. Pool v3.1 = 4,256 stars (`datasets/proposed/p102_noise_pool_v3_1.csv.gz`),
    mostly QLP, so a final pool gets redrawn from the chosen pipeline. Also holds the **list for Robby (P110)**: 986 TICs, Tmag 8–16,
-   `datasets/proposed/p110_robby_tics.txt`. Left: leak test for 7 `nb_leak_pending` stars (needs the drive).
+   `datasets/proposed/p110_robby_tics.txt`. The re-vet is complete (leak tests run; no pending stars).
 2. **Periodic-variable scoping (P103)**, `claude/p103-periodic-vars-scope-493134` @ `0b15237` (history rewritten to remove validation data; verified
    clean). Rae is reviewing. Its four suggested decisions are in its report; P105/P106 are its numbers.
 3. **Light-curve pipeline comparison, phase 1 (P107)**, `claude/hungry-kapitsa-3bd17c` @ `0636c17`. TARS covers ~95% of its own population; 78% of the
