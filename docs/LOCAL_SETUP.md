@@ -28,6 +28,34 @@ pytest, repro loops) under `nice -n 15` (not `taskpolicy -b`, which throttles to
 never run two heavy jobs at once, check `memory_pressure -Q` / `pmset -g therm` before long runs, and
 commit/checkpoint after each scored step.
 
+## Migration to the new workstation (Rae, 2026-12-20)
+
+Rae is moving the project to a new, more powerful machine. Git holds the code and docs; everything below does not travel through git.
+
+**Copy directly (gitignored, never commit):**
+- `data/tess_validation/` (1.9 GB; TESS validation data, must never reach the repo), `data/p107/` (1.1 GB), `data/smarts_dev/` (304 MB, the dev
+  light curves), `data/p102_cache/`, `data/p102/`, `data/p103/` (~400 MB together), `data/smarts_sample/` (7 MB).
+- `runs/` (1.1 GB) only if old scorecard outputs are wanted; it is regenerable.
+- Rae's untracked `tools/build_status_flowchart.py`.
+- Claude's project memory: `~/.claude/projects/<repo path with / -> ->/memory/` (40 KB). The folder name follows the repo's path, so copy it into
+  the folder name the new path produces.
+- The Data_Vault drive moves physically (`/Volumes/Data_Vault/...`; `SMARTS_DATA_ROOT`, `TESS_VALIDATION_ROOT` default to it).
+
+**Set up again:**
+- `ADS_API_TOKEN` in the shell profile (was in `~/.zshrc`).
+- The `ss_openblas` env from `environment.yml`; register the Jupyter kernel `ss_openblas`. Ask before adding packages.
+- Run the full pytest suite. `tests/test_determinism.py` must pass, not XFAIL (an XFAIL means numpy/scipy are not on OpenBLAS).
+
+**Then (re-validation, task F2):**
+- Results may change in the last digits on a new chip. Rescore the `_v9` baselines once to see whether anything moves, then do the batched
+  `_v10` refresh already queued in `docs/TASKS.md` (`local_evo_l0x` default, `wrong_systematic` outcome) on the new machine.
+- Re-time the pipeline; update the Hardware section above, `determinism.default_n_workers()` if needed, and the worker / machine-safety rules in
+  `CLAUDE.md` for the new core count and memory.
+
+**Not migrated:** Claude agent sessions and their worktrees stay on the old laptop. Every branch under review was pushed on 2026-12-20
+(`claude/p102-quiet-stars-1270d3`, `claude/p103-periodic-vars-scope-493134`, `claude/hungry-kapitsa-3bd17c`); the old unmerged
+`quiet-noise-followups` is archived as `archive/quiet-noise-followups-2026-11-10`.
+
 ## Working conventions
 
 - **Docstrings**: every function delivered needs a docstring.
