@@ -14,7 +14,10 @@ empty table. 14 of the affected cones hold drawn (light-curve checked) stars: 34
 The 10 cones whose TIC query failed never had stars drawn; they stay out of the pool (adding them needs downloads).
 
 Reads ``data/p102/bulk_checks/classes_all_v3.csv``; writes ``classes_all_v3_1.csv`` and ``new_nb_pairs_v3_1.csv`` next to
-it. Usage: python tools/quiet_stars/revet_pool.py
+it. ``--leak`` (Data_Vault mounted; 1 worker): runs the v3 leak test (``noise_pool.neighbour_leak`` on the star's
+primary light curves, all its testable neighbours old and new) for the pending stars, updates their ``nb_leak*``
+fields and class, and clears ``nb_leak_pending``; it reads ``classes_all_v3_1.csv`` and rewrites it.
+Usage: python tools/quiet_stars/revet_pool.py [--leak]
 """
 from __future__ import annotations
 
@@ -50,7 +53,43 @@ def reclass(rec: dict) -> tuple:
     return npl.lc_class(cat_cls, reasons.strip(";"), rec)
 
 
+def leak(n_check: int = 3000) -> int:
+    """The v3 leak test for the ``nb_leak_pending`` stars, from their light curves on the drive."""
+    from bulk_checks import neighbour_periods, pipeline_keys
+    from lc_checks import load_star
+    from pilot import BULK_ROOT
+    if not BULK_ROOT.exists():
+        print("plug in the Data_Vault drive")
+        return 1
+    f = pd.read_csv(OUT, low_memory=False)
+    pairs = pd.concat([pd.read_csv(D / "nb_variables" / "pairs_v3_before_revet.csv", dtype={"nb_id": str}),
+                       pd.read_csv(NEW_PAIRS, dtype={"nb_id": str})], ignore_index=True)
+    index = pd.read_csv(BULK_ROOT / "files_index.csv")
+    index = index[index.status.isin(["done", "skipped"])]
+    todo = f.index[f.nb_leak_pending.astype(bool)]
+    print(f"leak test for {len(todo)} stars", flush=True)
+    for i in todo:
+        tic = int(f.at[i, "tic"])
+        L = load_star(index[index.tic.eq(tic)], BULK_ROOT)
+        _, key, _, _ = pipeline_keys(L)
+        if key is None:
+            continue
+        before = f.at[i, "lc_class"]
+        res = npl.neighbour_leak([(t, y) for _, t, y, _ in L[key]], neighbour_periods(pairs, tic), snr_min=8.0,
+                                 min_frac=0.3)
+        for k, v in res.items():
+            f.at[i, k] = v
+        f.at[i, "nb_leak_pending"] = False
+        f.at[i, "lc_class"], f.at[i, "lc_reasons"] = reclass(f.loc[i].to_dict())
+        print(f"  TIC {tic}: nb_leak={res['nb_leak']} frac={res['nb_leak_frac']:.2f} "
+              f"({res['n_nb_var_tested']} neighbours); {before} -> {f.at[i, 'lc_class']}", flush=True)
+    f.to_csv(OUT, index=False)
+    return 0
+
+
 def main() -> int:
+    if "--leak" in sys.argv:
+        return leak()
     f = pd.read_csv(SRC, low_memory=False)
     r = pd.read_csv(D / "revet_8_15.csv.gz", low_memory=False)
     aff = f.cone.isin(set(r.cone))

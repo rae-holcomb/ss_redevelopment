@@ -824,5 +824,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   Bug found: the CfA VizieR mirror's outage pages were cached as empty results in the P102 parent build (38 queries, 29 cones); now
   rejected and retried (`catalogs.check_asu`); the list uses re-vetted classes for those cones.
 - **2026-12-20: P102 pool v3.1 (same branch).** The 345 drawn stars in the 14 affected cones re-vetted (`tools/quiet_stars/revet_pool.py`,
-  `datasets/proposed/p102_noise_pool_v3_1.csv.gz`): 1 star becomes `variable`; 7 kept stars have newly found variable neighbours whose
-  leak test needs the drive (`nb_leak_pending`, out of the pool for now). Pool 4,255 (v3: 4,257); v3 membership kept, not redrawn.
+  `datasets/proposed/p102_noise_pool_v3_1.csv.gz`): 1 star becomes `variable`; the 37 stars with newly found variable neighbours were
+  leak-tested on their light curves (`--leak`): no class changed. Pool 4,256 (v3: 4,257); v3 membership kept, not redrawn.
