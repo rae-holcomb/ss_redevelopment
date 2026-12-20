@@ -207,6 +207,50 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 - **By pipeline:** 3,635 QLP (2,375 quiet, 1,260 common mode) and 622 SPOC (616 quiet, 6 common mode).
 - **By Tmag:** 138 / 249 / 611 / 1,458 / 1,503 / 298 at Tmag 8–10 / 10–11 / 11–12 / 12–13 / 13–14 / 14–15.
 
+### P110: ~1,000-star TIC list for Robby's pipeline (Rae, 2026-12-17)
+![robby list](figures/fig_robby_list.png)
+(a) Stars per Tmag bin, light-curve checked or catalogue only. (b) Coverage group of the list against the stars that passed the P102 checks. (c) Sectors per star in each bin: the uniform spread draw (hatched) against the list (solid). (d) The list on the sky.
+
+**Delivered in two parts.** Part 1, Tmag 8–15: 861 stars, in `datasets/proposed/p110_robby_tic_list.csv` and `p110_robby_tics.txt`. Part 2, Tmag 15–16, follows. Its catalogue queries were slowed by outages on the CfA VizieR mirror; see the bug note below. Adding 15–16 leaves the 8–15 selection unchanged.
+
+**How it was drawn** (`tools/quiet_stars/robby_list.py`, `noise_pool.spread_draw`, seed 110):
+- **Eligible, 8–15:** every star that passed the P102 checks (`quiet` + `systematic_common_mode`, before the common-mode cap; `lc_checked` True). Where a bin runs short (only 8–9), the gap is filled with catalogue-`quiet` stars from the same cones that were never drawn for light-curve checks (`lc_checked` False). Rae accepted about 112 in this bin.
+- **Never included:** any `tess_validation_v1` star, and any star with a catalogue or light-curve variability class. Known rotators (TARS Table 2, Gaia rotation), EBs and pulsators are therefore all out.
+- **More sectors first** (Rae, 2026-12-17): within each bin, every star with 13 or more sectors is taken first. The rest are drawn with probability proportional to the number of sectors (`n_sectors_used` from the P102 checks).
+- **Sky spread:** round-robin over the 28 sky cells within each bin. At most 5 stars per cone, or 10 in CVZ cones. 203 checked stars with 13+ sectors were left out because their cones were full.
+- **`selection_weight`:** the star's P102 population weight divided by its inclusion probability in its (bin, cell, tier). Weighted, the list restores the eligible all-sky mix within a bin.
+- **Recorded, not targeted:** `coverage_group`, `within_500pc` (TIC distance; TARS's volume), and `giant`.
+
+| Tmag | stars | light-curve checked | sky cells | median sectors | within 500 pc | giants |
+|---|---|---|---|---|---|---|
+| 8–9 | 111 | 66 | 26 | 5 | 53 | 84 |
+| 9–10 | 125 | 125 | 27 | 5 | 52 | 82 |
+| 10–11 | 125 | 125 | 27 | 6 | 45 | 84 |
+| 11–12 | 125 | 125 | 28 | 9 | 44 | 55 |
+| 12–13 | 125 | 125 | 28 | 36 | 35 | 45 |
+| 13–14 | 125 | 125 | 28 | 9 | 23 | 25 |
+| 14–15 | 125 | 125 | 28 | 5 | 109 | 1 |
+| **8–15** | **861** | **816** | **28** | **6** | **361** | **376** |
+
+**Sectors per star, list vs the uniform spread draw it replaces** (all 8–15):
+
+| draw | 1 | 2–3 | 4–12 | 13–26 | 27+ |
+|---|---|---|---|---|---|
+| uniform | 152 | 213 | 372 | 32 | 91 |
+| sector-weighted (list) | 74 | 157 | 374 | 75 | 181 |
+
+Per bin: `data/p110_sector_mix.csv`. The gain is largest at Tmag 11–14. At 8–9 and 9–10 there are few many-sector stars to take.
+
+- **Class mix:** 612 `systematic_common_mode`, 204 `quiet` and 45 `catalogue_quiet` (unchecked). Many-sector stars are mostly common mode in QLP, because long baselines pick up orbit systematics. These classes come from QLP light curves, so Robby's light curves will need their own checks.
+- **Coverage mix:** 571 multi-year, 171 CVZ multi-year, 49 single-sector 200 s, 16 single-sector, 10 single-year 200 s, 9 single-year. The many-sector preference shifts the list toward CVZ and multi-year stars, against the passed stars as a whole.
+- **Within 500 pc:** 42% of the list. At 14–15 the share is 109 of 125: stars that faint passed the checks mainly where QLP covers them, which favours nearby dwarfs.
+
+**Bug found: cached VizieR error pages (P102 parent build).** On 2026-12-16 and 17 the CfA VizieR mirror's database went down at times. It answered with an error header that parsed as an empty table, and the empty result was cached. In the 2026-12-16 parent build this hit 38 cone queries across 29 cones (15 TIC, 11 Gaia, 12 VSX).
+- **Consequences:** 10 cones lost their stars. Stars in up to 19 cones may lack Gaia or VSX variability and neighbour flags.
+- **Fix:** `catalogs.check_asu` now rejects such pages; queries retry, and an error is never cached. The cache tmp file is also made unique per process.
+- **For this list:** the 29 cones were re-vetted (`faint_extension.py --tmin 8 --tmax 15 --cones ...` → `data/p102/revet_8_15.csv.gz`). Stars from those cones enter only if they come out catalogue-`quiet` on the re-vet.
+- **Still to do:** the P102 pool table (`p102_noise_pool_v3`) still carries the old flags for those cones. Re-vetting it is the next step (coordinator, 2026-12-17).
+
 ### Batch 1: the checks on every sector (1,002 stars)
 ![batch 1](figures/fig_batch1.png)
 (a) Light-curve classes of catalogue-quiet stars in the pilot and in batch 1. (b) The kept fraction does not fall as the number of segments grows. (c) How many segments reach S/N 12 at the persistent period. (d) Persistent periods by class; common-mode periods sit near half the 13.7-d orbit.
@@ -330,6 +374,9 @@ caffeinate -i nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_
 caffeinate -i nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/nb_variables.py test   # ~15 min
 caffeinate -i nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/bulk_checks.py --all   # ~4.8 h, resumable
 # in make_figures: export_tables(), export_pipeline(), export_batch1(), export_nb(), export_full() refresh data/ from the local runs
+nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/faint_extension.py --tmin 8 --tmax 15 --cones 59,64,65,145,146,147,148,149,150,151,152,172,173,174,175,242,243,246,384,385,387,415,417,418,419,421,423,425,426 --out revet_8_15.csv.gz
+nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/faint_extension.py   # T 15-16 in all cones (VizieR, MAST fallback)
+nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python tools/quiet_stars/robby_list.py       # P110 list
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python reports/2026-12-16_p102-quiet-stars/make_figures.py   # --skip-lc without the drive
 nice -n 15 /opt/anaconda3/envs/ss_openblas/bin/python -m pytest -q tests/test_noise_pool.py
 ```

@@ -223,6 +223,57 @@ def cap_class_share(groups, classes, capped: str, keep: Sequence[str], max_share
     return out
 
 
+def spread_draw(bins, cells, cones, n_per_bin: int, cone_cap, seed: int = 0, bin_order=None, priority=None,
+                weights=None) -> np.ndarray:
+    """Draw up to ``n_per_bin`` stars per bin (e.g. Tmag), spread evenly over sky cells and capped per cone.
+
+    Within a bin, cells are visited round-robin (in a seeded random order), each time taking the next star of that cell
+    whose cone holds fewer than its cap of drawn stars, over all bins (``cone_cap``: an int, or a mapping cone -> cap with
+    an optional ``"default"``). ``priority`` stars (boolean array) are all taken first, round-robin over cells, before
+    any other star; the rest are taken in a seeded order that favours larger ``weights`` (sampling without replacement
+    with probability proportional to weight; Efraimidis & Spirakis keys). Bins are filled scarcest first (or in
+    ``bin_order``) so the cone cap does not starve a thin bin. Returns a boolean array aligned with the inputs.
+    """
+    b = np.asarray(bins, dtype=object)
+    c = np.asarray(cells, dtype=object)
+    k = np.asarray(cones)
+    pr = np.zeros(len(b), bool) if priority is None else np.asarray(priority, bool)
+    w = np.ones(len(b)) if weights is None else np.asarray(weights, float)
+    if np.any(w <= 0):
+        raise ValueError("weights must be positive")
+    caps = dict(cone_cap) if isinstance(cone_cap, Mapping) else {"default": cone_cap}
+    cap_of = lambda cone: caps.get(cone, caps.get("default"))  # noqa: E731
+    rng = np.random.default_rng(seed)
+    key = -np.log(rng.random(len(b))) / w  # smaller key = earlier; ~ draw proportional to w without replacement
+    out = np.zeros(len(b), bool)
+    used: dict = {}
+    order = list(bin_order) if bin_order is not None else sorted(set(b.tolist()), key=lambda x: ((b == x).sum(), str(x)))
+    for bn in order:
+        n = 0
+        for tier in (True, False):
+            if n >= n_per_bin:
+                break
+            sel = (b == bn) & (pr == tier)
+            queues = {cl: list(np.flatnonzero(sel & (c == cl))[np.argsort(key[sel & (c == cl)], kind="stable")])
+                      for cl in sorted(set(c[sel].tolist()), key=str)}
+            cell_order = list(rng.permutation(sorted(queues, key=str))) if queues else []
+            while n < n_per_bin and cell_order:
+                for cl in list(cell_order):
+                    q = queues[cl]
+                    while q and used.get(k[q[0]], 0) >= cap_of(k[q[0]]):
+                        q.pop(0)
+                    if not q:
+                        cell_order.remove(cl)
+                        continue
+                    i = q.pop(0)
+                    out[i] = True
+                    used[k[i]] = used.get(k[i], 0) + 1
+                    n += 1
+                    if n >= n_per_bin:
+                        break
+    return out
+
+
 def restore_weights(pop_counts: Mapping[str, float], drawn_counts: Mapping[str, int]) -> dict:
     """Per-star weight for each cell so that weighted drawn counts reproduce the population mix (mean weight 1)."""
     cells = [c for c in drawn_counts if drawn_counts[c] > 0 and pop_counts.get(c, 0) > 0]

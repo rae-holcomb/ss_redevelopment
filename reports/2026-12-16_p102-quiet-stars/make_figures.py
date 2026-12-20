@@ -899,6 +899,89 @@ def fig_pool_cap(f):
     plt.close(fig)
 
 
+ROBBY = REPO / "datasets" / "proposed" / "p110_robby_tic_list.csv"
+
+
+def fig_robby(lst, pool, mix=None):
+    """P110 list for Robby: Tmag bins (checked vs not), coverage mix vs the passed stars, sector counts vs the uniform
+    draw, and the sky map."""
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    fig = plt.figure(figsize=(16, 8.6))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.15])
+    a = fig.add_subplot(gs[0, 0])
+    bins = sorted(lst.tmag_bin.unique(), key=lambda x: float(x.split("-")[0]))
+    ck = lst[lst.lc_checked].tmag_bin.value_counts().reindex(bins, fill_value=0)
+    un = lst[~lst.lc_checked].tmag_bin.value_counts().reindex(bins, fill_value=0)
+    a.bar(bins, ck, color="#2a78b5", label="light curve checked (P102)")
+    a.bar(bins, un, bottom=ck, color="#bbbbbb", label="catalogue only (lc_checked False)")
+    for k, b in enumerate(bins):
+        a.text(k, ck[b] + un[b] + 2, str(ck[b] + un[b]), ha="center", fontsize=8)
+    a.axhline(125, color="k", ls=":", lw=1)
+    a.set_ylim(0, 145)
+    a.set_xlabel("Tmag bin")
+    a.set_ylabel("stars")
+    a.legend(fontsize=7, loc="lower center")
+    a.set_title(f"(a) {len(lst):,} stars by Tmag (dotted: 125 per bin)", fontsize=9)
+    if mix is not None:
+        a = fig.add_subplot(gs[0, 2])
+        sb = ["1", "2-3", "4-12", "13-26", "27+"]
+        cols = ["#d9d9d9", "#a6bddb", "#74a9cf", "#2b8cbe", "#045a8d"]
+        tb = sorted(mix.tmag_bin.unique(), key=lambda x: float(x.split("-")[0]))
+        for j, (dr, off, hatch) in enumerate((("uniform", -0.2, "//"), ("sector_weighted", 0.2, None))):
+            t = mix[mix.draw.eq(dr)].pivot_table(index="tmag_bin", columns="sectors", values="n", aggfunc="sum",
+                                                fill_value=0).reindex(index=tb, columns=sb, fill_value=0)
+            t = t.div(t.sum(axis=1), axis=0)
+            left = np.zeros(len(tb))
+            for c, col in zip(sb, cols):
+                a.barh(np.arange(len(tb)) + off, t[c], left=left, height=0.38, color=col, hatch=hatch,
+                       edgecolor="w" if hatch else None, lw=0, label=c if j else None)
+                left += t[c].values
+        a.set_yticks(np.arange(len(tb)), tb, fontsize=8)
+        a.set_xlabel("fraction of the bin's stars")
+        a.set_ylabel("Tmag bin")
+        a.legend(title="sectors", fontsize=7, title_fontsize=7, loc="lower right", ncol=5, bbox_to_anchor=(1, -0.32))
+        a.set_title("(c) sectors per star: hatched = uniform spread draw,\nsolid = list (13+ first, then prop. to sectors)",
+                    fontsize=9)
+    a = fig.add_subplot(gs[1, :], projection="mollweide")
+    lon = np.linspace(-180, 180, 361)
+    for bb, ls in ((10, "-"), (-10, "-"), (30, "--"), (-30, "--")):
+        g = SkyCoord(l=lon * u.deg, b=np.full_like(lon, bb) * u.deg, frame="galactic").barycentrictrueecliptic
+        x = -np.radians(((g.lon.deg + 180) % 360) - 180)
+        o = np.argsort(x)
+        a.plot(x[o], np.radians(g.lat.deg[o]), color="0.5", lw=0.7, ls=ls)
+    for blat in (-78, -54, -30, -6, 6, 30, 54, 78):
+        a.plot(np.radians([-180, 180]), np.radians([blat, blat]), color="0.8", lw=0.6)
+    c = SkyCoord(lst.ra.values * u.deg, lst.dec.values * u.deg).barycentrictrueecliptic
+    x = -np.radians(((c.lon.deg + 180) % 360) - 180)
+    sc = a.scatter(x, np.radians(c.lat.deg), c=lst.Tmag, cmap="viridis", s=7, vmin=8, vmax=16)
+    fig.colorbar(sc, ax=a, shrink=0.6, pad=0.02, label="Tmag")
+    a.grid(alpha=0.2)
+    a.set_xticklabels([])
+    a.set_title(f"(d) sky map, ecliptic coordinates: {lst.sky_cell.nunique()} of 28 sky cells, {lst.cone.nunique()} cones, "
+                f"at most {lst.groupby('cone').size().max()} per cone. Grey lines: ecliptic bands; galactic |b| = 10 (solid), "
+                "30 (dashed)", fontsize=9)
+    a = fig.add_subplot(gs[0, 1])
+    order = ["single_sector", "single_sector_200s", "single_year_multi", "single_year_multi_200s", "multiyear",
+             "cvz_multiyear"]
+    passed = pool[pool.lc_class.isin(KEEP_CLS)]
+    f_list = lst.coverage_group.value_counts(normalize=True).reindex(order, fill_value=0)
+    f_pass = passed.cov_stratum.value_counts(normalize=True).reindex(order, fill_value=0)
+    y = np.arange(len(order))
+    a.barh(y + 0.2, f_pass, height=0.38, color="0.7", label=f"passed P102 checks (n={len(passed):,})")
+    a.barh(y - 0.2, f_list, height=0.38, color="#2a78b5", label=f"P110 list (n={len(lst):,})")
+    for k, o in enumerate(order):
+        a.text(f_list[o] + 0.005, k - 0.2, str(int((lst.coverage_group == o).sum())), va="center", fontsize=7)
+    a.set_yticks(y, order, fontsize=8)
+    a.set_xlabel("fraction of stars")
+    a.legend(fontsize=7)
+    a.set_title(f"(b) coverage group (recorded, not targeted); within 500 pc: {lst.within_500pc.mean():.0%}, "
+                f"giants: {lst.giant.mean():.0%}", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_robby_list.png")
+    plt.close(fig)
+
+
 def main(skip_lc: bool = False):
     if (D / "pilot_classes.csv").exists():
         export_tables()
@@ -922,6 +1005,8 @@ def main(skip_lc: bool = False):
         pool = pd.read_csv(POOL_OUT)
         fig_full(pool, pd.read_csv(DAT / "batch1_v2_to_v3.csv"))
         fig_pool_cap(pool)
+        if ROBBY.exists():
+            fig_robby(pd.read_csv(ROBBY), pool, pd.read_csv(DAT / "p110_sector_mix.csv"))
     if (DAT / "pipeline_per_star.csv").exists():
         fig_pipeline(pd.read_csv(DAT / "pipeline_per_star.csv"))
     if (DAT / "nb_leak_test.csv").exists():

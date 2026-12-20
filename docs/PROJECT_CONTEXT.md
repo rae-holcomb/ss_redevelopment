@@ -817,3 +817,8 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   `datasets/proposed/p102_noise_pool_v3.csv.gz`. SPOC stars keep 85%, QLP 66%. Rae (2026-12-17): common mode capped at 1/3 per coverage
   stratum, 1/2 in CVZ and single-year 200 s (`noise_pool.cap_class_share`): pool 4,257 (3,635 QLP, 622 SPOC). Rae leans away from QLP for the final catalogue, so the
   final noise pool will be redrawn from the chosen pipeline.
+- **2026-12-20: P110 TIC list for Robby, part 1 (Tmag 8-15; same branch).** 861 stars (125 per 1-mag bin, 111 at 8-9), all 28 sky
+  cells, at most 5 per cone (10 in the CVZ), stars with 13+ sectors first, then probability proportional to sectors
+  (`tools/quiet_stars/robby_list.py`, `datasets/proposed/p110_robby_tic_list.csv` + `p110_robby_tics.txt`). Part 2 (Tmag 15-16) pending.
+  Bug found: the CfA VizieR mirror's outage pages were cached as empty results in the P102 parent build (38 queries, 29 cones); now
+  rejected and retried (`catalogs.check_asu`); the list uses re-vetted classes for those cones; the P102 pool still needs the re-vet.

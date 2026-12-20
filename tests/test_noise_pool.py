@@ -294,3 +294,39 @@ def test_cap_class_share_per_group():
     assert (m & (g == "b") & (c == "scm")).sum() == 3      # 1/2: 3 quiet -> 3
     with pytest.raises(KeyError):
         npl.cap_class_share(groups, classes, "scm", ("quiet", "scm"), {"b": 0.5})
+
+
+def test_spread_draw_even_cells_and_cone_cap():
+    rng = np.random.default_rng(0)
+    n = 600
+    bins = np.where(np.arange(n) < 40, "thin", "thick")
+    cells = np.array(["c%d" % (i % 4) for i in range(n)])
+    cells[40:400] = "c0"                     # thick bin dominated by one cell
+    cones = rng.integers(0, 60, n)
+    m = npl.spread_draw(bins, cells, cones, n_per_bin=30, cone_cap=2, seed=5)
+    assert (m & (bins == "thin")).sum() == 30 and (m & (bins == "thick")).sum() == 30
+    per_cell = {cl: int((m & (bins == "thick") & (cells == cl)).sum()) for cl in set(cells)}
+    assert max(per_cell.values()) - min(per_cell.values()) <= 1   # round-robin: even over cells
+    assert np.bincount(cones[m]).max() <= 2
+    assert (m == npl.spread_draw(bins, cells, cones, 30, 2, seed=5)).all()
+    few = npl.spread_draw(bins, cells, cones, n_per_bin=1000, cone_cap=100, seed=5)
+    assert (few == np.ones(n, bool)).all()                       # takes everything when short
+
+
+def test_spread_draw_priority_weights_and_cone_caps():
+    n = 400
+    bins = np.array(["x"] * n)
+    cells = np.array(["c%d" % (i % 4) for i in range(n)])
+    cones = np.arange(n) // 4                      # 100 cones of 4
+    pri = np.zeros(n, bool)
+    pri[:20] = True
+    heavy = (np.arange(n) // 4) % 2 == 0           # mixed within every cell
+    w = np.where(heavy, 10.0, 1.0)
+    m = npl.spread_draw(bins, cells, cones, n_per_bin=100, cone_cap=4, seed=2, priority=pri, weights=w)
+    assert m[pri].all()                                            # every priority star first
+    rest = m & ~pri
+    assert rest[heavy].sum() > 2 * rest[~heavy].sum()                   # weight 10 favoured
+    m2 = npl.spread_draw(bins, cells, cones, n_per_bin=100, cone_cap={0: 1, "default": 4}, seed=2)
+    assert (m2 & (cones == 0)).sum() <= 1
+    with pytest.raises(ValueError):
+        npl.spread_draw(bins, cells, cones, 10, 4, weights=np.zeros(n))

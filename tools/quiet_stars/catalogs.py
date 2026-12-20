@@ -56,7 +56,7 @@ def _cached(key: str, fetch, ext: str = "csv") -> pd.DataFrame:
             return pd.DataFrame()
         return pd.read_csv(path, low_memory=False)
     df = fetch()
-    tmp = path.with_suffix(".tmp")
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")  # unique per process: concurrent runs share the cache
     df.to_csv(tmp, index=False)
     os.replace(tmp, path)
     return df
@@ -93,25 +93,77 @@ def parse_asu_tsv(txt: str) -> pd.DataFrame:
     return df
 
 
-def asu_cone(source: str, ra: float, dec: float, radius_deg: float, columns: str, extra: str = "") -> pd.DataFrame:
+def check_asu(txt: str) -> None:
+    """Raise on a VizieR error page. On 2026-12-16/17 the CfA mirror's database went down and answered with a VOTable
+    header plus ``#INFO Error=...`` lines; that text parsed as an empty table and was cached as "no stars" (P110)."""
+    if txt.lstrip().startswith("Content-Type") or "\n#INFO\tError=" in txt:
+        err = [ln for ln in txt.splitlines() if ln.startswith("#INFO\tError=") and ln.strip() != "#INFO\tError="]
+        raise RuntimeError("VizieR error: " + (err[0] if err else txt[:80]))
+
+
+def asu_cone(source: str, ra: float, dec: float, radius_deg: float, columns: str, extra: str = "",
+             tries: int = 10) -> pd.DataFrame:
     """Cone query of a VizieR table on the CfA ASU mirror (cached)."""
     q = (f"{CFA_ASU}?-source={urllib.parse.quote(source)}&-c={ra:.5f}%20{dec:+.5f}&-c.rd={radius_deg}"
          f"&-out={urllib.parse.quote(columns)}&-out.max=unlimited{extra}")
 
-    def fetch():
-        txt = _get(q).decode("utf-8", "replace")
-        if txt.lstrip().startswith("<"):
-            raise RuntimeError("ASU returned HTML")
-        return parse_asu_tsv(txt)
+    def fetch(wait_s: float = 30.0):
+        for k in range(tries):  # the mirror's database drops out for minutes at a time: wait, never cache the error
+            txt = _get(q, timeout=90).decode("utf-8", "replace")
+            if txt.lstrip().startswith("<"):
+                raise RuntimeError("ASU returned HTML")
+            try:
+                check_asu(txt)
+            except RuntimeError:
+                if k == tries - 1:
+                    raise
+                time.sleep(wait_s)
+                continue
+            return parse_asu_tsv(txt)
     return _cached("asu:" + q, fetch)
 
 
-def tic_cone(ra: float, dec: float, radius_deg: float, tmin: float = 8.0, tmax: float = 15.0) -> pd.DataFrame:
+def tic_cone(ra: float, dec: float, radius_deg: float, tmin: float = 8.0, tmax: float = 15.0, tries: int = 10) -> pd.DataFrame:
     """TIC v8.2 rows with ``tmin <= Tmag <= tmax`` in a cone, renamed to MAST-like names."""
-    d = asu_cone("IV/39/tic82", ra, dec, radius_deg, TIC_COLS, extra=f"&Tmag={tmin}..{tmax}")
+    d = asu_cone("IV/39/tic82", ra, dec, radius_deg, TIC_COLS, extra=f"&Tmag={tmin}..{tmax}", tries=tries)
     return d.rename(columns={"TIC": "tic", "RAJ2000": "ra", "DEJ2000": "dec", "GAIA": "gaia_dr2", "S/G": "objType",
                              "Disp": "disposition", "GLAT": "gal_lat", "ELON": "ecl_lon", "ELAT": "ecl_lat",
                              "LClass": "lumclass", "Rcont": "contratio", "Ncont": "numcont", "WDFl": "wdflag"})
+
+
+MAST_TIC_COLS = {"ID": "tic", "ra": "ra", "dec": "dec", "GAIA": "gaia_dr2", "objType": "objType",
+                 "disposition": "disposition", "gallat": "gal_lat", "eclong": "ecl_lon", "eclat": "ecl_lat",
+                 "GAIAmag": "Gmag", "gaiabp": "BPmag", "gaiarp": "RPmag", "Tmag": "Tmag", "Teff": "Teff", "logg": "logg",
+                 "rad": "Rad", "lumclass": "lumclass", "contratio": "contratio", "numcont": "numcont", "wdflag": "wdflag",
+                 "plx": "Plx", "d": "Dist"}
+
+
+def mast_tic_cone(ra: float, dec: float, radius_deg: float, tmin: float = 8.0, tmax: float = 15.0) -> pd.DataFrame:
+    """TIC v8.2 rows with ``tmin <= Tmag <= tmax`` in a cone from MAST (``Catalogs.query_criteria``, ~7 s), with the
+    same column names as ``tic_cone``: the fallback while the CfA VizieR mirror is down (P110, 2026-12-17)."""
+    def fetch():
+        from astroquery.mast import Catalogs
+        Catalogs.TIMEOUT = 120  # a MAST call hung for 40 min on 2026-12-17
+        r = Catalogs.query_criteria(catalog="TIC", coordinates=f"{ra:.5f} {dec:+.5f}", radius=radius_deg,
+                                    Tmag=[tmin, tmax])
+        d = r.to_pandas() if len(r) else pd.DataFrame(columns=list(MAST_TIC_COLS))
+        d = d[[c for c in MAST_TIC_COLS if c in d]].rename(columns=MAST_TIC_COLS)
+        for c in ("tic", "gaia_dr2"):
+            d[c] = pd.array([int(x) if pd.notna(x) and str(x) not in ("", "nan") else pd.NA for x in d[c]], dtype="Int64")
+        return d
+    return _cached(f"mast_tic:{ra:.5f},{dec:+.5f},{radius_deg},{tmin},{tmax}", fetch)
+
+
+def tic_cone_auto(ra: float, dec: float, radius_deg: float, tmin: float = 8.0, tmax: float = 15.0) -> pd.DataFrame:
+    """``tic_cone`` (VizieR, fast) with one attempt, else ``mast_tic_cone`` (MAST, slower); a MAST result already in the
+    cache is used first. Both serve TIC v8.2 with the same column names."""
+    if (CACHE / (hashlib.sha1(f"mast_tic:{ra:.5f},{dec:+.5f},{radius_deg},{tmin},{tmax}".encode()).hexdigest()[:16]
+                 + ".csv")).exists():
+        return mast_tic_cone(ra, dec, radius_deg, tmin, tmax)
+    try:
+        return tic_cone(ra, dec, radius_deg, tmin, tmax, tries=1)
+    except RuntimeError:
+        return mast_tic_cone(ra, dec, radius_deg, tmin, tmax)
 
 
 def vsx_cone(ra: float, dec: float, radius_deg: float) -> pd.DataFrame:
