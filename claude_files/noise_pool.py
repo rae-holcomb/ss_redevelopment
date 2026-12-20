@@ -224,7 +224,7 @@ def cap_class_share(groups, classes, capped: str, keep: Sequence[str], max_share
 
 
 def spread_draw(bins, cells, cones, n_per_bin: int, cone_cap, seed: int = 0, bin_order=None, priority=None,
-                weights=None) -> np.ndarray:
+                weights=None, min_per_cell: int = 0) -> np.ndarray:
     """Draw up to ``n_per_bin`` stars per bin (e.g. Tmag), spread evenly over sky cells and capped per cone.
 
     Within a bin, cells are visited round-robin (in a seeded random order), each time taking the next star of that cell
@@ -232,7 +232,9 @@ def spread_draw(bins, cells, cones, n_per_bin: int, cone_cap, seed: int = 0, bin
     an optional ``"default"``). ``priority`` stars (boolean array) are all taken first, round-robin over cells, before
     any other star; the rest are taken in a seeded order that favours larger ``weights`` (sampling without replacement
     with probability proportional to weight; Efraimidis & Spirakis keys). Bins are filled scarcest first (or in
-    ``bin_order``) so the cone cap does not starve a thin bin. Returns a boolean array aligned with the inputs.
+    ``bin_order``) so the cone cap does not starve a thin bin. ``min_per_cell`` > 0 first gives every cell of a bin up
+    to that many stars (priority stars first, then by weight), so a priority tier that is plentiful in a few cells (e.g.
+    many-sector CVZ stars) cannot fill a bin alone. Returns a boolean array aligned with the inputs.
     """
     b = np.asarray(bins, dtype=object)
     c = np.asarray(cells, dtype=object)
@@ -248,12 +250,29 @@ def spread_draw(bins, cells, cones, n_per_bin: int, cone_cap, seed: int = 0, bin
     out = np.zeros(len(b), bool)
     used: dict = {}
     order = list(bin_order) if bin_order is not None else sorted(set(b.tolist()), key=lambda x: ((b == x).sum(), str(x)))
+    def take(i):
+        out[i] = True
+        used[k[i]] = used.get(k[i], 0) + 1
+
     for bn in order:
         n = 0
+        if min_per_cell > 0:
+            sel = b == bn
+            for cl in rng.permutation(sorted(set(c[sel].tolist()), key=str)):
+                idx = np.flatnonzero(sel & (c == cl))
+                idx = idx[np.lexsort((key[idx], ~pr[idx]))]
+                got = 0
+                for i in idx:
+                    if got >= min_per_cell or n >= n_per_bin:
+                        break
+                    if used.get(k[i], 0) < cap_of(k[i]):
+                        take(i)
+                        got += 1
+                        n += 1
         for tier in (True, False):
             if n >= n_per_bin:
                 break
-            sel = (b == bn) & (pr == tier)
+            sel = (b == bn) & (pr == tier) & ~out
             queues = {cl: list(np.flatnonzero(sel & (c == cl))[np.argsort(key[sel & (c == cl)], kind="stable")])
                       for cl in sorted(set(c[sel].tolist()), key=str)}
             cell_order = list(rng.permutation(sorted(queues, key=str))) if queues else []

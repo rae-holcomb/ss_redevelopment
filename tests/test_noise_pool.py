@@ -330,3 +330,15 @@ def test_spread_draw_priority_weights_and_cone_caps():
     assert (m2 & (cones == 0)).sum() <= 1
     with pytest.raises(ValueError):
         npl.spread_draw(bins, cells, cones, 10, 4, weights=np.zeros(n))
+
+
+def test_spread_draw_min_per_cell_beats_a_plentiful_priority_tier():
+    n = 300
+    bins = np.array(["x"] * n)
+    cells = np.array(["polar"] * 200 + ["c%d" % (i % 5) for i in range(100)])
+    cones = np.arange(n)
+    pri = cells == "polar"                         # only the polar cell has many-sector stars
+    m = npl.spread_draw(bins, cells, cones, n_per_bin=30, cone_cap=1, seed=1, priority=pri)
+    assert set(cells[m]) == {"polar"}
+    m = npl.spread_draw(bins, cells, cones, n_per_bin=30, cone_cap=1, seed=1, priority=pri, min_per_cell=2)
+    assert m.sum() == 30 and all((m & (cells == "c%d" % j)).sum() == 2 for j in range(5))

@@ -211,14 +211,16 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 ![robby list](figures/fig_robby_list.png)
 (a) Stars per Tmag bin, light-curve checked or catalogue only. (b) Coverage group of the list against the stars that passed the P102 checks. (c) Sectors per star in each bin: the uniform spread draw (hatched) against the list (solid). (d) The list on the sky.
 
-**Delivered in two parts.** Part 1, Tmag 8–15: 861 stars, in `datasets/proposed/p110_robby_tic_list.csv` and `p110_robby_tics.txt`. Part 2, Tmag 15–16, follows. Its catalogue queries were slowed by outages on the CfA VizieR mirror; see the bug note below. Adding 15–16 leaves the 8–15 selection unchanged.
+**Delivered in two parts, now one list of 986 stars** in `datasets/proposed/p110_robby_tic_list.csv` and `p110_robby_tics.txt`. Part 1 (Tmag 8–15, 861 stars, `71d8068`) went out first. Part 2 (Tmag 15–16, 125 stars) was added on 2026-12-20, after outages on the CfA VizieR mirror; see the bug note below. Adding it left the 8–15 selection exactly unchanged (same 861 TICs).
 
 **How it was drawn** (`tools/quiet_stars/robby_list.py`, `noise_pool.spread_draw`, seed 110):
 - **Eligible, 8–15:** every star that passed the P102 checks (`quiet` + `systematic_common_mode`, before the common-mode cap; `lc_checked` True). Where a bin runs short (only 8–9), the gap is filled with catalogue-`quiet` stars from the same cones that were never drawn for light-curve checks (`lc_checked` False). Rae accepted about 112 in this bin.
 - **Never included:** any `tess_validation_v1` star, and any star with a catalogue or light-curve variability class. Known rotators (TARS Table 2, Gaia rotation), EBs and pulsators are therefore all out.
 - **More sectors first** (Rae, 2026-12-17): within each bin, every star with 13 or more sectors is taken first. The rest are drawn with probability proportional to the number of sectors (`n_sectors_used` from the P102 checks).
+- **Eligible, 15–16:** catalogue-`quiet` TIC stars at 15 < T ≤ 16 in all 476 cones (`faint_extension.py`: the P102 catalogue vetting, with TIC from VizieR or, during outages, MAST). Their sector count is the cone's on-sky sectors (TESScut), since they have no light curves; `lc_checked` is False. 44,176 are eligible.
 - **Sky spread:** round-robin over the 28 sky cells within each bin. At most 5 stars per cone, or 10 in CVZ cones. 203 checked stars with 13+ sectors were left out because their cones were full.
-- **`selection_weight`:** the star's P102 population weight divided by its inclusion probability in its (bin, cell, tier). Weighted, the list restores the eligible all-sky mix within a bin.
+- **Per-cell minimum for catalogue-only stars:** at 15–16 nearly all stars with 13+ on-sky sectors lie in the CVZ cells, and taking them first put the whole bin in 7 cells. So in the catalogue-only fill (15–16, and the 8–9 top-up) every cell first gets up to 2 stars, then the many-sector tier, then sector-weighted. The 8–15 selection did not change.
+- **`selection_weight`:** the star's population weight (P102 restore weight, else the cone weight) divided by its inclusion probability in its (bin, cell, tier). Weighted, the list restores the eligible all-sky mix within a bin. The probability ignores the per-cell minimum pass, so for catalogue-only stars it is approximate.
 - **Recorded, not targeted:** `coverage_group`, `within_500pc` (TIC distance; TARS's volume), and `giant`.
 
 | Tmag | stars | light-curve checked | sky cells | median sectors | within 500 pc | giants |
@@ -230,20 +232,24 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 | 12–13 | 125 | 125 | 28 | 36 | 35 | 45 |
 | 13–14 | 125 | 125 | 28 | 9 | 23 | 25 |
 | 14–15 | 125 | 125 | 28 | 5 | 109 | 1 |
-| **8–15** | **861** | **816** | **28** | **6** | **361** | **376** |
+| 15–16 | 125 | 0 | 28 | 42 | 12 | 13 |
+| **all** | **986** | **816** | **28** | **7** | **373** | **389** |
 
-**Sectors per star, list vs the uniform spread draw it replaces** (all 8–15):
+**Sectors per star, list vs the uniform spread draw it replaces** (all 986):
 
 | draw | 1 | 2–3 | 4–12 | 13–26 | 27+ |
 |---|---|---|---|---|---|
-| uniform | 152 | 213 | 372 | 32 | 91 |
-| sector-weighted (list) | 74 | 157 | 374 | 75 | 181 |
+| uniform | 168 | 243 | 425 | 40 | 109 |
+| sector-weighted (list) | 77 | 164 | 406 | 86 | 253 |
+
+At 15–16 alone the list has 3 / 7 / 32 / 11 / 72 stars in these sector groups, against 16 / 30 / 53 / 8 / 18 for the uniform draw.
 
 Per bin: `data/p110_sector_mix.csv`. The gain is largest at Tmag 11–14. At 8–9 and 9–10 there are few many-sector stars to take.
 
-- **Class mix:** 612 `systematic_common_mode`, 204 `quiet` and 45 `catalogue_quiet` (unchecked). Many-sector stars are mostly common mode in QLP, because long baselines pick up orbit systematics. These classes come from QLP light curves, so Robby's light curves will need their own checks.
-- **Coverage mix:** 571 multi-year, 171 CVZ multi-year, 49 single-sector 200 s, 16 single-sector, 10 single-year 200 s, 9 single-year. The many-sector preference shifts the list toward CVZ and multi-year stars, against the passed stars as a whole.
-- **Within 500 pc:** 42% of the list. At 14–15 the share is 109 of 125: stars that faint passed the checks mainly where QLP covers them, which favours nearby dwarfs.
+- **Class mix:** 612 `systematic_common_mode`, 204 `quiet` and 170 `catalogue_quiet` (unchecked: 45 at 8–9, 125 at 15–16). Many-sector stars are mostly common mode in QLP, because long baselines pick up orbit systematics. These classes come from QLP light curves, so Robby's light curves will need their own checks.
+- **Coverage mix:** 620 multi-year, 243 CVZ multi-year, 52 single-sector 200 s, 16 single-sector, 11 single-year 200 s, 9 single-year.
+- **15–16 leans on the CVZ:** 72 of its 125 stars are in CVZ cells (2 or more in every other cell). That follows from preferring many sectors; a larger per-cell minimum would even it out. The many-sector preference shifts the list toward CVZ and multi-year stars, against the passed stars as a whole.
+- **Within 500 pc:** 373 of 986 (38%); only 12 of the 125 stars at 15–16. At 14–15 the share is 109 of 125: stars that faint passed the checks mainly where QLP covers them, which favours nearby dwarfs.
 
 **Bug found: cached VizieR error pages (P102 parent build).** On 2026-12-16 and 17 the CfA VizieR mirror's database went down at times. It answered with an error header that parsed as an empty table, and the empty result was cached. In the 2026-12-16 parent build this hit 38 cone queries across 29 cones (15 TIC, 11 Gaia, 12 VSX).
 - **Consequences:** 10 cones lost their stars. Stars in up to 19 cones may lack Gaia or VSX variability and neighbour flags.

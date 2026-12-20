@@ -64,6 +64,10 @@ def main(argv=None) -> int:
         if c.cone % 50 == 0:
             print(f"cone {c.cone}: {sum(len(x) for x in frames)} stars so far", flush=True)
     df = pd.concat(frames, ignore_index=True)
+    # cones from VizieR and MAST mix blank strings and floats in sparse columns (e.g. contratio): make them numeric
+    for c in ("Tmag", "Gmag", "BPmag", "RPmag", "Teff", "logg", "Rad", "contratio", "numcont", "Plx", "Dist", "ruwe"):
+        if c in df:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
 
     val = pd.read_csv(REPO / "datasets" / "tess_validation_v1.csv", usecols=["tic"])
     toi = cat.toi_and_host_tics()

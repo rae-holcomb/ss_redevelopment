@@ -13,7 +13,8 @@ Criteria, in Rae's order:
    each bin every eligible star with >= ``--many`` (13) sectors is taken first, still round-robin over cells; the rest
    are drawn with probability proportional to their number of sectors (``n_sectors_used`` for checked stars, the
    product sectors for unchecked candidates, the cone's on-sky sectors for 15-16 stars). Cone cap 5, 10 in the CVZ
-   cells (``cvz78-90_*``) so the polar many-sector stars aren't throttled. ``--uniform`` gives the plain spread draw.
+   cells (``cvz78-90_*``) so the polar many-sector stars aren't throttled. In the catalogue-only fill (8-9 top-up and
+   15-16) every sky cell first gets up to 2 stars, since there the many-sector stars sit almost all in the CVZ cells. ``--uniform`` gives the plain spread draw.
 3. Recorded, not targeted: coverage group and ``within_500pc`` (TIC distance; TARS covers stars within 500 pc).
 4. Never a ``tess_validation_v1`` star; no known rotator, EB or pulsator (catalogue ``variable`` and LC-variable classes
    are never eligible; unchecked stars must be catalogue ``quiet``).
@@ -102,7 +103,7 @@ def sector_bin(n):
 
 
 def build(e: pd.DataFrame, n_per_bin: int, cone_cap: int, seed: int, many: int = 13, cvz_cap: int = 10,
-          uniform: bool = False) -> pd.DataFrame:
+          uniform: bool = False, min_per_cell: int = 2) -> pd.DataFrame:
     """Checked stars first; unchecked stars only fill what the checked ones of a bin can't."""
     e = e[e.n_sectors > 0].copy()
     caps = {"default": cone_cap, **{k: cvz_cap for k in e.cone[e.cell.str.startswith("cvz")].unique()}}
@@ -110,19 +111,22 @@ def build(e: pd.DataFrame, n_per_bin: int, cone_cap: int, seed: int, many: int =
     wts = None if uniform else "n_sectors"
     e["sel"] = False
 
-    def draw(sub, n, sd):
+    def draw(sub, n, sd, mpc=0):
         used = e[e.sel].groupby("cone").size().to_dict()
         left = {k: max(0, (caps.get(k, cone_cap)) - used.get(k, 0)) for k in sub.cone.unique()}
         sub = sub[sub.cone.map(left) > 0]
         return sub.index[npl.spread_draw(sub.tmag_bin, sub.cell, sub.cone, n, {**left, "default": 0}, sd,
-                                          priority=sub.many.values, weights=sub[wts].values if wts else None)]
+                                          priority=sub.many.values, weights=sub[wts].values if wts else None,
+                                          min_per_cell=mpc)]
 
     e.loc[draw(e[e.lc_checked], n_per_bin, seed), "sel"] = True
     for b in sorted(e.tmag_bin.unique(), key=lambda x: float(x.split("-")[0])):  # 8-9 before 15-16: adding 15-16 leaves 8-15 as is
         need = n_per_bin - int((e.sel & e.tmag_bin.eq(b)).sum())
         r = e[~e.lc_checked & e.tmag_bin.eq(b)]
         if need > 0 and len(r):
-            e.loc[draw(r, need, seed + 1), "sel"] = True
+            # unchecked fill (8-9 top-up, 15-16): every sky cell gets up to ``min_per_cell`` stars before the many-sector
+            # tier, which at 15-16 (on-sky sectors only) is plentiful in the CVZ cells alone
+            e.loc[draw(r, need, seed + 1, min_per_cell), "sel"] = True
     # inclusion probability per (bin, cell, checked, tier), then weight = population weight / probability
     g = [e.tmag_bin, e.cell, e.lc_checked, e.many]
     n_sel = e.sel.groupby(g).transform("sum")

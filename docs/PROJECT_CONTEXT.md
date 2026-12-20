@@ -819,6 +819,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   final noise pool will be redrawn from the chosen pipeline.
 - **2026-12-20: P110 TIC list for Robby, part 1 (Tmag 8-15; same branch).** 861 stars (125 per 1-mag bin, 111 at 8-9), all 28 sky
   cells, at most 5 per cone (10 in the CVZ), stars with 13+ sectors first, then probability proportional to sectors
-  (`tools/quiet_stars/robby_list.py`, `datasets/proposed/p110_robby_tic_list.csv` + `p110_robby_tics.txt`). Part 2 (Tmag 15-16) pending.
+  (`tools/quiet_stars/robby_list.py`, `datasets/proposed/p110_robby_tic_list.csv` + `p110_robby_tics.txt`). Part 2 (Tmag 15-16, 125
+  catalogue-only stars, every sky cell >= 2 then many-sector first) added 2026-12-20: 986 stars in all; 8-15 unchanged.
   Bug found: the CfA VizieR mirror's outage pages were cached as empty results in the P102 parent build (38 queries, 29 cones); now
   rejected and retried (`catalogs.check_asu`); the list uses re-vetted classes for those cones; the P102 pool still needs the re-vet.
