@@ -50,6 +50,8 @@ import pandas as pd
 from scipy.optimize import curve_fit
 from scipy.signal import find_peaks
 
+from coverage import is_too_short, shortest_period
+
 try:
     from astropy.timeseries import LombScargle
 except ImportError:  # pragma: no cover
@@ -320,7 +322,8 @@ def guess_pairwise_histogram(
         a clean, high-amplitude ACF with thousands of tiny noise wiggles
         above it, and could be too strict for a very weak, noisy signal).
     min_period, max_period : if given, restrict candidate spacings to this
-        range before histogramming.
+        range before histogramming. Whatever is given, no candidate below
+        min_period (default coverage.shortest_period) is returned.
     n_hist_bins : number of bins for the spacing histogram. Default is
         chosen from the lag resolution.
     n_guesses : how many top candidates to return.
@@ -398,6 +401,19 @@ def guess_pairwise_histogram(
     candidate_periods = bin_centers[hist_peak_idx]
     candidate_counts = hist[hist_peak_idx]
 
+    # Drop candidates below the shortest period searched. The bins are wide (>= 4 lag steps), so one can straddle the limit
+    # with its centre below it: keep that one at the mean of the spacings it holds that are allowed. The histogram itself
+    # is unchanged, so longer candidates and their support counts are too.
+    p_min = shortest_period(dt) if min_period is None else min_period
+    keep = np.ones(len(hist_peak_idx), dtype=bool)
+    for k, i in enumerate(hist_peak_idx):
+        if is_too_short(candidate_periods[k], p_min):
+            allowed = diffs[(diffs >= max(bin_edges[i], p_min)) & (diffs < bin_edges[i + 1])]
+            keep[k] = len(allowed) > 0
+            if keep[k]:
+                candidate_periods[k] = allowed.mean()
+    candidate_periods, candidate_counts = candidate_periods[keep], candidate_counts[keep]
+
     # Rank by support count, descending; among equal counts, longer period first; keep top n_guesses.
     # Counts are small integers, so ties are common and often straddle the n_guesses cut. The sort must
     # be stable: NumPy's default order for ties depends on the CPU (reports/2026-12-21_histogram-tie-order).
@@ -456,7 +472,7 @@ def guess_lombscargle(
     Parameters
     ----------
     min_period, max_period : period search range for the periodogram.
-        Defaults to [4 * median(dt), (time[-1]-time[0])/2].
+        Defaults to [coverage.shortest_period(median dt), (time[-1]-time[0])/2].
     n_guesses : how many top candidates to return.
     samples_per_peak : oversampling factor passed to astropy's autopower.
         Default lowered from astropy's own default of ~5-10 down to 1:
@@ -511,7 +527,7 @@ def guess_lombscargle(
     dt_lc = np.median(np.diff(time))
     baseline = time[-1] - time[0]
     if min_period is None:
-        min_period = 4 * dt_lc
+        min_period = shortest_period(dt_lc)
     if max_period is None:
         max_period = baseline / 2
     if not _valid_period_window(min_period, max_period):
@@ -528,6 +544,9 @@ def guess_lombscargle(
     )
     if not np.isfinite(power).any():
         return []
+    # autopower rounds its number of frequencies, so the last one can lie just past maximum_frequency
+    in_range = freq <= freq_max * (1 + 1e-9)
+    freq, power = freq[in_range], power[in_range]
     periods = 1.0 / freq
 
     # find_peaks wants ascending x; periods (from ascending freq) descend.
@@ -599,7 +618,7 @@ def guess_acf_fft(
     Parameters
     ----------
     min_period, max_period : period range to search. Defaults to
-        [4 * dlag, (lag range)/2].
+        [coverage.shortest_period(lag spacing), (lag range)/2].
     n_guesses : how many top candidates to return.
     window : windowing function applied to the ACF before the FFT (reduces
         spectral leakage from the finite lag range); set to None to disable.
@@ -638,7 +657,7 @@ def guess_acf_fft(
     # Period-window defaults are resolved before the FFT (they depend only
     # on the lags) so an unusable window exits early without dividing by it.
     if min_period is None:
-        min_period = 4 * dt
+        min_period = shortest_period(dt)
     if max_period is None:
         max_period = (acf_lags[-1] - acf_lags[0]) / 2
     if not _valid_period_window(min_period, max_period):
@@ -739,7 +758,7 @@ def guess_lombscargle_short(
     ----------
     max_period : upper edge of the short-period search band (days).
     min_period : lower edge; defaults to guess_lombscargle's own default
-        (4 * median cadence).
+        (coverage.shortest_period of the median cadence).
     n_guesses, samples_per_peak : forwarded to guess_lombscargle.
 
     Returns
@@ -1265,7 +1284,7 @@ def guess_wavelet(
     Parameters
     ----------
     min_period, max_period : period search range. Defaults to
-        [4 * median(dt), (time[-1]-time[0])/2], matching guess_lombscargle.
+        [coverage.shortest_period(median dt), (time[-1]-time[0])/2], matching guess_lombscargle.
     n_guesses : maximum number of candidate peaks to extract.
     n_periods : number of log-spaced trial periods spanning
         [min_period, max_period].
@@ -1310,7 +1329,7 @@ def guess_wavelet(
 
     baseline = time[-1] - time[0]
     if min_period is None:
-        min_period = 4 * dt
+        min_period = shortest_period(dt)
     if max_period is None:
         max_period = baseline / 2
     if not _valid_period_window(min_period, max_period):
