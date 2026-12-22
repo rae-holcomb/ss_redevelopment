@@ -139,3 +139,70 @@ def test_check_not_validation_refuses():
     v = pd.read_csv(sl.REPO / "datasets" / "tess_validation_v1.csv", usecols=["tic"]).tic
     with pytest.raises(ValueError):
         sl.check_not_validation([int(v.iloc[0])])
+
+
+# --- the 30% rule and the top-up (Rae, 2026-12-21) ---------------------------------------------------------------
+def _segs(rng, n, with_signal, period=1.7, amp=2e-3):
+    return [_sector(rng, k, *((period, amp) if k < with_signal else ()))[1:3] for k in range(n)]
+
+
+def test_min_frac_needs_the_period_in_enough_sectors():
+    import noise_pool as npl
+    rng = np.random.default_rng(3)
+    few, many = _segs(rng, 10, 2), _segs(rng, 10, 4)
+    assert npl.persistent_periodicity(few)["persistent"]
+    assert not npl.persistent_periodicity(few, min_frac=0.3)["persistent"]
+    r = npl.persistent_periodicity(many, min_frac=0.3)
+    assert r["persistent"] and abs(r["P_persist"] / 1.7 - 1) < 0.05 and r["n_seg_above"] >= 3
+
+
+def test_min_frac_finds_a_weaker_period_behind_a_strong_two_sector_one():
+    """The saved n_seg_above of the any-two rule cannot show this: its best period is in 2 of 10 sectors only."""
+    import noise_pool as npl
+    rng = np.random.default_rng(4)
+    segs = []
+    for k, (t, y) in enumerate(_segs(rng, 10, 10, period=1.7, amp=1e-3)):
+        segs.append((t, y + (6e-3 * np.sin(2 * np.pi * t / 0.43) if k < 2 else 0)))
+    old = npl.persistent_periodicity(segs)
+    assert abs(old["P_persist"] / 0.43 - 1) < 0.05
+    new = npl.persistent_periodicity(segs, min_frac=0.3)
+    assert new["persistent"] and abs(new["P_persist"] / 1.7 - 1) < 0.05
+
+
+def test_min_frac_changes_nothing_up_to_six_segments():
+    import noise_pool as npl
+    rng = np.random.default_rng(5)
+    for n in (2, 3, 6):
+        s = _segs(rng, n, 1)
+        assert npl.persistent_periodicity(s) == npl.persistent_periodicity(s, min_frac=0.3)
+
+
+def test_v2_options_need_spoc_mode():
+    for extra in (["--topup"], ["--persist-min-frac", "0.3"]):
+        with pytest.raises(SystemExit):
+            bc.main(["--all", *extra])
+
+
+def test_sap_sharing_uses_neighbour_sap_flux():
+    rng = np.random.default_rng(6)
+    sig = dict(period=6.8, amp=5e-3)
+    lcs = {2: {SPOC: [_sector(rng, 1)], SPOC_SAP: [_sector(rng, 1, **sig), _sector(rng, 2, **sig)]},
+           3: {SPOC: [_sector(rng, 1)], SPOC_SAP: [_sector(rng, 1, **sig)]}}
+    nbs = [(-1, 0.1, t, lcs[t][SPOC]) for t in (2, 3)]
+    r = bc.sap_sharing(nbs, lcs, dict(persistent=True, P_persist=6.8, P_ref=1.0), PARS)
+    assert r["sap_common_mode"] and r["sap_n_neighbours"] == 2  # star 2's sector 2 is not shared
+    assert not bc.sap_sharing(nbs, lcs, dict(persistent=True, P_persist=0.61, P_ref=1.0), PARS)["sap_common_mode"]
+
+
+def test_topup_plan_takes_light_curves_only_and_stops_at_the_limit(tmp_path):
+    import spoc_topup as st
+    u = "mast:HLSP/tess-spoc/s00{0}/target/hlsp_tess-spoc_tess_phot_1-s00{0}_tess_v1_{1}.fits"
+    p = pd.DataFrame(dict(tic=[1, 1, 1, 2], provenance=["TESS-SPOC", "TESS-SPOC", "QLP", "TESS-SPOC"], sector=[60, 69, 60, 60],
+                          dataURL=[u.format(60, "lc"), u.format(69, "dvt"), "mast:HLSP/qlp/x_llc.fits", u.format(61, "lc")]))
+    plan, n_bad = st.plan(p, [1])
+    assert (len(plan), n_bad, list(plan.sector)) == (1, 1, [60])
+    f = st.capped(lambda uri, dest: dest.write_bytes(b"x" * 10), max_bytes=15)
+    f("a", tmp_path / "a")
+    f("b", tmp_path / "b")
+    with pytest.raises(SystemExit):
+        f("c", tmp_path / "c")

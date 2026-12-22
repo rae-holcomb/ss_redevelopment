@@ -39,6 +39,13 @@ Same checks and thresholds, with these differences:
 * Output goes to ``data/p113/bulk_checks``.
 
        python tools/quiet_stars/bulk_checks.py --all --pipeline spoc --n-workers 6
+
+``--persist-min-frac 0.3 --topup`` (version ``spoc_v2``; Rae, 2026-12-21): a persistent period must show in at least 30% of
+the star's segments (``noise_pool.persistent_periodicity(min_frac)``), and the multi-sector top-up stars of
+``spoc_topup.py`` are checked too and serve as neighbours. SPOC mode also records whether the SAP flux's period is shared by
+the neighbours' SAP flux (``sap_common_mode``, ``sap_frac_sharing``; not used for the class).
+
+       python tools/quiet_stars/bulk_checks.py --all --pipeline spoc --persist-min-frac 0.3 --topup --n-workers 6
 """
 from __future__ import annotations
 
@@ -77,8 +84,9 @@ CHECK_VERSION = "v3"
 NB_PAIRS = OUT / "nb_variables" / "pairs.csv"
 #: SPOC-only recheck (``--pipeline spoc``, P113)
 SPOC_VERSION = "spoc_v1"
+SPOC_V2 = "spoc_v2"  # + 30% of segments for a persistent period, + top-up stars
 SPOC_WORK = OUT.parent / "p113" / "bulk_checks"
-SPOC_KEY, QLP_KEY = ("spoc", "PDCSAP_FLUX"), ("qlp", "SAP_FLUX")
+SPOC_KEY, SPOC_SAP, QLP_KEY = ("spoc", "PDCSAP_FLUX"), ("spoc", "SAP_FLUX"), ("qlp", "SAP_FLUX")
 
 
 def neighbour_periods(pairs: pd.DataFrame, tic: int) -> list:
@@ -139,6 +147,17 @@ def spoc_neighbours(stars: pd.DataFrame, s, lcs: dict, my_secs: set, max_nb: int
     return nbs, "mixed" if nbs else "none", n_spoc
 
 
+def sap_sharing(nbs: list, lcs: dict, sp: dict, a: dict) -> dict:
+    """Is the star's SAP period (persistent, else strongest) in its SPOC neighbours' SAP flux too? The common-mode rule."""
+    P = sp["P_persist"] if sp["persistent"] else sp["P_ref"]
+    snr = []
+    for _, _, nt, shared in nbs:
+        want = {x[0] for x in shared}
+        snr += [npl.snr_at(t, y, P) for sec, t, y, _ in lcs[nt].get(SPOC_SAP, []) if sec in want]
+    cm = npl.common_mode_from_snr(snr, snr_min=a["cm_snr"], min_frac=a["cm_frac"])
+    return dict(sap_n_neighbours=cm["n_neighbours"], sap_frac_sharing=cm["frac_sharing"], sap_common_mode=cm["common_mode"])
+
+
 def load_cone_spoc(spoc_tics, stars: pd.DataFrame, index: pd.DataFrame, root: Path, a: dict) -> dict:
     """Light curves of one cone for the SPOC-only recheck: every SPOC file of the ``spoc_tics``, plus QLP files (only in
     the sectors needed) of the other cone stars when some star has fewer than ``min_spoc_nb`` SPOC neighbours."""
@@ -195,7 +214,8 @@ def run_cone(cone: int, stars: pd.DataFrame, index: pd.DataFrame, root: Path, a:
             recs.append(rec)
             continue
         secs = L[key]
-        pp = npl.persistent_periodicity(segments(secs), snr_min=a["persist_snr"])
+        min_frac = a.get("persist_min_frac", 0.0)
+        pp = npl.persistent_periodicity(segments(secs), snr_min=a["persist_snr"], min_frac=min_frac)
         rec.update({k: pp[k] for k in ("n_segments", "persistent", "P_persist", "snr_persist", "amp_persist",
                                        "P_ref", "snr_ref", "amp_ref", "n_seg_above")})
         P = pp["P_persist"] if pp["persistent"] else pp["P_ref"]
@@ -211,9 +231,11 @@ def run_cone(cone: int, stars: pd.DataFrame, index: pd.DataFrame, root: Path, a:
                                            for w, v in zip(who, nb_snr)])
         rec.update(npl.common_mode_from_snr(nb_snr, snr_min=a["cm_snr"], min_frac=a["cm_frac"]), n_nb=len(nbs))
         if sap_key in L:
-            sp = npl.persistent_periodicity(segments(L[sap_key]), snr_min=a["persist_snr"])
+            sp = npl.persistent_periodicity(segments(L[sap_key]), snr_min=a["persist_snr"], min_frac=min_frac)
             rec.update(sap_flux=f"{sap_key[0]}:SAP_FLUX", sap_persistent=sp["persistent"], sap_P_persist=sp["P_persist"],
                        sap_snr_persist=sp["snr_persist"], sap_P_ref=sp["P_ref"], sap_snr_ref=sp["snr_ref"])
+            if mode == "spoc":
+                rec.update(sap_amp_persist=sp["amp_persist"], **sap_sharing(nbs, lcs, sp, a))
         rec.update(sectors=json.dumps(sorted(x[0] for x in secs)), cadences=json.dumps(sorted({round(x[3]) for x in secs})))
         rec.update(npl.neighbour_leak([(t, y) for _, t, y, _ in secs], neighbour_periods(pairs, int(s.tic)),
                                       snr_min=a["cm_snr"], min_frac=a["cm_frac"]))
@@ -334,12 +356,17 @@ def main(argv=None) -> int:
                     help="auto: v3 rule, one pipeline per star; spoc: SPOC sectors only, stars with SPOC files (P113)")
     ap.add_argument("--min-spoc-nb", type=int, default=3,
                     help="spoc: SPOC neighbours needed for a SPOC-only common-mode test")
+    ap.add_argument("--persist-min-frac", type=float, default=0.0,
+                    help="spoc: fraction of segments that must show a persistent period (default: any two)")
+    ap.add_argument("--topup", action="store_true", help="spoc: include the top-up stars of spoc_topup.py")
     a = ap.parse_args(argv)
+    if a.pipeline != "spoc" and (a.persist_min_frac or a.topup):
+        ap.error("--persist-min-frac and --topup need --pipeline spoc")
     root = Path(a.root)
     if str(root).startswith("/Volumes/") and not Path("/Volumes/Data_Vault").exists():
         sys.exit("plug in the Data_Vault drive")
     is_spoc = a.pipeline == "spoc"
-    version, out_dir = (SPOC_VERSION, SPOC_WORK) if is_spoc else (CHECK_VERSION, WORK)
+    version, out_dir = (SPOC_V2 if a.persist_min_frac or a.topup else SPOC_VERSION, SPOC_WORK) if is_spoc else (CHECK_VERSION, WORK)
     tag = (a.tag or ("all" if a.all else f"batch{a.batch}")) + f"_{version}"
     stars = pd.read_csv(root / "stars.csv", low_memory=False)
     sigs = stars[["n_sectors", "n_years", "longest_run", "cadence_mix"]].to_dict("records")
@@ -350,14 +377,21 @@ def main(argv=None) -> int:
     checked = stars
     if is_spoc:
         pairs = pd.concat([pairs, pd.read_csv(WORK / "new_nb_pairs_v3_1.csv", dtype={"nb_id": str})], ignore_index=True)
-        checked = spoc_stars(stars, index, pd.read_csv(WORK / "classes_all_v3_1.csv", low_memory=False))
+        classes = pd.read_csv(WORK / "classes_all_v3_1.csv", low_memory=False)
+        if a.topup:
+            import spoc_topup as st
+            new, new_index, new_pairs = st.load()
+            stars = pd.concat([stars, new], ignore_index=True)
+            classes = pd.concat([classes, new], ignore_index=True)
+            index, pairs = pd.concat([index, new_index], ignore_index=True), pd.concat([pairs, new_pairs], ignore_index=True)
+        checked = spoc_stars(stars, index, classes)
         index = index.merge(stars[["tic", "cone"]], on="tic")
     cones = pick_cones(checked, None if a.all else a.batch, a.seed)
     sel = checked[checked.cone.isin(cones)]
     print(f"{tag}: {len(cones)} cones, {len(sel)} stars, {index.tic.isin(sel.tic).sum()} files", flush=True)
     pars = dict(persist_snr=a.persist_snr, cm_snr=a.cm_snr, cm_frac=a.cm_frac, max_nb=a.max_nb)
     if is_spoc:
-        pars.update(pipeline="spoc", min_spoc_nb=a.min_spoc_nb)
+        pars.update(pipeline="spoc", min_spoc_nb=a.min_spoc_nb, persist_min_frac=a.persist_min_frac)
     cdir = out_dir / f"cones_{version}"
     cdir.mkdir(parents=True, exist_ok=True)
     todo = [c for c in cones if not (cdir / f"cone_{c}.pkl").exists()]

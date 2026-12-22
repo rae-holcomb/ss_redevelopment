@@ -448,8 +448,13 @@ def snr_spectrum(t, y, f: np.ndarray, n_anchor: int = 150, rel_width: float = 0.
 
 
 def persistent_periodicity(segments: Sequence[tuple], snr_min: float = 12.0, pmin: float = 0.04,
-                           pmax: Optional[float] = None, oversample: int = 5, match_bins: int = 2) -> dict:
+                           pmax: Optional[float] = None, oversample: int = 5, match_bins: int = 2,
+                           min_frac: float = 0.0) -> dict:
     """Is there a periodogram peak above ``snr_min`` at the same frequency in at least two independent segments?
+
+    ``min_frac`` > 0 asks for at least ``max(2, ceil(min_frac x n_segments))`` segments: the joint statistic is then the
+    S/N that many segments reach at one frequency. With the default of any two segments the chance of a match grows
+    with their number (P113, 2026-12-21: 1 / 26 / 68% of mixed unrelated stars at 5 / 16 / 32 sectors).
 
     ``segments`` is a list of ``(t, y)`` arrays (independent sectors, or the two halves of a single sector). Every
     segment's S/N spectrum (``snr_spectrum``) is computed on one common grid (resolution of the shortest segment,
@@ -490,7 +495,8 @@ def persistent_periodicity(segments: Sequence[tuple], snr_min: float = 12.0, pmi
     if len(segs) < 2:
         return out
     W = maximum_filter1d(S, size=2 * match_bins + 1, axis=1)
-    joint = np.sort(W, axis=0)[-2]
+    k = max(2, int(np.ceil(min_frac * len(segs) - 1e-9)))
+    joint = np.sort(W, axis=0)[-k]
     j = int(np.argmax(joint))
     amps = []
     for s_k, ls in zip(S, L):  # each segment's own local maximum near f[j]
