@@ -891,5 +891,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   term found all 10 cluster rotators and 15 d in 26/30 injections, but 30 d in 13/30 and keeps under 15% of 60-120 d signals; with it, 30-120 d keep 97-99% but 15 d is found in 1/30 (false
   trends, 2P). TGLC on three crowded rotators: noisier, ~290x the CPU per star-sector, truer amplitudes. Own apertures leave ~5% level steps between sectors (SPOC 1.8%). Follow-ups P122, P123.
 - **2026-12-22: reusable pixel injection** (P126, draft, `reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py` + `tools/injection/`; bit-identical to the pilot through
-  `unpopular`. The 0.8-px Gaussian star image puts too little light in the central pixel (observed/predicted 1.22 relative to 3x3); this matters for 1-pixel amplitudes (~12%), not for 3x3 (~1%) or
+  `unpopular`. The official TESS PRF (`TessPRF`, MAST files in `data/tess_prf/`, 184 MB) matches real stars far better than the 0.8-px Gaussian (misfit 0.68% against 1.65% per pixel, 43
+  star-sectors); it changes injected amplitudes by +8% (1 pixel) and -4 to -5% (3x3) but not
   fractions kept within sectors (<0.01). The pilot's `between` (difference of sector medians) is unreliable; use `between_paired`.

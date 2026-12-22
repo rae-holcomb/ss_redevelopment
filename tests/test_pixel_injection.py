@@ -155,6 +155,48 @@ def test_tglc_epsf_reader(tmp_path):
     assert im[4, 5] == 1 and im.sum() == 1
 
 
+def _prf_files(root, place):
+    """MAST's layout, 25 places; ``place(row, col)`` gives the (row, col) shift in pixels of a sharp PRF."""
+    d = root / "start_s0004" / "cam4_ccd2"
+    d.mkdir(parents=True)
+    x = (np.arange(117) - 58) / 9
+    for r in (1, 513, 1025, 1536, 2048):
+        for c in (45, 557, 1069, 1580, 2092):
+            dr, dc = place(r, c)
+            h = fits.PrimaryHDU(np.exp(-((x[:, None] - dr) ** 2 + (x[None] - dc) ** 2) / 2 / 0.6 ** 2))
+            h.header.update(CCD_RREF=float(r), CCD_CREF=float(c), NSAMP=9.0)
+            h.writeto(d / f"tess2019-prf-4-2-row{r:04d}-col{c:04d}.fits")
+    fits.PrimaryHDU(np.zeros((3, 3))).writeto(d / "tess2019-prf-phot-4-2-row0001-col0045.fits")  # MAST has strays like this one
+
+
+def _centroid(im):
+    return tuple((im * i).sum() / im.sum() for i in np.indices(im.shape))
+
+
+def test_tess_prf_orientation_and_place_on_the_ccd(tmp_path, monkeypatch):
+    _prf_files(tmp_path, lambda r, c: (r / 2048, -c / 2092))  # light leans up with CCD row and left with CCD column
+    psf = P.TessPRF(27, 4, 2, (1000.0, 1500.0), tmp_path)
+    for row, col in ((20.0, 20.0), (21.3, 18.6)):
+        im = psf((41, 41), row, col)
+        assert im.sum() == pytest.approx(1)
+        assert _centroid(im) == pytest.approx((row + (1000 + row) / 2048, col - (1500 + col) / 2092), abs=0.01)
+    edge = P.TessPRF(27, 4, 2, (-500.0, 2200.0), tmp_path)((41, 41), 20, 20)  # off the grid: nearest place, no extrapolation
+    assert _centroid(edge) == pytest.approx((20 + 1 / 2048, 19), abs=0.01)
+    _, rec = P.inject([1.0], np.zeros((1, 41, 41)), [P.Star(P.Sinusoid(3.0, 0.1), 20, 20, 10.0)], psf)
+    assert rec["psf"]["kind"] == "tess_prf" and rec["psf"]["corner_row"] == 1000
+    with pytest.raises(FileNotFoundError):  # sectors 1-3 have their own set
+        P.TessPRF(3, 4, 2, (1000.0, 1500.0), tmp_path)
+    src = _tesscut(tmp_path / "tess-s0027-4-2_100.0_-30.0_9x9_astrocut.fits")
+    with pytest.raises(ValueError, match="which CCD"):
+        P.TessPRF.for_cutout(P.read_cutout(src))
+    with fits.open(src, mode="update") as h:
+        h[0].header.update(CAMERA=4, CCD=2)
+        h[1].header.update({"1CRV4P": 600, "2CRV4P": 300})
+    monkeypatch.setenv("TESS_PRF_ROOT", str(tmp_path))
+    got = P.TessPRF.for_cutout(P.read_cutout(src, crop=5))
+    assert (got.camera, got.ccd, got.corner) == (4, 2, (302.0, 602.0))
+
+
 # --- records and files ---
 
 def _tesscut(path, n_t=12, n=9):

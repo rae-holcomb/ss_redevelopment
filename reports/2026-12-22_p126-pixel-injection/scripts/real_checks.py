@@ -54,11 +54,11 @@ def psf():
         c, row, col, tmag = load(tic, sector)
         e, = (DATA / "pilot/tglc" / str(tic) / "none" / f"s{sector:04d}" / "epsf").rglob("*.npz")
         res.setdefault("none", []).append(Unpopular().extract(c, row, col))
-        for k, p in (("gaussian", P.GaussianPSF()), ("tglc", P.GridPSF.from_tglc(e))):
+        for k, p in (("gaussian", P.GaussianPSF()), ("tglc", P.GridPSF.from_tglc(e)), ("tess_prf", P.TessPRF.for_cutout(c))):
             for P0, sig in sigs.items():
                 res.setdefault((k, P0), []).append(Unpopular().extract(P.with_injection(c, [P.Star(sig, row, col, tmag)], p), row, col))
     for P0, sig in sigs.items():
-        for k in ("gaussian", "tglc"):
+        for k in ("gaussian", "tglc", "tess_prf"):
             for name, raw in (("cpm1", "raw1"), ("cpm3", "raw3"), ("poly3", "raw3")):
                 s = P.survival(P.sectors_of(res[k, P0], name), P.sectors_of(res["none"], name), sig, (P.sectors_of(res[k, P0], raw), P.sectors_of(res["none"], raw)))
                 rows.append(dict(tic=tic, period=P0, psf=k, setting=name, **{x: round(s[x], 4) for x in ("within", "between_paired", "kept_within", "kept_between")}))

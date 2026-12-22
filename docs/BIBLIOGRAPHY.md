@@ -365,7 +365,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Bell, K. J., & Higgins, M. E. 2022,** "TESS_PRF: Display the TESS pixel response function", Astrophysics Source Code Library, ascl:2207.008 (checked on ADS, 2022ascl.soft07008B).
 - **Used:** where the official TESS pixel response functions live (MAST, separate sets from sectors 1 and 4), and that they are sampled 9 times per pixel by camera, CCD and position.
-- **Used for (P126, 2026-12-22):** the alternative to TGLC's star images for pixel injection. Not used: it needs a download.
+- **Used for (P126, 2026-12-22):** an independent check of our PRF reader (`pixel_injection.TessPRF`): same images to 0.1% of the star's light at 60 random places. The models themselves come from MAST (SPOC, `prf_fitsfiles`, version UPDATED_2.0 for sector 4 on; the two `00README.txt` files read in full).
 - **Read:** the ADS record and the source code of version 0.1.3.
 
 **Brasseur, C. E., Phillip, C., Fleming, S. W., Mullally, S. E., & White, R. L. 2019,** "Astrocut: Tools for creating cutouts of TESS images", Astrophysics Source Code Library, ascl:1905.007 (checked on ADS, 2019ascl.soft05007B).
