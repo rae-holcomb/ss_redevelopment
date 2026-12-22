@@ -1130,12 +1130,13 @@ collaborator's pipeline there too if available.
 - **Status (2026-12-22): built, report in draft** (`reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py`, adapter and usage in `tools/injection/`. Reproduces the pilot's
   `unpopular` light curves bit for bit.
 - **Real TESS PRF added (Rae, 2026-12-22):** `TessPRF`, files from MAST in `data/tess_prf/`. Best match to real stars: 0.68% misfit per pixel against 1.65% for the Gaussian.
-- **Rae (2026-12-22): the TESS PRF is the default** in `with_injection`; `GaussianPSF()` only for comparisons with the pilot. **Waiting for Rae:** the brightness check (P131).
+- **Rae (2026-12-22): the TESS PRF is the default** in `with_injection`; `GaussianPSF()` only for comparisons with the pilot. The brightness check (P131) is approved.
 - **Later:** move `tools/lc_pilot/` onto it once P122's tuning is done, and recompute the pilot's between-sector fractions with `between_paired`. An adapter for Robby's pipeline when its
   documentation arrives (questions for Robby are in `tools/injection/README.md`).
 ### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
 - **Status (2026-12-22): evolving-spot part done, report in draft** (`reports/2026-12-22_p124-evolving-spots/`). The rule fixed beforehand keeps the current version: A + B and A + D lose 1-3 d rotators, the triple finds
-  the most periods but gives clearly more bad ones. **For Rae:** carry the triple forward anyway? **More quiet stars, priced, nothing downloaded:** suggested 200 stars, 94 GB, ~2.2 h, cutouts deletable as processed.
+  the most periods but gives clearly more bad ones. **Rae (2026-12-22):** the current version and the triple go on to the false-period check; A + B and A + D are dropped.
+  Start with 100 quiet stars (30-min and 10-min eras, ~47 GB), keep the cutouts for testing Robby's pipeline, and add stars only if the answer is unclear. In progress.
 - P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
 - Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.
 - Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?
@@ -1144,6 +1145,7 @@ collaborator's pipeline there too if available.
   period more than its harmonic. Idea: use the known loss with period (measured by injection) when choosing between P and P/2. Test on the P124 signals; judge on stars not used there.
 
 ### P131. Check the brightness assumed for injected signals (from P126, 2026-12-22)
+- **Status (2026-12-22): approved by Rae, in progress.** Existing cutouts only.
 - We assume 15,000 e-/s for a magnitude-10 star. With the real TESS PRF, 43 star-sectors of uncrowded quiet stars are 14% brighter than that predicts, so injected signals are probably ~12% weaker than
   their nominal size. Up to 5 points may be neighbours' light. Fractions kept are not affected; limits on the weakest signal we can find are.
 - Measure it on more stars, across cameras and magnitudes, with neighbours subtracted; then set `zero_point`. Existing cutouts may be enough. Small.
