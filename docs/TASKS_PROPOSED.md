@@ -1155,6 +1155,8 @@ collaborator's pipeline there too if available.
 - 300 quiet stars (100 with many sectors), SAP and PDCSAP, 2 signals each. Score the hand rules and the current ranker on them, then train a first small ranker. Under 1 h in a session, no download.
 - **Result** (`reports/2026-12-22_p139-spoc-pilot/`): stop rule 3 fired in PDCSAP (24 wrong against 15 on 130 real rotators, 68 right against 64). Cause: declines too rarely; its first choices are as good as the
   current ranker's. Rules 1 and 2 did not fire. All 300 stars pass in the final quiet-star list. Rae decides whether to go on; recommended next: about 1,500 stars, decline limit set from quiet stars.
+- **Step 2 done 2026-12-22** (approved by Rae; `reports/2026-12-22_p139-spoc-step2/`, 1,493 stars): **no full build by the committed rules.** Same quiet-star limit, 130 real rotators, right / wrong: PDCSAP 63 / 21 against the current ranker's
+  67 / 16; SAP 58 / 18 against 47 / 14 (stop rule 1 fires for both). Waiting for Rae: flux (recommended: PDCSAP with the current ranker), no full build now, and one more small test with weakened PDCSAP signals.
 - Protocol and stop rules: `tools/spoc_training/PROTOCOL.md`, committed before scoring.
 
 ### P140. Measure how much slow rotation PDCSAP removes (from P99's SPOC design, 2026-12-22; part b approved, part a needs a price and Rae's OK)
@@ -1163,7 +1165,7 @@ collaborator's pipeline there too if available.
   PDCSAP amplitude at the known period. **Done 2026-12-22** (`reports/2026-12-22_p140-pdc-loss/`, 195 stars): PDCSAP keeps 0.78 at 8-12 d, 0.27 at 12-16 d, 0.22 at 16-24 d, less than the supposed worst case. **Decided (Rae,
   2026-12-22): if PDCSAP is chosen, training signals are weakened by this measured loss**, so (a) is not needed. Plan: `tools/spoc_training/KEPLER_PLAN.md`, committed before any light curve was read.
 
-### P141. Full SPOC build, learning curve and SPOC ranker (from P99's SPOC design, 2026-12-22; after P139)
+### P141. Full SPOC build, learning curve and SPOC ranker (from P99's SPOC design, 2026-12-22; not justified by P139 step 2, waiting for Rae)
 - About 2,860 quiet stars and 8,900 signals; 250 to 2,000 training stars, and 1, 2 or 4 signals per star, 3 seeds each. About 20 min of computing per flux after 1-1.5 h of reading. Rae's local run.
 
 ### P142. Real EBs and pulsators for the SPOC training set (from P99's SPOC design, 2026-12-22; after P141, needs Rae's OK for about 2 GB)

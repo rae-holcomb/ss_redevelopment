@@ -916,3 +916,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   130 real rotators, because it declines too rarely; at the same quiet-star limit it is ~6 right behind in PDCSAP and ~5 right ahead (3 more wrong) in SAP. SAP has false 13.7-d periods on 4 of 100 searchable quiet stars, PDCSAP none. Full build waits for Rae.
 - **2026-12-22: PDCSAP removes about three quarters of rotation signals at 12-24 d** (P140b, draft, `reports/2026-12-22_p140-pdc-loss/`). 195 Kepler rotators against Kepler's amplitudes: kept 0.91 at 5-8 d, 0.78 at 8-12 d,
   0.27 at 12-16 d, 0.22 at 16-24 d; not measurable beyond. Larger than the design's supposed worst case. SAP shows no drop up to 24 d, but with wide intervals.
+- **2026-12-22: training on 1,493 real SPOC stars does not beat the current ranker** (P139 step 2, draft, `reports/2026-12-22_p139-spoc-step2/`). Same quiet-star limit, 130 real rotators, right / wrong: PDCSAP 63 / 21 against 67 / 16;
+  SAP 58 / 18 against 47 / 14, but it fails the committed stop rule. Best overall: the current ranker on PDCSAP. No full build recommended; flux and one last test with weakened signals wait for Rae.

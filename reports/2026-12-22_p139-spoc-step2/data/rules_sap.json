@@ -1,0 +1,41 @@
+{
+ "flux": "sap",
+ "n_quiet": 1493,
+ "n_signals": 4662,
+ "n_real": 130,
+ "current": {
+  "right": 44,
+  "wrong": 9,
+  "right_over10": 7,
+  "false_quiet": 31
+ },
+ "hand": {
+  "right": 44,
+  "wrong": 4,
+  "right_over10": 6,
+  "false_quiet": 59
+ },
+ "current_same_limit": {
+  "right": 47,
+  "wrong": 14,
+  "right_over10": 7,
+  "false_quiet": 59
+ },
+ "new": {
+  "right": 57.666666666666664,
+  "wrong": 18.0,
+  "right_over10": 8.333333333333334,
+  "false_quiet": 59.333333333333336,
+  "right_same_number": 46.0,
+  "first_right": 69.66666666666667
+ },
+ "rule1": true,
+ "rule2": false,
+ "net": {
+  "hand": 40,
+  "current": 35,
+  "current_same_limit": 33,
+  "new": 39.666666666666664
+ },
+ "recommend_full_build": false
+}
