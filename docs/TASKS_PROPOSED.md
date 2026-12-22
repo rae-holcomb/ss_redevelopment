@@ -1094,6 +1094,7 @@ the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scr
 collaborator's pipeline there too if available.
 
 ### P113. SPOC quiet-star list (Rae, 2026-12-21; for the SPOC training set and SPOC ranker)
+- **Rae (2026-12-22): SPOC means the full-frame light curves for now;** the 2-minute ones are a separate later job (P143).
 - **Why:** Rae wants a full SPOC catalog in the TESS paper, so the SPOC noise pool and ranker can go ahead before the fainter-star pipeline is chosen.
 - **Start from what is on the drive:** 3,263 of the 14,147 downloaded P102 stars have TESS-SPOC light curves, but 2,510 of them were assigned to QLP because
   SPOC lacked a sector. A SPOC-only pool doesn't need that rule. Recheck them on SPOC sectors only; at P102's 85% pass rate that is roughly 2,700 stars (now 622).
@@ -1148,3 +1149,8 @@ collaborator's pipeline there too if available.
 ### P131. Check the brightness assumed for injected signals (from P126, 2026-12-22)
 - **Done (2026-12-22, Rae's OK), draft:** `reports/2026-12-22_p131-injected-brightness/`. 176 stars are 9% brighter than 15,000 e-/s at Tmag 10 (not 14%: that had a background error), so signals
   injected with the real PRF were ~8% weak. Amplitudes in the P112, P122 and P124 reports are right in 3x3, because their Gaussian cancels the error. Fractions kept are not affected. **Rae (2026-12-22): default raised to 16,300 e-/s.** To match the pilot, pass both `GaussianPSF()` and `zero_point=15000`.
+
+### P143. SPOC 2-minute light curves: quiet stars, training set and catalog (Rae, 2026-12-22; later, separate job)
+- **Rae (2026-12-22):** wants both the full-frame (FFI) and the 2-minute SPOC light curves eventually; the FFI ones come first (P99, P113).
+- Different from the FFI job: its own star list and download, brighter and hand-picked targets, different trend vectors in SPOC's correction, 2-minute cadence (the 1-hour shortest period applies).
+- Reuse from the FFI job: signal draws, labels, splits, judging table. To decide then: whether one ranker can serve both, or each needs its own. Start after the FFI ranker is judged.
