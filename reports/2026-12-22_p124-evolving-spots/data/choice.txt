@@ -1,0 +1,1 @@
+current: A + B is not clearly better than the current version on spots, or loses fast rotators

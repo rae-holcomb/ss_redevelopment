@@ -1133,7 +1133,11 @@ collaborator's pipeline there too if available.
 - **Later:** move `tools/lc_pilot/` onto it once P122's tuning is done, and recompute the pilot's between-sector fractions with `between_paired`. An adapter for Robby's pipeline when its
   documentation arrives (questions for Robby are in `tools/injection/README.md`).
 ### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
-- **Status (2026-12-22): evolving-spot part approved by Rae, in progress** (existing cutouts). The false-period check on more quiet stars waits for Rae's OK on a download size.
+- **Status (2026-12-22): evolving-spot part done, report in draft** (`reports/2026-12-22_p124-evolving-spots/`). The rule fixed beforehand keeps the current version: A + B and A + D lose 1-3 d rotators, the triple finds
+  the most periods but gives clearly more bad ones. **For Rae:** carry the triple forward anyway? **More quiet stars, priced, nothing downloaded:** suggested 200 stars, 94 GB, ~2.2 h, cutouts deletable as processed.
 - P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
 - Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.
 - Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?
+### P127. Fewer half periods from `unpopular` light curves (from P124, 2026-12-22)
+- At 15-30 d with spots lasting 4+ rotations, 23% of the current version's answers are at half (rarely double) the period, 17% of the triple's, 3% without TESS pixels. Likely the correction suppresses the rotation
+  period more than its harmonic. Idea: use the known loss with period (measured by injection) when choosing between P and P/2. Test on the P124 signals; judge on stars not used there.

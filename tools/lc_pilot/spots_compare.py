@@ -1,4 +1,4 @@
-"""P124: combine the answers, count outcomes and apply the choice rule fixed in PROTOCOL.md. Writes data/options.csv, counts.csv, differences.csv, false.csv."""
+"""P124: combine the answers, count outcomes and apply the choice rule fixed in PROTOCOL.md. Writes data/options.csv.gz, counts.csv, differences.csv, false.csv."""
 from __future__ import annotations
 
 import sys
@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.append(str(Path(__file__).resolve().parents[2] / "claude_files"))
 import pick_unpopular as K  # noqa: E402
 
 D = Path(__file__).resolve().parents[2] / "reports" / "2026-12-22_p124-evolving-spots" / "data"
@@ -71,10 +72,10 @@ def choose(slow: pd.DataFrame, fast: pd.DataFrame) -> tuple:
 
 def main() -> None:
     split = pd.read_csv(K.D / "split.csv").set_index("tic").part
-    a = pd.concat([pd.read_csv(D / "spots_answers.csv"), pd.read_csv(D / "sinusoids_answers.csv").query("kind != 'none'")])
+    a = pd.concat([pd.read_csv(D / "spots_answers.csv.gz"), pd.read_csv(D / "sinusoids_answers.csv").query("kind != 'none'")])
     o = options(a)
     o["part"] = o.tic.map(split)
-    o.to_csv(D / "options.csv", index=False, float_format="%.5g")
+    o.to_csv(D / "options.csv.gz", index=False, float_format="%.5g")
     s = o[o.kind != "none"]
     c = s.groupby(["kind", "part", "option", "period", "life", "amp"]).result.value_counts().unstack(fill_value=0)
     c.reset_index().to_csv(D / "counts.csv", index=False)

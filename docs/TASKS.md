@@ -32,7 +32,7 @@ SMARTS light curves (our own butterpy light curves are fine; P99);
 efficiency review (P100) and feature pruning (P101) before the freeze.
 
 **Next up (agreed with Rae, 2026-12-21; the numbered list below stays as the status record):**
-1. **Now, in parallel:** our own light curves: timing, pilot and tuning done (P109, P112, P122; merged 2026-12-22), evolving-spot test running (P124), pixel injection merged (P126);
+1. **Now, in parallel:** our own light curves: timing, pilot and tuning done (P109, P112, P122; merged 2026-12-22), evolving-spot test done, in draft (P124), pixel injection merged (P126);
    the SPOC quiet-star list (P113, top-up and recheck running).
 2. **Next:** the `_v10` baselines, with the small mission config (P92) and the cadence-dependent shortest period (P106) included. Editing the protected
    scoring files for `wrong_systematic` (P98) needs Rae's separate OK first (given 2026-12-22). **Done 2026-12-22:** `_v10` installed, `reports/2026-12-22_v10-refresh/`.

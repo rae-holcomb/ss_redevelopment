@@ -1,0 +1,5 @@
+kind,tic,period,life,pattern,amp,option,found,result,part
+none,441715453,0,-1.0,0.0,0.0,both current,29.0545,false,judge
+none,441715453,0,-1.0,0.0,0.0,triple,29.0545,false,judge
+none,198212686,0,-1.0,0.0,0.0,A + D,13.5297,false,tune
+none,441715453,0,-1.0,0.0,0.0,A + D,29.1039,false,judge

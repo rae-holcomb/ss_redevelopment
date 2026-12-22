@@ -1,6 +1,6 @@
 """P124: the P122 shortlist on evolving, drifting spots. Protocol: reports/2026-12-22_p124-evolving-spots/PROTOCOL.md
 
-python tools/lc_pilot/spots_unpopular.py --part sinusoids | spots [--tics 1,2] [--n-workers 4]     -> data/PART_answers.csv (one row per light curve)
+python tools/lc_pilot/spots_unpopular.py --part sinusoids | spots [--tics 1,2] [--n-workers 4]     -> data/PART_answers.csv[.gz] (one row per light curve)
 
 Every signal goes through six ``unpopular`` settings (on the star's real pixels) and through two references without pixels: the signal at the same cadences plus
 white noise at the star's own level, with the sector medians divided out as for the real light curves (``ref``) and left in (``ref_levels``).
@@ -98,7 +98,7 @@ def main(argv=None) -> int:
     t0 = time.time()
     with ProcessPoolExecutor(min(a.n_workers, len(m)), initializer=determinism.init_worker) as ex:
         r = [x for y in ex.map(star, [(r, a.part) for r in m.to_dict("records")]) for x in y]
-    pd.DataFrame(r).to_csv(a.out or REPORT / "data" / f"{a.part}_answers.csv", index=False, float_format="%.6g")
+    pd.DataFrame(r).to_csv(a.out or REPORT / "data" / f"{a.part}_answers.csv{'.gz' if a.part == 'spots' else ''}", index=False, float_format="%.6g")
     print(f"DONE {a.part}: {len(m)} stars, {len(r)} light curves, {time.time() - t0:.0f} s wall", flush=True)
     return 0
 
