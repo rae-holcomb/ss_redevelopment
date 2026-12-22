@@ -32,10 +32,11 @@ SMARTS light curves (our own butterpy light curves are fine; P99);
 efficiency review (P100) and feature pruning (P101) before the freeze.
 
 **Next up (agreed with Rae, 2026-12-21; the numbered list below stays as the status record):**
-1. **Now, in parallel:** our own light curves, timing then pilot (P109, P112); the SPOC quiet-star list (P113).
+1. **Now, in parallel:** our own light curves: timing, pilot and tuning done (P109, P112, P122; merged 2026-12-22), evolving-spot test running (P124), pixel injection merged (P126);
+   the SPOC quiet-star list (P113, top-up and recheck running).
 2. **Next:** the `_v10` baselines, with the small mission config (P92) and the cadence-dependent shortest period (P106) included. Editing the protected
    scoring files for `wrong_systematic` (P98) needs Rae's separate OK first (given 2026-12-22). **Done 2026-12-22:** `_v10` installed, `reports/2026-12-22_v10-refresh/`.
-3. **Then:** the EB second look (P114, P115), judged against `_v10`. Its star sample can be built earlier. Rotators come first; EBs are a bonus.
+3. **Started 2026-12-22 (Rae):** the EB second look (P114, P115), judged against `_v10`. Rotators come first; EBs are a bonus.
 4. **After that:** the SPOC training set and SPOC ranker, then the variable classifier (T29).
 
 **Current order (agreed with Rae, 2026-12-14, after the noise-free results; replaces the earlier versions and the sequence below):**
