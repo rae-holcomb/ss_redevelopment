@@ -119,7 +119,7 @@ The current version without the polynomial, both current versions combined, and 
 
 - **The `alias` and `strict` rules.** Taking the shorter of two answers when one is half the other, or reporting only when versions agree, scored below simply taking the strongest answer.
 - **More predictor pixels** (200, 400) and very weak or very strong regularisation were worse everywhere.
-- **No setting with a polynomial works alone.** At 7 d the best of them found 65% of the tuning signals, and at 15 d 73%. The current version without a polynomial finds all of them at 7 d.
+- **No setting with a polynomial works alone.** At 7 d the best of them found 65% of the tuning signals, and at 15 d 73%. The current version without a polynomial found 92% and 81% there.
 
 ## Open questions for Rae
 
