@@ -20,6 +20,9 @@ TIC 233738966 (33 sectors, many-sector group) is an eclipsing binary: 6% eclipse
 - **"Without"** removes its quiet version and its injected signals and retrains, which is what dropping it would mean. So small differences can also come from retraining.
 - **If a verdict differs between the two, the report says so plainly.** "With" is the main result unless Rae drops the star before scoring; then it is "without".
 
+**Decided 2026-12-22, before any new star was scored or any table built: Rae drops it** ("drop it, and pass that on to both sessions", said in a side chat and relayed by that session). **"Without" is the main result: 1,493 stars** (419 many-sector, 1,074 others).
+"With" is still reported next to it, as promised above. `step2_stars.csv` keeps the star, because the "with" version needs it; `judge2.py` removes it.
+
 ## Reading PDCSAP above about 10 d, noted 2026-12-22 before scoring
 Signals are injected into PDCSAP at full strength, with no weakening. The Kepler test measured that real PDCSAP keeps about 0.78 of the signal at 8-12 d, 0.27 at 12-16 d and 0.22 at 16-24 d (`reports/2026-12-22_p140-pdc-loss/`).
 So above about 10 d the injected PDCSAP signals are too strong: scores on them are too good there, and the ranker learns from slow signals that are easier than real ones. The real rotators are not affected by this as a test.

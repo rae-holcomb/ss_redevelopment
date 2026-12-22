@@ -1,7 +1,7 @@
 """Score step 2 of the SPOC pilot by PROTOCOL_STEP2.md. Usage: python tools/spoc_training/judge2.py <output folder> [flux ...]
 
-Writes per_star_<flux>.csv.gz (1,500-star rankers), curve_<flux>.csv (learning curve and trade-off) and rules_<flux>.json; the same again in without_<TIC>/ with the eclipsing binary
-of PROTOCOL_STEP2.md removed (quiet version and injected signals) and everything retrained.
+Writes per_star_<flux>.csv.gz (1,500-star rankers), curve_<flux>.csv (learning curve and trade-off) and rules_<flux>.json. Main result: without the
+eclipsing binary of PROTOCOL_STEP2.md (quiet version and injected signals). The same again with it, retrained, in with_<TIC>/.
 """
 import json
 import sys
@@ -16,7 +16,7 @@ import ranking_model as rm
 
 SIZES = (300, 750, 1500)
 RUN = "p139b"
-EB = 233738966  # eclipsing binary in the quiet-star list; Rae decides whether it stays
+EB = 233738966  # eclipsing binary in the quiet-star list; dropped by Rae 2026-12-22, before scoring
 
 
 def limit(conf, n_allowed: int) -> float:
@@ -159,8 +159,8 @@ if __name__ == "__main__":
         sA = sA[sA["product"].eq("spoc")].reset_index(drop=True)
         cA, out = cA[cA.star_id.isin(set(sA.star_id))].reset_index(drop=True), Path(sys.argv[1])
         assert s.noise_tic.eq(EB).any()
-        r = {"with": run(c, s, cA, sA, flux, out), "without": run(*without(c, s, EB), cA, sA, flux, out / f"without_{EB}")}
+        r = {"without": run(*without(c, s, EB), cA, sA, flux, out), "with": run(c, s, cA, sA, flux, out / f"with_{EB}")}
         for k, v in r.items():
             print(k, json.dumps(v))
         for k in ("rule1", "rule2", "recommend_full_build"):
-            print(flux, k, "SAME" if r["with"][k] == r["without"][k] else "DIFFERENT", r["with"][k], r["without"][k])
+            print(flux, k, "SAME" if r["with"][k] == r["without"][k] else "DIFFERENT", "without:", r["without"][k], "with:", r["with"][k])
