@@ -352,7 +352,9 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** CDIPS image-subtraction light curves (raw, PCA- and TFA-detrended), for G_RP < 16 cluster and young stars only (P27 scoping table).
 - **Used for:** P27: compared as a light-curve source for the validation set; not chosen.
 - **Used for (P107 phase 1, 2026-12-17):** CDIPS coverage of the TARS population from MAST records (`provenance_name='CDIPS'`); dropped as a catalog input (clusters only).
-- **Read:** not recorded (P27 scoping).
+- **Used for (P112, 2026-12-21):** the published light curves as a comparison in the light-curve pilot. Its pipeline (github.com/waqasbhatti/cdips-pipeline) is not run:
+  whole-CCD image subtraction, tested only on Linux.
+- **Read:** not recorded (P27 scoping); the pipeline's README, sections 0-1.5 (2026-12-21).
 
 **Brasseur, C. E., Phillip, C., Fleming, S. W., Mullally, S. E., & White, R. L. 2019,** "Astrocut: Tools for creating cutouts of TESS images", Astrophysics Source Code Library, ascl:1905.007 (checked on ADS, 2019ascl.soft05007B).
 - **Used:** the MAST TESScut service built on astrocut: 50x50 FFI cutouts, limits of 10,000 pixels per cutout and 5 requests per second (MAST TESScut docs, read via a web read).

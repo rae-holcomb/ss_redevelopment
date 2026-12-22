@@ -31,6 +31,13 @@ low-20s d. Check this against the current survey design (T28).
 SMARTS light curves (our own butterpy light curves are fine; P99);
 efficiency review (P100) and feature pruning (P101) before the freeze.
 
+**Next up (agreed with Rae, 2026-12-21; the numbered list below stays as the status record):**
+1. **Now, in parallel:** our own light curves, timing then pilot (P109, P112); the SPOC quiet-star list (P113).
+2. **Next:** the `_v10` baselines, with the small mission config (P92) and the cadence-dependent shortest period (P106) included. Editing the protected
+   scoring files for `wrong_systematic` (P98) needs Rae's separate OK first.
+3. **Then:** the EB second look (P114, P115), judged against `_v10`. Its star sample can be built earlier. Rotators come first; EBs are a bonus.
+4. **After that:** the SPOC training set and SPOC ranker, then the variable classifier (T29).
+
 **Current order (agreed with Rae, 2026-12-14, after the noise-free results; replaces the earlier versions and the sequence below):**
 1. **Done: ranker on the real TESS validation stars** (P64). The SMARTS gain does not carry over to SAP flux, because of ~13.7 d orbit systematics.
    The noise-free experiment (P77) confirms that these come from TESS systematics, not from the gaps.
@@ -60,7 +67,7 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
    `tess_validation_v1`. TARS (P79) helps choose quiet stars. Retrain the ranker once here, with steps 3, 4 and 5 included.
    **Before the retrain (Rae, 2026-12-16): choose the light-curve pipeline (P107); the training noise must match it.** QLP is out for the final training
    set and catalog (Rae, 2026-12-17; comparison only). Leading options: TARS and Robby's TGLC-like pipeline. Phase 1 merged 2026-12-21
-   (`reports/2026-12-17_p107-pipeline-phase1/`); next, Rae chooses the phase-2 candidates.
+   (`reports/2026-12-17_p107-pipeline-phase1/`); phase 2 starts with the P112 pilot (Rae, 2026-12-21).
    **Quiet-star pool, P102 (merged 2026-12-21, `reports/2026-12-16_p102-quiet-stars/`):** 9,445 of 14,147 drawn stars passed the checks; after the common-mode
    cap the pool is v3.1, **4,256 stars** (`datasets/proposed/p102_noise_pool_v3_1.csv.gz`). It is mostly QLP, so the final pool is redrawn from the chosen pipeline.
 7. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.

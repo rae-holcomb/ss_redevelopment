@@ -876,3 +876,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   bins from < 4000 to 7000 K plus 1 hotter (`robby_list.py`); 276 are catalogue-only, since QLP covers only cool dwarfs past Tmag 13.65. Tmag 8-10 stays short.
   `build_parent.target_gaia` had trusted DR2 ids reused in DR3; `rematch_gaia.py` reran all 121,412 stars: no noise-pool class changes. The list now
   has Teff, radius and expected neighbour light. Section P110 of `reports/2026-12-16_p102-quiet-stars/`.
+- **2026-12-21: next steps agreed (Rae).** Order in `docs/TASKS.md` ("Next up"): own light-curve pilot with `unpopular` and TGLC, published CDIPS as a
+  comparison (P109, P112), and a SPOC-only quiet-star list (P113); then `_v10` with the small mission config (P92) and cadence-dependent shortest period
+  (P106); then an EB second look on declined stars only (P114, P115; rotators first); then the SPOC ranker and the variable classifier (T29).

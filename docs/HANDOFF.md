@@ -27,12 +27,13 @@ For a **fresh coordinator session, on Rae's new workstation.** Coordinator #5 ra
 3. **Light-curve pipeline comparison, phase 1 (P107)**, `claude/hungry-kapitsa-3bd17c` @ `0636c17`. TARS covers ~95% of its own population; 78% of the
    P102 pool is beyond 500 pc (no TARS). Reserves P108 (TARS validation download, Rae's job) and P109 (real `unpopular`/`tglc` timings). Phase 2 not started.
 - Merge only on Rae's word, `--no-ff`. Each branch touches TASKS_PROPOSED / changelog: keep both sides, changelog in date order. Next free task
-  number after these: **P112**.
+  number after these: **P116**.
 
 ## Next steps (confirm with Rae)
+- **2026-12-21: the agreed order is "Next up" at the top of the roadmap in `docs/TASKS.md`.** Older items below still stand unless it replaces them.
 - New machine set-up and F2 re-validation (checklist in LOCAL_SETUP), then the batched `_v10` baseline refresh.
 - Rae's own Roman scorecards: `romrot_v2a_m{17,19,21}` and `romrot_beyond_v2a_m{17,19,21}` (`benchmarks/scorecard.py --manifest <name> --resume`).
-- Robby: send the P110 list; feed rotation-recovery findings back to him. RRN/TIKE workflow discussion (P111).
+- Robby: P110 list sent (Rae, 2026-12-21); waiting on his pipeline documentation; feed rotation-recovery findings back to him. RRN/TIKE workflow discussion (P111).
 - Then the training set (P99) and ranker retrain (P90), after the pipeline choice (P107).
 
 ## Coordinator rules (the full list is in #4's and #3's notes)

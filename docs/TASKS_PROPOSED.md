@@ -873,6 +873,8 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `ranking-model-builder`.
 
 ### P92. Mission config: replace the hard-coded TESS constants (Rae, 2026-12-15; from D6; for the coordinator)
+- **Plan (agreed with Rae, 2026-12-21):** keep only the mission name, known systematic periods and sector length in the config. Measure cadence from each
+  light curve (it varies within TESS), so the shortest-period rule (P106) works for any mission. Leave noise and populations out. Goes in before `_v10`.
 - **Rae (2026-12-15): wants the coordinator's opinion on how to implement this, and whether it goes before the P90 retrain, before any code changes.**
 - **Why:** mission knowledge is baked into the general feature layer. `ml_features.py` defines `TESS_ORBIT_DAYS = 13.7` and `TESS_SECTOR_DAYS = 27.4`;
   they feed `tess_timescale_rel_dist` (the orbit ladder 3.43-54.8 d) and `n_sectors_observed`. On Roman or Kepler data these features are silently
@@ -1077,6 +1079,7 @@ period bin per pipeline. Bibliography entries for every pipeline paper and for T
 on P102 (pipeline recorded per star and per sector).
 
 ### P110. ~1k quiet-star TIC list for Robby's pipeline (Rae, 2026-12-17; due end of 2026-12-17; criteria under discussion)
+**Sent to Robby (Rae, 2026-12-21).** Next: his documentation, so we can run his pipeline ourselves.
 Robby runs his TGLC-like pipeline on a ~1k TIC list of quiet stars for our training and dev light curves; scale up later. Draw from P102's checked
 stars (`datasets/proposed/p102_noise_pool_v3.csv.gz`). Never include `tess_validation_v1` stars. 
 **Criteria (Rae, 2026-12-17):** (1) the full magnitude range, Tmag 8 to 16, as evenly as practical; T 15–16 is new (catalogue vetting only, plus
@@ -1096,6 +1099,7 @@ catalog on the RRN. To work out together: how the Claude workflow fits (where co
 reports come back to the repo), environment and pins (`ss_openblas`), storage and quotas, and costs. Start with a discussion, then a small pilot.
 
 ### P105. Detached-EB recovery: comb gates vs ranker (from P103, 2026-12-16; needs Rae's choice)
+- **Rae's choice (2026-12-21):** try relaxing the gates for EBs without hurting rotators, as a second look on declined stars only (P115).
 - P103: on the 33 unlocked TESS EBs the comb gates reject the label-rule period for 20 of the 28 stars where it is proposed. Narrow eclipse ACF spikes
   fail the parabola-tooth gates (`mean_height_snr`, `frac_positive_heights`, `half_lag`). Options: (a) an EB-aware gate variant (narrow tooth
   window, height vs local ACF baseline), judged on dev_medium so rotators don't regress; (b) the ranker scores gate-failing candidates and the gates
@@ -1119,3 +1123,39 @@ and `unpopular` from github.com/soichiro-hattori/unpopular @ `5653498` (not on P
 P107 timed our own numpy CPM proxy and took TGLC's cost from its paper. With `tess-cpm`/`unpopular`, `tglc` and `astrocut` installed (separate env if
 the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scripts/reduce_bench.py` on the same three cutouts, and time the
 collaborator's pipeline there too if available.
+
+### P112. Our own light curves: 40-star pilot with `unpopular` and TGLC (Rae, 2026-12-21; after P109's timings)
+- **Goal:** how good our own light curves look, above all across sectors, and what they cost. Large runs go to the RRN (P111).
+- **Loader option first:** `tess_lc.load_tess_star` divides each sector by its own median, which erases real level changes between sectors. Add an option
+  that keeps the levels; the default stays as it is.
+- **Stars (about 40, 4-6 consecutive sectors each, outside `tess_validation_v1`):** 15 long-period variables (Rae's idea: smooth over more than a sector, so
+  their sector joins should line up), 15 quiet stars, 10 known rotators. Match brightness across the groups and avoid saturated stars. Take the rotators from
+  cluster stars with CDIPS light curves in consecutive sectors.
+- **Compare on the same stars, where available:** `unpopular`, TGLC, SPOC, QLP (comparison only), and the published CDIPS light curves from MAST, raw and
+  corrected. We don't run the CDIPS pipeline: it reduces whole CCDs per sector, is tested only on Linux, and needs `fitsh`, a Gaia DR2 copy, astrometry.net
+  and PostgreSQL. Robby's pipeline joins when his documentation arrives.
+- **Measure:** jumps at sector and orbit breaks, point-to-point noise, recovery of known periods, and cost per star-sector.
+- **Guard against a false pass:** a correction can make joins line up by removing the slow signal. Compare the variables with ground-based light curves,
+  and inject known slow signals into the pixels before the correction.
+- **Size:** very roughly 70 GB of 50x50 cutouts streamed over 1-2 h for `unpopular` (from P107's per-sector figures). TGLC needs larger cutouts; see P109.
+  Tell Rae the download size and get an OK before starting it.
+
+### P113. SPOC quiet-star list (Rae, 2026-12-21; for the SPOC training set and SPOC ranker)
+- **Why:** Rae wants a full SPOC catalog in the TESS paper, so the SPOC noise pool and ranker can go ahead before the fainter-star pipeline is chosen.
+- **Start from what is on the drive:** 3,263 of the 14,147 downloaded P102 stars have TESS-SPOC light curves, but 2,510 of them were assigned to QLP because
+  SPOC lacked a sector. A SPOC-only pool doesn't need that rule. Recheck them on SPOC sectors only; at P102's 85% pass rate that is roughly 2,700 stars (now 622).
+- **Gap:** half have two or fewer SPOC sectors; 801 have 4 or more, 129 have 13 or more. Top up with multi-sector stars (a new download: ask Rae).
+- **Assumed:** TESS-SPOC full-frame light curves, not the 2-minute SPOC targets. Rae to confirm.
+
+### P114. Larger sample of known non-rotating periodic variables (Rae, 2026-12-21; extends P103)
+- About 300 stars outside `tess_validation_v1`: ~200 EBs (detached, near-equal, contact; across period) and ~100 pulsators, split into tuning and judging
+  halves. Truth catalogs: P103's table.
+- **Why:** 8 of 33 EBs passing the gates leaves the true rate anywhere from about 10% to 40%; 200 EBs narrow it to about +/-6 points.
+- **Proposed label:** near-equal eclipses get P_orb/2, which is what the light curve shows, with P_orb stored beside it.
+
+### P115. EB second look on declined stars (Rae, 2026-12-21; from P105; needs P114, judged against `_v10`)
+- Leave the existing gates alone. Only for stars the pipeline declines, look again for clear, narrow, repeating eclipses. No existing answer can change, so
+  the only risk is new wrong answers.
+- **Priority (Rae):** rotators first. Take the easy EBs; don't chase the hard ones or any that cost rotator recovery.
+- **Judge on** both dev sets in both coverage modes, and on the quiet stars. **Stop rule:** if wrong answers rise, drop it and leave EBs to the ranker.
+- Its eclipse measurements can seed the "EB-like" flag of the variable classifier (T29), a separate step after the ranker that never changes the period.
