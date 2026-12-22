@@ -1,0 +1,12 @@
+kind,tic,sector,P,Tmag,note
+"rejected: periodic, low amplitude",54355204,63.0,2.386102749510065,9.868,"3 SPOC / 6 QLP sectors; joint S/N 21.5, noise 1.06x"
+rejected: strong periodic,36434495,34.0,1.7440570731885776,11.1,"2 SPOC / 4 QLP sectors; joint S/N 209.0, noise 23.42x"
+rejected: box dips,232606757,79.0,7.237782706711177,11.573,"43 SPOC / 0 QLP sectors; joint S/N 4.9, noise 0.89x"
+rejected: flares,187500868,54.0,0.0545412529584077,11.062,"1 SPOC / 2 QLP sectors; joint S/N 6.0, noise 2.97x"
+rejected: neighbour leak,86915110,19.0,1.2759981,11.398,"1 SPOC / 3 QLP sectors; joint S/N 6.9, noise 1.33x"
+borderline pass: just under S/N 12,369326133,67.0,0.0474385681519979,11.719,"2 SPOC / 8 QLP sectors; joint S/N 11.9, noise 1.22x"
+borderline reject: just over S/N 12,224604598,75.0,0.152974655354912,10.337,"18 SPOC / 0 QLP sectors; joint S/N 12.0, noise 0.88x"
+borderline reject: noise just over 3x,239679249,59.0,1.2812185059858383,9.221,"4 SPOC / 0 QLP sectors; joint S/N 7.9, noise 3.00x"
+borderline pass: returned by the 30% rule,41331222,64.0,2.974863502167429,11.56,"25 SPOC / 36 QLP sectors; joint S/N 6.0, noise 0.94x"
+"QLP period not found in SPOC, kept",405766362,17.0,0.0444283902095713,11.782,"1 SPOC / 20 QLP sectors; joint S/N 5.1, noise 1.23x"
+"QLP period found in SPOC, dropped",378860820,25.0,3.6753335352376553,12.149,"2 SPOC / 8 QLP sectors; joint S/N 5.9, noise 1.39x"

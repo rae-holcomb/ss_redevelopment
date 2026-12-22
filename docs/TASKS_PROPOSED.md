@@ -1094,6 +1094,8 @@ the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scr
 collaborator's pipeline there too if available.
 
 ### P113. SPOC quiet-star list (Rae, 2026-12-21; for the SPOC training set and SPOC ranker)
+**Status (2026-12-22): list with top-up built, not merged, waiting for Rae** (`reports/2026-12-21_p113-spoc-quiet-stars/`). 2,808 of 3,785 stars pass on their SPOC sectors, 373 of them with
+13+ sectors: `datasets/proposed/p113_spoc_quiet_stars.csv.gz`. Includes the 30% rule (P116), the QLP-period drops and the top-up (P117). **Rae (2026-12-22): drop the 17 stars QLP called variable whose QLP period shows in SPOC (done), and keep the 384 top-up stars that have no QLP data to test.** Open: SAP or PDCSAP for the ranker.
 - **Rae (2026-12-22): SPOC means the full-frame light curves for now;** the 2-minute ones are a separate later job (P143).
 - **Why:** Rae wants a full SPOC catalog in the TESS paper, so the SPOC noise pool and ranker can go ahead before the fainter-star pipeline is chosen.
 - **Start from what is on the drive:** 3,263 of the 14,147 downloaded P102 stars have TESS-SPOC light curves, but 2,510 of them were assigned to QLP because
@@ -1113,6 +1115,16 @@ collaborator's pipeline there too if available.
 - **Priority (Rae):** rotators first. Take the easy EBs; don't chase the hard ones or any that cost rotator recovery.
 - **Judge on** both dev sets in both coverage modes, and on the quiet stars. **Stop rule:** if wrong answers rise, drop it and leave EBs to the ranker.
 - Its eclipse measurements can seed the "EB-like" flag of the variable classifier (T29), a separate step after the ranker that never changes the period.
+
+### P116. Periodicity test for quiet stars: ask for the period in 30% of sectors (from P113; Rae approved 2026-12-21)
+- **Done for the SPOC list (2026-12-22):** `persistent_periodicity(min_frac=0.3)`. The any-two-sectors rule rejected unrelated sectors by chance 1% of the time at 5 sectors, 26% at 16, 68% at 32; now 0% at 9+.
+  81 stars returned. The saved results were not enough (they keep only the best two-sector period), so the light curves were reread.
+- **Not done: the P102 pool**, whose default is unchanged. 172 of its 712 periodic QLP rejections with 7+ segments are below 30%. Rae to decide if the pool is still needed on QLP.
+- Known cost: a rotator whose spots show in under 30% of its sectors would be let in.
+
+### P117. Download and check the multi-sector SPOC top-up (from P113; Rae approved 2026-12-21)
+- **Done (2026-12-22):** 11,037 files, 6.46 GB, in `/Volumes/Data_Vault/p113_spoc_topup` (`docs/DATA_LOG.md`). 391 of 522 stars pass. All eligible SPOC stars with 4+ sectors in our sky cones are now in the list,
+  so they have sky weights. 384 of the 391 could not have the QLP-period test (no QLP files on disk); kept (Rae, 2026-12-22).
 
 ### P120. Look for silently empty catalogue queries in the quiet-star vetting (from P112, 2026-12-21)
 - The CfA VizieR mirror sometimes answers with a valid header and no rows and no error line; the same query repeated returns the stars. `check_asu` (P110)

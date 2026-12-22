@@ -448,8 +448,13 @@ def snr_spectrum(t, y, f: np.ndarray, n_anchor: int = 150, rel_width: float = 0.
 
 
 def persistent_periodicity(segments: Sequence[tuple], snr_min: float = 12.0, pmin: float = 0.04,
-                           pmax: Optional[float] = None, oversample: int = 5, match_bins: int = 2) -> dict:
+                           pmax: Optional[float] = None, oversample: int = 5, match_bins: int = 2,
+                           min_frac: float = 0.0) -> dict:
     """Is there a periodogram peak above ``snr_min`` at the same frequency in at least two independent segments?
+
+    ``min_frac`` > 0 asks for at least ``max(2, ceil(min_frac x n_segments))`` segments: the joint statistic is then the
+    S/N that many segments reach at one frequency. With the default of any two segments the chance of a match grows
+    with their number (P113, 2026-12-21: 1 / 26 / 68% of mixed unrelated stars at 5 / 16 / 32 sectors).
 
     ``segments`` is a list of ``(t, y)`` arrays (independent sectors, or the two halves of a single sector). Every
     segment's S/N spectrum (``snr_spectrum``) is computed on one common grid (resolution of the shortest segment,
@@ -490,7 +495,8 @@ def persistent_periodicity(segments: Sequence[tuple], snr_min: float = 12.0, pmi
     if len(segs) < 2:
         return out
     W = maximum_filter1d(S, size=2 * match_bins + 1, axis=1)
-    joint = np.sort(W, axis=0)[-2]
+    k = max(2, int(np.ceil(min_frac * len(segs) - 1e-9)))
+    joint = np.sort(W, axis=0)[-k]
     j = int(np.argmax(joint))
     amps = []
     for s_k, ls in zip(S, L):  # each segment's own local maximum near f[j]
@@ -680,19 +686,22 @@ def flare_search(t, y, nsig: float = 4.0, min_run: int = 2, smooth_days: float =
     return out
 
 
-def excess_rms(rms, mag, groups=None, deg: int = 2, n_iter: int = 3) -> np.ndarray:
+def excess_rms(rms, mag, groups=None, deg: int = 2, n_iter: int = 3, fit_on=None) -> np.ndarray:
     """Ratio of each star's RMS to the RMS expected for its magnitude among its peers.
 
     Within each group (e.g. camera/CCD/sector, or product x cadence era when peers are few), fits log10(rms) as a
     polynomial in magnitude with iterative 3-sigma clipping and returns rms / fit. Groups with < 3 * (deg + 1) stars
-    use the fit of all stars together.
+    use the fit of all stars together. ``fit_on`` (mask) limits the peers to some rows, so adding stars to a run does not move
+    the reference of the others (P113).
     """
     rms = np.asarray(rms, float)
     mag = np.asarray(mag, float)
     groups = np.zeros(rms.size, int) if groups is None else np.asarray(groups)
     out = np.full(rms.size, np.nan)
+    use = np.ones(rms.size, bool) if fit_on is None else np.asarray(fit_on, bool)
 
     def fit(idx):
+        idx = idx[use[idx]]
         m = idx[np.isfinite(rms[idx]) & (rms[idx] > 0) & np.isfinite(mag[idx])]
         if m.size < deg + 2:
             return None
@@ -709,7 +718,7 @@ def excess_rms(rms, mag, groups=None, deg: int = 2, n_iter: int = 3) -> np.ndarr
     allfit = fit(np.arange(rms.size))
     for g in np.unique(groups):
         idx = np.flatnonzero(groups == g)
-        c = fit(idx) if idx.size >= 3 * (deg + 1) else None
+        c = fit(idx) if use[idx].sum() >= 3 * (deg + 1) else None
         c = allfit if c is None else c
         if c is not None:
             out[idx] = rms[idx] / 10 ** np.polyval(c, mag[idx])
