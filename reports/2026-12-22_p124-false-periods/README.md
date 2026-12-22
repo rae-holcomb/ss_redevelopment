@@ -28,7 +28,7 @@ The last two rows leave out the one period that is likely real.
 - **All 15 come from one of the three versions, with no agreement from the others.** Requiring two to agree removes all 15, but also the gain (43% right at 7-30 d against 44%). I tried this after seeing the results.
 - **The result depends on how many stars don't rotate.** By my rule the triple would pass only if fewer than about 19% did not. If only the four certain cases count as false, the rule would say "unclear".
 
-**To decide:** whether to stay with the current version for now. It still misses more than half of the 7-30 d periods, so slow rotators remain the open problem.
+**Decided (Rae, 2026-12-22):** stay with the current version; the triple is dropped as it is. The current version still misses more than half of the 7-30 d periods, so slow rotators remain the open problem.
 
 ## Task and goals
 
@@ -136,7 +136,7 @@ The new check weights each neighbour within 150 arcsec by the light it puts into
 
 ## Open questions for Rae
 
-1. **Stay with the current version, and drop the triple as it is?** I recommend yes.
+1. ~~Stay with the current version, and drop the triple as it is?~~ **Yes (Rae, 2026-12-22).**
 2. **How to get the slow rotators?** The current version finds 44% at 7-30 d. Removing the signals tied to the TESS orbit before the period search might make C and the polynomial version usable. Proposed as P128; it can use these
    cutouts, but would need fresh stars to judge.
 3. **The cutouts** (47 GB) can move to Data_Vault once you agree. Nothing was moved or deleted.

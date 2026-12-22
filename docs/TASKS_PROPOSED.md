@@ -1154,7 +1154,7 @@ collaborator's pipeline there too if available.
   the most periods but gives clearly more bad ones. **Rae (2026-12-22):** the current version and the triple go on to the false-period check; A + B and A + D are dropped.
   Start with 100 quiet stars (30-min and 10-min eras, ~47 GB), keep the cutouts for testing Robby's pipeline, and add stars only if the answer is unclear.
 - **False-period check done, merged 2026-12-22 (Rae)** (`reports/2026-12-22_p124-false-periods/`): current version 0 of 100 quiet stars, triple 15 of 100, mostly near half, one and two TESS orbits. By the rule fixed beforehand the
-  triple is not worth it; no more stars needed. The current version stays, by that rule.
+  triple is not worth it; no more stars needed. **Rae (2026-12-22): stay with the current version (no polynomial), drop the triple as it is.** Slow rotators continue in P128.
 - P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
 - Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.
 - Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?
