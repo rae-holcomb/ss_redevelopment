@@ -62,6 +62,11 @@ level, so small offsets there are expected. The top right panel shows exactly wh
 
 I fitted each model to the central 5x5 pixels of 43 median star images, with the brightness and a constant background free and the position fixed at the catalogue's.
 
+![The Gaussian and the real PRF on one typical star](figures/prf_example.png)
+
+Compare the top row: the real PRF is narrower than the Gaussian and not round. This star (TIC 255686276, sector 5) has 27% of its light in the central pixel; the real PRF predicts 27% and the Gaussian 21%. In the
+bottom row, look inside the dashed box, the pixels used for the fit. The red outside it is light from other stars.
+
 ![Misfit for three stars](figures/prf_residuals.png)
 
 Look along each row: what is left after subtracting the TESS PRF is nearly blank for the best star and small for the typical one. The bottom star is the PRF's worst case. A neighbour of similar
@@ -143,6 +148,7 @@ nice -n 15 $A $R/scripts/psf_apertures.py
 nice -n 15 $A $R/scripts/between_check.py
 # TESS PRF files: tess_prf_camera_{1..4}.tgz from https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/ and start_s0004/, unpacked in data/tess_prf/<same folder name>/
 nice -n 15 $A $R/scripts/star_images.py && nice -n 15 $A $R/scripts/prf_vs_stars.py
+$A $R/scripts/prf_example.py $R/figures/prf_example.png
 nice -n 15 $L $R/scripts/prf_package_check.py PATH_TO/PRF/prf.py      # source file of the TESS_PRF package
 $A tools/run_notebook.py $R/notebook.ipynb --kernel ss_arm64
 ```
