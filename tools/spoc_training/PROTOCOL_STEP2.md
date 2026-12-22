@@ -9,6 +9,10 @@ Rae said to go on on 2026-12-22, after stop rule 3 fired in the 300-star pilot (
 - **Decline limit:** one confidence limit per ranker, the lowest at which no more quiet stars get a period than with the hand rules on the same stars. It uses out-of-fold confidences of quiet stars only: no injected and no real rotators.
 - **Decline-model weights:** the quiet stars together weigh as much as the injected signals together, as in the design. Ranker settings, log-flat weights, folds by sky block and seeds 0-2 are as in the pilot.
 
+## Star list changed to 1,494, 2026-12-22, before any new star was scored
+Rae decided to drop the 17 quiet stars whose QLP "variable" period was found in SPOC (`qlp_test` = found); relayed by the coordinating session. Six were in the draw (none in the pilot, none many-sector). They are out of the
+training stars, the quiet-star counts and the decline limit, and are not replaced: 420 many-sector stars and 1,074 others. The nested sizes are 300, 749 and 1,494 (labelled 750 and 1500). The rest of the draw is unchanged.
+
 ## Stop rules, for SAP and PDCSAP separately
 1. **Clearly worse on real rotators** (same numbers as the pilot): on the mean of 3 seeds, more than 8 fewer right or more than 5 more wrong than the current ranker on the 130 real rotators.
 2. **Too many false periods:** on quiet stars whose own sky blocks set neither the model nor the limit (limit from the other four folds), more than 1.5 times as many false periods as the hand rules, mean of 3 seeds.
@@ -25,5 +29,4 @@ The numbers in rule 1 were shown to Rae and kept. The 1.5 in rule 2 is this sess
 - **Learning curve:** the same training on 300, 750 and 1,500 nested stars; right answers when each ranker answers as many real rotators as the current ranker does.
 - **Avoiding slow periods:** real rotators beyond 10 d found, against the current ranker (proposed to Rae as a limit, not decided); injected signals within 10% of 13.7 d and in the neighbouring bins (8-12.3 and 15.1-20 d), searchable ones only.
 - False periods near 13.7 d among all and among searchable quiet stars.
-- Quiet-star counts also without the stars whose QLP "variable" period was found in SPOC (`qlp_test` = found, 17 in the final list), because Rae has not decided whether to drop them.
 - The 130 real rotators are used here for the third time, so a small gain on them would not be proof.

@@ -54,6 +54,7 @@ def select(final: str) -> None:
     assert q.side.notna().all()
     q["p_max_ideal"] = q.sectors.map(p_max_ideal)
     v = pd.read_csv(pl.ROOT / "datasets/tess_validation_v1.csv", usecols=["tic", "ra", "dec"])  # positions only
+    # the frozen step2_stars.csv was drawn before Rae dropped qlp_test == "found"; its six such stars were then removed (PROTOCOL_STEP2.md)
     ok = q.side.eq("train") & (pl._min_sep(x.ra, x.dec, v.ra, v.dec) >= pl.MIN_SEP_DEG) & ~q.tic.isin(set(v.tic))
     q["group"] = np.where(q.p_max_ideal >= pl.P_MANY, "many", "few")
     e = q[ok].sample(frac=1, random_state=SEED2)
