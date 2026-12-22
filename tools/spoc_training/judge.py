@@ -84,14 +84,17 @@ def pilot(c, s, cA, sA, seed: int) -> tuple:
     return oof, answers(cA, sA, rm.predict(rk, XA), lambda H_: rm.predict_head(hd, H_), thr)
 
 
-def too_easy(d: pd.DataFrame, a: pd.DataFrame, n_boot: int = 2000) -> dict:
+def too_easy(d: pd.DataFrame, a: pd.DataFrame, n_boot: int = 2000, p_range: tuple = (0, np.inf)) -> dict:
     """Hand success on injections, reweighted to the real rotators' period x flux-range cells, minus success on the real ones."""
-    med = a.flux_amp.median()
+    med = a.flux_amp.median()  # of all real rotators, also for a period split
+    d, a = (x[x.true_period.between(*p_range, inclusive="left")] for x in (d, a))
     cell = {k: pd.cut(x.true_period, CELLS, labels=False) * 2 + (x.flux_amp > med) for k, x in (("i", d), ("r", a))}
     ni, nr = cell["i"].value_counts(), cell["r"].value_counts()
     use = [k for k in nr.index if nr[k] >= 5 and ni.get(k, 0) >= 5]
     I, R = d.assign(cell=cell["i"], ok=d.hand_outcome.isin(GOOD)), a.assign(cell=cell["r"], ok=a.hand_outcome.isin(GOOD))
     I, R = I[I.cell.isin(use)], R[R.cell.isin(use)]
+    if not use:
+        return dict(n_real=0, n_real_dropped=len(a))
 
     # per-star counts in each cell, so a bootstrap draw is a weighted sum (injections resampled by star)
     G = I.groupby(["noise_tic", "cell"]).ok.agg(["sum", "count"]).unstack("cell", fill_value=0)
@@ -133,6 +136,9 @@ def run(tables: dict, out: Path) -> dict:
         rules[flux] = dict(n_quiet=len(q), near_orbit={w: int(near_orbit(q[f"{w}_period"]).sum()) for w in ["hand", *res]},
                            false_any={w: int(q[f"{w}_period"].notna().sum()) for w in ["hand", *res]}, easy=too_easy(i, A), n_real=len(A), right=good, wrong=bad,
                            rule2=None, rule3=bool(good["current"] - pg > 8 or pb - bad["current"] > 5))
+        rules[flux]["easy_below_5d"], rules[flux]["easy_above_5d"] = too_easy(i, A, p_range=(0, 5)), too_easy(i, A, p_range=(5, np.inf))  # reporting only
+        far = q["p_max"] >= 13.7 if "p_max" in q else pd.Series(False, q.index)
+        rules[flux].update(n_searchable=int(far.sum()), near_orbit_searchable={w: int(near_orbit(q.loc[far, f"{w}_period"]).sum()) for w in ["hand", *res]})
         e = rules[flux]["easy"]
         rules[flux]["rule2"] = bool(e["diff"] > 0.20 and e["ci"][0] > 0)
     rules["rule1"] = all(rules[f]["near_orbit"][w] <= 2 for f in tables for w in ("hand", "current"))

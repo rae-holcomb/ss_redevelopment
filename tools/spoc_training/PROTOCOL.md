@@ -21,3 +21,8 @@ Hand rules; the current ranker (frozen, per-bin target 0.85); a pilot ranker per
 3. **Pilot ranker clearly worse on set A:** on the mean of 3 seeds, more than 8 fewer right or more than 5 more wrong than the current ranker, in the same flux type.
 
 A stop rule that fires means: stop and ask Rae. It is not an automatic rejection of the design.
+
+## Extra reporting (added 2026-12-22 before scoring, at the coordinating session's suggestion; no stop rule changes)
+- **Rule 2 split at 5 d:** the same comparison for periods below and above 5 d, per flux type. PDCSAP injections skip SPOC's correction, so slow ones will look easy for a known reason.
+- **False periods near 13.7 d among searchable stars:** the rate among quiet stars that can be searched to 13.7 d, next to the rate among all 300.
+- **First choice before declining:** for diagnosis if rule 3 fires (this session's addition).
