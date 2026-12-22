@@ -1125,6 +1125,8 @@ the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scr
 collaborator's pipeline there too if available.
 
 ### P112. Our own light curves: 40-star pilot with `unpopular` and TGLC (Rae, 2026-12-21; after P109's timings)
+- **Status (2026-12-21): prepared, not run.** Report `reports/2026-12-21_p112-lc-pilot-prep/`; stars `datasets/proposed/p112_pilot_stars.csv`; code
+  `tools/lc_pilot/`; loader option `load_tess_star(keep_levels=True)`. **Waiting for Rae:** download size, star list, pass limits. CPU cost waits for P109.
 - **Goal:** how good our own light curves look, above all across sectors, and what they cost. Large runs go to the RRN (P111).
 - **Loader option first:** `tess_lc.load_tess_star` divides each sector by its own median, which erases real level changes between sectors. Add an option
   that keeps the levels; the default stays as it is.
@@ -1159,3 +1161,13 @@ collaborator's pipeline there too if available.
 - **Priority (Rae):** rotators first. Take the easy EBs; don't chase the hard ones or any that cost rotator recovery.
 - **Judge on** both dev sets in both coverage modes, and on the quiet stars. **Stop rule:** if wrong answers rise, drop it and leave EBs to the ranker.
 - Its eclipse measurements can seed the "EB-like" flag of the variable classifier (T29), a separate step after the ranker that never changes the period.
+
+### P120. Look for silently empty catalogue queries in the quiet-star vetting (from P112, 2026-12-21)
+- The CfA VizieR mirror sometimes answers with a valid header and no rows and no error line; the same query repeated returns the stars. `check_asu` (P110)
+  catches only answers with an error line, so such an answer would be cached as "no neighbours".
+- `data/p102_cache` holds 24 empty tables. Some may be truly empty or already re-vetted. Repeat those queries; if any return rows, re-vet the stars they touch.
+  Then make `asu_cone` refuse an empty answer wherever the star itself must be in the cone. Small.
+
+### P121. Do kept sector levels help periods longer than a sector? (from P112, 2026-12-21; after the pilot)
+- `keep_levels=True` stops the loader from dividing each sector by its own median, which removes part of any signal longer than ~27 d. Test on SPOC stars
+  with known long periods whether recovery improves, and whether the 1-2% calibration steps left between sectors create false periods on quiet stars.

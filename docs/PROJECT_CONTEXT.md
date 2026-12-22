@@ -67,7 +67,7 @@ All files live in a single flat package (`claude_files/` in the
 | `guesses.py` | **Stage 1**: candidate-period generation. Every `guess_*` function. Never touches fitting or computes a phase. |
 | `comb_fit.py` | **Stage 2**: joint comb-of-parabolae fitting and multi-candidate arbitration. `fit_rotation_period` is the main entry point. Imports `InitialGuess` from `guesses.py`. |
 | `preprocessing.py` | Raw SMARTS FITS → pipeline-ready `(time, flux)`. Re-detects the original per-orbit gaps (SMARTS ships gap-*interpolated*), lets you drop bad orbits and/or degrade to a sparser TESS-like sector pattern, regrids to even cadence. `load_smarts_fits()` is the one-call entry point. |
-| `tess_lc.py` | Real-TESS loader (P27): per-sector TESS-SPOC / QLP FITS → `PreprocessedLightCurve` (zero-centred relative flux, 30-min grid with NaN slots). `load_tess_star(paths, flux_column="SAP_FLUX"\|"PDCSAP_FLUX", quality=...)`; refuses short-window-detrended columns (`KSPSAP_FLUX`, TGLC `cal_*`). |
+| `tess_lc.py` | Real-TESS loader (P27): per-sector TESS-SPOC / QLP FITS → `PreprocessedLightCurve` (zero-centred relative flux, 30-min grid with NaN slots). `load_tess_star(paths, flux_column="SAP_FLUX"\|"PDCSAP_FLUX", quality=...)`; refuses short-window-detrended columns (`KSPSAP_FLUX`, TGLC `cal_*`). `keep_levels=True` (P112) uses one constant per star, so real level changes between sectors survive: TESS-SPOC only (SAP is aperture-corrected with CROWDSAP/FLFRCSAP); QLP and TARS files are refused because they no longer carry the level. |
 | `plotting.py` | Diagnostic plots mirroring every pipeline stage. |
 | `alias_metrics.py` | Shared ACF-window / phase-fold alias metrics (T9 features; moved out of `ml_features.py` in T18 so `comb_fit` can use them without a circular import). `half_lag_contrast_terms` drives the half-lag consistency gate. |
 | `ml_features.py` | Flattens a fitted `EnsembleResult` into a ~120-column-per-candidate feature table for ranking-model training. `extract_candidate_features()` is the entry point. Includes coverage-context features (T16e, Section H of FEATURE_DOCUMENTATION) computed from the light curve's own finite-flux sampling. |
@@ -879,3 +879,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: next steps agreed (Rae).** Order in `docs/TASKS.md` ("Next up"): own light-curve pilot with `unpopular` and TGLC, published CDIPS as a
   comparison (P109, P112), and a SPOC-only quiet-star list (P113); then `_v10` with the small mission config (P92) and cadence-dependent shortest period
   (P106); then an EB second look on declined stars only (P114, P115; rotators first); then the SPOC ranker and the variable classifier (T29).
+- **2026-12-21: light-curve pilot prepared, not run** (P112, `reports/2026-12-21_p112-lc-pilot-prep/`). `tess_lc.load_tess_star(keep_levels=True)` keeps level changes
+  between sectors (TESS-SPOC only; default unchanged): published QLP, TARS, TGLC and CDIPS files have lost the level. 40 stars in `datasets/proposed/p112_pilot_stars.csv`,
+  measurements in `tools/lc_pilot/`. On one star `unpopular` with TARS settings removed half or more of 60-120 d signals; its polynomial term keeps them.
+  Waiting for Rae: 38.5 GB (50x50) or 125 GB (90x90, serves both tools).

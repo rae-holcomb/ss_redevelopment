@@ -18,6 +18,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P102, 2026-12-16):** the known-rotator flag (`known_rotator`) on quiet-star candidates, from **Table 2 only** (the default catalogue, `tars_table_2.csv.zip`, 136 MB; Rae's OK 2026-12-16), with its adopted period and quality flags recorded per star. Table 4 (the looser per-sector layer, 8.4 GB) was not used, so the brief's "any quality layer" is only partly met; the light-curve persistence check is the backstop for rotators only Table 4 would list. 445 more candidates (2.3%) became `variable`. Read: Zenodo `HOW_TO_USE.md` (table roles, quality columns) and the Table 2 column header.
 
 - **Used for (P107 phase 1, 2026-12-17):** the TARS selection (T < 16, Gaia DR2 parallax > 2 mas; 7,481,412 targets, 39,061,674 star-sectors, S1-96) as the reference population of the light-curve coverage census; table 2 (Zenodo v2: TICs, parallaxes, `n_secs`/`n_sec_ratio`) for the random 20k catalog sample; `HOW_TO_USE.md` (Zenodo) for the 0.1-20 d grid and the harmonic handling. Read: Zenodo record description and `HOW_TO_USE.md`; paper body still not read.
+- **Used for (P112 preparation, 2026-12-21):** the published light curves are stored near a median of 1 in every sector (checked on files), so sector levels cannot be recovered from them.
 - **Read:** abstract (2026-12-14 backfill). P79's first step is to read the validation section and the column definitions.
 
 **Boyle, A., Bouma, L., & Mann, A. 2026,** "The TESS All-Sky Rotation Survey (TARS)", MAST High Level Science Product. [doi:10.17909/2sff-fn29](https://doi.org/10.17909/2sff-fn29) (checked on DataCite; STScI/MAST; CC BY 4.0).
@@ -348,12 +349,18 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 ## TESS mission, coverage and light-curve products
 
+**Bouma, L. G., Curtis, J. L., Hartman, J. D., Winn, J. N., & Bakos, G. Á. 2021, AJ, 162, 197.** "Rotation and Lithium Confirmation of a 500 pc Halo for the Open Cluster NGC 2516." [doi:10.3847/1538-3881/ac18cd](https://doi.org/10.3847/1538-3881/ac18cd), arXiv:2107.08050
+- **Used:** TESS (CDIPS) rotation periods in NGC 2516, as an independent check of the ground-based ones (agreement within 10% required).
+- **Used for:** P112: choosing the pilot's 10 rotators.
+- **Read:** abstract and the VizieR table (J/AJ/162/197).
+
 **Bouma, L. G., Hartman, J. D., Bhatti, W., Winn, J. N., et al. 2019, ApJS, 245, 13.** "Cluster Difference Imaging Photometric Survey. I. Light Curves of Stars in Open Clusters from TESS Sectors 6 and 7." [doi:10.3847/1538-4365/ab4a7e](https://doi.org/10.3847/1538-4365/ab4a7e), arXiv:1910.01133
 - **Used:** CDIPS image-subtraction light curves (raw, PCA- and TFA-detrended), for G_RP < 16 cluster and young stars only (P27 scoping table).
 - **Used for:** P27: compared as a light-curve source for the validation set; not chosen.
 - **Used for (P107 phase 1, 2026-12-17):** CDIPS coverage of the TARS population from MAST records (`provenance_name='CDIPS'`); dropped as a catalog input (clusters only).
 - **Used for (P112, 2026-12-21):** the published light curves as a comparison in the light-curve pilot. Its pipeline (github.com/waqasbhatti/cdips-pipeline) is not run:
   whole-CCD image subtraction, tested only on Linux.
+- **Used for (P112 preparation, 2026-12-21):** the raw (IRM1) and PCA-corrected magnitudes for the pilot's 10 cluster rotators; both are scaled to a reference per sector, so sector levels are not kept (checked on downloaded files).
 - **Read:** not recorded (P27 scoping); the pipeline's README, sections 0-1.5 (2026-12-21).
 
 **Brasseur, C. E., Phillip, C., Fleming, S. W., Mullally, S. E., & White, R. L. 2019,** "Astrocut: Tools for creating cutouts of TESS images", Astrophysics Source Code Library, ascl:1905.007 (checked on ADS, 2019ascl.soft05007B).
@@ -367,6 +374,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P102):** quiet-star candidates' SPOC FFI light curves (`SAP_FLUX` and `PDCSAP_FLUX`; S1-S86 at MAST on 2026-12-16).
 
 - **Used for (P107 phase 1, 2026-12-17):** TESS-SPOC coverage of the TARS population (23% of targets, 27% of catalog stars at >= 1 sector), file layout and sizes; the SPOC QUALITY bits matched against TARS cadences.
+- **Used for (P112 preparation, 2026-12-21):** `SAP_FLUX` corrected with the headers' CROWDSAP and FLFRCSAP is our source of levels between sectors (`tess_lc.load_tess_star(keep_levels=True)`); checked on files, not taken from this paper.
 - **Read:** not recorded (P27 scoping).
 
 **Feinstein, A. D., Montet, B. T., Foreman-Mackey, D., Bedell, M. E., et al. 2019, PASP, 131, 094502.** "eleanor: An Open-source Tool for Extracting Light Curves from the TESS Full-frame Images." [doi:10.1088/1538-3873/ab291c](https://doi.org/10.1088/1538-3873/ab291c), arXiv:1903.09152
@@ -377,6 +385,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** TGLC's `cal_*` fluxes are detrended with a 1-day biweight window, which erases rotation.
 - **Used for:** P27: `tess_lc.load_tess_star` refuses TGLC `cal_*` columns.
 - **Used for (P107 phase 1, 2026-12-17):** the ePSF cost, about 0.4 s per cutout and about 350 CPU-h per primary-mission sector (Sec. III.4, via a web read of the arXiv HTML), scaled to a full local TGLC run (~169k CPU-h); the 150x150 cutout grid (Sec. III, summary only); TGLC HLSP coverage (S1-11 in MAST records). Read: Sec. III.4 quoted; Sec. IV onward only as a summary.
+- **Used for (P112 preparation, 2026-12-21):** TGLC shifts each sector's median to the catalogue Tmag; confirmed on published files, whose sector levels cannot be recovered. Files from tglc >= 0.8 keep the raw flux.
 - **Read:** not recorded (P27 scoping; checked against the paper or product documentation).
 
 **Handberg, R., Lund, M. N., White, T. R., Hall, O. J., et al. 2021, AJ, 162, 170.** "TESS Data for Asteroseismology: Photometry." [doi:10.3847/1538-3881/ac09f1](https://doi.org/10.3847/1538-3881/ac09f1), arXiv:2106.08341
@@ -393,7 +402,8 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Hattori, S., Foreman-Mackey, D., Hogg, D. W., Montet, B. T., et al. 2022, AJ, 163, 284.** "The unpopular Package: A Data-driven Approach to Detrending TESS Full-frame Image Light Curves." [doi:10.3847/1538-3881/ac625a](https://doi.org/10.3847/1538-3881/ac625a), arXiv:2106.15063
 - **Used for:** P27: a causal pixel model that can keep long signals, considered as a light-curve source; not chosen.
 - **Used for (P107 phase 1, 2026-12-17):** `unpopular` is TARS's extraction; our numpy CPM proxy reimplements the TARS settings (from the TARS HLSP readme, not from this paper) to time the reduction. Still not read.
-- **Read:** not read. Citation verified only.
+- **Used for (P112 preparation, 2026-12-21):** the package itself, run on one public cutout with injected slow signals, with and without its polynomial term.
+- **Read:** paper not read; the package's source code, as installed (2026-12-21).
 
 **Huang, C. X., Vanderburg, A., Pál, A., Sha, L., et al. 2020, RNAAS, 4, 204.** "Photometry of 10 Million Stars from the First Two Years of TESS Full Frame Images: Part I." [doi:10.3847/2515-5172/abca2e](https://doi.org/10.3847/2515-5172/abca2e), arXiv:2011.06459
 - **Used:** QLP light curves. `KSPSAP_FLUX` is spline-detrended for transit searches and removes rotation beyond ~1 d; raw `SAP_FLUX` is kept.
@@ -427,7 +437,8 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Ricker, G. R., Winn, J. N., Vanderspek, R., Latham, D. W., et al. 2015, JATIS, 1, 014003.** "Transiting Exoplanet Survey Satellite (TESS)." [doi:10.1117/1.JATIS.1.1.014003](https://doi.org/10.1117/1.JATIS.1.1.014003), arXiv:1406.0151
 - **Used:** the TESS mission reference.
 - **Used for:** the paper's mission citation. Not cited in the repo; added in the 2026-12-14 backfill.
-- **Read:** not read.
+- **Used for (P112 preparation, 2026-12-21):** the central pixel saturates near I_C = 7.5 in a 2-s exposure, a cross-check of the saturation limit from Sullivan et al. (2015).
+- **Read:** the passage on saturation just before Sec. 8.2 (arXiv HTML v3) only.
 
 **Rodel, T., Bayliss, D., Gill, S., & Hawthorn, F. 2024, MNRAS, 529, 715.** "TIARA TESS 1: estimating exoplanet yields from Years 1 and 3 SPOC light curves." [doi:10.1093/mnras/stae474](https://doi.org/10.1093/mnras/stae474), arXiv:2402.07800
 - **Used:** their Fig. 4, the TESS window function and phase coverage, which we recreated with current pointings.
@@ -438,6 +449,11 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** Eq. 1 (T from Gaia G and BP-RP); Sec. 3.1 and Fig. 10 (the Teff-dependent radius cut that separates red giants from the target list).
 - **Used for:** the TIC reference, with Paegert et al. 2021 (as above); P102/P110: checking that a Gaia match has the right brightness, and dropping the TIC giant label (2026-12-21).
 - **Read:** Eq. 1 and the giant passages of Sec. 3.1 in the arXiv HTML version (2026-12-21); the rest not read.
+
+**Sullivan, P. W., Winn, J. N., Berta-Thompson, Z. K., Charbonneau, D., et al. 2015, ApJ, 809, 77.** "The Transiting Exoplanet Survey Satellite: Simulations of Planet Detections and Astrophysical False Positives." [doi:10.1088/0004-637X/809/1/77](https://doi.org/10.1088/0004-637X/809/1/77), arXiv:1506.03845
+- **Used:** stars brighter than about T = 6.8 saturate the innermost pixels in a 2-s exposure (Sec. 6.4.3).
+- **Used for:** P112: the pilot stars (Tmag 11.5-13.5) are more than 4 mag fainter than saturation.
+- **Read:** Sec. 6.4.3 only (arXiv).
 
 **TESS Science Office,** "TESS orbit times", https://tess.mit.edu/public/files/TESS_orbit_times.csv (fetched 2026-10-15). A data file, not a paper.
 - **Used:** sector and year lengths and orbit boundaries.
@@ -507,6 +523,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Fritzewski, D. J., Barnes, S. A., James, D. J., & Strassmeier, K. G. 2020, A&A, 641, A51.** "The rotation period distribution of the rich Pleiades-age southern open cluster NGC 2516. Existence of a representative zero-age main sequence distribution." [doi:10.1051/0004-6361/201936860](https://doi.org/10.1051/0004-6361/201936860), arXiv:2112.03299
 - **Used:** NGC 2516 (150 Myr) ground-based CTIO periods, through Godoy-Rivera et al. 2021.
 - **Used for:** P27 cluster rotators.
+- **Used for (P112 preparation, 2026-12-21):** the published periods of the pilot's 10 rotators (VizieR J/A+A/641/A51).
 - **Read:** not recorded (P27 scoping); VizieR table.
 
 **Fritzewski, D. J., Barnes, S. A., James, D. J., & Strassmeier, K. G. 2021, A&A, 652, A60.** "Rotation periods for cool stars in the open cluster NGC 3532. The transition from fast to slow rotation." [doi:10.1051/0004-6361/202140894](https://doi.org/10.1051/0004-6361/202140894), arXiv:2112.03300
@@ -721,6 +738,11 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 ## WG6 variable-star truth catalogues
 
+**ASAS-SN Sky Patrol V3** (web service), https://asassn-v3.ifa.hawaii.edu, data release 85548276addd484b, queried 2026-12-21. V2 was retired on 2026-12-01; the V3 description (Shappee et al.) is in preparation.
+- **Used:** g-band light curves (unflagged detections) of candidate long-period variables, 2017-2026.
+- **Used for:** P112: the ground truth for slow variability in the pilot (`tools/lc_pilot/select_stars.py`).
+- **Read:** the service's API and citation pages.
+
 **Günther, M. N., Zhan, Z., Seager, S., Rimmer, P. B., et al. 2020, AJ, 159, 60.** "Stellar Flares from the First TESS Data Release: Exploring a New Sample of M Dwarfs." [doi:10.3847/1538-3881/ab5d3a](https://doi.org/10.3847/1538-3881/ab5d3a), arXiv:1901.00443
 - **Used:** the per-flare table with rotation period `Per` (886 of 1,228 stars).
 - **Used for:** P35: truth periods for 297 WG6 flare-star templates (`tools/audit/wg6_truth.py`); P34: the flare-template periods for the foreground M-dwarf component of `romrot_v0`.
@@ -729,6 +751,26 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Iwanek, P., Soszyński, I., Kozłowski, S., Poleski, R., et al. 2022, ApJS, 260, 46.** "The OGLE Collection of Variable Stars: Nearly 66,000 Mira Stars in the Milky Way." [doi:10.3847/1538-4365/ac6676](https://doi.org/10.3847/1538-4365/ac6676), arXiv:2203.16552
 - **Used for:** P35: truth pulsation periods for WG6 Mira templates (OCVS `lpv/Miras.dat`).
 - **Read:** the catalogue file only.
+
+**Jayasinghe, T., Kochanek, C. S., Stanek, K. Z., Shappee, B. J., et al. 2018, MNRAS, 477, 3145.** "The ASAS-SN catalogue of variable stars I: The Serendipitous Survey." [doi:10.1093/mnras/sty838](https://doi.org/10.1093/mnras/sty838), arXiv:1803.01001
+- **Used:** the ASAS-SN Catalog of Variable Stars (VizieR II/366), which this series built.
+- **Used for:** P112: the pool of long-period variables (type SR or M, catalogue period 60-300 d) and their published periods.
+- **Read:** abstract only.
+
+**Jayasinghe, T., Kochanek, C. S., Stanek, K. Z., Shappee, B. J., et al. 2021, MNRAS, 503, 200.** "The ASAS-SN catalogue of variable stars IX: The spectroscopic properties of Galactic variable stars." [doi:10.1093/mnras/stab114](https://doi.org/10.1093/mnras/stab114), arXiv:2006.10057
+- **Used:** a later paper of the ASAS-SN catalogue series; we use the catalogue table (VizieR II/366), nothing from this paper's own analysis.
+- **Used for:** P112: the pool of long-period variables (type SR or M, catalogue period 60-300 d) and their published periods.
+- **Read:** abstract only.
+
+**Jayasinghe, T., Stanek, K. Z., Kochanek, C. S., Shappee, B. J., et al. 2019, MNRAS, 486, 1907.** "The ASAS-SN catalogue of variable stars - II. Uniform classification of 412 000 known variables." [doi:10.1093/mnras/stz844](https://doi.org/10.1093/mnras/stz844), arXiv:1809.07329
+- **Used:** uniform variable-star classes and periods in the ASAS-SN catalogue (VizieR II/366).
+- **Used for:** P112: the pool of long-period variables (type SR or M, catalogue period 60-300 d) and their published periods.
+- **Read:** abstract only.
+
+**Kochanek, C. S., Shappee, B. J., Stanek, K. Z., Holoien, T. W.-S., et al. 2017, PASP, 129, 104502.** "The All-Sky Automated Survey for Supernovae (ASAS-SN) Light Curve Server v1.0." [doi:10.1088/1538-3873/aa80d9](https://doi.org/10.1088/1538-3873/aa80d9), arXiv:1706.07060
+- **Used:** ASAS-SN light curves on demand (Sky Patrol); the citation the service asks for.
+- **Used for:** P112: g-band light curves that show how the long-period variables behaved during their TESS windows.
+- **Read:** abstract only.
 
 **Medina, A. A., Winters, J. G., Irwin, J. M., & Charbonneau, D. 2020, ApJ, 905, 107.** "Flare Rates, Rotation Periods, and Spectroscopic Activity Indicators of a Volume-complete Sample of Mid-to-late M Dwarfs within 15 pc." [doi:10.3847/1538-4357/abc686](https://doi.org/10.3847/1538-4357/abc686), arXiv:2010.15635
 - **Used:** `Prot` (72 of 125 stars).
@@ -748,6 +790,11 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** P35: truth primary pulsation periods for WG6 δ Scuti templates (OCVS `dsct`).
 - **Used for (P103):** listed as the bulge δ Sct truth catalogue (most periods < 0.1 d, out of range).
 - **Read:** the catalogue file only.
+
+**Shappee, B. J., Prieto, J. L., Grupe, D., Kochanek, C. S., et al. 2014, ApJ, 788, 48.** "The Man behind the Curtain: X-Rays Drive the UV through NIR Variability in the 2013 Active Galactic Nucleus Outburst in NGC 2617." [doi:10.1088/0004-637X/788/1/48](https://doi.org/10.1088/0004-637X/788/1/48), arXiv:1310.2241
+- **Used:** the ASAS-SN survey reference; the citation the service asks for.
+- **Used for:** P112: as for Kochanek et al. (2017).
+- **Read:** abstract only.
 
 **Soszyński, I., Pawlak, M., Pietrukowicz, P., Udalski, A., et al. 2016, AcA, 66, 405.** "The OGLE Collection of Variable Stars. Over 450 000 Eclipsing and Ellipsoidal Binary Systems Toward the Galactic Bulge." arXiv:1701.03105
 - **Used:** orbital periods for eclipsing (`ecl`) and ellipsoidal (`ell`) binaries; ellipsoidal light curves show P/2.

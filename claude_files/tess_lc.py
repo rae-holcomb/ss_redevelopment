@@ -34,6 +34,22 @@ Assumptions to confirm on one real file of each product before the first scored 
 HDU ``LIGHTCURVE``, columns ``TIME`` (BTJD, days), ``SAP_FLUX``, ``PDCSAP_FLUX`` (SPOC only), ``QUALITY``; primary header
 keyword ``SECTOR``. ``tests/test_tess_lc.py`` builds fixtures with exactly this layout.
 
+Levels between sectors (``keep_levels``, P112)
+----------------------------------------------
+By default every sector is divided by its own median, which also removes real brightness changes from one sector to the next
+(a star varying over months comes out as disconnected pieces). ``keep_levels=True`` divides the whole star by **one** constant
+instead (the median of the stitched 30-min grid, so the output is still zero-centred). What each product allows, checked on real files
+(``reports/2026-12-21_p112-lc-pilot-prep/``):
+
+- **SPOC PDCSAP_FLUX**: electrons/s, already corrected for the flux the aperture misses and for neighbours' light, so the levels can be compared.
+- **SPOC SAP_FLUX**: electrons/s summed in an aperture that changes from sector to sector, which alone moves the level by several per cent.
+  With ``aperture_correct=True`` (default) each sector is corrected with its own header values, as SPOC does for PDCSAP:
+  ``(SAP - (1 - CROWDSAP) * median) / FLFRCSAP``. Missing keywords raise. ``aperture_correct=False`` keeps the raw sums (with a warning).
+- **QLP** and **TARS**: stored already divided by each sector's median, so the levels are lost. ``keep_levels=True`` raises.
+
+Even corrected SPOC levels carry a sector-to-sector calibration scatter of 1-3 per cent, so a level change that small is not evidence of variability.
+The option is for looking at sector joins; the pipeline, the scorecard and the training tables use the default.
+
 Regridding
 ----------
 FFI cadences are 30 min (S1-26), 10 min (S27-55) or 200 s (S56+); the pipeline grid is ``timestep`` seconds (default 1800).
@@ -43,6 +59,7 @@ Points falling in the same grid bin are **averaged** (unlike ``to_even_cadence``
 from __future__ import annotations
 
 import os
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional, Sequence, Union
@@ -54,6 +71,7 @@ from preprocessing import NoUsableSectorsError, PreprocessedLightCurve
 FLUX_COLUMNS = ("SAP_FLUX", "PDCSAP_FLUX")
 REFUSED_COLUMNS = ("KSPSAP_FLUX", "DET_FLUX", "CAL_PSF_FLUX", "CAL_APER_FLUX", "CORR_FLUX", "FLUX")  # short-window detrended (QLP DET_FLUX: newer files)
 SPOC_BITMASKS = {"default": 175, "hard": 7407, "hardest": 0xFFFFFFFF, "none": 0}
+NORMALISED_PRODUCTS = ("qlp", "tars")  # files store flux / sector median: no level information left
 DEFAULT_ROOT = "/Volumes/Data_Vault/tess_validation"
 
 
@@ -91,12 +109,21 @@ def _bad_mask(quality: np.ndarray, quality_arg: Union[str, int], product: str) -
     return (q & SPOC_BITMASKS[quality_arg]) != 0
 
 
+def _positive(x) -> bool:
+    """True for a finite number > 0 (header values can be missing or undefined)."""
+    return isinstance(x, (int, float)) and np.isfinite(x) and x > 0
+
+
 def load_tess_sector(path: Union[str, Path], flux_column: str = "SAP_FLUX", quality: Union[str, int] = "default",
-                     lightcurve_hdu: str = "LIGHTCURVE", product: str = "auto") -> dict:
+                     lightcurve_hdu: str = "LIGHTCURVE", product: str = "auto", keep_levels: bool = False,
+                     aperture_correct: bool = True) -> dict:
     """Read one SPOC/QLP/TARS light-curve FITS: ``dict(time, flux, sector, product, n_total, n_flagged, n_nan, median)``.
 
     ``flux`` is relative flux - 1 (divided by the median of the unflagged finite cadences); flagged and non-finite cadences
     are removed (not NaN-filled: the regrid does that). ``time`` is BTJD in days.
+
+    With ``keep_levels=True`` (SPOC only; see the module docstring) ``flux`` stays in electrons/s, aperture-corrected for SAP unless
+    ``aperture_correct=False``, and the dict also has ``level`` (its median), ``crowdsap``, ``flfrcsap``, ``camera`` and ``ccd``.
     """
     from astropy.io import fits
     col = str(flux_column).upper()
@@ -110,10 +137,16 @@ def load_tess_sector(path: Union[str, Path], flux_column: str = "SAP_FLUX", qual
             raise ValueError(f"{flux_column} is detrended on a short window and erases rotation: use SAP_FLUX or PDCSAP_FLUX")
         elif col not in FLUX_COLUMNS:
             raise ValueError(f"flux_column must be one of {FLUX_COLUMNS}, got {flux_column!r}")
+        if keep_levels and prod in NORMALISED_PRODUCTS:
+            raise ValueError(f"{Path(path).name}: {prod.upper()} files are already divided by each sector's median, so the levels between sectors "
+                             "are lost and keep_levels=True is not possible; use SPOC files or our own extraction")
         sector = h[0].header.get("SECTOR")
         if sector is None:
             sector = h[1].header.get("SECTOR")
         d = h[lightcurve_hdu].data
+        lc_header = h[lightcurve_hdu].header
+        crowd, frac = lc_header.get("CROWDSAP"), lc_header.get("FLFRCSAP")
+        camera, ccd = h[0].header.get("CAMERA"), h[0].header.get("CCD")
         names = {n.upper(): n for n in d.columns.names}
         if col not in names:
             raise ValueError(f"{Path(path).name} ({prod}) has no {col} column (has {sorted(names)})")
@@ -126,6 +159,16 @@ def load_tess_sector(path: Union[str, Path], flux_column: str = "SAP_FLUX", qual
     med = float(np.median(flux[keep])) if keep.any() else float("nan")
     if keep.any() and not med > 0:
         raise ValueError(f"{Path(path).name}: non-positive median {col} ({med}); cannot normalise")
+    if keep_levels:
+        out = flux[keep]
+        if col == "SAP_FLUX" and aperture_correct:
+            if not (_positive(crowd) and _positive(frac)):
+                raise ValueError(f"{Path(path).name}: no usable CROWDSAP/FLFRCSAP, so the SAP level can't be corrected for the aperture "
+                                 "(aperture_correct=False keeps the raw sum)")
+            out = (out - (1.0 - crowd) * med) / frac
+        return dict(time=time[keep], flux=out, sector=None if sector is None else int(sector), product=prod, n_total=int(time.size),
+                    n_flagged=int(bad.sum()), n_nan=int((~finite).sum()), median=med, level=float(np.median(out)) if out.size else float("nan"),
+                    crowdsap=crowd, flfrcsap=frac, camera=camera, ccd=ccd)
     return dict(time=time[keep], flux=flux[keep] / med - 1.0 if keep.any() else flux[keep], sector=None if sector is None else int(sector),
                 product=prod, n_total=int(time.size), n_flagged=int(bad.sum()), n_nan=int((~finite).sum()), median=med)
 
@@ -147,7 +190,8 @@ def _regrid_mean(time: np.ndarray, flux: np.ndarray, timestep: float) -> tuple:
 
 def load_tess_star(paths: Sequence[Union[str, Path]], flux_column: str = "SAP_FLUX", quality: Union[str, int] = "default",
                    sectors: Optional[Sequence[int]] = None, timestep: float = 1800, true_period: Optional[float] = None,
-                   tic: Optional[int] = None, lightcurve_hdu: str = "LIGHTCURVE", product: str = "auto") -> TessLightCurve:
+                   tic: Optional[int] = None, lightcurve_hdu: str = "LIGHTCURVE", product: str = "auto",
+                   keep_levels: bool = False, aperture_correct: bool = True) -> TessLightCurve:
     """One call: the per-sector SPOC/QLP/TARS FITS files of one star -> pipeline-ready ``PreprocessedLightCurve``.
 
     Each sector is median-normalised on its own (relative flux - 1), the sectors are concatenated in time order, and the
@@ -161,17 +205,23 @@ def load_tess_star(paths: Sequence[Union[str, Path]], flux_column: str = "SAP_FL
         only when ``sectors`` is None.
     true_period : stored on the container (the files carry none; join it from the manifest).
     tic : stored in ``meta`` only.
+    keep_levels : divide the star by one constant instead of each sector by its own median, so real brightness changes between
+        sectors survive (SPOC only; see "Levels between sectors" in the module docstring). ``meta`` then has ``keep_levels``,
+        ``aperture_correct``, ``level_norm`` (the constant, e-/s) and, per sector, ``level`` (relative to it), camera, ccd and aperture terms.
+    aperture_correct : with ``keep_levels`` and ``SAP_FLUX``, correct each sector for its aperture first.
 
     Raises
     ------
     NoUsableSectorsError (a ValueError) if no cadence survives the sector selection and quality mask.
-    ValueError for a refused/unknown flux column, mixed products, or ``PDCSAP_FLUX`` requested of a QLP file.
+    ValueError for a refused/unknown flux column, mixed products, ``PDCSAP_FLUX`` requested of a QLP file, or ``keep_levels``
+    with QLP or TARS files or with SAP files that lack the aperture keywords.
     """
     want = None if sectors is None else {int(s) for s in sectors}
     secs = []
     seen = set()
     for p in sorted(map(str, paths)):
-        s = load_tess_sector(p, flux_column=flux_column, quality=quality, lightcurve_hdu=lightcurve_hdu, product=product)
+        s = load_tess_sector(p, flux_column=flux_column, quality=quality, lightcurve_hdu=lightcurve_hdu, product=product,
+                             keep_levels=keep_levels, aperture_correct=aperture_correct)
         if want is not None and s["sector"] not in want:
             continue
         if s["sector"] is not None and s["sector"] in seen:
@@ -192,12 +242,24 @@ def load_tess_star(paths: Sequence[Union[str, Path]], flux_column: str = "SAP_FL
     order = np.argsort(t, kind="stable")
     t, f = t[order], f[order]
     time_even, flux_even = _regrid_mean(t, f, timestep)
+    if keep_levels:
+        if str(flux_column).upper() == "SAP_FLUX" and not aperture_correct and len(usable) > 1:
+            warnings.warn("keep_levels with raw SAP_FLUX: the aperture changes between sectors, so level steps of several per cent are expected", stacklevel=2)
+        norm = float(np.nanmedian(flux_even))
+        flux_even = flux_even / norm - 1.0
+        for s in usable:
+            s["flux"] = s["flux"] / norm - 1.0
     t0 = float(t[0])
     segments = [(s["time"] - t0, s["flux"]) for s in usable]
     meta = dict(tic=tic, product=usable[0]["product"],
                 flux_column="FLUX" if usable[0]["product"] == "tars" else str(flux_column).upper(), quality=quality,
                 t0_btjd=t0, timestep_s=float(timestep), n_files=len(secs),
                 per_sector={s["sector"]: dict(n=int(s["time"].size), n_flagged=s["n_flagged"], n_nan=s["n_nan"]) for s in secs})
+    if keep_levels:
+        meta.update(keep_levels=True, aperture_correct=bool(aperture_correct), level_norm=norm)
+        for s in usable:
+            meta["per_sector"][s["sector"]].update(level=s["level"] / norm, camera=s["camera"], ccd=s["ccd"], crowdsap=s["crowdsap"],
+                                                   flfrcsap=s["flfrcsap"])
     diag = dict(n_cadences_kept=int(t.size), n_flagged=int(sum(s["n_flagged"] for s in secs)),
                 n_nan=int(sum(s["n_nan"] for s in secs)), n_total=int(sum(s["n_total"] for s in secs)))
     return TessLightCurve(

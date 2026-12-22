@@ -151,6 +151,87 @@ def test_tars_two_column_reader(tmp_path):
         tess_lc.load_tess_star([a, spoc])
 
 
+# --- keep_levels (P112) ------------------------------------------------------------------------------------------------
+
+def _set_aperture(path, crowd, frac, camera=1, ccd=2):
+    with fits.open(path, mode="update") as h:
+        h[1].header["CROWDSAP"], h[1].header["FLFRCSAP"] = crowd, frac
+        h[0].header["CAMERA"], h[0].header["CCD"] = camera, ccd
+
+
+def _ramp_star(tmp_path, slope=0.004, apertures=((0.9, 0.8), (0.95, 0.7), (0.8, 0.9)), true=1000.0):
+    """A star brightening by ``slope`` per day over 3 touching sectors, each through its own aperture (neighbour light, lost flux)."""
+    tmp_path = tmp_path / "ramp"  # its own folder: the `star` fixture writes the same file names
+    tmp_path.mkdir()
+    paths = []
+    for k, (crowd, frac) in enumerate(apertures):
+        p = tmp_path / f"s{14 + k}_lc.fits"
+        t = write_lc(p, 14 + k, 1000.0 + 26.0 * k, n=1200, amp=0.0)
+        star = true * (1 + slope * (t - 1000.0))
+        sap = star * frac
+        with fits.open(p, mode="update") as h:
+            # SPOC's CROWDSAP: the target's share of the (median) aperture flux
+            h[1].data["SAP_FLUX"] = sap + np.median(sap) * (1 - crowd) / crowd
+            h[1].data["PDCSAP_FLUX"] = star
+        _set_aperture(p, crowd, frac, camera=k + 1)
+        paths.append(p)
+    return paths
+
+
+def test_keep_levels_recovers_a_slow_trend(tmp_path):
+    paths = _ramp_star(tmp_path)
+    for col in ("SAP_FLUX", "PDCSAP_FLUX"):
+        lc = tess_lc.load_tess_star(paths, flux_column=col, keep_levels=True)
+        ok = np.isfinite(lc.flux)
+        want = 1 + 0.004 * lc.time[ok]
+        np.testing.assert_allclose(lc.flux[ok], want / np.median(want) - 1, atol=1e-9)  # the straight line comes back, one constant
+        assert np.nanmedian(lc.flux) == pytest.approx(0, abs=1e-12)
+        assert [lc.meta["per_sector"][s]["camera"] for s in (14, 15, 16)] == [1, 2, 3]
+        lev = [lc.meta["per_sector"][s]["level"] for s in (14, 15, 16)]
+        assert np.all(np.diff(lev) > 0.05)
+        for (t, f), s in zip(lc.segments, lc.sectors_used):  # segments share the constant
+            assert np.median(f) + 1 == pytest.approx(lc.meta["per_sector"][s]["level"])
+    dflt = tess_lc.load_tess_star(paths)
+    assert all(abs(np.median(f)) < 1e-12 for _, f in dflt.segments)  # the default flattens them
+
+
+def test_keep_levels_raw_sap_warns_and_missing_keywords_raise(tmp_path, star):
+    paths = _ramp_star(tmp_path, slope=0.0)
+    with pytest.warns(UserWarning, match="aperture changes"):
+        raw = tess_lc.load_tess_star(paths, keep_levels=True, aperture_correct=False)
+    lev = [raw.meta["per_sector"][s]["level"] for s in (14, 15, 16)]
+    assert max(lev) / min(lev) > 1.2  # constant star, false steps from the apertures alone
+    ok = tess_lc.load_tess_star(paths, keep_levels=True)
+    assert np.nanmax(np.abs(ok.flux)) < 1e-9
+    with pytest.raises(ValueError, match="CROWDSAP"):
+        tess_lc.load_tess_star(star, keep_levels=True)
+    # PDCSAP is already corrected and needs no keywords; the fixture's 1000 vs 5000 level survives
+    lev = tess_lc.load_tess_star(star, flux_column="PDCSAP_FLUX", keep_levels=True).meta["per_sector"]
+    assert lev[15]["level"] / lev[14]["level"] == pytest.approx(5.0, rel=1e-2)
+
+
+def test_keep_levels_refused_for_normalised_products(tmp_path):
+    q, t = tmp_path / "a_qlp_llc.fits", tmp_path / "hlsp_tars_s15_lc.fits"
+    write_lc(q, 14, 1000.0, qlp=True, level=1.0)
+    write_tars(t, 15, 1030.0)
+    for p in (q, t):
+        with pytest.raises(ValueError, match="levels between sectors are lost"):
+            tess_lc.load_tess_star([p], keep_levels=True)
+
+
+def test_default_output_unchanged_by_keep_levels_option(star):
+    """The default path, written out by hand as it was before P112: per-sector median, concatenate, bin; and no new meta keys."""
+    secs = [tess_lc.load_tess_sector(p) for p in reversed(star)]
+    assert set(secs[0]) == {"time", "flux", "sector", "product", "n_total", "n_flagged", "n_nan", "median"}
+    lc = tess_lc.load_tess_star(star)
+    t = np.concatenate([s["time"] for s in secs])
+    te, fe = tess_lc._regrid_mean(t, np.concatenate([s["flux"] for s in secs]), 1800)
+    np.testing.assert_array_equal(lc.time, te - t[0])
+    np.testing.assert_array_equal(lc.flux, fe)
+    assert set(lc.meta) == {"tic", "product", "flux_column", "quality", "t0_btjd", "timestep_s", "n_files", "per_sector"}
+    assert set(lc.meta["per_sector"][14]) == {"n", "n_flagged", "n_nan"}
+
+
 def test_root_env(monkeypatch, tmp_path):
     monkeypatch.setenv("TESS_VALIDATION_ROOT", str(tmp_path))
     assert tess_lc.tess_validation_root() == tmp_path
