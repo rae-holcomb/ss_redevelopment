@@ -45,3 +45,13 @@ Otherwise it is the **first** of these that applies:
 
 ## Data rules
 The 130 are the SPOC stars of the open part of `tess_validation_v1`; rows of the locked 30% are never read into a result. No validation star ID is written to a committed file.
+
+## Revision 1, 2026-12-22: the first "not visible" measure failed its own check in SAP
+Written after the first count on real stars, which I had seen. With the amplitude measure above, **91 of 95 right SAP answers on the Kepler stars, 41 of 61 on the 130 and 1,103 of 1,747 on fake signals came out as "not visible"**, so it does not measure visibility.
+Cause: slow drifts and jumps in SAP leak into a sine fit at any period, so the quiet stars' 95th percentile is far too high. PDCSAP was affected less (0 of 82, 7 of 63, 160 of 2,259).
+**Two alternatives, and the choice is made on fake signals only, not on real stars:**
+- B: the same amplitude, but with slow variation (cosines with periods longer than 2.5 times the known period, and longer than 2 d) fitted at the same time, so that drifts do not count.
+- C: with the same slow terms removed, the **share of the remaining variance** that the sine wave at the known period explains, summed over sectors.
+
+Everything else stays: same 200 quiet stars, same 95th percentile, so about 5% of signal-free stars pass with any of the three.
+**Rule for the choice:** the measure that calls the most of the rightly answered fake signals visible, averaged over the two fluxes. The choice and all three numbers are reported. No other stage changes.

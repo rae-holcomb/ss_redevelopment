@@ -115,9 +115,8 @@ def train(flux: str) -> None:
     meta = dict(name="own_ranker_v0", flux=flux, table=TABLE[flux], table_sha256={f: sha(j.RUNS / TABLE[flux] / f) for f in ("candidates.csv.gz", "stars.csv.gz")}, git_commit=git, xgboost=xgb.__version__, seeds=list(j.SEEDS), n_folds=N_FOLDS,
                 rounds=j.ROUNDS, rank_params=j.RANK, columns=j.COLS, n_quiet=int(quiet.sum()), n_signals=int((~quiet).sum()), n_quiet_hand=n_hand, limits=lim)
     (out / "model.json").write_text(json.dumps(meta, indent=1))
-    t = r["tops"].assign(mean_top=r["tops"].conf)
     pd.DataFrame(dict(star_id=c.star_id, cand_index=c.cand_index, score=r["mean_score"])).to_csv(out / "oof_scores.csv.gz", index=False)
-    t.drop(columns="mean_top").to_csv(out / "oof_stars.csv.gz")
+    r["tops"].to_csv(out / "oof_stars.csv.gz")
     print(flux, "quiet", int(quiet.sum()), "hand rules report", n_hand, "limits", lim)
     for name in lim:
         d = j2.decide(r["tops"], lim[name])
