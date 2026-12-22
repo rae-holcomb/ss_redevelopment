@@ -611,6 +611,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Prša, A., Kochoska, A., Conroy, K. E., Eisner, N., et al. 2022, ApJS, 258, 16.** "TESS Eclipsing Binary Stars. I. Short-cadence Observations of 4584 Eclipsing Binaries in Sectors 1–26." [doi:10.3847/1538-4365/ac324a](https://doi.org/10.3847/1538-4365/ac324a), arXiv:2110.13382
 - **Used:** 4,584 TESS eclipsing binaries with orbital periods.
 - **Used for:** P27 `tess_validation_v1`: the EB contaminant block (`truth_kind = orbital`, P_orb).
+- **Used for (P135, 2026-12-22):** period, `Morph`, eclipse depths and widths of 150 EBs in the larger periodic-variable sample (`datasets/proposed/p135_periodic_vars.csv`).
 - **Used for (P103):** `Morph` and polyfit eclipse depths (`Dp-pf`, `Ds-pf`) of the VizieR table `J/ApJS/258/16/tess-ebs` give the share of detached-unequal vs contact/ellipsoidal vs near-equal TESS EBs (Rae's label rule). Recommended as the main source of real training EBs for P99.
 - **Read:** abstract (2026-12-14 backfill), plus the catalogue.
 
@@ -1026,6 +1027,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used:** VSX entries within 3″ (the star itself: `vsx_variable`) and within 42″ (a variable neighbour: `variable_neighbour`, unless more than ~5 mag fainter by VSX's max magnitude).
 - **Used for:** P102 catalogue flags.
 - **Read:** not read. Citation verified only.
+- **Used for (P135, 2026-12-22):** the independent period check of the larger periodic-variable sample (nearest entry with a period within 10″).
 - **Used for (P102, 2026-12-16):** type and period of VSX entries 3–42″ from each drawn star, for the variable-neighbour leak test (`nb_variables.py`); VSX ΔG uses the catalogue maximum (mixed bands).
 
 ## Other periodic variables (P103)
@@ -1037,11 +1039,13 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 **Clementini, G., Ripepi, V., Garofalo, A., Molinaro, R., et al. 2023, A&A, 674, A18.** "Gaia Data Release 3. Specific processing and validation of all-sky RR Lyrae and Cepheid stars: The RR Lyrae sample." [doi:10.1051/0004-6361/202243964](https://doi.org/10.1051/0004-6361/202243964), arXiv:2206.06278
 - **Used:** fundamental-mode period `PF` from `vari_rrlyrae` (VizieR `I/358/vrrlyr`) as truth for the TESS RRab probe star.
 - **Used for:** P103 probe; recommended RR Lyrae truth catalogue for P99.
+- **Used for (P135, 2026-12-22):** truth periods (`PF`, `P1O`) of the RRab and RRc stars in the larger sample, kept only where a non-Gaia VSX period agrees within 1%.
 - **Read:** title and ADS record only; the table itself.
 
 **Gaia Collaboration, De Ridder, J., Ripepi, V., Aerts, C., et al. 2023, A&A, 674, A36.** "Gaia Data Release 3. Pulsations in main sequence OBAF-type stars." [doi:10.1051/0004-6361/202243767](https://doi.org/10.1051/0004-6361/202243767), arXiv:2206.06075
 - **Used:** dominant frequency `Freq1` of `vari_ms_oscillator` (VizieR `I/358/vmsosc`) as truth for the γ Dor and δ Sct probe stars. The abstract stresses that these stars are multiperiodic, low-amplitude and sparsely sampled by Gaia, so periods need a TESS check.
 - **Used for:** P103 probe; candidate γ Dor / δ Sct truth for P99 (with a TESS periodogram check).
+- **Used for (P135, 2026-12-22):** `Freq1` as the independent check on the TESS frequencies of Hey & Aerts 2024.
 - **Read:** abstract.
 
 **Gootkin, K., Hon, M., Huber, D., Hey, D. R., et al. 2024, ApJ, 972, 137.** "A New Catalog of 100,000 Variable TESS A-F Stars Reveals a Correlation between δ Scuti Pulsator Fraction and Stellar Rotation." [doi:10.3847/1538-4357/ad5282](https://doi.org/10.3847/1538-4357/ad5282), arXiv:2405.19388
@@ -1049,9 +1053,15 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used for:** P103: recommended δ Sct truth catalogue for P99. The table hasn't been opened yet.
 - **Read:** abstract.
 
+**Hey, D., & Aerts, C. 2024, A&A, 688, A93.** "Confronting sparse Gaia DR3 photometry with TESS for a sample of around 60 000 OBAF-type pulsators." [doi:10.1051/0004-6361/202450489](https://doi.org/10.1051/0004-6361/202450489), arXiv:2405.01539. VizieR J/A+A/688/A93.
+- **Used:** dominant TESS frequency `f1TESS`, predicted class and amplitudes from `table3` (58,970 stars, first two years of TESS).
+- **Used for:** P135 (P114, 2026-12-22): truth for the γ Dor and δ Sct stars of the larger periodic-variable sample, kept only where Gaia DR3's `Freq1` agrees within 0.02 c/d.
+- **Read:** abstract and the VizieR column descriptions.
+
 **Lebzelter, T., Mowlavi, N., Lecoeur-Taibi, I., Trabucchi, M., et al. 2023, A&A, 674, A15.** "Gaia Data Release 3. The second Gaia catalogue of long-period variable candidates." [doi:10.1051/0004-6361/202244241](https://doi.org/10.1051/0004-6361/202244241), arXiv:2206.05745
 - **Used:** `Freq` of `vari_long_period_variable` (VizieR `I/358/vlpv`) as truth for the two red-giant semi-regular probe stars (36 d, 56 d; TESS northern CVZ).
 - **Used for:** P103: candidate truth for red-giant semi-regulars < 100 d in TESS (P99).
+- **Used for (P135, 2026-12-22):** truth periods of the red-giant semi-regulars near the ecliptic poles, kept only where a non-Gaia VSX period agrees within 15%.
 - **Read:** title and ADS record only.
 
 **Matijevič, G., Prša, A., Orosz, J. A., Welsh, W. F., et al. 2012, AJ, 143, 123.** "Kepler Eclipsing Binary Stars. III. Classification of Kepler Eclipsing Binary Light Curves with Locally Linear Embedding." [doi:10.1088/0004-6256/143/5/123](https://doi.org/10.1088/0004-6256/143/5/123), arXiv:1204.2113
@@ -1065,6 +1075,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 
 **Mowlavi, N., Holl, B., Lecoeur-Taïbi, I., Barblan, F., et al. 2023, A&A, 674, A16.** "Gaia Data Release 3. The first Gaia catalogue of eclipsing-binary candidates." [doi:10.1051/0004-6361/202245330](https://doi.org/10.1051/0004-6361/202245330), arXiv:2211.00929
 - **Used for:** P103: recommended top-up source of long-period (> 10 d) training EBs for P99, and the two-Gaussian eclipse model family proposed for synthetic EBs. Not yet used for data.
+- **Used for (P135, 2026-12-22):** period, eclipse depths and widths (VizieR `I/358/veb`) of 45 fainter and longer-period detached EBs, kept only where a non-Gaia VSX period agrees within 1%; also a factor-of-two check on the Prša+2022 periods.
 - **Read:** title and ADS record only.
 
 **Prša, A., Conroy, K. E., Horvat, M., Pablo, H., et al. 2016, ApJS, 227, 29.** "Physics Of Eclipsing Binaries. II. Toward the Increased Model Fidelity." [doi:10.3847/1538-4365/227/2/29](https://doi.org/10.3847/1538-4365/227/2/29), arXiv:1609.08135
@@ -1074,6 +1085,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 **Ripepi, V., Clementini, G., Molinaro, R., Leccia, S., et al. 2023, A&A, 674, A17.** "Gaia Data Release 3. Specific processing and validation of all sky RR Lyrae and Cepheid stars: The Cepheid sample." [doi:10.1051/0004-6361/202243990](https://doi.org/10.1051/0004-6361/202243990), arXiv:2206.06212
 - **Used:** `PF` and `Class` (DCEP / T2CEP) of `vari_cepheid` (VizieR `I/358/vcep`) for choosing Cepheid probe stars.
 - **Used for:** P103; recommended Cepheid truth catalogue for P99.
+- **Used for (P135, 2026-12-22):** truth periods of the classical and type II Cepheids, same VSX check.
 - **Read:** title and ADS record only; the table itself.
 
 **Soszyński, I., Udalski, A., Szymański, M. K., Kubiak, M., et al. 2013, AcA, 63, 21.** "The Optical Gravitational Lensing Experiment. The OGLE-III Catalog of Variable Stars. XV. Long-Period Variables in the Galactic Bulge." arXiv:1304.2787

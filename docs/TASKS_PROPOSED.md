@@ -1137,3 +1137,10 @@ collaborator's pipeline there too if available.
 - P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
 - Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.
 - Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?
+
+### P135. Build the larger sample of non-rotating periodic variables (from P114, 2026-12-22)
+- `tools/eb_second_look/build_sample.py` -> `datasets/proposed/p135_periodic_vars.csv`: EBs and pulsators with checked periods, split into tuning and judging
+  halves by class, period and brightness before any result. The light-curve download needs Rae's OK.
+
+### P136. Eclipse second look on declined stars: design, prototype and test (from P115, 2026-12-22)
+- Design, required tests and the limits fixed before any result: `tools/eb_second_look/DESIGN.md`. Code only after the light curves arrive; off by default.
