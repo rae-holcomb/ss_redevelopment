@@ -10,12 +10,13 @@ that the idea is wrong?
 **One of the three stop rules fired, so the work stops here for your decision. I don't think it shows the idea is wrong.**
 
 - **What fired:** in PDCSAP, the small ranker gives 24 wrong periods on the 130 real rotators, against 15 for the current ranker (the rule allowed 5 more). It also gets slightly more right (68 against 64).
-- **Why:** it answers too often. It picks the right candidate as often as the current ranker (74 of 130 for both). When both answer the same number of stars, they are level: 63-64 right and
+- **Why:** it answers too often. It picks the right candidate as often as the current ranker (73-74 of 130 against 74). When both answer the same number of stars it is only slightly behind: 63-64 right and
   15-16 wrong, against 65 and 14. The limit for declining was set on injected stars, where wrong answers are rarer than on real ones.
+- **"Wrong" includes half and double periods here.** The current ranker's 15 in PDCSAP are 8 wrong and 7 half or double; earlier reports quoted 64 right and 8 wrong without them.
 - **The other two rules did not fire.** False periods near 13.7 d exist in SAP: 4 of the 100 stars that can be searched that far, for both the hand rules and the current ranker. In PDCSAP there are none.
   The injected signals are not too easy; they are harder than similar real rotators.
 - **A warning for SAP:** the small ranker gave no false 13.7-d periods, but mostly because it stopped answering there. It got 0-2 of the 53 real rotators beyond 10 d right, against 7 for the current ranker.
-- **No gain is shown yet.** At this size the new training set matches the current ranker at best.
+- **No gain is shown yet.** With the same decline limit for both, the small ranker is about 6 right behind in PDCSAP, and in SAP about 5 right ahead with 3 more wrong.
 
 **You need to decide** whether to go on. I recommend one more step before the full build: about 1,500 stars, with the decline limit set from quiet stars and written down first.
 
@@ -46,8 +47,16 @@ but the orange dots sit further to the right. In SAP the orange curves are highe
 Hatched bars below zero are wrong answers. The extra ones in PDCSAP are among real rotators slower than 10 d (bottom left), many of which our light curves are too short to show. Injected signals (right) give far fewer
 wrong answers than real stars, which is why a limit tuned on them is too loose.
 
-**A possible fix, tried after seeing the result, so only a hint:** set the decline limit so that no more quiet stars get a period than with the hand rules. In PDCSAP the three seeds then give 58-65 right and 15 wrong,
-level with the current ranker (64 and 15). In SAP they give 48-51 right and 10-12 wrong, against 44 and 9. This uses only quiet stars, no real rotators.
+**A possible fix, tried after seeing the result, so only a hint:** set the decline limit so that no more quiet stars get a period than with the hand rules. This uses only quiet stars, no real rotators.
+
+| Right / wrong on 130 real rotators | SAP | PDCSAP |
+|---|---|---|
+| Current ranker, its own limit | 44 / 9 | 64 / 15 |
+| **Current ranker, quiet-star limit** | 44 / 8 | 68 / 16 |
+| **Pilot ranker, quiet-star limit** (3 seeds) | 48-51 / 10-12 | 58-65 / 15 |
+
+The fair comparison is between the two bold rows. The limit repairs the pilot ranker's wrong answers, but it also helps the current ranker, which stays about 6 right ahead in PDCSAP. In SAP the pilot ranker finds about
+5 more, with about 3 more wrong. *(Corrected 2026-12-22: this paragraph first compared the pilot ranker with the current ranker at its own limit and called PDCSAP level.)*
 
 ### Rule 1: false periods on quiet stars
 ![false periods](figures/fig_false_periods.png)

@@ -13,10 +13,17 @@ Rae said to go on on 2026-12-22, after stop rule 3 fired in the 300-star pilot (
 1. **Clearly worse on real rotators** (same numbers as the pilot): on the mean of 3 seeds, more than 8 fewer right or more than 5 more wrong than the current ranker on the 130 real rotators.
 2. **Too many false periods:** on quiet stars whose own sky blocks set neither the model nor the limit (limit from the other four folds), more than 1.5 times as many false periods as the hand rules, mean of 3 seeds.
 
-**I recommend the full build for a flux type only if** neither rule fires and right minus wrong on the real rotators is at least the current ranker's. Otherwise I say that no gain is shown. Rae decides.
+The numbers in rule 1 were shown to Rae and kept. The 1.5 in rule 2 is this session's choice; Rae has not commented on it.
+
+## What justifies the full build (tightened 2026-12-22, before any new star was scored; Rae's conditions, relayed by the coordinating session)
+- **Same decline limit for both rankers:** the current ranker is also judged at the quiet-star limit (no more quiet stars given a period than with the hand rules, on the same 1,500 stars), next to its own frozen limit.
+- **The new ranker must beat it:** neither stop rule fires, **and** right minus wrong on the real rotators, mean of 3 seeds, is *higher* than the current ranker's at that same quiet-star limit. SAP and PDCSAP are judged separately.
+  A tie means no full build for that flux type on this evidence. (The first draft said "at least" the current ranker's, at its own limit.)
+- "Wrong" counts half and double periods.
 
 ## Reported, not decisive
 - **Learning curve:** the same training on 300, 750 and 1,500 nested stars; right answers when each ranker answers as many real rotators as the current ranker does.
 - **Avoiding slow periods:** real rotators beyond 10 d found, against the current ranker (proposed to Rae as a limit, not decided); injected signals within 10% of 13.7 d and in the neighbouring bins (8-12.3 and 15.1-20 d), searchable ones only.
-- False periods near 13.7 d among all and among searchable quiet stars. The current ranker with the same quiet-star limit.
+- False periods near 13.7 d among all and among searchable quiet stars.
+- Quiet-star counts also without the stars whose QLP "variable" period was found in SPOC (`qlp_test` = found, 17 in the final list), because Rae has not decided whether to drop them.
 - The 130 real rotators are used here for the third time, so a small gain on them would not be proof.

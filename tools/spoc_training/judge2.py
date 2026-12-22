@@ -69,6 +69,19 @@ def train(c, s, cA, sA, seed: int) -> tuple:
     return decide(t, thr), decide(tops(cA, sA, rm.predict(rk, XA), lambda H_: rm.predict_head(hd, H_)), full), full
 
 
+def current_conf(c, s) -> pd.DataFrame:
+    """The frozen ranker's first choices and confidences."""
+    import xgboost as xgb
+    m = {}
+    for kind in ("ranker", "head"):
+        m[kind] = []
+        for k in range(5):
+            b = xgb.Booster()
+            b.load_model(str(j.CURRENT / "models" / f"{kind}_fold{k}.json"))
+            m[kind].append(b)
+    return tops(c, s, rm.predict(m["ranker"], rm.feature_matrix(c, j.COLS)[0]), lambda H: rm.predict_head(m["head"], H))
+
+
 def count(o, good: bool) -> int:
     return int(o.isin(j.GOOD).sum()) if good else int((~o.isin([*j.GOOD, ev.NONE])).sum())
 
@@ -80,7 +93,13 @@ def run(c, s, cA, sA, flux: str, out: Path) -> dict:
     n_hand = int(s.final_outcome[quiet].ne(ev.NONE).sum())
     nA = int(curA.period.notna().sum())
     slow = sA.set_index("star_id").true_period.reindex(curA.index) > 10
+    # the current ranker at the same quiet-star limit as the new one
+    tc, tA = current_conf(c, s), current_conf(cA, sA)
+    qthr = limit(tc.conf[quiet.to_numpy()], n_hand)
+    same, sameA = decide(tc, qthr), decide(tA, qthr)
     rows, res, trade = [], {}, []
+    oA = tA.sort_values("conf", ascending=False)["first"].isin(j.GOOD).cumsum().to_numpy()
+    trade += [dict(who="current", answered=i + 1, right=int(oA[i]), wrong=int(i + 1 - oA[i])) for i in range(len(oA))]
     for size in SIZES:
         m = s["size"].le(size)
         ss = s[m].reset_index(drop=True)
@@ -99,15 +118,16 @@ def run(c, s, cA, sA, flux: str, out: Path) -> dict:
     b = cv[cv["size"] == SIZES[-1]]
     r = dict(flux=flux, n_quiet=int(quiet.sum()), n_signals=int((~quiet).sum()), n_real=len(sA), current=dict(right=count(curA.outcome, True), wrong=count(curA.outcome, False), right_over10=count(curA.outcome[slow.to_numpy()], True),
              false_quiet=int(cur.period[quiet.to_numpy()].notna().sum())), hand=dict(right=count(sA.final_outcome, True), wrong=count(sA.final_outcome, False), right_over10=count(sA.final_outcome[slow.to_numpy()], True), false_quiet=n_hand),
+             current_same_limit=dict(right=count(sameA.outcome, True), wrong=count(sameA.outcome, False), right_over10=count(sameA.outcome[slow.to_numpy()], True), false_quiet=int(same.period[quiet.to_numpy()].notna().sum())),
              new={k: float(b[k].mean()) for k in ("right", "wrong", "right_over10", "false_quiet", "right_same_number", "first_right")})
     r["rule1"] = bool(r["current"]["right"] - r["new"]["right"] > 8 or r["new"]["wrong"] - r["current"]["wrong"] > 5)
     r["rule2"] = bool(r["new"]["false_quiet"] > 1.5 * n_hand)
-    r["net"] = {w: r[w]["right"] - r[w]["wrong"] for w in ("hand", "current", "new")}
-    r["recommend_full_build"] = bool(not r["rule1"] and not r["rule2"] and r["net"]["new"] >= r["net"]["current"])
+    r["net"] = {w: r[w]["right"] - r[w]["wrong"] for w in ("hand", "current", "current_same_limit", "new")}
+    r["recommend_full_build"] = bool(not r["rule1"] and not r["rule2"] and r["net"]["new"] > r["net"]["current_same_limit"])
     parts = []
     for st, tab, cu, n in (("train", s, cur, 0), ("real", sA, curA, 1)):
         d = tab.rename(columns=dict(final_period="hand_period", final_outcome="hand_outcome")).copy()
-        for w, x in {"current": cu, **{f"new{k}": res[k][n] for k in j.SEEDS}}.items():
+        for w, x in {"current": cu, "same": (same, sameA)[n], **{f"new{k}": res[k][n] for k in j.SEEDS}}.items():
             d[f"{w}_period"], d[f"{w}_outcome"] = x.period.to_numpy(), x.outcome.fillna(ev.NONE).to_numpy()
         parts.append(d.assign(set=st))
     d = pd.concat(parts, ignore_index=True)
@@ -115,7 +135,7 @@ def run(c, s, cA, sA, flux: str, out: Path) -> dict:
     d["noise_tic"] = pd.to_numeric(d["noise_tic"]).astype("Int64")
     keep = [k for k in ("set", "star_id", "noise_tic", "group", "size", "signal", "p_max", "is_rotator", "true_period", "flux_amp", "inj_rvar_pct", "max_relevance") if k in d]
     out.mkdir(parents=True, exist_ok=True)
-    d[keep + [k for k in d if k.split("_")[0] in ("hand", "current", "new0", "new1", "new2") and k.endswith(("_period", "_outcome"))]].to_csv(out / f"per_star_{flux}.csv.gz", index=False, float_format="%.5g")
+    d[keep + [k for k in d if k.split("_")[0] in ("hand", "current", "same", "new0", "new1", "new2") and k.endswith(("_period", "_outcome"))]].to_csv(out / f"per_star_{flux}.csv.gz", index=False, float_format="%.5g")
     cv.to_csv(out / f"curve_{flux}.csv", index=False)
     pd.DataFrame(trade).to_csv(out / f"tradeoff_{flux}.csv", index=False)
     (out / f"rules_{flux}.json").write_text(json.dumps(r, indent=1))
