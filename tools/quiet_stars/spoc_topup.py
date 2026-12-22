@@ -73,13 +73,26 @@ def download(max_gb: float) -> int:
     return int(res.status.eq("failed").any())
 
 
+def drop_self_pairs(p: pd.DataFrame, stars: pd.DataFrame) -> pd.DataFrame:
+    """Drop Gaia pairs whose neighbour is the star itself (compared as floats: the tables store Gaia ids that way)."""
+    own = p.tic.map(stars.set_index("tic").gaia_dr3)
+    nb = pd.to_numeric(p.nb_id.where(p.source.eq("gaia")), errors="coerce").astype(float)
+    return p[~nb.eq(own.astype(float))]
+
+
 def pairs() -> int:
     import nb_variables as nb
     cand = pd.read_csv(sl.DATA / "p102" / "candidates.csv.gz", low_memory=False)
     WORK.mkdir(parents=True, exist_ok=True)
-    cand[cand.tic.isin(pd.read_csv(sl.TOPUP_OUT).tic)].to_csv(WORK / "stars.csv", index=False)
+    cand = cand[cand.tic.isin(pd.read_csv(sl.TOPUP_OUT).tic)].copy()
+    # the corrected Gaia matching (rematch_gaia.py), so that no star is counted as its own neighbour
+    g = pd.read_csv(sl.DATA / "p102" / "gaia_rematch.csv.gz", low_memory=False).drop_duplicates("tic").set_index("tic")
+    cand["gaia_dr3"] = cand.tic.map(g.gaia_dr3).values
+    cand.to_csv(WORK / "stars.csv", index=False)
     nb.BULK_ROOT = nb.WORK = WORK
-    nb.pairs()
+    p = drop_self_pairs(nb.pairs(), cand)
+    p.to_csv(WORK / "pairs.csv", index=False)
+    print(f"{len(p)} pairs kept for {p.tic.nunique()} stars")
     return 0
 
 

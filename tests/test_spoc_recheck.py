@@ -129,9 +129,9 @@ def test_add_pool_caps_common_mode_and_keeps_weight():
     import spoc_list as sl
     f = pd.DataFrame(dict(cov_stratum="multiyear", restore_weight=1.0,
                           lc_class=["quiet"] * 10 + ["systematic_common_mode"] * 10 + ["variable"] * 5))
-    p = sl.add_pool(f)
+    p = sl.add_pool(f, weight="restore_weight")
     assert p.passed.sum() == 20 and p.in_pool.sum() == 15 and p.in_pool[:10].all() and not p.in_pool[20:].any()
-    assert p.pool_weight.sum() == pytest.approx(20.0)
+    assert p.pool_weight[p.in_pool].mean() == pytest.approx(1.0) and (p.pool_weight[~p.in_pool] == 0).all()
 
 
 def test_check_not_validation_refuses():
@@ -206,3 +206,32 @@ def test_topup_plan_takes_light_curves_only_and_stops_at_the_limit(tmp_path):
     f("b", tmp_path / "b")
     with pytest.raises(SystemExit):
         f("c", tmp_path / "c")
+
+
+def test_topup_star_is_not_its_own_neighbour():
+    import spoc_topup as st
+    p = pd.DataFrame(dict(tic=[1, 1, 2], source=["gaia", "gaia", "vsx"],
+                          nb_id=["5796809783378203392", "5796809783370000000", "V1 Ori"]))
+    stars = pd.DataFrame(dict(tic=[1, 2], gaia_dr3=[5796809783378203392.0, np.nan]))
+    assert list(st.drop_self_pairs(p, stars).nb_id) == ["5796809783370000000", "V1 Ori"]
+
+
+def test_dropped_stars_stay_in_the_table_but_do_not_pass():
+    import spoc_list as sl
+    f = pd.DataFrame(dict(cov_stratum="multiyear", sky_weight=2.0, lc_class=["quiet"] * 4, drop_reason=[None, None, sl.DROP_QLP, None]))
+    p = sl.add_pool(f)
+    assert len(p) == 4 and list(p.passed) == [True, True, False, True] and list(p.in_pool) == list(p.passed)
+    assert p.pool_weight[2] == 0
+
+
+def test_sky_weights_add_up_to_the_catalogue():
+    """4+ sectors: every eligible star is listed, so the cone weight. Fewer: the draw's weight, scaled to the eligible total."""
+    import spoc_list as sl
+    c = pd.DataFrame(dict(tic=range(1, 9), weight=[10.0] * 4 + [30.0] * 4, n_spoc=[1, 1, 5, 5, 1, 1, 6, 6],
+                          catalog_class=["quiet"] * 7 + ["variable"]))
+    # P102 drew 1, 3 (cone weight 10) and 5, 7 (30); restore weights have mean 1 and reproduce the 4:9 population
+    rw = pd.Series({1: 40.0, 3: 40.0, 5: 45.0, 7: 45.0}) / 42.5
+    tics = [1, 3, 4, 5, 7]
+    w = sl.sky_weights(tics, (rw.reindex(tics).values, rw.sum()), c)
+    assert list(w[1:3]) == [10.0, 10.0] and w[4] == 30.0
+    assert w[0] == pytest.approx(130 * 40 / 170) and np.isfinite(w).all()
