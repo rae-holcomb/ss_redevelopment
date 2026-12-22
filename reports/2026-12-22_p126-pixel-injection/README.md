@@ -24,12 +24,12 @@ injected signals each, all 45 light curves from `unpopular` are bit-for-bit the 
 - **The pilot's between-sector fraction is unreliable.** On plain aperture sums, where nothing is removed, it is off by 9% typically and 90% at worst. I added a version that is off by
   0.7% and 4%. The pilot's report does not quote it.
 
-**You decide:** whether the real PRF becomes the default for new work. I recommend yes, with the Gaussian kept for comparisons with the pilot.
+**Decided (Rae, 2026-12-22):** the real PRF is now the default. Pass `psf=GaussianPSF()` to compare with the pilot. **You decide:** whether to check the assumed brightness (P131).
 
 ## Task and goals
 
 Task P126 in `docs/TASKS_PROPOSED.md`. No goal in `benchmarks/goals.json` is involved, and the period-finding pipeline did not change, so there is no scorecard comparison. Limits: new files only, no
-validation or holdout stars, and no change to the module's existing names, defaults or outputs when the PRF was added (checked: same pixels and records as the version first merged into `main`).
+validation or holdout stars, and no change to the module's existing outputs when the PRF was added (checked against the version first merged into `main`). The default PRF changed afterwards, at Rae's request.
 
 ## What I did
 
@@ -77,7 +77,7 @@ the CCD. The Gaussian is 22% off in the median and scatters widely.
 | **TESS PRF** | **0.68%** | 0.97 | 1.14 |
 | TGLC, mean of 15 fields | 1.27% | 1.03 | 1.13 |
 | Gaussian 0.65 | 1.53% | 1.01 | 0.97 |
-| Gaussian 0.8 (default) | 1.65% | 1.22 | 1.06 |
+| Gaussian 0.8 (pilot) | 1.65% | 1.22 | 1.06 |
 
 The TGLC row uses one average for all fields. A TGLC fit to the star's own field would do better, but costs a TGLC run each time.
 
@@ -126,8 +126,8 @@ number takes the median of the point-by-point difference. `transfer` still retur
 
 ## Open questions for Rae
 
-1. **Make the TESS PRF the default for new work?** I recommend yes. For now the default is still the 0.8-pixel Gaussian, and the PRF is one argument away. The PRF needs its files in place, so a machine without them
-   would stop with an error rather than quietly use the Gaussian.
+1. ~~Make the TESS PRF the default for new work?~~ **Yes (Rae, 2026-12-22).** Done in `with_injection`. A machine without the PRF files stops with an error rather than quietly using the Gaussian. `inject`, which takes
+   bare arrays, now needs a PRF named, because arrays don't say which CCD they came from.
 2. **Raise the assumed brightness?** Injected signals look about 12% weaker than their nominal size. I would check this on more stars, with neighbours' light subtracted, before changing it (proposed as P131). It matters for
    "what is the weakest signal we can find", not for fractions kept.
 3. **Move the pilot onto this module?** I recommend it once the `unpopular` tuning has finished. Its saved between-sector fractions should be recomputed then.
@@ -138,7 +138,7 @@ number takes the median of the point-by-point difference. `transfer` still retur
 A=~/micromamba/envs/ss_arm64/bin/python; L=~/micromamba/envs/ss_lcpipe/bin/python; R=reports/2026-12-22_p126-pixel-injection
 C=/Users/raeholcomb/Documents/GitHub/ss_redevelopment/data/p112/cutouts/198518002
 $A -m pytest -q tests/test_pixel_injection.py
-nice -n 15 $L -I tools/injection/example_unpopular.py $R/data/example $C/*.fits --ra 236.73569627904 --dec 61.5971652125049 --tmag 12.899 --period 20 --amp 0.015 --seed 1
+nice -n 15 $L -I tools/injection/example_unpopular.py $R/data/example $C/*.fits --ra 236.73569627904 --dec 61.5971652125049 --tmag 12.899 --period 20 --amp 0.015 --seed 1 --psf gaussian
 for x in pilot psf pixels; do nice -n 15 $L -I $R/scripts/real_checks.py $x; done
 nice -n 15 $A $R/scripts/psf_apertures.py
 nice -n 15 $A $R/scripts/between_check.py

@@ -39,7 +39,7 @@ def pilot():
     for tic, sector in ((198518002, 22), (308307384, 8), (141609745, 27)):  # a quiet star, a crowded rotator (90x90 cropped), 10-min cadence
         c, row, col, tmag = load(tic, sector)
         for tag, sig in (("none", None), ("P15_ph0.25", P.Sinusoid(15, 0.02, 0.25)), ("P120_ph0", P.Sinusoid(120, 0.02))):
-            got = Unpopular().extract(c if sig is None else P.with_injection(c, [P.Star(sig, row, col, tmag)]), row, col)
+            got = Unpopular().extract(c if sig is None else P.with_injection(c, [P.Star(sig, row, col, tmag)], P.GaussianPSF()), row, col)
             with np.load(DATA / "pilot" / "unpopular" / str(tic) / f"s{sector:04d}_{tag}.npz") as z:
                 for k, v in got.flux.items():
                     rows.append(dict(tic=tic, sector=sector, injected=tag, light_curve=k, n=v.size, same_times=np.array_equal(z["time"], got.time),
@@ -70,7 +70,7 @@ def pixels():
     tic, sector = 198518002, 22
     c, row, col, tmag = load(tic, sector)
     rec = P.LightCurves.load(HERE.parents[1] / "data" / "example" / f"s{sector:04d}_spots.npz").record["stars"][0]
-    inj = P.with_injection(c, [P.Star(P.signal_from_record(rec["signal"]), row, col, tmag)])
+    inj = P.with_injection(c, [P.Star(P.signal_from_record(rec["signal"]), row, col, tmag)], P.GaussianPSF())
     r, k = int(round(row)), int(round(col))
     sl = (slice(None), slice(r - 3, r + 4), slice(k - 3, k + 4))
     np.savez_compressed(HERE.parents[1] / "data" / "example_pixels.npz", time=c.time, quality=c.quality, before=c.flux[sl], after=inj.flux[sl], row=row - r + 3, col=col - k + 3)

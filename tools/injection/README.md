@@ -32,15 +32,18 @@ P.survival(P.sectors_of(after, name), P.sectors_of(before, name), signal, plain)
 `P.LightCurves.load(path).record` gives back what was injected, and `P.signal_from_record(record["stars"][0]["signal"])` rebuilds the signal (sinusoids and spots; a table or
 bare function is stored only by name or hash).
 
-**PRF (how the star's light is spread over pixels).** The default is still the pilot's round Gaussian of 0.8 pixel. The official TESS PRF matches real stars much better:
+**PRF (how the star's light is spread over pixels).** `with_injection` uses the official TESS PRF for the cutout's sector, camera and CCD (default since 2026-12-22, Rae). It reads MAST's files
+from `data/tess_prf/` (184 MB, gitignored, in the main checkout) or `$TESS_PRF_ROOT`, and stops with an error if they are missing. In a worktree, link them first:
 
-```python
-injected = P.with_injection(cut, [star], psf=P.TessPRF.for_cutout(cut))    # in the loop: it differs by sector, camera and CCD
+```bash
+ln -s /Users/raeholcomb/Documents/GitHub/ss_redevelopment/data/tess_prf data/tess_prf
 ```
 
-It reads MAST's files from `data/tess_prf/` (184 MB, gitignored, in the main checkout) or `$TESS_PRF_ROOT`. In a worktree, link it:
-`ln -s /Users/raeholcomb/Documents/GitHub/ss_redevelopment/data/tess_prf data/tess_prf`. With the example script, add `--psf tess`. Other choices: `P.GaussianPSF(sigma)`,
-`P.GridPSF.from_tglc(epsf_file)`, or any function `(shape, row, col) -> image`. The comparison is in `reports/2026-12-22_p126-pixel-injection/`.
+On another machine, download `tess_prf_camera_1.tgz` to `_4.tgz` from `start_s0001/` and `start_s0004/` at https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/ and unpack them in
+`data/tess_prf/start_s0001/` and `start_s0004/`.
+
+**To compare with the P112 pilot, pass `psf=P.GaussianPSF()`** (`--psf gaussian` in the example script). Other choices: `P.GridPSF.from_tglc(epsf_file)`, or any function `(shape, row, col) -> image`.
+`P.inject`, which works on bare arrays, has no default: it can't know the CCD. The comparison of PRFs is in `reports/2026-12-22_p126-pixel-injection/`.
 
 **Pipelines that read files.** `P.write_injected_fits(original, out_dir, injected)` writes a TESScut file with the same name and layout and only FLUX changed, plus the record in a last extension.
 Read the cutout without `crop` for this. FLUX_BKG and RAW_CNTS stay as observed.

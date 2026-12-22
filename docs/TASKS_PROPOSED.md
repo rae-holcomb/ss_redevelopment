@@ -1130,7 +1130,7 @@ collaborator's pipeline there too if available.
 - **Status (2026-12-22): built, report in draft** (`reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py`, adapter and usage in `tools/injection/`. Reproduces the pilot's
   `unpopular` light curves bit for bit.
 - **Real TESS PRF added (Rae, 2026-12-22):** `TessPRF`, files from MAST in `data/tess_prf/`. Best match to real stars: 0.68% misfit per pixel against 1.65% for the Gaussian.
-- **Waiting for Rae:** make the TESS PRF the default for new work (the 0.8-pixel Gaussian stays the default until then), and the brightness check (P131).
+- **Rae (2026-12-22): the TESS PRF is the default** in `with_injection`; `GaussianPSF()` only for comparisons with the pilot. **Waiting for Rae:** the brightness check (P131).
 - **Later:** move `tools/lc_pilot/` onto it once P122's tuning is done, and recompute the pilot's between-sector fractions with `between_paired`. An adapter for Robby's pipeline when its
   documentation arrives (questions for Robby are in `tools/injection/README.md`).
 ### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
