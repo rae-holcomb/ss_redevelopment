@@ -1049,6 +1049,11 @@ Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Ra
 
 **Priority (Rae, 2026-12-16): moved up, before P99 and the P90 retrain** (roadmap step 6). **Phase 1 is the next step.**
 
+**Status (2026-12-17): phase 1 done, awaiting Rae** (`reports/2026-12-17_p107-pipeline-phase1/`, branch `claude/hungry-kapitsa-3bd17c`, not merged).
+TARS covers 95% of its 7.48M targets (49% with >= 4 sectors); QLP 50%, TESS-SPOC 23%; only 21% of the P102 pool is inside TARS's selection.
+TARS: bad cadences pre-removed, sector jumps ~4x smaller than SPOC SAP, white noise ~2x higher (`APERTURE = 1`), long-period power 9-16x
+below SAP/QLP. Own reductions: compute cheap, TESScut access dominates (~24 TB for the P102 pool). Phase-2 candidate choice is Rae's.
+
 The quiet-star noise pool (P102) uses SPOC, with QLP only where SPOC is missing. Rae is concerned that mixing pipelines lets the ranker learn
 pipeline signatures rather than astrophysics. The catalog run will mostly use FFI light curves, so the training noise should match the
 pipeline the catalog actually uses.
@@ -1149,3 +1154,12 @@ reports come back to the repo), environment and pins (`ss_openblas`), storage an
 - On the 30-min grid a ±0.25 P comb window holds < 4 ACF points below P ≈ 0.125 d (`comb_fit._build_windows`), so these delta Sct can't be fit
   (the floor is ~6 x cadence: the same fit is correct at 0.115 d on Roman's 12.1-min grid). P103's recommendation: a cadence-dependent `p_min`
   now (P99 labels below it "decline, out of range"); this task, a 10-min pass for stars with 10-min/200-s sectors (S27+), only if 0.1–0.125 d matters.
+
+### P108. Add TARS to the validation downloader and fetch it (from P107 phase 1, 2026-12-17)
+Add `tars` as a product to `tools/download_tess_validation.py` (MAST `provenance_name='TARS'`, `target_name` = TIC, `_lc.fits` only), then Rae
+runs it: 274 of 480 stars, 2,307 files, ~198 MB, ~40 min (P107 phase-1 report). Rae to say whether the 79 holdout stars are included.
+
+### P109. Real `unpopular` / `tglc` timings (from P107 phase 1, 2026-12-17; needs Rae's OK to install)
+P107 timed our own numpy CPM proxy and took TGLC's cost from its paper. With `tess-cpm`/`unpopular`, `tglc` and `astrocut` installed (separate env if
+the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scripts/reduce_bench.py` on the same three cutouts, and time the
+collaborator's pipeline there too if available.

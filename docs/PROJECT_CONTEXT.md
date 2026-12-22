@@ -865,3 +865,9 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   with unequal eclipses, 21% contact/ellipsoidal and 13% near-equal (Prša+2022). Probe (30 stars, round 2 with Rae's OK): 14/19 pulsators
   correct, 8/8 contact/ellipsoidal/near-equal EBs at P_orb/2, 0/3 detached-unequal EBs. Short-period floor = 6 x grid cadence (TESS 30 min:
   0.125 d; Roman: 0.05 d); recommended cadence-dependent `p_min` + "decline, out of range" below it, 10-min pass later (P106). Detached-EB gates vs ranker: P105.
+
+- **2026-12-17: P107 phase 1, light-curve pipeline census** (`reports/2026-12-17_p107-pipeline-phase1/`, branch `claude/hungry-kapitsa-3bd17c`, not merged).
+  TARS covers 95% of its T < 16, < 500 pc targets (49% >= 4 sectors); QLP 50%, TESS-SPOC 23%, other HLSPs only parts of S1-26. TARS files have bad
+  cadences pre-removed (98.9% of SPOC-good kept, 87% of default-flagged dropped), sector jumps ~4x smaller than SPOC SAP, white noise ~2x higher
+  (`APERTURE = 1`), long-period power 9-16x below SAP/QLP (systematics or signal: phase 2). Only 21% of the P102 pool lies inside TARS's selection.
+  Own reductions: CPU cheap, TESScut access dominates. `tess_lc` reads TARS files; QLP `DET_FLUX` refused. Follow-ups P108, P109.

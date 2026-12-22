@@ -16,7 +16,14 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** 1,046,317 TESS periods for stars with T < 16 within 500 pc; the authors estimate 93% are rotation periods (abstract). Stricter quality layers and a half-period correction come with the tables (P79 text; not yet checked by us).
 - **Used for:** P79 and D3 (Rae, 2026-12-14): star-by-star comparison including P/2 and 2P, choosing real fast rotators, removing known rotators from the quiet-star list, and a benchmark for our catalogue. It is another pipeline's answer from the same TESS data, so it is kept apart from the independent truth in `tess_validation_v1`.
 - **Used for (P102, 2026-12-16):** the known-rotator flag (`known_rotator`) on quiet-star candidates, from **Table 2 only** (the default catalogue, `tars_table_2.csv.zip`, 136 MB; Rae's OK 2026-12-16), with its adopted period and quality flags recorded per star. Table 4 (the looser per-sector layer, 8.4 GB) was not used, so the brief's "any quality layer" is only partly met; the light-curve persistence check is the backstop for rotators only Table 4 would list. 445 more candidates (2.3%) became `variable`. Read: Zenodo `HOW_TO_USE.md` (table roles, quality columns) and the Table 2 column header.
+
+- **Used for (P107 phase 1, 2026-12-17):** the TARS selection (T < 16, Gaia DR2 parallax > 2 mas; 7,481,412 targets, 39,061,674 star-sectors, S1-96) as the reference population of the light-curve coverage census; table 2 (Zenodo v2: TICs, parallaxes, `n_secs`/`n_sec_ratio`) for the random 20k catalog sample; `HOW_TO_USE.md` (Zenodo) for the 0.1-20 d grid and the harmonic handling. Read: Zenodo record description and `HOW_TO_USE.md`; paper body still not read.
 - **Read:** abstract (2026-12-14 backfill). P79's first step is to read the validation section and the column definitions.
+
+**Boyle, A., Bouma, L., & Mann, A. 2026,** "The TESS All-Sky Rotation Survey (TARS)", MAST High Level Science Product. [doi:10.17909/2sff-fn29](https://doi.org/10.17909/2sff-fn29) (checked on DataCite; STScI/MAST; CC BY 4.0).
+- **Used:** the TARS light-curve files: one FITS per star-sector, HDU `LIGHTCURVE` with only `TIME` (BTJD) and `FLUX` (CPM-corrected, median ~1), header `APERTURE = 1` and per-sector 0.1-20 d periodogram keywords (`PER1`-`PER5`, `SNR`, ...); the `unpopular` settings (50x50 cutout, background from the 300 faintest pixels, 100 regressors >5 px away, regularisation 0.1, 100 segments), selection (TIC v8.2 T < 16, Gaia DR2 parallax > 2 mas), 7,481,412 targets and 39,061,674 star-sectors (HLSP landing page and readme `hlsp_tars_readme.txt`).
+- **Used for:** P107 phase 1 (2026-12-17): the `tess_lc` TARS reader (`HLSPID = 'TARS'`), the masking, stitching-jump, noise and periodogram comparison with TESS-SPOC and QLP, the census, and the 480-star download proposal.
+- **Read:** the HLSP landing page and readme (via a web read), and the headers of 300+ files we downloaded.
 
 **Claytor, Z. R., van Saders, J. L., Llama, J., & Sadowski, P. 2022,** "Stellar Magnetism, Activity, and Rotation with Time Series (SMARTS)", MAST High Level Science Product. [doi:10.17909/davg-m919](https://doi.org/10.17909/davg-m919) (checked on DataCite; not indexed by ADS).
 - **Used:** the SMARTS-TESS DR1 light curves themselves: every training, dev and holdout light curve, and the FITS header keys documented in `docs/SMARTS_REFERENCE.md`.
@@ -43,6 +50,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - The SMARTS training set; P77 burn-in check.
   - P27: Sec. 3.1.2 defines the 5800–6000 K TASOC "quiescent" noise-template sample that Zach Claytor's 23,332 TIC IDs reproduce (`datasets/external/README.md`); we label them `expected_undetectable`.
   - T9: its CNN gives a period uncertainty, a decline signal our pipeline lacks.
+- **Used for (P107 phase 1, 2026-12-17):** the aperture-photometry plus principal-component-regression recipe behind the SMARTS noise, reimplemented (3 PCs of the 300 faintest pixels) to time our own reduction on TESScut cutouts.
 - **Read:** Sec. 1–3.1.2 and the start of 3.1.3, as full text.
 
 **Claytor, Z. R., & Tayar, J. 2025, ApJ, 987, 8.** "New Rotation Periods from the Kepler Bonus Background Light Curves." [doi:10.3847/1538-4357/add5f0](https://doi.org/10.3847/1538-4357/add5f0), arXiv:2506.03248
@@ -294,6 +302,8 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** MAST and VizieR queries.
 - **Used for:** P27 validation-set downloads (Rae OK, 2026-11-12); T20 noise-source catalogue lookups (`tools/audit/tic_lookup.py`).
 - **Used for (P102):** MAST observation queries for TESS-SPOC and QLP products of ~55k parent stars and the pilot download (`tools/quiet_stars/products.py`, `pilot.py`).
+
+- **Used for (P107 phase 1, 2026-12-17):** all MAST queries and downloads of the P107 census, light curves and TESScut cutouts; its docs give the TESScut limit of 10 simultaneous requests.
 - **Read:** documentation.
 
 **Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., et al. 2020, Nature, 585, 357.** "Array programming with NumPy." [doi:10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2), arXiv:2006.10256. We use numpy 1.26.4 (OpenBLAS build, T14).
@@ -341,12 +351,20 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Bouma, L. G., Hartman, J. D., Bhatti, W., Winn, J. N., et al. 2019, ApJS, 245, 13.** "Cluster Difference Imaging Photometric Survey. I. Light Curves of Stars in Open Clusters from TESS Sectors 6 and 7." [doi:10.3847/1538-4365/ab4a7e](https://doi.org/10.3847/1538-4365/ab4a7e), arXiv:1910.01133
 - **Used:** CDIPS image-subtraction light curves (raw, PCA- and TFA-detrended), for G_RP < 16 cluster and young stars only (P27 scoping table).
 - **Used for:** P27: compared as a light-curve source for the validation set; not chosen.
+- **Used for (P107 phase 1, 2026-12-17):** CDIPS coverage of the TARS population from MAST records (`provenance_name='CDIPS'`); dropped as a catalog input (clusters only).
 - **Read:** not recorded (P27 scoping).
+
+**Brasseur, C. E., Phillip, C., Fleming, S. W., Mullally, S. E., & White, R. L. 2019,** "Astrocut: Tools for creating cutouts of TESS images", Astrophysics Source Code Library, ascl:1905.007 (checked on ADS, 2019ascl.soft05007B).
+- **Used:** the MAST TESScut service built on astrocut: 50x50 FFI cutouts, limits of 10,000 pixels per cutout and 5 requests per second (MAST TESScut docs, read via a web read).
+- **Used for:** P107 phase 1 (2026-12-17): the cutout download benchmark (7.5 / 13.4 / 27 s and 61 / 197 / 541 MB per 30-min / 10-min / 200-s sector) and the extrapolation of our own reductions.
+- **Read:** the ASCL record and the TESScut documentation pages, not a paper.
 
 **Caldwell, D. A., Tenenbaum, P., Twicken, J. D., Jenkins, J. M., et al. 2020, RNAAS, 4, 201.** "TESS Science Processing Operations Center FFI Target List Products." [doi:10.3847/2515-5172/abc9b3](https://doi.org/10.3847/2515-5172/abc9b3), arXiv:2011.05495
 - **Used:** TESS-SPOC FFI light curves. PDCSAP removes or distorts signals longer than ~10–13 d, so we use `SAP_FLUX`.
 - **Used for:** P27 `tess_validation_v1` light curves (`claude_files/tess_lc.py`).
 - **Used for (P102):** quiet-star candidates' SPOC FFI light curves (`SAP_FLUX` and `PDCSAP_FLUX`; S1-S86 at MAST on 2026-12-16).
+
+- **Used for (P107 phase 1, 2026-12-17):** TESS-SPOC coverage of the TARS population (23% of targets, 27% of catalog stars at >= 1 sector), file layout and sizes; the SPOC QUALITY bits matched against TARS cadences.
 - **Read:** not recorded (P27 scoping).
 
 **Feinstein, A. D., Montet, B. T., Foreman-Mackey, D., Bedell, M. E., et al. 2019, PASP, 131, 094502.** "eleanor: An Open-source Tool for Extracting Light Curves from the TESS Full-frame Images." [doi:10.1088/1538-3873/ab291c](https://doi.org/10.1088/1538-3873/ab291c), arXiv:1903.09152
@@ -356,25 +374,41 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Han, T., & Brandt, T. D. 2023, AJ, 165, 71.** "TESS-Gaia Light Curve: A PSF-based TESS FFI Light-curve Product." [doi:10.3847/1538-3881/acaaa7](https://doi.org/10.3847/1538-3881/acaaa7), arXiv:2301.03704
 - **Used:** TGLC's `cal_*` fluxes are detrended with a 1-day biweight window, which erases rotation.
 - **Used for:** P27: `tess_lc.load_tess_star` refuses TGLC `cal_*` columns.
+- **Used for (P107 phase 1, 2026-12-17):** the ePSF cost, about 0.4 s per cutout and about 350 CPU-h per primary-mission sector (Sec. III.4, via a web read of the arXiv HTML), scaled to a full local TGLC run (~169k CPU-h); the 150x150 cutout grid (Sec. III, summary only); TGLC HLSP coverage (S1-11 in MAST records). Read: Sec. III.4 quoted; Sec. IV onward only as a summary.
 - **Read:** not recorded (P27 scoping; checked against the paper or product documentation).
 
 **Handberg, R., Lund, M. N., White, T. R., Hall, O. J., et al. 2021, AJ, 162, 170.** "TESS Data for Asteroseismology: Photometry." [doi:10.3847/1538-3881/ac09f1](https://doi.org/10.3847/1538-3881/ac09f1), arXiv:2106.08341
 - **Used:** TASOC photometry, which Claytor et al. (2024) used for their quiescent noise templates.
 - **Used for:** P27 scoping (light-curve products; the provenance of Zach Claytor's TIC list).
+- **Used for (P107 phase 1, 2026-12-17):** TASOC coverage of the TARS population from MAST records (9 sectors within S1-26); dropped as a catalog input.
 - **Read:** not read. Citation verified only.
+
+**Hartman, J. D., Bakos, G. Á., Bouma, L. G., Csubry, Z., et al. 2025, PASP, 137, 024501.** "The T16 Project: Image Subtraction Light Curves from TESS Cycle 1 Full-frame Images for Stars with T < 16." [doi:10.1088/1538-3873/adad42](https://doi.org/10.1088/1538-3873/adad42), arXiv:2502.13792 (checked on ADS).
+- **Used:** the T16 HLSP (MAST provenance `T16`), image-subtraction light curves for T < 16 from Cycle 1 (title).
+- **Used for:** P107 phase 1 (2026-12-17): T16 coverage of the TARS population (S1-10 in MAST records); dropped as a catalog input.
+- **Read:** title and ADS record only.
 
 **Hattori, S., Foreman-Mackey, D., Hogg, D. W., Montet, B. T., et al. 2022, AJ, 163, 284.** "The unpopular Package: A Data-driven Approach to Detrending TESS Full-frame Image Light Curves." [doi:10.3847/1538-3881/ac625a](https://doi.org/10.3847/1538-3881/ac625a), arXiv:2106.15063
 - **Used for:** P27: a causal pixel model that can keep long signals, considered as a light-curve source; not chosen.
+- **Used for (P107 phase 1, 2026-12-17):** `unpopular` is TARS's extraction; our numpy CPM proxy reimplements the TARS settings (from the TARS HLSP readme, not from this paper) to time the reduction. Still not read.
 - **Read:** not read. Citation verified only.
 
 **Huang, C. X., Vanderburg, A., Pál, A., Sha, L., et al. 2020, RNAAS, 4, 204.** "Photometry of 10 Million Stars from the First Two Years of TESS Full Frame Images: Part I." [doi:10.3847/2515-5172/abca2e](https://doi.org/10.3847/2515-5172/abca2e), arXiv:2011.06459
 - **Used:** QLP light curves. `KSPSAP_FLUX` is spline-detrended for transit searches and removes rotation beyond ~1 d; raw `SAP_FLUX` is kept.
 - **Used for:** P27 `tess_validation_v1` light curves; `tess_lc` refuses `KSPSAP_FLUX`. P64/P90: orbit-locked systematics on QLP-only stars.
 - **Used for (P102):** quiet-star candidates' QLP `SAP_FLUX` (S1-S104 at MAST on 2026-12-16); QLP covers 99.9% of the candidates.
+
+- **Used for (P107 phase 1, 2026-12-17):** QLP coverage of the TARS population (50% of targets, 62% of catalog stars); newer QLP files carry `DET_FLUX` instead of `KSPSAP_FLUX`.
 - **Read:** not recorded (P27 scoping).
+
+**Jenkins, J. M., Twicken, J. D., McCauliff, S., Campbell, J., et al. 2016,** "The TESS science processing operations center", Proc. SPIE 9913, Software and Cyberinfrastructure for Astronomy IV, 99133E. [doi:10.1117/12.2233418](https://doi.org/10.1117/12.2233418) (checked on ADS).
+- **Used:** the SPOC pipeline reference for the 2-min/20-s target light curves (MAST provenance `SPOC`) and the SPOC calibrated FFIs that TESS-SPOC, TESScut and TARS start from.
+- **Used for:** P107 phase 1 (2026-12-17): SPOC 2-min coverage of the TARS population (5% of targets).
+- **Read:** ADS record only.
 
 **Kunimoto, M., Huang, C., Tey, E., Fong, W., et al. 2021, RNAAS, 5, 234.** "Quick-look Pipeline Lightcurves for 9.1 Million Stars Observed over the First Year of the TESS Extended Mission." [doi:10.3847/2515-5172/ac2ef0](https://doi.org/10.3847/2515-5172/ac2ef0), arXiv:2110.05542
 - **Used for:** as Huang et al. 2020 (QLP, extended mission).
+- **Used for (P107 phase 1, 2026-12-17):** as Huang et al. 2020 (QLP coverage, P107 census).
 - **Read:** not recorded (P27 scoping).
 
 **Paegert, M., Stassun, K. G., Collins, K. A., Pepper, J., et al. 2021, arXiv:2108.04778.** "TESS Input Catalog versions 8.1 and 8.2: Phantoms in the 8.0 Catalog and How to Handle Them." [doi:10.48550/arXiv.2108.04778](https://doi.org/10.48550/arXiv.2108.04778)
@@ -385,6 +419,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Powell, B. P., Kruse, E., Montet, B. T., Feinstein, A. D., et al. 2022, RNAAS, 6, 111.** "The NASA GSFC TESS Full Frame Image Light Curve Data Set." [doi:10.3847/2515-5172/ac74c4](https://doi.org/10.3847/2515-5172/ac74c4)
 - **Used for:** P27: GSFC-eleanor-lite, compared as a light-curve source; not chosen.
+- **Used for (P107 phase 1, 2026-12-17):** GSFC-eleanor-lite coverage (S1-13 in MAST records) and columns (`RAW_FLUX`, `CORR_FLUX`, `PCA_FLUX`); dropped as a catalog input.
 - **Read:** not recorded (P27 scoping).
 
 **Ricker, G. R., Winn, J. N., Vanderspek, R., Latham, D. W., et al. 2015, JATIS, 1, 014003.** "Transiting Exoplanet Survey Satellite (TESS)." [doi:10.1117/1.JATIS.1.1.014003](https://doi.org/10.1117/1.JATIS.1.1.014003), arXiv:1406.0151

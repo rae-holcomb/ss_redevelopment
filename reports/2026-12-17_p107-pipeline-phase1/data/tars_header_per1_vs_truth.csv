@@ -1,0 +1,6 @@
+truth_below_20d,where,n_sectors
+False,other,9
+True,~P/2,6
+True,~P,5
+False,~P/2,3
+True,other,1

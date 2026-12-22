@@ -1,0 +1,29 @@
+set,what,present_in_tars,n_spoc,frac
+validation5,SPOC bit 1,6,9,0.6666666666666666
+validation5,SPOC bit 4,0,696,0.0
+validation5,SPOC bit 8,26,63,0.4126984126984127
+validation5,SPOC bit 32,0,594,0.0
+validation5,SPOC bit 128,473,4112,0.11502918287937743
+validation5,SPOC bit 512,44,44,1.0
+validation5,SPOC bit 4096,28099,30989,0.9067411016812418
+validation5,SPOC bit 8192,956,1093,0.8746569075937786
+validation5,SPOC bit 16384,0,665,0.0
+validation5,SPOC bit 32768,924,1153,0.8013876843018214
+validation5,SPOC unflagged (bitmask 175),288649,292908,0.9854595982356235
+validation5,SPOC flagged (bitmask 175),504,4542,0.11096433289299867
+validation5,SPOC any flag,29817,37613,0.7927312365405578
+validation5,TARS cadences absent from SPOC,0,289154,0.0
+validation5,star-sectors compared,62,62,1.0
+public3,SPOC bit 4,0,181,0.0
+public3,SPOC bit 8,28,104,0.2692307692307692
+public3,SPOC bit 32,0,823,0.0
+public3,SPOC bit 128,792,5296,0.14954682779456194
+public3,SPOC bit 512,19,19,1.0
+public3,SPOC bit 4096,79501,85161,0.9335376522116932
+public3,SPOC bit 16384,0,3,0.0
+public3,SPOC bit 32768,12897,12897,1.0
+public3,SPOC unflagged (bitmask 175),625598,631264,0.9910243574795965
+public3,SPOC flagged (bitmask 175),820,5839,0.14043500599417708
+public3,SPOC any flag,93236,103915,0.8972333156907087
+public3,TARS cadences absent from SPOC,0,626418,0.0
+public3,star-sectors compared,104,104,1.0

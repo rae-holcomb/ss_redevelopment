@@ -117,6 +117,40 @@ def test_mixed_products_rejected(tmp_path):
         tess_lc.load_tess_star([a, b])
 
 
+def write_tars(path, sector, t0, n=600, cadence=CAD, amp=0.02, nan_idx=()):
+    """TARS-like file (P107): HDU LIGHTCURVE with only TIME (BTJD) and FLUX (median ~1, float32); HLSPID/SECTOR in HDU 0."""
+    t = t0 + np.arange(n) * cadence
+    f = (1 + amp * np.sin(2 * np.pi * t / P_SIG)).astype(np.float32)
+    for i in nan_idx:
+        f[i] = np.nan
+    prim = fits.PrimaryHDU()
+    prim.header["HLSPID"] = "TARS"
+    prim.header["SECTOR"] = sector
+    cols = [fits.Column(name="TIME", format="D", array=t), fits.Column(name="FLUX", format="E", array=f)]
+    fits.HDUList([prim, fits.BinTableHDU.from_columns(cols, name="LIGHTCURVE")]).writeto(path, overwrite=True)
+
+
+def test_tars_two_column_reader(tmp_path):
+    a = tmp_path / "hlsp_tars_tess_ffi_s0014-0000000000000123_tess_v01_lc.fits"
+    b = tmp_path / "renamed_s15.fits"  # recognised from HLSPID, not only the file name
+    write_tars(a, 14, 1000.0, nan_idx=(7,))
+    write_tars(b, 15, 1030.0)
+    s = tess_lc.load_tess_sector(b)
+    assert s["product"] == "tars" and s["sector"] == 15 and s["n_flagged"] == 0
+    lc = tess_lc.load_tess_star([b, a], true_period=P_SIG)
+    assert lc.meta["product"] == "tars" and lc.meta["flux_column"] == "FLUX" and lc.sectors_used == [14, 15]
+    assert np.isnan(lc.flux[7]) and np.isfinite(lc.flux[6]) and lc.diagnostics["n_nan"] == 1
+    assert abs(np.nanmedian(lc.flux[:600])) < 0.02 and np.nanmax(lc.flux) == pytest.approx(0.02, abs=2e-3)
+    assert np.isnan(lc.flux[600:1440]).all()
+    np.testing.assert_allclose(tess_lc.load_tess_star([a, b], flux_column="FLUX").flux, lc.flux, equal_nan=True)
+    with pytest.raises(ValueError, match="one FLUX column"):
+        tess_lc.load_tess_star([a], flux_column="PDCSAP_FLUX")
+    spoc = tmp_path / "spoc_s16_lc.fits"
+    write_lc(spoc, 16, 1060.0)
+    with pytest.raises(ValueError, match="mixed products"):
+        tess_lc.load_tess_star([a, spoc])
+
+
 def test_root_env(monkeypatch, tmp_path):
     monkeypatch.setenv("TESS_VALIDATION_ROOT", str(tmp_path))
     assert tess_lc.tess_validation_root() == tmp_path
