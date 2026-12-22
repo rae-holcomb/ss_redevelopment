@@ -30,8 +30,11 @@ pattern (uses the global max_drop) or {"pattern": ..., "max_drop": ...}
 (one star in a 50-star bin = 0.02). A guard also never trips on a drop of
 fewer than MIN_STARS_TO_TRIP (2) stars, counted from the group's ``n``
 (Rae, 2026-11-19), so one star cannot fail a whole bin.
-An entry {"pattern": ..., "max_rise": ...} guards a rate that must not go UP (Rae, 2026-12-22): it trips when the rate rises by more
-than max_rise, with no star allowance. goals.json uses it with max_rise 0 on final.overall.wrong: one more wrong star fails. Only Rae changes goals.json --
+An entry {"pattern": ..., "max_rise_stars": N} guards a rate that must not go UP, counted in stars (Rae, 2026-12-22): a rise of
+1 to N stars is a WARNING (exit code unchanged; the report must list those stars and what was gained, and Rae decides), more than N
+fails. Without star counts any rise fails. goals.json uses N = 3 on final.overall.wrong, a judgement from two past changes (evolving
+spots, +3 and +1 in two of four runs: warns; eclipse second look, +7 to +15: fails). Its "since" key holds reference star counts per
+dataset, so the total rise stays visible when baselines are reset; it is printed, never judged. Only Rae changes goals.json --
 agents may propose changes in their report but must not edit it.
 
 Metric groups added in scorecard v4 (T22/T23) are addressable the same way:
@@ -223,7 +226,7 @@ def main(argv=None) -> int:
     goals = json.loads(args.goals.read_text())
     overrides = dict(x.split("=", 1) for x in (args.system or []))
     dataset = run_dataset(m)
-    failed = False
+    failed, warned = False, []
 
     print(f"Run: {args.metrics}  (dataset {dataset}, commit {m.get('config', {}).get('git_commit')})")
     if base:
@@ -291,12 +294,12 @@ def main(argv=None) -> int:
     if base and "cards" not in m:
         guard = goals.get("regression_guard", {})
         default_drop = guard.get("max_drop", 0.02)
-        print("\nRegression guard (fail if a metric drops, or a '+' one rises, by more than its limit):")
+        print("\nRegression guard (fail if a metric drops, or a '+' one rises, by more than its limit; * = in stars):")
         print(f"{'base':>7} {'new':>7} {'delta':>7} {'limit':>6}  metric")
         for entry in guard.get("metrics", []):
             pat = entry["pattern"] if isinstance(entry, dict) else entry
             max_drop = entry.get("max_drop", default_drop) if isinstance(entry, dict) else default_drop
-            max_rise = entry.get("max_rise") if isinstance(entry, dict) else None
+            max_rise = entry.get("max_rise_stars") if isinstance(entry, dict) else None
             for path in expand(m, pat):
                 v, b = get_path(m, path), get_path(base, path)
                 if b is None or v is None or (isinstance(b, float) and math.isnan(b)):
@@ -304,10 +307,19 @@ def main(argv=None) -> int:
                 delta = v - b
                 flag = ""
                 if max_rise is not None:
-                    if delta > max_rise + 1e-12:
-                        lost = _stars_lost(m, base, path, v, b)
-                        flag, failed = f"  <-- REGRESSION (rose{'' if lost is None else f' by {-lost} stars'})", True
-                    print(f"{b:7.3f} {v:7.3f} {delta:+7.3f} {'+' + format(max_rise, '.3f'):>6}  {path}{flag}")
+                    lost = _stars_lost(m, base, path, v, b)
+                    rise = None if lost is None else -lost
+                    if (delta > 1e-12) if rise is None else (rise > max_rise):
+                        flag, failed = f"  <-- REGRESSION (rose{'' if rise is None else f' by {rise} stars'})", True
+                    elif rise is not None and rise > 0:
+                        flag = f"  <-- WARNING (rose by {rise} of {max_rise} stars allowed)"
+                        warned.append(f"{path} rose by {rise} star{'s' * (rise > 1)}: list them and what was gained in the report; Rae decides")
+                    print(f"{b:7.3f} {v:7.3f} {delta:+7.3f} {f'+{max_rise}*':>6}  {path}{flag}")
+                    since = entry.get("since", {})
+                    n = get_path(m, path.rsplit(".", 1)[0] + ".n")
+                    if dataset in since.get("stars", {}) and n is not None:
+                        ref, now = since["stars"][dataset], int(round(v * n))
+                        print(f"{'':31}since {since['label']}: {ref} -> {now} stars ({now - ref:+d} in total; not judged)")
                     continue
                 if delta < -max_drop:
                     lost = _stars_lost(m, base, path, v, b)
@@ -317,7 +329,9 @@ def main(argv=None) -> int:
                         flag, failed = "  <-- REGRESSION", True
                 print(f"{b:7.3f} {v:7.3f} {delta:+7.3f} {max_drop:6.3f}  {path}{flag}")
 
-    print("\nOVERALL:", "FAIL" if failed else "PASS")
+    for w in warned:
+        print("\nWARNING:", w)
+    print("\nOVERALL:", "FAIL" if failed else "PASS, WITH WARNINGS" if warned else "PASS")
     return 1 if failed else 0
 
 

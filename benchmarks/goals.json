@@ -1,5 +1,5 @@
 {
-  "_comment": "Owned by Rae. Agents: propose changes in your report, never edit. Baselines quoted are from benchmarks/baselines/synth200_s0.json (scorecard v2 + SMARTS-like differential rotation in synthetic.make_suite, 2026-10-13). 'success' = correct (within REL_TOL of P_eq) + diffrot (within the active-latitude-band period range). status: draft = reported only; active = enforced (check_goals exits 1 on FAIL); met = achieved, kept as a record. synth200_s0_v1_scorecard1.json is the pre-diffrot baseline (different synthetic population), kept for history only. G9-G12 (2026-10-21) are on real SMARTS dev_medium full-year, the default judging set for method changes (Rae); synthetic goals G1-G8 remain as regression checks. H1-H5 (2026-11-13, Rae: headline-card recommendations) grade tools/headline_card.py's headline.json; RT1a/b grade scorecard runtime (free, draft); RT2 grades benchmarks/profile_pipeline.py --summary-json, run occasionally. 2026-11-16 (Rae): every dev_medium/dev_small/headline dataset string now names the noise-clean manifests (datasets/*_clean.csv: frozen manifests minus noise_exclude stars, whose noise source was contaminated before injection). Goal targets unchanged; baseline numbers quoted in descriptions are on the old 1000-star set. 2026-12-14 (Rae): dataset strings name dev_medium_clean_v2 (P58 noise-flag refresh); targets unchanged. 2026-12-22 (Rae): dataset strings name dev_medium_clean_v3 (noise source TIC 10002408980 excluded), targets unchanged; the regression guard now also fails if final.overall.wrong rises at all.",
+  "_comment": "Owned by Rae. Agents: propose changes in your report, never edit. Baselines quoted are from benchmarks/baselines/synth200_s0.json (scorecard v2 + SMARTS-like differential rotation in synthetic.make_suite, 2026-10-13). 'success' = correct (within REL_TOL of P_eq) + diffrot (within the active-latitude-band period range). status: draft = reported only; active = enforced (check_goals exits 1 on FAIL); met = achieved, kept as a record. synth200_s0_v1_scorecard1.json is the pre-diffrot baseline (different synthetic population), kept for history only. G9-G12 (2026-10-21) are on real SMARTS dev_medium full-year, the default judging set for method changes (Rae); synthetic goals G1-G8 remain as regression checks. H1-H5 (2026-11-13, Rae: headline-card recommendations) grade tools/headline_card.py's headline.json; RT1a/b grade scorecard runtime (free, draft); RT2 grades benchmarks/profile_pipeline.py --summary-json, run occasionally. 2026-11-16 (Rae): every dev_medium/dev_small/headline dataset string now names the noise-clean manifests (datasets/*_clean.csv: frozen manifests minus noise_exclude stars, whose noise source was contaminated before injection). Goal targets unchanged; baseline numbers quoted in descriptions are on the old 1000-star set. 2026-12-14 (Rae): dataset strings name dev_medium_clean_v2 (P58 noise-flag refresh); targets unchanged. 2026-12-22 (Rae): dataset strings name dev_medium_clean_v3 (noise source TIC 10002408980 excluded), targets unchanged; the regression guard now also watches final.overall.wrong: a rise of 1-3 stars warns and Rae decides, 4 or more fails.",
   "goals": [
     {
       "id": "G1",
@@ -206,7 +206,19 @@
     "max_drop": 0.02,
     "metrics": [
       "final.overall.success",
-      {"pattern": "final.overall.wrong", "max_rise": 0.0},
+      {
+        "pattern": "final.overall.wrong",
+        "max_rise_stars": 3,
+        "since": {
+          "label": "the _v10 baselines of 2026-12-22",
+          "stars": {
+            "datasets/dev_medium_clean_v3.csv,data_root=data/smarts_dev,sectors=ignored": 15,
+            "datasets/dev_medium_clean_v3.csv,data_root=data/smarts_dev,sectors=manifest": 20,
+            "datasets/dev_medium_b_clean_v2.csv,data_root=data/smarts_dev,sectors=ignored": 35,
+            "datasets/dev_medium_b_clean_v2.csv,data_root=data/smarts_dev,sectors=manifest": 20
+          }
+        }
+      },
       {
         "pattern": "final.by_bin.*.success",
         "max_drop": 0.06

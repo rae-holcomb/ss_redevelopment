@@ -167,17 +167,35 @@ def test_guard_trips_on_two_stars_or_without_n(tmp_path):
     assert _guard_run(tmp_path, {"success": 1.0}, {"success": 0.875}) == 1  # no n: old rule
 
 
-@pytest.mark.parametrize("base_wrong,new_wrong,code", [(0.020, 0.020, 0), (0.020, 0.019, 0), (0.020, 0.021, 1)])
-def test_guard_trips_when_wrong_answers_rise(tmp_path, capsys, base_wrong, new_wrong, code):
-    """max_rise 0 (Rae, 2026-12-22): one more wrong star in 1,000 fails; equal or fewer passes."""
-    goals = {"goals": [], "regression_guard": {"metrics": [{"pattern": "final.overall.wrong", "max_rise": 0.0}]}}
+@pytest.mark.parametrize("base_wrong,new_wrong,code,word", [(0.020, 0.020, 0, None), (0.020, 0.019, 0, None), (0.020, 0.021, 0, "WARNING"),
+                                                            (0.020, 0.023, 0, "WARNING"), (0.020, 0.024, 1, "REGRESSION")])
+def test_guard_warns_then_trips_when_wrong_answers_rise(tmp_path, capsys, base_wrong, new_wrong, code, word):
+    """Two levels (Rae, 2026-12-22): 1 to 3 more wrong stars warn, 4 fail; equal or fewer passes silently."""
+    goals = {"goals": [], "regression_guard": {"metrics": [{"pattern": "final.overall.wrong", "max_rise_stars": 3}]}}
     (tmp_path / "g.json").write_text(json.dumps(goals))
     for name, w in (("b", base_wrong), ("n", new_wrong)):
         (tmp_path / f"{name}.json").write_text(json.dumps({"config": {}, "final": {"overall": {"n": 1000, "wrong": w, "success": 0.3}}}))
     got = check_goals.main([str(tmp_path / "n.json"), "--baseline", str(tmp_path / "b.json"), "--goals", str(tmp_path / "g.json")])
-    assert got == code and ("rose by 1 stars" in capsys.readouterr().out) == bool(code)
+    out = capsys.readouterr().out
+    assert got == code and all((w in out) == (w == word) for w in ("WARNING", "REGRESSION"))
+
+
+def test_wrong_guard_without_star_counts_fails_on_any_rise(tmp_path):
+    goals = {"goals": [], "regression_guard": {"metrics": [{"pattern": "final.overall.wrong", "max_rise_stars": 3}]}}
+    (tmp_path / "g.json").write_text(json.dumps(goals))
+    for name, w in (("b", 0.020), ("n", 0.021)):
+        (tmp_path / f"{name}.json").write_text(json.dumps({"config": {}, "final": {"overall": {"wrong": w}}}))
+    assert check_goals.main([str(tmp_path / "n.json"), "--baseline", str(tmp_path / "b.json"), "--goals", str(tmp_path / "g.json")]) == 1
 
 
 def test_committed_guard_covers_total_wrong():
-    goals = json.loads((Path(check_goals.__file__).parent / "goals.json").read_text())
-    assert {"pattern": "final.overall.wrong", "max_rise": 0.0} in goals["regression_guard"]["metrics"]
+    """The committed limit is 3 stars, and its reference counts are the committed _v10 baselines."""
+    folder = Path(check_goals.__file__).parent
+    goals = json.loads((folder / "goals.json").read_text())
+    g = [e for e in goals["regression_guard"]["metrics"] if isinstance(e, dict) and e["pattern"] == "final.overall.wrong"]
+    assert len(g) == 1 and g[0]["max_rise_stars"] == 3
+    seen = {}
+    for f in ("dev_medium_clean_v3_fullyear", "dev_medium_clean_v3_assigned", "dev_medium_b_clean_v2_fullyear", "dev_medium_b_clean_v2_assigned"):
+        b = json.loads((folder / "baselines" / f"{f}_v10.json").read_text())
+        seen[b["config"]["dataset"]] = round(b["final"]["overall"]["wrong"] * b["final"]["overall"]["n"])
+    assert g[0]["since"]["stars"] == seen

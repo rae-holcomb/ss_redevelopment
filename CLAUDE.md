@@ -127,10 +127,13 @@ task from `docs/TASKS.md`:
 - **Threshold tuning rule (Rae, 2026-11-21):** tune on one of `dev_medium_clean_v3` / `dev_medium_b_clean_v2`, judge on the
   other; the pick must keep the wrong rate at or below the tuning set's baseline in **both** coverage modes (full-year
   and assigned), and a change is adopted only if it does not regress on either set.
+  **Wrong answers when adopting (Rae, 2026-12-22):** per run, 1-3 more wrong stars than the baseline is a warning: list those stars and
+  what was gained in the report, and Rae decides. 4 or more fails (`check_goals.py`). This never loosens the tuning step above: a
+  threshold pick still may not add a single wrong star on the tuning set.
   **Noise tolerance for ranker judgements (Rae, 2026-12-16):** ranker retrains are judged on the mean of >= 3 seeds
   (`tools/compare_ranker_variants.py`, P94), and "regress" / "rise" means a change larger than the measured seed noise: the 95%
   range of the default model against itself in the same set and mode (P94 null test, centred: 0.011-0.020 success and 0.003-0.006 wrong rate as of 2026-12-16),
-  applied to success and to the wrong rate. Deterministic pipeline scorecards keep the strict rule.
+  applied to success and to the wrong rate. Deterministic pipeline scorecards have no such tolerance; the star counts above apply.
 - Any claim of improvement needs a before/after `check_goals.py --baseline`
   on the same dataset string.
 - Synthetic scorecards (≤ ~200 stars) and `dev_small_clean_v3` are "quick checks".
