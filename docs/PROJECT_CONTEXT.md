@@ -889,3 +889,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-22: light-curve pilot run** (P112, draft, `reports/2026-12-21_p112-lc-pilot-results/`). 40 stars, 2% sinusoids injected into the pixels. `unpopular` 3x3 without the polynomial
   term found all 10 cluster rotators and 15 d in 26/30 injections, but 30 d in 13/30 and keeps under 15% of 60-120 d signals; with it, 30-120 d keep 97-99% but 15 d is found in 1/30 (false
   trends, 2P). TGLC on three crowded rotators: noisier, ~290x the CPU per star-sector, truer amplitudes. Own apertures leave ~5% level steps between sectors (SPOC 1.8%). Follow-ups P122, P123.
+- **2026-12-22: `unpopular` tuned for 7-30 d** (P122, draft, `reports/2026-12-22_p122-unpopular-tuning/`). Protocol fixed first; 8 stars to tune, 7 held out. Regularisation 1 with 200 blocks beats the current setting
+  (203 vs 194 of 252 injections); adding a polynomial version and taking the stronger answer gives 218. 1-d signals unharmed. False periods of the polynomial settings gather at the 13.7-d TESS orbit. A shortlist for an
+  evolving-spot test (P124), not adopted. `tools/lc_pilot/fast_unpopular.py` solves all injected versions at once (the correction is linear in the target's flux). **Rae:** TGLC paused until Robby's pipeline can be compared.

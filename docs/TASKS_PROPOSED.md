@@ -1128,7 +1128,8 @@ collaborator's pipeline there too if available.
 
 ### P112. Our own light curves: 40-star pilot with `unpopular` and TGLC (Rae, 2026-12-21; after P109's timings)
 - **Status (2026-12-22): run, report in draft** (`reports/2026-12-21_p112-lc-pilot-results/`). `unpopular` without its polynomial term works to ~15 d, with it from 30 d up; TGLC did not
-  clearly win. **Waiting for Rae:** stop TGLC, make both versions, tune 10-30 d (P122).
+  clearly win. **Rae, 2026-12-22:** TGLC paused until Robby's pipeline can be compared on the same stars; keep the cutouts; keep the three contaminated rotators as
+  hard cases; making both versions for every star waits; tune 7-30 d (P122, done).
 - **Preparation (2026-12-21):** `reports/2026-12-21_p112-lc-pilot-prep/`; stars `datasets/proposed/p112_pilot_stars.csv`; code
   `tools/lc_pilot/`; loader option `load_tess_star(keep_levels=True)`. Rae approved the download, star list and pass limits.
   **Rae, 2026-12-21:** `unpopular` on all 40 stars; TGLC only on the three most crowded rotators, dropped if it does not clearly win there. 42.6 GB in all.
@@ -1177,7 +1178,9 @@ collaborator's pipeline there too if available.
 - `keep_levels=True` stops the loader from dividing each sector by its own median, which removes part of any signal longer than ~27 d. Test on SPOC stars
   with known long periods whether recovery improves, and whether the 1-2% calibration steps left between sectors create false periods on quiet stars.
 
-### P122. An `unpopular` setting that keeps 10-30 d signals (from P112, 2026-12-22)
+### P122. An `unpopular` setting that keeps 7-30 d signals (from P112, 2026-12-22; Rae approved)
+- **Status (2026-12-22): done, report in draft** (`reports/2026-12-22_p122-unpopular-tuning/`). One setting is not enough. Pair A + B, taking the stronger answer: 218 of 252 held-out
+  injections correct, against 194 for the current version. Shortlist for P124; nothing adopted. **Waiting for Rae:** which options go on.
 - Neither pilot setting is reliable there: without the polynomial term a 15-d signal keeps ~40% of its amplitude and 30 d is found in 13 of 30 tries; with it, 15 d is found in 1 of 30.
 - Vary the regularisation, number of predictor pixels, block size (k) and polynomial order on P112's cutouts (local, no download); inject 7-30 d at several amplitudes. Tune on
   half the quiet stars, judge on the other half. If no setting covers the range, design how the pipeline combines the two versions.
@@ -1185,3 +1188,8 @@ collaborator's pipeline there too if available.
 ### P123. Catch bright stars beyond 42 arcsec in the neighbour-light check (from P112, 2026-12-22)
 - Three of P112's ten rotators have 5-12x their own light in a 3x3 aperture although the 42-arcsec check gave 11-48%. Weight each neighbour by the light it spills into the aperture, out to
   a radius that grows with its brightness. The quiet-star vetting uses the same kind of check: count how many of its stars this touches.
+
+### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
+- P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
+- Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.
+- Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?

@@ -1,0 +1,7 @@
+case,what,tic,period,phase,amp,setting,found
+0,"false period, nothing injected",441715453,0,0,0,n100_r0.1_k100_nopoly,
+0,"false period, nothing injected",441715453,0,0,0,n100_r0.1_k100_t4_p0.1,29.055
+1,wrong period,202354345,30,0,0.02,n100_r1_k200_nopoly,
+1,wrong period,202354345,30,0,0.02,n25_r1_k5_t5_p10,26.646
+2,missed,198518002,30,0.25,0.02,n100_r1_k200_nopoly,
+2,missed,198518002,30,0.25,0.02,n25_r1_k5_t5_p10,

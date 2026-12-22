@@ -407,6 +407,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P109, 2026-12-21):** the package itself (github.com/soichiro-hattori/unpopular @ `5653498`), timed and compared with TARS, SPOC, QLP and TGLC on one star. Source code read; paper still not read.
 - **Used for (P112 preparation, 2026-12-21):** the package itself, run on one public cutout with injected slow signals, with and without its polynomial term.
 - **Used for (P112 pilot, 2026-12-22):** three settings run on 40 stars with injected 15-120 d signals; the polynomial term protects 30 d and longer but fails at 15 d (`reports/2026-12-21_p112-lc-pilot-results/`).
+- **Used for (P122, 2026-12-22):** the settings tuned for 7-30 d signals; the ridge fit and its per-block hold-out were read from the package source (`model.py`, `cpm_model.py`, `poly_model.py`).
 - **Read:** paper not read; the package's source code, as installed (2026-12-21).
 
 **Huang, C. X., Vanderburg, A., Pál, A., Sha, L., et al. 2020, RNAAS, 4, 204.** "Photometry of 10 Million Stars from the First Two Years of TESS Full Frame Images: Part I." [doi:10.3847/2515-5172/abca2e](https://doi.org/10.3847/2515-5172/abca2e), arXiv:2011.06459
