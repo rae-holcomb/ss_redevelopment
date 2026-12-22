@@ -27,7 +27,7 @@ def main(argv=None) -> int:
     ap.add_argument("--period", type=float, default=20.0)
     ap.add_argument("--amp", type=float, default=0.01)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--psf", choices=("gaussian", "tess"), default="tess")
+    ap.add_argument("--psf", choices=("gaussian", "tess"), default="tess", help="gaussian: exactly as the P112 pilot, brightness included")
     ap.add_argument("--epsf")
     ap.add_argument("--crop", type=int, default=50)
     a = ap.parse_args(argv)
@@ -40,7 +40,8 @@ def main(argv=None) -> int:
     for c in cuts:
         row, col = c.pixel_of(a.ra, a.dec)
         psf = P.GridPSF.from_tglc(a.epsf) if a.epsf else P.GaussianPSF() if a.psf == "gaussian" else None  # None: the real TESS PRF for this sector and CCD
-        injected = P.with_injection(c, [P.Star(signal, row, col, a.tmag, "target")], psf)
+        injected = P.with_injection(c, [P.Star(signal, row, col, a.tmag, "target")], psf,
+                                    zero_point=P.PILOT_TMAG10_E_PER_S if a.psf == "gaussian" and not a.epsf else P.TMAG10_E_PER_S)  # the pilot's pair
         for tag, cut, keep in (("none", c, before), (a.signal, injected, after)):
             keep.append(pipe.extract(cut, row, col))
             keep[-1].save(a.outdir / f"s{c.sector:04d}_{tag}.npz")

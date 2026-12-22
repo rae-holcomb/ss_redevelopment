@@ -42,7 +42,11 @@ ln -s /Users/raeholcomb/Documents/GitHub/ss_redevelopment/data/tess_prf data/tes
 On another machine, download `tess_prf_camera_1.tgz` to `_4.tgz` from `start_s0001/` and `start_s0004/` at https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/ and unpack them in
 `data/tess_prf/start_s0001/` and `start_s0004/`.
 
-**To compare with the P112 pilot, pass `psf=P.GaussianPSF()`** (`--psf gaussian` in the example script). Other choices: `P.GridPSF.from_tglc(epsf_file)`, or any function `(shape, row, col) -> image`.
+**Brightness.** A magnitude-10 star is taken to give 16,300 e-/s (default since 2026-12-22, Rae; measured on 176 stars, good to about 3% per star, `reports/2026-12-22_p131-injected-brightness/`).
+Every injection records the value used.
+
+**To compare with the P112 pilot, pass both `psf=P.GaussianPSF()` and `zero_point=P.PILOT_TMAG10_E_PER_S`** (15,000; `--psf gaussian` in the example script does both). Its blurrier PRF and lower brightness cancel in 3x3
+pixels, so changing only one gives wrong amplitudes. Other choices: `P.GridPSF.from_tglc(epsf_file)`, or any function `(shape, row, col) -> image`.
 `P.inject`, which works on bare arrays, has no default: it can't know the CCD. The comparison of PRFs is in `reports/2026-12-22_p126-pixel-injection/`.
 
 **Pipelines that read files.** `P.write_injected_fits(original, out_dir, injected)` writes a TESScut file with the same name and layout and only FLUX changed, plus the record in a last extension.

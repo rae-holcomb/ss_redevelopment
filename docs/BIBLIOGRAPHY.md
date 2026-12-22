@@ -382,6 +382,15 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P112 preparation, 2026-12-21):** `SAP_FLUX` corrected with the headers' CROWDSAP and FLFRCSAP is our source of levels between sectors (`tess_lc.load_tess_star(keep_levels=True)`); checked on files, not taken from this paper.
 - **Read:** not recorded (P27 scoping).
 
+**Fausnaugh, M. M., Vallely, P. J., Kochanek, C. S., Shappee, B. J., et al. 2021, ApJ, 908, 51.** "Early-time Light Curves of Type Ia Supernovae Observed with TESS." [doi:10.3847/1538-4357/abcd42](https://doi.org/10.3847/1538-4357/abcd42), arXiv:1904.02171
+- **Used:** the TESS zero point, 20.44 ± 0.05 mag for 1 e-/s, averaged over the four cameras and measured in commissioning from bright isolated stars. They cite the TESS Instrument Handbook (Vanderspek et al. 2018), which we have not read.
+- **Used for (P131, 2026-12-22):** judging our measured excess of 9% over 15,000 e-/s at Tmag 10.
+- **Read:** Sect. 3, the paragraph on converting flux to magnitudes (via a web read of the arXiv version on ar5iv; citation checked on ADS). Read the handbook before the paper cites this.
+
+**HEASARC, "TESS Telescope Information"** (NASA web page, https://heasarc.gsfc.nasa.gov/docs/tess/telescope_information.html, read 2026-12-22).
+- **Used:** 15,000 e-/s for a star of Tmag 10; central pixel expected to saturate at I_C = 7.5 mag ("Instrument Performance"). No aperture stated.
+- **Used for (P131, 2026-12-22):** the official value our brightness measurement is compared with. **Read:** that section.
+
 **Feinstein, A. D., Montet, B. T., Foreman-Mackey, D., Bedell, M. E., et al. 2019, PASP, 131, 094502.** "eleanor: An Open-source Tool for Extracting Light Curves from the TESS Full-frame Images." [doi:10.1088/1538-3873/ab291c](https://doi.org/10.1088/1538-3873/ab291c), arXiv:1903.09152
 - **Used for:** P27: compared as a light-curve source; not chosen.
 - **Read:** not recorded (P27 scoping).

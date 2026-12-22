@@ -19,7 +19,7 @@ Conventions
 - What is added is ``star flux (from Tmag) x signal x PRF``. Neighbours, background, noise and systematics stay as observed. Not modelled:
   pointing jitter of the added light, photon noise of the added light, saturation.
 
-A plain sinusoid with ``psf=GaussianPSF()`` reproduces the P112 pilot (``tools/lc_pilot/measure.inject_cube``) bit for bit; ``transfer`` and
+A plain sinusoid with ``psf=GaussianPSF(), zero_point=PILOT_TMAG10_E_PER_S`` reproduces the P112 pilot (``tools/lc_pilot/measure.inject_cube``) bit for bit; ``transfer`` and
 ``kept_fraction`` are the pilot's. Moving the pilot onto this module is a later step.
 """
 from __future__ import annotations
@@ -37,7 +37,8 @@ from typing import Callable, Optional, Protocol, Sequence
 
 import numpy as np
 
-TMAG10_E_PER_S = 15000.0  # e-/s of a Tmag = 10 star, as in the pilot and TGLC
+TMAG10_E_PER_S = 16300.0  # e-/s of a Tmag = 10 star: median of 176 stars fitted with the real TESS PRF, ~3% star to star (P131; default since 2026-12-22, Rae)
+PILOT_TMAG10_E_PER_S = 15000.0  # the official round number, used by the P112 pilot and TGLC. With GaussianPSF() it reproduces the pilot
 RECORD_VERSION = 1
 FITS_RECORD_EXT = "INJECTION"
 _CHUNK = 2000  # cadences handled at once, to keep 200-s cutouts from doubling as float64
@@ -436,7 +437,8 @@ def with_injection(cutout: Cutout, stars: Sequence[Star], psf: Optional[Callable
     """``inject`` on a ``Cutout``: a new one with changed pixels and the record attached.
 
     ``psf`` : None (default) is the real TESS PRF for this cutout's sector, camera and CCD (Rae, 2026-12-22). If its files or the cutout's place on the CCD are
-    missing, that is an error: it never falls back to the Gaussian. ``GaussianPSF()`` gives the P112 pilot's injections.
+    missing, that is an error: it never falls back to the Gaussian. ``GaussianPSF()`` with
+    ``zero_point=PILOT_TMAG10_E_PER_S`` gives the P112 pilot's injections. Don't mix: the pilot's two errors cancel in 3x3 pixels only as a pair (P131).
     """
     if cutout.record is not None:
         raise ValueError("this cutout already holds an injection; give all stars in one call so that one record describes it")

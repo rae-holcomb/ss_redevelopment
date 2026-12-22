@@ -40,7 +40,7 @@ for im, m in zip(z["images"].astype(float), z["meta"]):
         o = minimize(lambda d: fit(psf, im, r + d[0], c + d[1])[0], [0.0, 0.0], method="Nelder-Mead", options=dict(xatol=1e-3, fatol=1e-6, initial_simplex=[[0, 0], [0.15, 0], [0, 0.15]]))
         rows.append(dict(tic=int(tic), sector=int(s), camera=int(cam), ccd=int(ccd), model=k, rms=fit(psf, im, r, c)[0], rms_free=o.fun, d_row=o.x[0], d_col=o.x[1],
                          ratio=obs / (e[i, j] / e[i - 1:i + 2, j - 1:j + 2].sum()), share_1px=e[i, j], share_3x3=e[i - 1:i + 2, j - 1:j + 2].sum(),
-                         flux_3x3=im[i - 1:i + 2, j - 1:j + 2].sum() / e[i - 1:i + 2, j - 1:j + 2].sum() / P.star_flux(tmag)))
+                         flux_3x3=im[i - 1:i + 2, j - 1:j + 2].sum() / e[i - 1:i + 2, j - 1:j + 2].sum() / P.star_flux(tmag, P.PILOT_TMAG10_E_PER_S)))
 with open(D / "prf_vs_stars.csv", "w", newline="") as f:
     w = csv.DictWriter(f, rows[0].keys())
     w.writeheader()
