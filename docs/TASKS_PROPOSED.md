@@ -936,6 +936,17 @@ collaborator's pipeline there too if available.
 - Repeat with our own rankers (P141), one per flux, on rotators not used before.
 
 ### P145. First full Roman scorecard, then a ranker on Roman data (on the critical path; from the 2026-12-22 stock-take)
+- **First part done (2026-12-22, draft):** `reports/2026-12-22_p145-roman-scorecard/`. Right period for 47% / 41% / 28% of 2,177 stars up to 24.8 d at F146 17 / 19 / 21, 98-99% of reported periods right.
+  A perfect ranker on the same candidates would reach about 68-70% / 61-63% / 47-48% (luck removed). The ranker on Roman data is open.
 - `romrot_v2a` has been ready since 2026-12-16 and has never had its full run. Commands, updated for this machine, are in `docs/HANDOFF.md`. Needs no drive and no download.
 - Longest searchable period is 24.8 d for a 71-d season, so report the stars at 24.8-35.5 d (6%) separately: they can only be declined.
 - Then: no record of any ranker being scored on Roman data. Training for Roman follows the same rule: our own light curves, not SMARTS. `romrot_v2a` is self-made, but it is the test set; draw training stars separately.
+
+### P155. False short periods on slow Roman rotators (from P145, 2026-12-22)
+- 84 of 100 false periods in the full Roman scorecard are below 0.35 d, 81 of them on stars slower than 1 d. The comb locks onto point-to-point noise that a slow signal lifts to high ACF values.
+- Suggested order: first see whether a Roman ranker removes them, with slow and beyond-reach stars in its training set. If not, test a check of the short-lag ACF after removing the slow trend. `romrot_v2a` has no star below 0.1 d, so a cut
+  there needs fast rotators and pulsators added.
+
+### P156. Lucky matches in ranker training labels (from P145, 2026-12-22; settle before training on Roman data)
+- In Roman stars with amplitude / noise below 0.1, 29-30% have a fitted candidate within the success window, the same as by chance (27-28%). Labelled "right", these teach a ranker to trust noise.
+- Compare: labels as now; stars below an amplitude / noise limit labelled as having no right candidate; and leaving those stars out. The same question may apply to the TESS sets.

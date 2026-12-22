@@ -1,0 +1,1138 @@
+{
+ "24.8-35.5 d | m17": {
+  "n": 140,
+  "outcome": {
+   "correct": 0,
+   "diffrot": 1,
+   "half": 0,
+   "double": 0,
+   "wrong": 2,
+   "none": 137
+  },
+  "success": 1,
+  "stage": {
+   "right": 1,
+   "declined": 4,
+   "chosen wrongly": 0,
+   "lost in fitting": 10,
+   "never proposed": 125
+  },
+  "lost_with_right_candidate": 4,
+  "by_luck_side": 16.5,
+  "by_luck_other": 25.9,
+  "excess_over_luck": {
+   "chance_side": 0.0,
+   "chance_fit": 0.0
+  },
+  "success_rate": 0.007142857142857143,
+  "correct_rate": 0.0,
+  "ceiling": {
+   "all_right_candidates": 0.03571428571428571,
+   "minus_luck_side": 0.007142857142857143,
+   "minus_luck_other": 0.007142857142857143
+  },
+  "lost_by_snr": {
+   "<0.3": 39,
+   "0.3-1": 15,
+   ">1": 85
+  },
+  "lost_snr_gt1_decay_lt5": 55,
+  "false": {
+   "n": 2,
+   "below_0p35d": 2,
+   "rate": 0.014285714285714285
+  },
+  "declined_right_snr_gt0p3": {
+   "n": 4,
+   "failed_check": {
+    "mean_height_snr": 4,
+    "few_peaks_height": 4,
+    "frac_positive_heights": 3,
+    "frac_vertex_tol": 2
+   },
+   "right_has_lowest_redchi": 0.0
+  },
+  "by_pbin": {
+   "24.8-35.5": {
+    "n": 140,
+    "correct": 0,
+    "diffrot": 1,
+    "half": 0,
+    "double": 0,
+    "wrong": 2,
+    "none": 137
+   }
+  },
+  "by_snr": {
+   "<0.1": {
+    "n": 28,
+    "success": 0,
+    "lost": 28,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0026785714285714286
+   },
+   "0.1-0.3": {
+    "n": 11,
+    "success": 0,
+    "lost": 11,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "0.3-1": {
+    "n": 15,
+    "success": 0,
+    "lost": 15,
+    "lost_fitted": 2,
+    "luck_side": 0.13333333333333333,
+    "luck_other": 0.24999999999999997
+   },
+   "1-3": {
+    "n": 21,
+    "success": 0,
+    "lost": 21,
+    "lost_fitted": 0,
+    "luck_side": 0.21428571428571427,
+    "luck_other": 0.2404761904761905
+   },
+   "3-10": {
+    "n": 20,
+    "success": 0,
+    "lost": 20,
+    "lost_fitted": 1,
+    "luck_side": 0.125,
+    "luck_other": 0.24
+   },
+   ">10": {
+    "n": 45,
+    "success": 1,
+    "lost": 44,
+    "lost_fitted": 1,
+    "luck_side": 0.17045454545454544,
+    "luck_other": 0.27784090909090914
+   }
+  }
+ },
+ "24.8-35.5 d | m19": {
+  "n": 140,
+  "outcome": {
+   "correct": 0,
+   "diffrot": 1,
+   "half": 0,
+   "double": 0,
+   "wrong": 3,
+   "none": 136
+  },
+  "success": 1,
+  "stage": {
+   "right": 1,
+   "declined": 3,
+   "chosen wrongly": 0,
+   "lost in fitting": 9,
+   "never proposed": 127
+  },
+  "lost_with_right_candidate": 3,
+  "by_luck_side": 16.0,
+  "by_luck_other": 25.925000000000004,
+  "excess_over_luck": {
+   "chance_side": 0.0,
+   "chance_fit": 0.0
+  },
+  "success_rate": 0.007142857142857143,
+  "correct_rate": 0.0,
+  "ceiling": {
+   "all_right_candidates": 0.02857142857142857,
+   "minus_luck_side": 0.007142857142857143,
+   "minus_luck_other": 0.007142857142857143
+  },
+  "lost_by_snr": {
+   "<0.3": 48,
+   "0.3-1": 17,
+   ">1": 74
+  },
+  "lost_snr_gt1_decay_lt5": 49,
+  "false": {
+   "n": 3,
+   "below_0p35d": 3,
+   "rate": 0.02142857142857143
+  },
+  "declined_right_snr_gt0p3": {
+   "n": 3,
+   "failed_check": {
+    "mean_height_snr": 3,
+    "few_peaks_height": 3,
+    "frac_positive_heights": 2,
+    "frac_vertex_tol": 2,
+    "half_lag_consistency": 1
+   },
+   "right_has_lowest_redchi": 0.0
+  },
+  "by_pbin": {
+   "24.8-35.5": {
+    "n": 140,
+    "correct": 0,
+    "diffrot": 1,
+    "half": 0,
+    "double": 0,
+    "wrong": 3,
+    "none": 136
+   }
+  },
+  "by_snr": {
+   "<0.1": {
+    "n": 35,
+    "success": 0,
+    "lost": 35,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.01
+   },
+   "0.1-0.3": {
+    "n": 13,
+    "success": 0,
+    "lost": 13,
+    "lost_fitted": 0,
+    "luck_side": 0.038461538461538464,
+    "luck_other": 0.08846153846153845
+   },
+   "0.3-1": {
+    "n": 17,
+    "success": 0,
+    "lost": 17,
+    "lost_fitted": 2,
+    "luck_side": 0.11764705882352941,
+    "luck_other": 0.2455882352941177
+   },
+   "1-3": {
+    "n": 22,
+    "success": 0,
+    "lost": 22,
+    "lost_fitted": 0,
+    "luck_side": 0.20454545454545456,
+    "luck_other": 0.24659090909090917
+   },
+   "3-10": {
+    "n": 25,
+    "success": 0,
+    "lost": 25,
+    "lost_fitted": 0,
+    "luck_side": 0.16,
+    "luck_other": 0.27399999999999997
+   },
+   ">10": {
+    "n": 28,
+    "success": 1,
+    "lost": 27,
+    "lost_fitted": 1,
+    "luck_side": 0.18518518518518517,
+    "luck_other": 0.29537037037037034
+   }
+  }
+ },
+ "24.8-35.5 d | m21": {
+  "n": 140,
+  "outcome": {
+   "correct": 0,
+   "diffrot": 1,
+   "half": 0,
+   "double": 0,
+   "wrong": 2,
+   "none": 137
+  },
+  "success": 1,
+  "stage": {
+   "right": 1,
+   "declined": 2,
+   "chosen wrongly": 0,
+   "lost in fitting": 6,
+   "never proposed": 131
+  },
+  "lost_with_right_candidate": 2,
+  "by_luck_side": 11.5,
+  "by_luck_other": 19.674999999999997,
+  "excess_over_luck": {
+   "chance_side": 0.0,
+   "chance_fit": 0.0
+  },
+  "success_rate": 0.007142857142857143,
+  "correct_rate": 0.0,
+  "ceiling": {
+   "all_right_candidates": 0.02142857142857143,
+   "minus_luck_side": 0.007142857142857143,
+   "minus_luck_other": 0.007142857142857143
+  },
+  "lost_by_snr": {
+   "<0.3": 72,
+   "0.3-1": 24,
+   ">1": 43
+  },
+  "lost_snr_gt1_decay_lt5": 32,
+  "false": {
+   "n": 2,
+   "below_0p35d": 2,
+   "rate": 0.014285714285714285
+  },
+  "declined_right_snr_gt0p3": {
+   "n": 2,
+   "failed_check": {
+    "mean_height_snr": 2,
+    "few_peaks_height": 2,
+    "frac_vertex_tol": 2,
+    "frac_positive_heights": 1,
+    "half_lag_consistency": 1
+   },
+   "right_has_lowest_redchi": 0.5
+  },
+  "by_pbin": {
+   "24.8-35.5": {
+    "n": 140,
+    "correct": 0,
+    "diffrot": 1,
+    "half": 0,
+    "double": 0,
+    "wrong": 2,
+    "none": 137
+   }
+  },
+  "by_snr": {
+   "<0.1": {
+    "n": 53,
+    "success": 0,
+    "lost": 53,
+    "lost_fitted": 0,
+    "luck_side": 0.009433962264150943,
+    "luck_other": 0.01462264150943396
+   },
+   "0.1-0.3": {
+    "n": 19,
+    "success": 0,
+    "lost": 19,
+    "lost_fitted": 0,
+    "luck_side": 0.05263157894736842,
+    "luck_other": 0.07894736842105264
+   },
+   "0.3-1": {
+    "n": 24,
+    "success": 0,
+    "lost": 24,
+    "lost_fitted": 1,
+    "luck_side": 0.10416666666666667,
+    "luck_other": 0.20104166666666667
+   },
+   "1-3": {
+    "n": 19,
+    "success": 0,
+    "lost": 19,
+    "lost_fitted": 0,
+    "luck_side": 0.18421052631578946,
+    "luck_other": 0.34868421052631576
+   },
+   "3-10": {
+    "n": 20,
+    "success": 1,
+    "lost": 19,
+    "lost_fitted": 1,
+    "luck_side": 0.13157894736842105,
+    "luck_other": 0.19736842105263158
+   },
+   ">10": {
+    "n": 5,
+    "success": 0,
+    "lost": 5,
+    "lost_fitted": 0,
+    "luck_side": 0.3,
+    "luck_other": 0.43999999999999995
+   }
+  }
+ },
+ "P <= 24.8 d | m17": {
+  "n": 2177,
+  "outcome": {
+   "correct": 687,
+   "diffrot": 332,
+   "half": 2,
+   "double": 0,
+   "wrong": 19,
+   "none": 1137
+  },
+  "success": 1019,
+  "stage": {
+   "right": 1019,
+   "declined": 704,
+   "chosen wrongly": 14,
+   "lost in fitting": 43,
+   "never proposed": 397
+  },
+  "lost_with_right_candidate": 718,
+  "by_luck_side": 437.0,
+  "by_luck_other": 483.47499999999997,
+  "excess_over_luck": {
+   "chance_side": 495.5149703995899,
+   "chance_fit": 459.92835739659506
+  },
+  "success_rate": 0.4680753330271015,
+  "correct_rate": 0.3155718879191548,
+  "ceiling": {
+   "all_right_candidates": 0.7978870004593477,
+   "minus_luck_side": 0.695689007992462,
+   "minus_luck_other": 0.6793423782253537
+  },
+  "lost_by_snr": {
+   "<0.3": 642,
+   "0.3-1": 217,
+   ">1": 299
+  },
+  "lost_snr_gt1_decay_lt5": 227,
+  "false": {
+   "n": 21,
+   "below_0p35d": 13,
+   "rate": 0.00964630225080386
+  },
+  "declined_right_snr_gt0p3": {
+   "n": 426,
+   "failed_check": {
+    "mean_height_snr": 364,
+    "half_lag_consistency": 228,
+    "frac_positive_heights": 163,
+    "frac_vertex_tol": 147,
+    "few_peaks_height": 87,
+    "n_peaks": 18
+   },
+   "right_has_lowest_redchi": 0.1596244131455399
+  },
+  "by_pbin": {
+   "0.1-0.3": {
+    "n": 434,
+    "correct": 182,
+    "diffrot": 97,
+    "half": 0,
+    "double": 0,
+    "wrong": 0,
+    "none": 155
+   },
+   "0.3-1": {
+    "n": 475,
+    "correct": 199,
+    "diffrot": 84,
+    "half": 0,
+    "double": 0,
+    "wrong": 1,
+    "none": 191
+   },
+   "1-3": {
+    "n": 433,
+    "correct": 152,
+    "diffrot": 81,
+    "half": 1,
+    "double": 0,
+    "wrong": 2,
+    "none": 197
+   },
+   "3-10": {
+    "n": 476,
+    "correct": 104,
+    "diffrot": 54,
+    "half": 0,
+    "double": 0,
+    "wrong": 7,
+    "none": 311
+   },
+   "10-24.8": {
+    "n": 359,
+    "correct": 50,
+    "diffrot": 16,
+    "half": 1,
+    "double": 0,
+    "wrong": 9,
+    "none": 283
+   }
+  },
+  "by_snr": {
+   "<0.1": {
+    "n": 369,
+    "success": 0,
+    "lost": 369,
+    "lost_fitted": 111,
+    "luck_side": 0.26558265582655827,
+    "luck_other": 0.2727642276422764
+   },
+   "0.1-0.3": {
+    "n": 273,
+    "success": 0,
+    "lost": 273,
+    "lost_fitted": 167,
+    "luck_side": 0.2802197802197802,
+    "luck_other": 0.3182234432234432
+   },
+   "0.3-1": {
+    "n": 316,
+    "success": 99,
+    "lost": 217,
+    "lost_fitted": 185,
+    "luck_side": 0.3663594470046083,
+    "luck_other": 0.4518433179723502
+   },
+   "1-3": {
+    "n": 279,
+    "success": 198,
+    "lost": 81,
+    "lost_fitted": 65,
+    "luck_side": 0.48148148148148145,
+    "luck_other": 0.5780864197530864
+   },
+   "3-10": {
+    "n": 304,
+    "success": 232,
+    "lost": 72,
+    "lost_fitted": 62,
+    "luck_side": 0.6666666666666666,
+    "luck_other": 0.6510416666666666
+   },
+   ">10": {
+    "n": 636,
+    "success": 490,
+    "lost": 146,
+    "lost_fitted": 128,
+    "luck_side": 0.6575342465753424,
+    "luck_other": 0.7136986301369862
+   }
+  }
+ },
+ "P <= 24.8 d | m19": {
+  "n": 2177,
+  "outcome": {
+   "correct": 597,
+   "diffrot": 291,
+   "half": 3,
+   "double": 0,
+   "wrong": 10,
+   "none": 1276
+  },
+  "success": 888,
+  "stage": {
+   "right": 888,
+   "declined": 725,
+   "chosen wrongly": 12,
+   "lost in fitting": 31,
+   "never proposed": 521
+  },
+  "lost_with_right_candidate": 737,
+  "by_luck_side": 453.5,
+  "by_luck_other": 507.975,
+  "excess_over_luck": {
+   "chance_side": 478.5867399761364,
+   "chance_fit": 447.5189470393457
+  },
+  "success_rate": 0.4079007808911346,
+  "correct_rate": 0.27423059255856685,
+  "ceiling": {
+   "all_right_candidates": 0.7464400551217272,
+   "minus_luck_side": 0.6277385117024054,
+   "minus_luck_other": 0.6134675916579447
+  },
+  "lost_by_snr": {
+   "<0.3": 819,
+   "0.3-1": 205,
+   ">1": 265
+  },
+  "lost_snr_gt1_decay_lt5": 193,
+  "false": {
+   "n": 13,
+   "below_0p35d": 9,
+   "rate": 0.0059715204409738175
+  },
+  "declined_right_snr_gt0p3": {
+   "n": 397,
+   "failed_check": {
+    "mean_height_snr": 341,
+    "half_lag_consistency": 201,
+    "frac_positive_heights": 149,
+    "frac_vertex_tol": 147,
+    "few_peaks_height": 91,
+    "n_peaks": 17
+   },
+   "right_has_lowest_redchi": 0.16120906801007556
+  },
+  "by_pbin": {
+   "0.1-0.3": {
+    "n": 434,
+    "correct": 163,
+    "diffrot": 90,
+    "half": 1,
+    "double": 0,
+    "wrong": 0,
+    "none": 180
+   },
+   "0.3-1": {
+    "n": 475,
+    "correct": 172,
+    "diffrot": 76,
+    "half": 0,
+    "double": 0,
+    "wrong": 1,
+    "none": 226
+   },
+   "1-3": {
+    "n": 433,
+    "correct": 134,
+    "diffrot": 71,
+    "half": 1,
+    "double": 0,
+    "wrong": 0,
+    "none": 227
+   },
+   "3-10": {
+    "n": 476,
+    "correct": 88,
+    "diffrot": 42,
+    "half": 0,
+    "double": 0,
+    "wrong": 4,
+    "none": 342
+   },
+   "10-24.8": {
+    "n": 359,
+    "correct": 40,
+    "diffrot": 12,
+    "half": 1,
+    "double": 0,
+    "wrong": 5,
+    "none": 301
+   }
+  },
+  "by_snr": {
+   "<0.1": {
+    "n": 548,
+    "success": 0,
+    "lost": 548,
+    "lost_fitted": 158,
+    "luck_side": 0.2782846715328467,
+    "luck_other": 0.27253649635036503
+   },
+   "0.1-0.3": {
+    "n": 271,
+    "success": 0,
+    "lost": 271,
+    "lost_fitted": 170,
+    "luck_side": 0.3081180811808118,
+    "luck_other": 0.3580258302583026
+   },
+   "0.3-1": {
+    "n": 299,
+    "success": 94,
+    "lost": 205,
+    "lost_fitted": 178,
+    "luck_side": 0.2926829268292683,
+    "luck_other": 0.42963414634146335
+   },
+   "1-3": {
+    "n": 287,
+    "success": 200,
+    "lost": 87,
+    "lost_fitted": 73,
+    "luck_side": 0.4367816091954023,
+    "luck_other": 0.5227011494252874
+   },
+   "3-10": {
+    "n": 326,
+    "success": 257,
+    "lost": 69,
+    "lost_fitted": 61,
+    "luck_side": 0.6884057971014492,
+    "luck_other": 0.728985507246377
+   },
+   ">10": {
+    "n": 446,
+    "success": 337,
+    "lost": 109,
+    "lost_fitted": 97,
+    "luck_side": 0.6605504587155964,
+    "luck_other": 0.713302752293578
+   }
+  }
+ },
+ "P <= 24.8 d | m21": {
+  "n": 2177,
+  "outcome": {
+   "correct": 411,
+   "diffrot": 188,
+   "half": 1,
+   "double": 0,
+   "wrong": 10,
+   "none": 1567
+  },
+  "success": 599,
+  "stage": {
+   "right": 599,
+   "declined": 773,
+   "chosen wrongly": 7,
+   "lost in fitting": 36,
+   "never proposed": 762
+  },
+  "lost_with_right_candidate": 780,
+  "by_luck_side": 496.0,
+  "by_luck_other": 540.625,
+  "excess_over_luck": {
+   "chance_side": 456.77593954283765,
+   "chance_fit": 428.914412509418
+  },
+  "success_rate": 0.27514928801102434,
+  "correct_rate": 0.18879191548001836,
+  "ceiling": {
+   "all_right_candidates": 0.6334405144694534,
+   "minus_luck_side": 0.4849682772360302,
+   "minus_luck_other": 0.4721701481439679
+  },
+  "lost_by_snr": {
+   "<0.3": 1207,
+   "0.3-1": 197,
+   ">1": 174
+  },
+  "lost_snr_gt1_decay_lt5": 121,
+  "false": {
+   "n": 11,
+   "below_0p35d": 8,
+   "rate": 0.005052824988516307
+  },
+  "declined_right_snr_gt0p3": {
+   "n": 319,
+   "failed_check": {
+    "mean_height_snr": 264,
+    "half_lag_consistency": 173,
+    "frac_vertex_tol": 119,
+    "frac_positive_heights": 111,
+    "few_peaks_height": 66,
+    "n_peaks": 17
+   },
+   "right_has_lowest_redchi": 0.13479623824451412
+  },
+  "by_pbin": {
+   "0.1-0.3": {
+    "n": 434,
+    "correct": 119,
+    "diffrot": 63,
+    "half": 0,
+    "double": 0,
+    "wrong": 0,
+    "none": 252
+   },
+   "0.3-1": {
+    "n": 475,
+    "correct": 124,
+    "diffrot": 47,
+    "half": 0,
+    "double": 0,
+    "wrong": 1,
+    "none": 303
+   },
+   "1-3": {
+    "n": 433,
+    "correct": 89,
+    "diffrot": 45,
+    "half": 1,
+    "double": 0,
+    "wrong": 0,
+    "none": 298
+   },
+   "3-10": {
+    "n": 476,
+    "correct": 52,
+    "diffrot": 25,
+    "half": 0,
+    "double": 0,
+    "wrong": 5,
+    "none": 394
+   },
+   "10-24.8": {
+    "n": 359,
+    "correct": 27,
+    "diffrot": 8,
+    "half": 0,
+    "double": 0,
+    "wrong": 4,
+    "none": 320
+   }
+  },
+  "by_snr": {
+   "<0.1": {
+    "n": 921,
+    "success": 0,
+    "lost": 921,
+    "lost_fitted": 279,
+    "luck_side": 0.2757871878393051,
+    "luck_other": 0.28072747014115096
+   },
+   "0.1-0.3": {
+    "n": 286,
+    "success": 0,
+    "lost": 286,
+    "lost_fitted": 176,
+    "luck_side": 0.2744755244755245,
+    "luck_other": 0.31110139860139857
+   },
+   "0.3-1": {
+    "n": 302,
+    "success": 105,
+    "lost": 197,
+    "lost_fitted": 168,
+    "luck_side": 0.3197969543147208,
+    "luck_other": 0.42233502538071077
+   },
+   "1-3": {
+    "n": 292,
+    "success": 217,
+    "lost": 75,
+    "lost_fitted": 67,
+    "luck_side": 0.5333333333333333,
+    "luck_other": 0.568
+   },
+   "3-10": {
+    "n": 246,
+    "success": 182,
+    "lost": 64,
+    "lost_fitted": 58,
+    "luck_side": 0.578125,
+    "luck_other": 0.667578125
+   },
+   ">10": {
+    "n": 130,
+    "success": 95,
+    "lost": 35,
+    "lost_fitted": 32,
+    "luck_side": 0.6714285714285714,
+    "luck_other": 0.7021428571428571
+   }
+  }
+ },
+ "P > 35.5 d | m17": {
+  "n": 683,
+  "outcome": {
+   "correct": 0,
+   "diffrot": 0,
+   "half": 0,
+   "double": 0,
+   "wrong": 18,
+   "none": 665
+  },
+  "success": 0,
+  "stage": {
+   "right": 0,
+   "declined": 0,
+   "chosen wrongly": 0,
+   "lost in fitting": 4,
+   "never proposed": 679
+  },
+  "lost_with_right_candidate": 0,
+  "by_luck_side": 4.0,
+  "by_luck_other": 0.0,
+  "excess_over_luck": {
+   "chance_side": 0.0,
+   "chance_fit": 0.0
+  },
+  "success_rate": 0.0,
+  "correct_rate": 0.0,
+  "ceiling": {
+   "all_right_candidates": 0.0,
+   "minus_luck_side": 0.0,
+   "minus_luck_other": 0.0
+  },
+  "lost_by_snr": {
+   "<0.3": 202,
+   "0.3-1": 112,
+   ">1": 369
+  },
+  "lost_snr_gt1_decay_lt5": 228,
+  "false": {
+   "n": 18,
+   "below_0p35d": 17,
+   "rate": 0.02635431918008785
+  },
+  "declined_right_snr_gt0p3": {
+   "n": 0,
+   "failed_check": {},
+   "right_has_lowest_redchi": null
+  },
+  "by_pbin": {
+   "35.5-200": {
+    "n": 683,
+    "correct": 0,
+    "diffrot": 0,
+    "half": 0,
+    "double": 0,
+    "wrong": 18,
+    "none": 665
+   }
+  },
+  "by_snr": {
+   "<0.1": {
+    "n": 110,
+    "success": 0,
+    "lost": 110,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "0.1-0.3": {
+    "n": 92,
+    "success": 0,
+    "lost": 92,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "0.3-1": {
+    "n": 112,
+    "success": 0,
+    "lost": 112,
+    "lost_fitted": 0,
+    "luck_side": 0.004464285714285714,
+    "luck_other": 0.0
+   },
+   "1-3": {
+    "n": 92,
+    "success": 0,
+    "lost": 92,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "3-10": {
+    "n": 96,
+    "success": 0,
+    "lost": 96,
+    "lost_fitted": 0,
+    "luck_side": 0.010416666666666666,
+    "luck_other": 0.0
+   },
+   ">10": {
+    "n": 181,
+    "success": 0,
+    "lost": 181,
+    "lost_fitted": 0,
+    "luck_side": 0.013812154696132596,
+    "luck_other": 0.0
+   }
+  }
+ },
+ "P > 35.5 d | m19": {
+  "n": 683,
+  "outcome": {
+   "correct": 0,
+   "diffrot": 0,
+   "half": 0,
+   "double": 0,
+   "wrong": 18,
+   "none": 665
+  },
+  "success": 0,
+  "stage": {
+   "right": 0,
+   "declined": 0,
+   "chosen wrongly": 0,
+   "lost in fitting": 2,
+   "never proposed": 681
+  },
+  "lost_with_right_candidate": 0,
+  "by_luck_side": 3.5,
+  "by_luck_other": 0.0,
+  "excess_over_luck": {
+   "chance_side": 0.0,
+   "chance_fit": 0.0
+  },
+  "success_rate": 0.0,
+  "correct_rate": 0.0,
+  "ceiling": {
+   "all_right_candidates": 0.0,
+   "minus_luck_side": 0.0,
+   "minus_luck_other": 0.0
+  },
+  "lost_by_snr": {
+   "<0.3": 266,
+   "0.3-1": 102,
+   ">1": 315
+  },
+  "lost_snr_gt1_decay_lt5": 196,
+  "false": {
+   "n": 18,
+   "below_0p35d": 18,
+   "rate": 0.02635431918008785
+  },
+  "declined_right_snr_gt0p3": {
+   "n": 0,
+   "failed_check": {},
+   "right_has_lowest_redchi": null
+  },
+  "by_pbin": {
+   "35.5-200": {
+    "n": 683,
+    "correct": 0,
+    "diffrot": 0,
+    "half": 0,
+    "double": 0,
+    "wrong": 18,
+    "none": 665
+   }
+  },
+  "by_snr": {
+   "<0.1": {
+    "n": 170,
+    "success": 0,
+    "lost": 170,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "0.1-0.3": {
+    "n": 96,
+    "success": 0,
+    "lost": 96,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "0.3-1": {
+    "n": 102,
+    "success": 0,
+    "lost": 102,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "1-3": {
+    "n": 84,
+    "success": 0,
+    "lost": 84,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "3-10": {
+    "n": 108,
+    "success": 0,
+    "lost": 108,
+    "lost_fitted": 0,
+    "luck_side": 0.018518518518518517,
+    "luck_other": 0.0
+   },
+   ">10": {
+    "n": 123,
+    "success": 0,
+    "lost": 123,
+    "lost_fitted": 0,
+    "luck_side": 0.012195121951219513,
+    "luck_other": 0.0
+   }
+  }
+ },
+ "P > 35.5 d | m21": {
+  "n": 683,
+  "outcome": {
+   "correct": 0,
+   "diffrot": 0,
+   "half": 0,
+   "double": 0,
+   "wrong": 12,
+   "none": 671
+  },
+  "success": 0,
+  "stage": {
+   "right": 0,
+   "declined": 0,
+   "chosen wrongly": 0,
+   "lost in fitting": 0,
+   "never proposed": 683
+  },
+  "lost_with_right_candidate": 0,
+  "by_luck_side": 3.5,
+  "by_luck_other": 0.05,
+  "excess_over_luck": {
+   "chance_side": 0.0,
+   "chance_fit": 0.0
+  },
+  "success_rate": 0.0,
+  "correct_rate": 0.0,
+  "ceiling": {
+   "all_right_candidates": 0.0,
+   "minus_luck_side": 0.0,
+   "minus_luck_other": 0.0
+  },
+  "lost_by_snr": {
+   "<0.3": 403,
+   "0.3-1": 82,
+   ">1": 198
+  },
+  "lost_snr_gt1_decay_lt5": 126,
+  "false": {
+   "n": 12,
+   "below_0p35d": 12,
+   "rate": 0.017569546120058566
+  },
+  "declined_right_snr_gt0p3": {
+   "n": 0,
+   "failed_check": {},
+   "right_has_lowest_redchi": null
+  },
+  "by_pbin": {
+   "35.5-200": {
+    "n": 683,
+    "correct": 0,
+    "diffrot": 0,
+    "half": 0,
+    "double": 0,
+    "wrong": 12,
+    "none": 671
+   }
+  },
+  "by_snr": {
+   "<0.1": {
+    "n": 300,
+    "success": 0,
+    "lost": 300,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "0.1-0.3": {
+    "n": 103,
+    "success": 0,
+    "lost": 103,
+    "lost_fitted": 0,
+    "luck_side": 0.0,
+    "luck_other": 0.0
+   },
+   "0.3-1": {
+    "n": 82,
+    "success": 0,
+    "lost": 82,
+    "lost_fitted": 0,
+    "luck_side": 0.006097560975609756,
+    "luck_other": 0.0
+   },
+   "1-3": {
+    "n": 101,
+    "success": 0,
+    "lost": 101,
+    "lost_fitted": 0,
+    "luck_side": 0.01485148514851485,
+    "luck_other": 0.0004950495049504951
+   },
+   "3-10": {
+    "n": 75,
+    "success": 0,
+    "lost": 75,
+    "lost_fitted": 0,
+    "luck_side": 0.013333333333333334,
+    "luck_other": 0.0
+   },
+   ">10": {
+    "n": 22,
+    "success": 0,
+    "lost": 22,
+    "lost_fitted": 0,
+    "luck_side": 0.022727272727272728,
+    "luck_other": 0.0
+   }
+  }
+ }
+}
