@@ -259,3 +259,10 @@ def test_qlp_drop_reason_depends_on_the_test_and_the_qlp_class():
     got = sl.qlp_drop_reason(test, cls)
     assert list(got[:2]) == ["qlp_period_in_spoc", "qlp_variable_period_in_spoc"]
     assert got[2:].isna().all()
+
+
+def test_eclipsing_binary_dropped_by_hand_is_not_in_the_list():
+    import spoc_list as sl
+    d = pd.read_csv(sl.LIST_OUT, low_memory=False).set_index("tic")
+    for tic, why in sl.DROP_BY_HAND.items():
+        assert d.drop_reason[tic] == why and not d.passed[tic] and not d.in_pool[tic] and d.pool_weight[tic] == 0

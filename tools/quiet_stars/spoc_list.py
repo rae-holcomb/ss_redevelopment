@@ -12,7 +12,7 @@ a row stands for (``sky_weights``); ``pool_weight`` is the weight to use with ``
 persistent, unshared period on QLP, is the QLP period in the SPOC data (S/N >= 8 in >= 30% of sectors, PDCSAP or SAP)? ->
 ``data/p113/qlp_period_test.csv``. Rae (2026-12-21): such stars are dropped from the list when QLP had them as
 ``periodic_low_amplitude``; Rae (2026-12-22): also when QLP had them as ``variable``. Their rows stay, with ``drop_reason``
-(``DROP_QLP``). Top-up stars without QLP files (``qlp_test`` = ``no_qlp_on_disk``) are kept (Rae, 2026-12-22).
+(``DROP_QLP``; ``DROP_BY_HAND`` for a missed eclipsing binary). Top-up stars without QLP files (``qlp_test`` = ``no_qlp_on_disk``) are kept (Rae, 2026-12-22).
 
 ``topup``: stars of the P102 catalogue sample (``data/p102/candidates.csv.gz``) that were never downloaded, are not
 catalogue variables and have at least ``--min-sectors`` SPOC sectors -> ``datasets/proposed/p113_spoc_topup_candidates.csv``,
@@ -47,6 +47,8 @@ TOPUP_OUT = PROPOSED / "p113_spoc_topup_candidates.csv"
 QLP_TEST = DATA / "p113" / "qlp_period_test.csv"
 #: drop reason by QLP class
 DROP_QLP = {"periodic_low_amplitude": "qlp_period_in_spoc", "variable": "qlp_variable_period_in_spoc"}
+#: stars dropped by hand: the screen missed them. 233738966: 6% eclipses every 9.27 d, found by P136 (Rae, 2026-12-22)
+DROP_BY_HAND = {233738966: "eclipsing_binary"}
 KEEP = ["quiet", "systematic_common_mode"]
 #: P102's common-mode cap (reports/2026-12-16_p102-quiet-stars/make_figures.py)
 CM_MAX_SHARE = {"default": 1 / 3, "cvz_multiyear": 0.5, "single_year_multi_200s": 0.5}
@@ -178,6 +180,7 @@ def build_list() -> pd.DataFrame:
                                                                                      "not_periodic"))
     f.loc[f.source.eq("topup") & f.qlp_test.isna() & f.lc_class.isin(KEEP), "qlp_test"] = "no_qlp_on_disk"
     f["drop_reason"] = qlp_drop_reason(f.qlp_test, f.tic.map(q.qlp_class))
+    f["drop_reason"] = f.tic.map(DROP_BY_HAND).astype(object).where(f.tic.isin(DROP_BY_HAND), f.drop_reason)
     f = add_pool(f)
     check_not_validation(f.tic)
     f = f[LIST_COLS].sort_values("tic")

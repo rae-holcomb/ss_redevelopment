@@ -880,8 +880,8 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: next steps agreed (Rae).** Order in `docs/TASKS.md` ("Next up"): own light-curve pilot with `unpopular` and TGLC, published CDIPS as a
   comparison (P109, P112), and a SPOC-only quiet-star list (P113); then `_v10` with the small mission config (P92) and cadence-dependent shortest period
   (P106); then an EB second look on declined stars only (P114, P115; rotators first); then the SPOC ranker and the variable classifier (T29).
-- **2026-12-21/22: SPOC-only quiet-star list (P113, P116, P117; merged 2026-12-22, Rae).** `datasets/proposed/p113_spoc_quiet_stars.csv.gz`: 2,808 of 3,785 stars with TESS-SPOC full-frame light
-  curves pass on their SPOC sectors only (944 with 4+ sectors, 373 with 13+). `bulk_checks.py --pipeline spoc --persist-min-frac 0.3 --topup`; the P102 default is unchanged. **Found:** the persistence
+- **2026-12-21/22: SPOC-only quiet-star list (P113, P116, P117; merged 2026-12-22, Rae).** `datasets/proposed/p113_spoc_quiet_stars.csv.gz`: 2,807 of 3,785 stars with TESS-SPOC full-frame light
+  curves pass on their SPOC sectors only (943 with 4+ sectors, 372 with 13+; an eclipsing binary the screen missed, TIC 233738966, was dropped by hand after the merge, Rae). `bulk_checks.py --pipeline spoc --persist-min-frac 0.3 --topup`; the P102 default is unchanged. **Found:** the persistence
   test's chance-rejection rate grows with the number of sectors (1% at 5, 26% at 16, 68% at 32), which P102's report had missed. **Rae (2026-12-21): a period must appear in 30% of the sectors;** stars whose
   QLP period shows in their SPOC data are dropped (121, rows kept; Rae, 2026-12-22: including 17 that QLP called variable); 522 multi-sector stars were added, and the 384 passing
   ones without QLP data to test are kept (Rae, 2026-12-22). Lesson: `excess_rms` fits its reference over the whole run, so adding stars moved the noise threshold

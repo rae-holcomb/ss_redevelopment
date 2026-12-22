@@ -42,7 +42,7 @@ Sets marked "no index" are not searched by this; look in the folder (one subfold
 | `/Volumes/Data_Vault/p113_spoc_topup` | TESS-SPOC full-frame light curves for extra quiet-star candidates, S1-86 | 522 / 11,037 | 6.5 GB | yes | P113 recheck | keep on the drive |
 | `/Volumes/Data_Vault/p102_quiet_pilot` | QLP and TESS-SPOC, quiet-star pilot | 200 / 547 | 0.25 GB | yes | P102 | keep on the drive |
 | `/Volumes/Data_Vault/tess_validation` and a second copy in `data/tess_validation` | QLP and TESS-SPOC of the validation set. **Never tune on it; IDs never in the repo** | 480 / 4,078 | 2.1 GB each | yes | validation | keep both: the laptop copy works unplugged |
-| `data/p114` | TESS-SPOC (1,541) and QLP (579) of known EBs and pulsators, all sectors | 295 / 2,120 | 1.3 GB (planned) | `files_plan.csv` | P135-P136 | downloading 2026-12-22; move when the EB work is merged |
+| `data/p114` | TESS-SPOC (1,541) and QLP (579) of known EBs and pulsators, all sectors | 295 / 2,120 | 1.3 GB | `files_plan.csv` | P135-P136 | downloaded 2026-12-22, EB work merged; can move to Data_Vault or go (Rae) |
 | `data/p107/lc` | QLP, TESS-SPOC and similar for a few pipeline-comparison stars | 558 files | 0.2 GB | no index | P107 | small; keep |
 | `data/p112/lc` | QLP and similar for the 40 pilot stars | 382 files | 0.1 GB | no index | P112 | small; goes with the pilot cutouts |
 | `data/p103/tess` | TESS-SPOC / QLP of a few EBs | 65 files | 0.05 GB | no index | P103 | small; keep |

@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-21, updated 2026-12-22 · **Author:** SPOC quiet-star session (started by the coordinator) · **Branch:** `claude/p113-spoc-quiet-stars-35b3f9` · **Status:** draft
 
+> **Update 2026-12-22, after the merge:** TIC 233738966 is an eclipsing binary (6% eclipses every 9.27 d) that the screen missed, so Rae dropped it. The list now has **2,807** passing stars, 943 with 4+ sectors and 372 with 13+. The numbers below are from before.
+
 ## Key Question/Problem
 Which stars have SPOC light curves quiet enough to serve as real TESS noise when we train a ranker for a SPOC catalog? The quiet-star pool we already had kept only 622 stars on SPOC, and very few of them were observed in many sectors.
 

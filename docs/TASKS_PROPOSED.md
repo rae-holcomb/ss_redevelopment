@@ -1094,7 +1094,7 @@ the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scr
 collaborator's pipeline there too if available.
 
 ### P113. SPOC quiet-star list (Rae, 2026-12-21; for the SPOC training set and SPOC ranker)
-**Status (2026-12-22): list with top-up built, not merged, waiting for Rae** (`reports/2026-12-21_p113-spoc-quiet-stars/`). 2,808 of 3,785 stars pass on their SPOC sectors, 373 of them with
+**Status (2026-12-22): done and merged (Rae)** (`reports/2026-12-21_p113-spoc-quiet-stars/`). 2,807 of 3,785 stars pass on their SPOC sectors, 372 of them with
 13+ sectors: `datasets/proposed/p113_spoc_quiet_stars.csv.gz`. Includes the 30% rule (P116), the QLP-period drops and the top-up (P117). **Rae (2026-12-22): drop the 17 stars QLP called variable whose QLP period shows in SPOC (done), and keep the 384 top-up stars that have no QLP data to test.** Open: SAP or PDCSAP for the ranker.
 - **Rae (2026-12-22): SPOC means the full-frame light curves for now;** the 2-minute ones are a separate later job (P143).
 - **Why:** Rae wants a full SPOC catalog in the TESS paper, so the SPOC noise pool and ranker can go ahead before the fainter-star pipeline is chosen.
@@ -1188,8 +1188,7 @@ collaborator's pipeline there too if available.
 - Near-equal eclipses are labelled P_orb/2, the period the light curve repeats at, with P_orb stored beside it (Rae asked for whatever matches past work; P103 counted them that way).
 
 ### P138. Eclipsing stars left in the quiet and noise lists (from P136, 2026-12-22)
-- **Rae (2026-12-22): TIC 233738966 leaves the quiet pool.** The SPOC training trial already drops it; `datasets/proposed/p113_spoc_quiet_stars.csv.gz` still has `passed` true and needs a rebuild
-  (its pool weights change too).
+- **Rae (2026-12-22): TIC 233738966 leaves the quiet pool, done:** `DROP_BY_HAND` in `tools/quiet_stars/spoc_list.py`, list rebuilt (2,807 pass; pool weights updated). The SPOC training trial drops it too.
 - **Rae (2026-12-22): TIC 10002408980 flagged, done** through `benchmarks/noise_exclude_extra.csv`; new clean lists and rescored `_v10` baselines.
 - Left: the quiet screen's box search counts deep, narrow eclipses as one event: fix and rerun it. Search the other SMARTS noise sources for eclipses. Put the new flag in the drive's
   `noise_source_flags.csv.gz`, which `build_train_sample.py`, `build_dev_medium_b.py` and `build_feature_tables.py` read directly.
