@@ -12,6 +12,7 @@ Rae said to go on on 2026-12-22, after stop rule 3 fired in the 300-star pilot (
 ## Star list changed to 1,494, 2026-12-22, before any new star was scored
 Rae decided to drop the 17 quiet stars whose QLP "variable" period was found in SPOC (`qlp_test` = found); relayed by the coordinating session. Six were in the draw (none in the pilot, none many-sector). They are out of the
 training stars, the quiet-star counts and the decline limit, and are not replaced: 420 many-sector stars and 1,074 others. The nested sizes are 300, 749 and 1,494 (labelled 750 and 1500). The rest of the draw is unchanged.
+Checked the same day, before scoring, against the final list on `main` (`datasets/proposed/p113_spoc_quiet_stars.csv.gz`, commit 3d69169, 2,808 passing stars): all 1,494 are in it with `passed` true.
 
 ## Stop rules, for SAP and PDCSAP separately
 1. **Clearly worse on real rotators** (same numbers as the pilot): on the mean of 3 seeds, more than 8 fewer right or more than 5 more wrong than the current ranker on the 130 real rotators.
