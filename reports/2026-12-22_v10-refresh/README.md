@@ -20,7 +20,7 @@ The other three changes are neutral on the dev sets:
 - **Wrong answers split (P98):** "systematic" (at the noise star's own period or 13.7 d) and "other"; the total is unchanged and is what the goals use.
   Matches to the noise star's period are well above chance in three of the four runs. Matches to 13.7 d are not.
 
-Eight existing tests fail because they assert the old default name or the old 4-cadence limit. I was not allowed to edit them (question 2).
+Rae approved updating the four older test assertions that expected the previous default and limit; the full suite now passes (879 passed, 2 skipped).
 
 ## Question / goal
 Prepare the `_v10` baseline refresh queued in `docs/TASKS.md`: P83, P106, P92 and P98. Goals and guards from `benchmarks/goals.json` are unchanged.
@@ -202,20 +202,11 @@ the fit's default sources, and the pass/fail summary did not show it. The grid n
 ## Open questions for Rae
 1. **Adopt the evolving-spots check despite set B?** **Answered (Rae, 2026-12-22): adopt it.** Across the four runs it gives 54 more successes than today's code and 4 more wrong stars, all on B. I recommend yes: no correct
    answer is lost, and the new wrong answers follow the noise star's slow signal, which the ranker or a systematic flag can address. A strict reading of the two-set rule says no.
-2. **May I update five more test assertions?** `tests/test_p43_decayed_tail.py:55`, `tests/test_t31_variants.py:25`, `tests/test_t32_local_drift.py:40` (old default name),
-   `tests/test_searchable_range.py:64` (old 4-cadence limit), and optionally `tests/test_scorecard_v4.py:100` (`SCORECARD_VERSION` 6 → 7 for the new keys). Merging before that leaves 8 failing tests (full suite now: 871 passed, 2 skipped, 8 failed, all 8 from these lines).
+2. **Update the older test assertions?** **Answered (Rae, 2026-12-22): yes.** Four were changed: `test_p43_decayed_tail.py:55`, `test_t31_variants.py:25`, `test_t32_local_drift.py:40`
+   (default name) and `test_searchable_range.py:64` (4 → 6 cadences). `SCORECARD_VERSION` stays at 6, so `test_scorecard_v4.py:100` is untouched.
 3. **Should 27.4 d count as systematic too?** Today only 13.7 d does. Three stars (four answers) between 25 and 30 d would move from "other": 014131, 621727 and 786907.
 4. **Redo the runtime baseline on this laptop?** It needs an edit to `goals.json`, so I left it.
 5. **Rename `tess_timescale_rel_dist` at the next ranker retrain?** That is the cheap moment.
-
-**The 8 failing tests, by name** (left untouched until Rae approves; no other assertion contradicts an approved change):
-
-- `test_p43_decayed_tail.py::test_p43_variants_registered_and_default_unchanged` (old default name)
-- `test_t31_variants.py::test_resolve_comb_variant_default_env_and_unknown` (old default name)
-- `test_t32_local_drift.py::test_t32_variants_registered_and_default_unchanged` (old default name)
-- `test_searchable_range.py::test_reach_matches_reference_definition`, all five cases: `contiguous_1sector`, `1sector_orbit_gap`, `consecutive_2`, `gapped_2`, `1-2-13` (old 4-cadence limit)
-
-`test_scorecard_v4.py:100` passes today; it would change only if the scorecard version is raised to 7.
 
 ## Reproduce
 ```bash
