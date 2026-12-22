@@ -36,3 +36,9 @@ The first catalogue query gave only 70 stars, one of them below 3 d. Two causes,
 - **Cost of the new reference:** by the design's upper bound PDC may remove 5-9% at 3-5 d, so the kept fractions could be up to 9% (relative) too high. That is well below the precision, and it is stated with the result.
 - **Second draw: 108 stars** (10 in the 3-5 d bin). **Wider cuts:** about half the bright stars have fewer than 2 TESS-SPOC sectors, so the Kepler magnitude limit went from 13.5 to 14 and the contamination limit from 0.1 to 0.2. Up to 60 candidates per cell are checked. Cells that still hold fewer than 15 stars stay short, and their intervals will be wider.
 - **Final draw: 195 stars**, 1,087 files, 0.49 GB (`kepler_stars.csv`). Every bin has 29-30 stars except 3-5 d, which has 16. If the 1-3 d check bin agrees with it within its interval, the result is also given with both bins as the reference (46 stars), as a secondary number.
+
+## Method test on fake signals, 2026-12-22, before any Kepler-star amplitude was measured
+`kepler_measure.py test` puts sinusoids with a known loss into quiet stars. PDCSAP kept fractions come back at 1.04, 0.78, 0.80, 0.45, 0.38 and 0.32 for true values of 1.05, 0.84, 0.74, 0.42, 0.42 and 0.32
+(1-3, 5-8, 8-12, 12-16, 16-24, 24-40 d). 95% intervals are wide, about a factor of 1.5-2 each way.
+**The SAP check is weaker than planned:** SAP systematics scatter its kept fraction between 1.1 and 1.6 even when nothing is lost, with intervals of a factor of 2. It can only catch a gross failure, so passing it is weak support.
+Quiet stars for the background: the 300 pilot stars, at most 4 sectors each.
