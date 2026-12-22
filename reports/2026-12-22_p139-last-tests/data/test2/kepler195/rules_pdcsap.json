@@ -1,0 +1,41 @@
+{
+ "flux": "pdcsap",
+ "n_quiet": 1493,
+ "n_signals": 4662,
+ "n_real": 195,
+ "current": {
+  "right": 80,
+  "wrong": 19,
+  "right_over10": 8,
+  "false_quiet": 14
+ },
+ "hand": {
+  "right": 76,
+  "wrong": 10,
+  "right_over10": 5,
+  "false_quiet": 21
+ },
+ "current_same_limit": {
+  "right": 88,
+  "wrong": 38,
+  "right_over10": 12,
+  "false_quiet": 21
+ },
+ "new": {
+  "right": 82.0,
+  "wrong": 18.333333333333332,
+  "right_over10": 10.333333333333334,
+  "false_quiet": 24.0,
+  "right_same_number": 81.0,
+  "first_right": 106.66666666666667
+ },
+ "rule1": false,
+ "rule2": false,
+ "net": {
+  "hand": 66,
+  "current": 61,
+  "current_same_limit": 50,
+  "new": 63.66666666666667
+ },
+ "recommend_full_build": true
+}

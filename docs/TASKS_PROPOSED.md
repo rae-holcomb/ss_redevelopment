@@ -1157,6 +1157,8 @@ collaborator's pipeline there too if available.
   current ranker's. Rules 1 and 2 did not fire. All 300 stars pass in the final quiet-star list. Rae decides whether to go on; recommended next: about 1,500 stars, decline limit set from quiet stars.
 - **Step 2 done 2026-12-22** (approved by Rae; `reports/2026-12-22_p139-spoc-step2/`, 1,493 stars): **no full build by the committed rules.** Same quiet-star limit, 130 real rotators, right / wrong: PDCSAP 63 / 21 against the current ranker's
   67 / 16; SAP 58 / 18 against 47 / 14 (stop rule 1 fires for both). Waiting for Rae: flux (recommended: PDCSAP with the current ranker), no full build now, and one more small test with weakened PDCSAP signals.
+- **Two last tests done 2026-12-22** (approved by Rae; `reports/2026-12-22_p139-last-tests/`). (1) Current ranker on 195 Kepler rotators: no clear preference between SAP and PDCSAP; PDCSAP is better below 10 d but reports many slow rotators at half
+  their period, below 10 d. (2) Training with weakened signals fails its fixed rule (passes on the Kepler stars, not on the 130), so **this line of work stops**. Waiting for Rae: flux (recommended: PDCSAP checked against SAP, to be tested on fresh stars), closing the training set.
 - Protocol and stop rules: `tools/spoc_training/PROTOCOL.md`, committed before scoring.
 
 ### P140. Measure how much slow rotation PDCSAP removes (from P99's SPOC design, 2026-12-22; part b approved, part a needs a price and Rae's OK)

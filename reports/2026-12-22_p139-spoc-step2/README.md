@@ -27,6 +27,8 @@ The current ranker was trained on simulated SMARTS light curves. Would one train
 
 **You need to decide** the flux, and whether this training set gets one more test with weakened signals (below). I recommend PDCSAP with the current ranker, and no full build now.
 
+> **Update, same day:** 195 Kepler rotators show that PDCSAP often reports slow rotators at half their period, below 10 d (`reports/2026-12-22_p139-last-tests/`). That weakens the case for PDCSAP alone (question 1), and the test in question 3 failed.
+
 ## Task and goals
 Step 2 of P139 in `docs/TASKS_PROPOSED.md`. Rules, star list and scoring code were committed before scoring (`tools/spoc_training/PROTOCOL_STEP2.md`). No pipeline code changed, and no development list was used.
 

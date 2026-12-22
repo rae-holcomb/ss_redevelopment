@@ -56,3 +56,14 @@ for a, r in zip(ax[:, 0], g.itertuples()):
     a.set_title(f"TIC {r.tic}: Kepler {r.true_period:.1f} d, SAP answer {r.sap_quiet_period:.1f} d, PDCSAP answer {r.pdcsap_quiet_period:.1f} d", fontsize=9); a.set_ylabel("flux (%)")
     v = np.concatenate([100 * y for _, y in km.sectors(D, "sap")[:3]]); lim = 1.8 * np.percentile(np.abs(v), 90); a.set_ylim(-lim, lim)
 ax[0, 0].legend(fontsize=8, markerscale=4); ax[-1, 0].set_xlabel("days within sector, sectors side by side (30 d apart)"); fig.tight_layout(); fig.savefig(FIG / "fig_half.png", dpi=150); plt.close(fig)
+
+import json  # noqa: E402
+v = json.loads((HERE / "data/test2/verdict.json").read_text())
+fig, ax = plt.subplots(1, 2, figsize=(12.5, 4.4), sharey=True)
+for a, (n, title) in zip(ax, (("real130", "130 real rotators"), ("kepler195", "195 Kepler rotators"))):
+    full = json.loads((HERE.parent / "2026-12-22_p139-spoc-step2/data/rules_pdcsap.json").read_text())["new"] if n == "real130" else v["full_strength_on_kepler195"]["new"]
+    rows = [("current ranker,\nits own limit", v[n]["current"], "#6baed6"), ("current ranker,\nquiet-star limit", v[n]["current_same_limit"], "#1f77b4"), ("trained on full\nsignals (step 2)", full, "#fc9272"), ("trained on\nweakened signals", v[n]["new"], "#c1272d")]
+    for i, (lab, r, c) in enumerate(rows):
+        a.bar(i, r["right"], color=c); a.bar(i, -r["wrong"], color=c, alpha=.45); a.text(i, r["right"] + 1.5, f"{r['right']:.0f}", ha="center"); a.text(i, -r["wrong"] - 1.5, f"{r['wrong']:.0f}", ha="center", va="top")
+    a.axhline(0, color="k", lw=.8); a.set_xticks(range(4), [r[0] for r in rows], fontsize=8); a.set(title=title, ylim=(-48, 100))
+ax[0].set_ylabel("PDCSAP: right (up), wrong (down)"); fig.tight_layout(); fig.savefig(FIG / "fig_test2.png", dpi=150)

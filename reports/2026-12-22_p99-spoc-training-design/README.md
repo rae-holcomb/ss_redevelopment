@@ -49,6 +49,7 @@ All eight are decided. Points 2 to 6, 8 and the change to limit C reached this s
 Kepler test argues against one, it comes back to you. **Still open: SAP or PDCSAP.** Rae leans towards PDCSAP (2026-12-22): fewer but more
 trustworthy periods with stated detection limits, useful for fast rotators and for comparison with other PDCSAP catalogs, including SpinSpotter 1.0. **Not decided** until the 1,493-star trial is in.
 **The trial is in (2026-12-22, `reports/2026-12-22_p139-spoc-step2/`): its rules do not justify the full build for either flux.** Rae decides.
+**Last tests (2026-12-22, `reports/2026-12-22_p139-last-tests/`):** weakened signals did not change that, and the Kepler stars favour neither flux: PDCSAP reports many slow rotators at half their period.
 
 1. **Run the 300-star pilot (P139)?** **Decided: yes** (Rae, 2026-12-22). No download, under an hour in a session. It stops the project if any test in "Stages" fails.
 2. **PDC loss: a random loss per star, between none and the maximum?** **Decided: yes** (Rae, 2026-12-22), if PDCSAP is chosen. It needs SPOC's published trend vectors: that download still has to be priced and approved.
