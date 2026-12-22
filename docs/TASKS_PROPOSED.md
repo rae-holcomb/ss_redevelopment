@@ -1117,16 +1117,19 @@ Add `tars` as a product to `tools/download_tess_validation.py` (MAST `provenance
 runs it: 274 of 480 stars, 2,307 files, ~198 MB, ~40 min (P107 phase-1 report). Rae to say whether the 79 holdout stars are included.
 
 ### P109. Real `unpopular` / `tglc` timings (from P107 phase 1, 2026-12-17; install approved by Rae, 2026-12-21)
+**Timed 2026-12-21** (`reports/2026-12-21_p109-lc-timings/`, draft): `unpopular` 0.03-9 s per star-sector, TGLC 97 s to ~30 min per 50x50 field, shared by its
+stars. One-pixel `unpopular` with TARS settings reproduces TARS on the one star tested. Left: TGLC at 90x90, and Robby's pipeline.
 **Installed 2026-12-21** in env `ss_lcpipe` (`~/micromamba/envs/ss_lcpipe`; python 3.12, conda-forge numpy 1.26.4 on OpenBLAS, astropy 6.1.7): `tglc` 0.8.1 from PyPI
 and `unpopular` from github.com/soichiro-hattori/unpopular @ `5653498` (not on PyPI). Kept apart because `tglc` needs astropy < 6.2.
-`astrocut` is not installed (Rae's OK covered `unpopular` and `tglc`). Timings not run yet.
+`astrocut` is not installed (Rae's OK covered `unpopular` and `tglc`).
 P107 timed our own numpy CPM proxy and took TGLC's cost from its paper. With `tess-cpm`/`unpopular`, `tglc` and `astrocut` installed (separate env if
 the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scripts/reduce_bench.py` on the same three cutouts, and time the
 collaborator's pipeline there too if available.
 
 ### P112. Our own light curves: 40-star pilot with `unpopular` and TGLC (Rae, 2026-12-21; after P109's timings)
 - **Status (2026-12-21): prepared, not run.** Report `reports/2026-12-21_p112-lc-pilot-prep/`; stars `datasets/proposed/p112_pilot_stars.csv`; code
-  `tools/lc_pilot/`; loader option `load_tess_star(keep_levels=True)`. **Waiting for Rae:** download size, star list, pass limits. CPU cost waits for P109.
+  `tools/lc_pilot/`; loader option `load_tess_star(keep_levels=True)`. **Waiting for Rae:** download size, star list, pass limits. Proposed: about 50 GB (50x50 for all, 90x90 for three stars);
+  `unpopular` takes minutes, TGLC about a night on 6 workers (P109 rates).
 - **Goal:** how good our own light curves look, above all across sectors, and what they cost. Large runs go to the RRN (P111).
 - **Loader option first:** `tess_lc.load_tess_star` divides each sector by its own median, which erases real level changes between sectors. Add an option
   that keeps the levels; the default stays as it is.

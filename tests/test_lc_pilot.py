@@ -227,6 +227,10 @@ def test_manifest_and_price():
     p = price.price(d).set_index(["cutout", "era"])
     assert p.gb["50x50", "all"] == pytest.approx((5 * 61 + 4 * 541) / 1e3)
     assert p.gb["90x90", "all"] == pytest.approx(3.24 * p.gb["50x50", "all"])
+    c, s = price.cpu_price(d).set_index("tool"), price.cpu_seconds()
+    k = "unpopular, 3x3 pixels"
+    assert c.cpu_hours[k] == pytest.approx((5 * s.loc[k, "30min"] + 4 * s.loc[k, "200s"]) / 3600)
+    assert s.loc["TGLC 50x50, 6 workers", "200s"] == pytest.approx(1946.05, abs=0.1)  # the measured S57 total
     if S.OUTFILE.exists():
         m = pd.read_csv(S.OUTFILE)
         assert m.tic.is_unique and not set(m.tic) & S.K.forbidden_tics()

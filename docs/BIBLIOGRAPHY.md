@@ -385,6 +385,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** TGLC's `cal_*` fluxes are detrended with a 1-day biweight window, which erases rotation.
 - **Used for:** P27: `tess_lc.load_tess_star` refuses TGLC `cal_*` columns.
 - **Used for (P107 phase 1, 2026-12-17):** the ePSF cost, about 0.4 s per cutout and about 350 CPU-h per primary-mission sector (Sec. III.4, via a web read of the arXiv HTML), scaled to a full local TGLC run (~169k CPU-h); the 150x150 cutout grid (Sec. III, summary only); TGLC HLSP coverage (S1-11 in MAST records). Read: Sec. III.4 quoted; Sec. IV onward only as a summary.
+- **Used for (P109, 2026-12-21):** the `tglc` 0.8.1 package, timed on 50x50 cutouts; `aperture_flux` and `psf_flux` (not detrended) compared on one star. Source code read.
 - **Used for (P112 preparation, 2026-12-21):** TGLC shifts each sector's median to the catalogue Tmag; confirmed on published files, whose sector levels cannot be recovered. Files from tglc >= 0.8 keep the raw flux.
 - **Read:** not recorded (P27 scoping; checked against the paper or product documentation).
 
@@ -402,6 +403,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Hattori, S., Foreman-Mackey, D., Hogg, D. W., Montet, B. T., et al. 2022, AJ, 163, 284.** "The unpopular Package: A Data-driven Approach to Detrending TESS Full-frame Image Light Curves." [doi:10.3847/1538-3881/ac625a](https://doi.org/10.3847/1538-3881/ac625a), arXiv:2106.15063
 - **Used for:** P27: a causal pixel model that can keep long signals, considered as a light-curve source; not chosen.
 - **Used for (P107 phase 1, 2026-12-17):** `unpopular` is TARS's extraction; our numpy CPM proxy reimplements the TARS settings (from the TARS HLSP readme, not from this paper) to time the reduction. Still not read.
+- **Used for (P109, 2026-12-21):** the package itself (github.com/soichiro-hattori/unpopular @ `5653498`), timed and compared with TARS, SPOC, QLP and TGLC on one star. Source code read; paper still not read.
 - **Used for (P112 preparation, 2026-12-21):** the package itself, run on one public cutout with injected slow signals, with and without its polynomial term.
 - **Read:** paper not read; the package's source code, as installed (2026-12-21).
 
