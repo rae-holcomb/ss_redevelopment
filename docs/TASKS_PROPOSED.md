@@ -1085,6 +1085,8 @@ stars that passed P102's checks, without the common-mode cap. Coverage group and
 No known-signal stars. Built by the P102 session. T 8–9 has only 112 stars (66 checked + 46 unchecked; Rae fine with it).
 **Overweight coverage (Rae, 2026-12-17):** many sectors can be degraded to fewer in training, not the reverse. Within each Tmag bin take every
 star with >= 13 sectors first, then fill in proportion to the sector count, keeping the sky spread; selection weights restore the all-sky mix.
+**Balance in Teff (Rae, 2026-12-21):** a mix of Teff at every Tmag; no TIC giant label. Redrawn: 999 stars (Tmag 8–10 still short of cool and
+solar-type stars; more cones or an all-sky bright-star query would fix it).
 Output: the TIC list (CSV with the selection columns), a short README of how it was drawn, and a figure of its Tmag / coverage / sky mix vs the pool.
 
 ### P111. Working on the Roman Research Nexus / TIKE (Rae, 2026-12-17; to discuss)

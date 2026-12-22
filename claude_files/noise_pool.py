@@ -738,7 +738,7 @@ def shares_neighbour_signal(period: float, neighbour_peaks: Sequence[Optional[Pe
 CATALOG_VARIABLE_FLAGS = ("known_rotator", "gaia_variable_class", "gaia_rotation_modulation", "vsx_variable",
                           "eb_catalog")
 #: Catalogue flags recorded but not class-changing.
-CATALOG_INFO_FLAGS = ("high_ruwe", "giant", "near_lmc", "near_smc", "blend_contratio", "bright_neighbour",
+CATALOG_INFO_FLAGS = ("high_ruwe", "near_lmc", "near_smc", "blend_contratio", "bright_neighbour",
                       "gaia_varflag_unclassified")
 
 

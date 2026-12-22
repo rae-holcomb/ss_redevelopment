@@ -872,3 +872,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: P102, P103 and P107 phase 1 merged; two decisions (Rae).** The shortest period searched will depend on cadence (P103 recommends 6 x cadence: 0.125 d
   on TESS's 30-min grid, 0.05 d on Roman's); not implemented yet (P106). `unpopular` and `tglc` may be installed, in their own env (P109). Still open: the
   phase-2 pipeline candidates (P107), gates vs ranker for detached EBs (P105), the near-equal EB label (P103 report, question 2).
+- **2026-12-21: Robby's list redrawn, even in Teff; Gaia matching fixed; TIC giant label dropped (Rae).** 999 stars, 8 per 0.25 mag in each of four Teff
+  bins from < 4000 to 7000 K plus 1 hotter (`robby_list.py`); 276 are catalogue-only, since QLP covers only cool dwarfs past Tmag 13.65. Tmag 8-10 stays short.
+  `build_parent.target_gaia` had trusted DR2 ids reused in DR3; `rematch_gaia.py` reran all 121,412 stars: no noise-pool class changes. The list now
+  has Teff, radius and expected neighbour light. Section P110 of `reports/2026-12-16_p102-quiet-stars/`.

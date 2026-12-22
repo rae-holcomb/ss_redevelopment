@@ -20,7 +20,7 @@ For a **fresh coordinator session, on Rae's new workstation.** Coordinator #5 ra
 ## Waiting for Rae's review (pushed, not merged)
 **Update 2026-12-21: all three are merged to `main` (Rae).** The workstation is set up (`environment_arm64.yml`) and `_v9` re-validated; see the changelog.
 1. **Quiet TESS noise pool (P102)**, `claude/p102-quiet-stars-1270d3` @ `a00ce18`. Pool v3.1 = 4,256 stars (`datasets/proposed/p102_noise_pool_v3_1.csv.gz`),
-   mostly QLP, so a final pool gets redrawn from the chosen pipeline. Also holds the **list for Robby (P110)**: 986 TICs, Tmag 8–16,
+   mostly QLP, so a final pool gets redrawn from the chosen pipeline. Also holds the **list for Robby (P110)**: 999 TICs, Tmag 8–16, even in Teff (redrawn 2026-12-21),
    `datasets/proposed/p110_robby_tics.txt`. The re-vet is complete (leak tests run; no pending stars).
 2. **Periodic-variable scoping (P103)**, `claude/p103-periodic-vars-scope-493134` @ `0b15237` (history rewritten to remove validation data; verified
    clean). Rae is reviewing. Its four suggested decisions are in its report; P105/P106 are its numbers.
