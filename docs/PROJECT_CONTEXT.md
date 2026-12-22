@@ -879,3 +879,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: next steps agreed (Rae).** Order in `docs/TASKS.md` ("Next up"): own light-curve pilot with `unpopular` and TGLC, published CDIPS as a
   comparison (P109, P112), and a SPOC-only quiet-star list (P113); then `_v10` with the small mission config (P92) and cadence-dependent shortest period
   (P106); then an EB second look on declined stars only (P114, P115; rotators first); then the SPOC ranker and the variable classifier (T29).
+- **2026-12-21: SPOC-only quiet-star list (P113; not merged, waiting for Rae).** `bulk_checks.py --pipeline spoc` rechecks the 3,263 stars with TESS-SPOC full-frame light
+  curves on their SPOC sectors only: 2,460 pass (75.4%). The default mode is unchanged. **Found:** the persistence test's chance-rejection rate grows with the number of
+  sectors (1% at 5, 26% at 16, 68% at 32), which P102's report had missed; a 30%-of-sectors rule would fix it (P116, Rae's decision). A 522-star multi-sector top-up is
+  proposed (P117). `reports/2026-12-21_p113-spoc-quiet-stars/`.

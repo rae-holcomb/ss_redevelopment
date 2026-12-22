@@ -42,11 +42,12 @@ KEEP = ["quiet", "systematic_common_mode"]
 CM_MAX_SHARE = {"default": 1 / 3, "cvz_multiyear": 0.5, "single_year_multi_200s": 0.5}
 CM_SEED = 102
 LIST_COLS = ["tic", "cone", "cell", "Tmag", "cov_stratum", "cov_stratum_any", "restore_weight", "catalog_class",
-             "catalog_reasons", "primary", "n_sectors_used", "sectors", "cadences", "lc_class", "lc_reasons", "persistent",
-             "P_persist", "snr_persist", "amp_persist", "common_mode", "cm_nb_source", "n_nb_spoc", "n_nb",
-             "noise_common_mode", "n_sectors_noise_shared", "excess_rms", "nb_leak", "nb_leak_id", "nb_leak_period",
-             "nb_leak_frac", "bls_depth_snr", "bls_dip_to_bump", "bls_period", "flare_rate_per_day", "class_v3_1",
-             "pipeline_v3_1", "in_pool_v3_1", "passed", "in_pool", "pool_weight"]
+             "catalog_reasons", "primary", "n_sectors_used", "sectors", "cadences", "lc_class", "lc_reasons",
+             "persistent", "P_persist", "snr_persist", "amp_persist", "n_segments", "n_seg_above", "common_mode",
+             "frac_sharing", "cm_nb_source", "n_nb_spoc", "n_nb", "noise_common_mode", "n_sectors_noise_shared",
+             "excess_rms", "nb_leak", "nb_leak_id", "nb_leak_period", "nb_leak_frac", "sap_persistent", "sap_P_persist",
+             "bls_depth_snr", "bls_dip_to_bump", "bls_period", "flare_rate_per_day", "class_v3_1", "pipeline_v3_1",
+             "in_pool_v3_1", "passed", "in_pool", "pool_weight"]
 #: mean TESS-SPOC file size (MB) by FFI cadence, over the 11,507 files on the drive, and the P102 pilot's download speed
 FILE_MB = {1800: 0.155, 600: 0.404, 200: 1.168}
 MB_PER_S, S_PER_FILE = 1.7, 0.27
@@ -79,6 +80,8 @@ def build_list() -> pd.DataFrame:
     allst = pd.read_csv(DATA / "p102" / "candidates.csv.gz", usecols=["tic", "sectors_spoc", "sectors_qlp"]).set_index("tic")
     f["cov_stratum_any"] = [npl.coverage_stratum(npl.coverage_signature(
         sorted(set(json.loads(allst.sectors_spoc[t])) | set(json.loads(allst.sectors_qlp[t]))))) for t in f.tic]
+    # from the sectors that gave data (4 stars have a multi-sector data-validation file in place of their S56 light curve)
+    f["cov_stratum"] = [npl.coverage_stratum(npl.coverage_signature(json.loads(s))) for s in f.sectors]
     f = add_pool(f)
     check_not_validation(f.tic)
     f = f[LIST_COLS].sort_values("tic")

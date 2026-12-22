@@ -1,0 +1,12 @@
+kind,tic,sector,P,Tmag,note
+"rejected: periodic, low amplitude",358368524,64.0,0.0525304668073532,9.906,"2 SPOC / 6 QLP sectors; joint S/N 20.1, noise 1.77x"
+rejected: strong periodic,353261141,19.0,0.5612819523244114,11.825,"1 SPOC / 2 QLP sectors; joint S/N 168.6, noise 17.59x"
+rejected: box dips,217775405,83.0,12.519000980277504,11.219,"2 SPOC / 2 QLP sectors; joint S/N 5.8, noise 0.75x"
+rejected: flares,187500868,54.0,0.0545412529584077,11.062,"1 SPOC / 2 QLP sectors; joint S/N 6.0, noise 2.97x"
+rejected: neighbour leak,86915110,19.0,1.2759981,11.398,"1 SPOC / 3 QLP sectors; joint S/N 6.9, noise 1.33x"
+borderline pass: just under S/N 12,366381365,79.0,0.1912753148824953,9.23,"10 SPOC / 16 QLP sectors; joint S/N 12.0, noise 0.87x"
+borderline reject: just over S/N 12,461517149,79.0,0.1937661565521074,9.264,"3 SPOC / 11 QLP sectors; joint S/N 12.0, noise 0.97x"
+borderline reject: noise just over 3x,48782569,63.0,1.5420523040167906,10.493,"1 SPOC / 5 QLP sectors; joint S/N 61.8, noise 3.02x"
+borderline reject: in few of many sectors,264005848,79.0,4.261123545428012,11.828,"16 SPOC / 19 QLP sectors; joint S/N 14.9, noise 0.94x"
+"passes on SPOC, periodic on QLP",266658542,61.0,3.776584088572918,11.071,"3 SPOC / 4 QLP sectors; joint S/N 6.5, noise 1.14x"
+"passes on SPOC, periodic on QLP (strongest)",405766362,17.0,0.0444283902095713,11.782,"1 SPOC / 20 QLP sectors; joint S/N 5.1, noise 1.23x"

@@ -365,6 +365,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** TESS-SPOC FFI light curves. PDCSAP removes or distorts signals longer than ~10–13 d, so we use `SAP_FLUX`.
 - **Used for:** P27 `tess_validation_v1` light curves (`claude_files/tess_lc.py`).
 - **Used for (P102):** quiet-star candidates' SPOC FFI light curves (`SAP_FLUX` and `PDCSAP_FLUX`; S1-S86 at MAST on 2026-12-16).
+- **Used for (P113, 2026-12-21):** the SPOC-only quiet-star list: classes from `PDCSAP_FLUX`, with `SAP_FLUX` recorded, on every SPOC FFI sector of 3,263 stars.
 
 - **Used for (P107 phase 1, 2026-12-17):** TESS-SPOC coverage of the TARS population (23% of targets, 27% of catalog stars at >= 1 sector), file layout and sizes; the SPOC QUALITY bits matched against TARS cadences.
 - **Read:** not recorded (P27 scoping).

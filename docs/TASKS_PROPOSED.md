@@ -1141,6 +1141,9 @@ collaborator's pipeline there too if available.
   Tell Rae the download size and get an OK before starting it.
 
 ### P113. SPOC quiet-star list (Rae, 2026-12-21; for the SPOC training set and SPOC ranker)
+**Status (2026-12-21): list built, waiting for Rae's review** (`reports/2026-12-21_p113-spoc-quiet-stars/`). 2,460 of 3,263 stars pass on their SPOC sectors (75.4%, not
+the 85% expected): `datasets/proposed/p113_spoc_quiet_stars.csv.gz`. Stars with many sectors fail mostly by chance matches in the periodicity test (P116). A 522-star
+multi-sector top-up is proposed, not downloaded (P117).
 - **Why:** Rae wants a full SPOC catalog in the TESS paper, so the SPOC noise pool and ranker can go ahead before the fainter-star pipeline is chosen.
 - **Start from what is on the drive:** 3,263 of the 14,147 downloaded P102 stars have TESS-SPOC light curves, but 2,510 of them were assigned to QLP because
   SPOC lacked a sector. A SPOC-only pool doesn't need that rule. Recheck them on SPOC sectors only; at P102's 85% pass rate that is roughly 2,700 stars (now 622).
@@ -1159,3 +1162,14 @@ collaborator's pipeline there too if available.
 - **Priority (Rae):** rotators first. Take the easy EBs; don't chase the hard ones or any that cost rotator recovery.
 - **Judge on** both dev sets in both coverage modes, and on the quiet stars. **Stop rule:** if wrong answers rise, drop it and leave EBs to the ranker.
 - Its eclipse measurements can seed the "EB-like" flag of the variable classifier (T29), a separate step after the ranker that never changes the period.
+
+### P116. Periodicity test for quiet stars: ask for the period in 30% of sectors (from P113, 2026-12-21; Rae to decide)
+- **Problem:** `noise_pool.persistent_periodicity` rejects a star when any 2 sectors agree at S/N 12, so the chance rate grows with the number of sectors: 1% at 5,
+  26% at 16, 68% at 32 (sectors of unrelated stars).
+- **Fix to test:** also require S/N 12 in at least 30% of the sectors (the common-mode and neighbour-leak rule). Chance falls to 0% at 9 or more sectors, and 87 SPOC stars return.
+  `n_seg_above` is already recorded, so no light curve needs rereading. Check what it lets in: rotators with intermittent spots.
+- The P102 pool has the same issue: 172 of its 712 periodic QLP rejections with 7+ segments are below 30%.
+
+### P117. Download and check the multi-sector SPOC top-up (from P113, 2026-12-21; needs Rae's OK for the download)
+- 522 catalogue-checked stars with 4+ SPOC sectors (366 with 13+): `datasets/proposed/p113_spoc_topup_candidates.csv`. About 6.4 GB and 1.1 h, then up to 1 h of checks.
+- Decide P116 first, or about two thirds of the 13+ sector stars will be rejected. Needs sampling weights, since most are near the ecliptic poles.
