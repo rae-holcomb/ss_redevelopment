@@ -291,7 +291,8 @@ def guess_pairwise_histogram(
        fit_rotation_period, by actually fitting each candidate against the
        full ACF).
 
-    5. Return the top n_guesses candidates (by support count), each carrying
+    5. Return the top n_guesses candidates (by support count; equal counts are
+       ordered longer period first, so the list is the same on every machine), each carrying
        `strength` = count / (m-1) -- the fraction of the maximum possible
        support (a perfectly clean, fully-covered fundamental would score
        1.0) -- plus a `coverage` diagnostic (see _peak_coverage_fraction)
@@ -397,8 +398,11 @@ def guess_pairwise_histogram(
     candidate_periods = bin_centers[hist_peak_idx]
     candidate_counts = hist[hist_peak_idx]
 
-    # rank by support count, descending; keep top n_guesses
-    order = np.argsort(candidate_counts)[::-1][:n_guesses]
+    # Rank by support count, descending; among equal counts, longer period first; keep top n_guesses.
+    # Counts are small integers, so ties are common and often straddle the n_guesses cut. The sort must
+    # be stable: NumPy's default order for ties depends on the CPU (reports/2026-12-21_histogram-tie-order).
+    # candidate_periods is ascending, so a reversed stable ascending sort puts longer periods first.
+    order = np.argsort(candidate_counts, kind="stable")[::-1][:n_guesses]
     max_possible_support = max(len(peak_lags) - 1, 1)
 
     t0_anchor = float(peak_lags[0])  # cheap phase anchor for the coverage diagnostic only

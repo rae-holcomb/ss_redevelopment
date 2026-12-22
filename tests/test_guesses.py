@@ -85,6 +85,26 @@ def test_pairwise_histogram_two_peaks_with_explicit_bins():
     assert out and abs(out[0].P0 - 3.0) < 0.1
 
 
+def test_pairwise_histogram_ties_are_ordered_longer_period_first():
+    """Candidates with equal support come out longer period first, and a shorter list is a prefix of
+    the full one. NumPy's default argsort leaves tie order to the CPU, which changed the top-10 list
+    between machines (reports/2026-12-21_histogram-tie-order)."""
+    import numpy as np
+    from guesses import guess_pairwise_histogram
+
+    lags = np.arange(0, 60, 0.02)
+    centers = np.sort(np.random.default_rng(0).uniform(1, 59, 25))  # irregular peaks -> many equal counts
+    acf = np.exp(-0.5 * ((lags[:, None] - centers) / 0.1) ** 2).max(axis=1)
+    args = (lags, lags, lags, acf)
+    full = guess_pairwise_histogram(*args, n_guesses=10**6)
+    keys = [(g.info["support_count"], g.P0) for g in full]
+    counts = [c for c, _ in keys]
+    assert len(set(counts)) < len(counts) - 5, "input has too few ties to test anything"
+    assert keys == sorted(keys, reverse=True)
+    top = guess_pairwise_histogram(*args, n_guesses=10)
+    assert [g.P0 for g in top] == [g.P0 for g in full[:10]]
+
+
 # --------------------------------------------------------------------------
 # T15: every guess_* returns [] (never raises) on degenerate input
 # --------------------------------------------------------------------------

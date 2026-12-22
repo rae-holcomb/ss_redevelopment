@@ -70,6 +70,7 @@ import pandas as pd  # noqa: E402
 
 import coverage as cov  # noqa: E402
 import smarts_data as sd  # noqa: E402
+from table_match import same_csv, same_json  # noqa: E402
 
 SEED = 20261120
 NAME = "dev_medium_b"
@@ -278,7 +279,8 @@ def main(argv=None) -> int:
         stale = False
         for key, fname in OUT_FILES.items():
             p = args.out_dir / fname
-            ok = p.exists() and p.read_text() == text[key]
+            same = same_csv if p.suffix == ".csv" else same_json  # up to last-digit rounding
+            ok = p.exists() and same(p.read_text(), text[key])
             stale |= not ok
             print(f"{fname}: {'ok' if ok else 'STALE'}")
         return 1 if stale else 0

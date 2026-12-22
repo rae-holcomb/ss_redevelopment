@@ -1,0 +1,16 @@
+set,mode,variant,star_id,P_true,base,new,P_base,P_new
+a,fy,short,smarts-tess-v1.0-016218,2.9962,none,wrong,,26.348889093415625
+a,fy,short,smarts-tess-v1.0-046873,8.5139,correct,none,8.88218620247576,
+a,fy,short,smarts-tess-v1.0-082507,14.9045,none,diffrot,,17.127431916456064
+a,fy,long,smarts-tess-v1.0-000153,0.1258,wrong,none,25.03393516174133,
+a,fy,long,smarts-tess-v1.0-077778,14.0491,correct,none,13.842316098684801,
+b,fy,short,smarts-tess-v1.0-527194,94.9637,wrong,none,77.57488445115052,
+b,fy,short,smarts-tess-v1.0-537443,96.8167,none,wrong,,37.97439324077133
+b,fy,short,smarts-tess-v1.0-639463,115.1659,none,wrong,,34.55589784681607
+b,fy,long,smarts-tess-v1.0-004314,0.8707,wrong,none,24.940397241140023,
+b,fy,long,smarts-tess-v1.0-039790,7.2459,wrong,none,24.86851162190848,
+b,fy,long,smarts-tess-v1.0-084179,15.1987,none,correct,,15.242418551418263
+b,fy,long,smarts-tess-v1.0-527194,94.9637,wrong,none,77.57488445115052,
+b,fy,long,smarts-tess-v1.0-537443,96.8167,none,wrong,,37.97439324077133
+b,as,short,smarts-tess-v1.0-527194,94.9637,wrong,none,77.57488445115052,
+b,as,long,smarts-tess-v1.0-527194,94.9637,wrong,none,77.57488445115052,
