@@ -934,7 +934,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `method-improver`.
 
 ### P99. Our own ranker training set on real TESS noise, without the pre-computed SMARTS light curves (Rae, 2026-12-15)
-- **SPOC version (Rae, 2026-12-22): all eight design decisions made, full-frame light curves only; pilot running, full set not built** (`reports/2026-12-22_p99-spoc-training-design/`).
+- **SPOC version (Rae, 2026-12-22): all eight design decisions made, full-frame light curves only; pilot done (one stop rule fired, Rae to decide), full set not built** (`reports/2026-12-22_p99-spoc-training-design/`).
   Decided: random PDC loss per star if PDCSAP; true period kept beyond a star's range (15% of injections); label = visible spots' period, half and double never partly right; 6 signals on many-sector
   stars, 2 on the rest; limit C counts only stars searchable to 13.7 d. **Open: SAP or PDCSAP; the trend-vector download.** Follow-ups P139-P142.
 - **Rae (2026-12-15):** the downloaded SMARTS light curves don't go into the final ranker's training set; too many issues found (contaminated
@@ -1151,9 +1151,11 @@ collaborator's pipeline there too if available.
 - **Done (2026-12-22, Rae's OK), draft:** `reports/2026-12-22_p131-injected-brightness/`. 176 stars are 9% brighter than 15,000 e-/s at Tmag 10 (not 14%: that had a background error), so signals
   injected with the real PRF were ~8% weak. Amplitudes in the P112, P122 and P124 reports are right in 3x3, because their Gaussian cancels the error. Fractions kept are not affected. **Rae (2026-12-22): default raised to 16,300 e-/s.** To match the pilot, pass both `GaussianPSF()` and `zero_point=15000`.
 
-### P139. Pilot of the SPOC training set (from P99's SPOC design; approved by Rae 2026-12-22, running)
+### P139. Pilot of the SPOC training set (from P99's SPOC design; done 2026-12-22, waiting for Rae's decision)
 - 300 quiet stars (100 with many sectors), SAP and PDCSAP, 2 signals each. Score the hand rules and the current ranker on them, then train a first small ranker. Under 1 h in a session, no download.
-- Protocol and stop rules: `tools/spoc_training/PROTOCOL.md`, committed before scoring. Uses the provisional quiet-star list; when the final list is pushed, report how many of the 300 it drops.
+- **Result** (`reports/2026-12-22_p139-spoc-pilot/`): stop rule 3 fired in PDCSAP (24 wrong against 15 on 130 real rotators, 68 right against 64). Cause: declines too rarely; its first choices are as good as the
+  current ranker's. Rules 1 and 2 did not fire. All 300 stars pass in the final quiet-star list. Rae decides whether to go on; recommended next: about 1,500 stars, decline limit set from quiet stars.
+- Protocol and stop rules: `tools/spoc_training/PROTOCOL.md`, committed before scoring.
 
 ### P140. Measure how much slow rotation PDCSAP removes (from P99's SPOC design, 2026-12-22; part b approved, part a needs a price and Rae's OK)
 - Upper bound so far (sinusoids, medians, 15 CCD-sectors): 9% lost at 5 d, 28% at 10 d, 59% at 13.7 d.

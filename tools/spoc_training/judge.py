@@ -146,6 +146,7 @@ def run(tables: dict, out: Path) -> dict:
     d = pd.concat(parts, ignore_index=True)
     # validation stars: no identifiers in the repository
     d.loc[d.set.eq("real"), ["star_id", "noise_tic"]] = None
+    d["noise_tic"] = pd.to_numeric(d["noise_tic"]).astype("Int64")  # float_format would round it
     keep = [k for k in ("flux", "set", "star_id", "noise_tic", "group", "signal", "p_max", "is_rotator", "true_period", "period_lo", "period_hi", "flux_amp", "inj_p_eq", "inj_inside", "inj_rvar_pct",
                         "inj_shear", "inj_decay_d", "max_relevance", "error") if k in d]
     d[keep + [k for k in d if k.endswith(("_period", "_outcome")) and k.split("_")[0] in ("hand", "current", "pilot0", "pilot1", "pilot2")]].to_csv(

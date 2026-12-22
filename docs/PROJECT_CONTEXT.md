@@ -912,3 +912,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   and other; goals judge the total (P98). Lesson: `guess_wavelet` measures its noise level over its whole trial grid, so changing the grid's range changes which peaks survive.
 - **2026-12-22: SPOC training set designed, not built** (P99, draft, `reports/2026-12-22_p99-spoc-training-design/`). Only 22% of SPOC stars can be searched to 13.7 d (4% to 30 d), so slow signals go mainly on many-sector stars.
   PDCSAP could remove up to 28% of a 10-d signal and 59% at 13.7 d (upper bound from trends recovered from stars on the same CCD), so injecting into finished PDCSAP is too kind to slow rotators. Rae decides on the pilot (P139) and the pass and reject limits.
+- **2026-12-22: SPOC training-set pilot** (P139, draft, `reports/2026-12-22_p139-spoc-pilot/`). 300 quiet stars, SAP and PDCSAP. Stop rule 3 fired in PDCSAP: 9 more wrong than the current ranker on
+  130 real rotators, because it declines too rarely (level at equal numbers of answers). SAP has false 13.7-d periods on 4 of 100 searchable quiet stars, PDCSAP none. Full build waits for Rae.

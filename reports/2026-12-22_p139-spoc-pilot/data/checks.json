@@ -1,0 +1,126 @@
+{
+ "sap_current": {
+  "right": 44,
+  "wrong": 9,
+  "first_right": 62,
+  "same_number_answered": 53,
+  "right_at_same": 44,
+  "wrong_at_same": 9,
+  "false_quiet": 7,
+  "quiet_limit": 5,
+  "right_quiet_limit": 44,
+  "wrong_quiet_limit": 8,
+  "right_over10": 7
+ },
+ "sap_pilot0": {
+  "right": 43,
+  "wrong": 11,
+  "first_right": 66,
+  "same_number_answered": 53,
+  "right_at_same": 46,
+  "wrong_at_same": 7,
+  "false_quiet": 14,
+  "quiet_limit": 5,
+  "right_quiet_limit": 48,
+  "wrong_quiet_limit": 10,
+  "right_over10": 0
+ },
+ "sap_pilot1": {
+  "right": 45,
+  "wrong": 12,
+  "first_right": 64,
+  "same_number_answered": 53,
+  "right_at_same": 45,
+  "wrong_at_same": 8,
+  "false_quiet": 13,
+  "quiet_limit": 5,
+  "right_quiet_limit": 51,
+  "wrong_quiet_limit": 12,
+  "right_over10": 2
+ },
+ "sap_pilot2": {
+  "right": 43,
+  "wrong": 13,
+  "first_right": 65,
+  "same_number_answered": 53,
+  "right_at_same": 45,
+  "wrong_at_same": 8,
+  "false_quiet": 12,
+  "quiet_limit": 5,
+  "right_quiet_limit": 49,
+  "wrong_quiet_limit": 11,
+  "right_over10": 0
+ },
+ "sap_extra_right": [
+  -0.3333333333333335,
+  -7.008333333333331,
+  6.333333333333333
+ ],
+ "sap_extra_wrong": [
+  2.9999999999999996,
+  -3.0000000000000004,
+  9.0
+ ],
+ "pdcsap_current": {
+  "right": 64,
+  "wrong": 15,
+  "first_right": 74,
+  "same_number_answered": 79,
+  "right_at_same": 65,
+  "wrong_at_same": 14,
+  "false_quiet": 5,
+  "quiet_limit": 6,
+  "right_quiet_limit": 68,
+  "wrong_quiet_limit": 16,
+  "right_over10": 7
+ },
+ "pdcsap_pilot0": {
+  "right": 69,
+  "wrong": 27,
+  "first_right": 74,
+  "same_number_answered": 79,
+  "right_at_same": 64,
+  "wrong_at_same": 15,
+  "false_quiet": 20,
+  "quiet_limit": 6,
+  "right_quiet_limit": 65,
+  "wrong_quiet_limit": 15,
+  "right_over10": 9
+ },
+ "pdcsap_pilot1": {
+  "right": 67,
+  "wrong": 24,
+  "first_right": 73,
+  "same_number_answered": 79,
+  "right_at_same": 63,
+  "wrong_at_same": 16,
+  "false_quiet": 18,
+  "quiet_limit": 6,
+  "right_quiet_limit": 58,
+  "wrong_quiet_limit": 15,
+  "right_over10": 8
+ },
+ "pdcsap_pilot2": {
+  "right": 68,
+  "wrong": 21,
+  "first_right": 74,
+  "same_number_answered": 79,
+  "right_at_same": 63,
+  "wrong_at_same": 16,
+  "false_quiet": 18,
+  "quiet_limit": 6,
+  "right_quiet_limit": 62,
+  "wrong_quiet_limit": 15,
+  "right_over10": 8
+ },
+ "pdcsap_extra_right": [
+  4.0,
+  -0.3333333333333334,
+  9.0
+ ],
+ "pdcsap_extra_wrong": [
+  9.0,
+  3.6666666666666665,
+  14.666666666666666
+ ]
+}
