@@ -3,7 +3,7 @@
 ``noise_pool.persistent_periodicity`` asks for S/N >= 12 at one frequency in any two sectors. More sectors give more pairs, so
 the chance of a match grows. Control: "stars" made of N PDCSAP sectors taken from N **different** stars (each from another
 cone and another sector) that passed the recheck. No astrophysical period can be shared, so every detection is a chance
-match of noise and residual systematics. The source stars passed the test themselves, so the rates are slightly low.
+match of noise and residual systematics. Each star is tested with that rule and with the 30%-of-sectors rule (``*_30`` columns). The source stars passed the test themselves, so the rates are slightly low.
 
 Reads one file per source star (one process) and caches the S/N spectra's inputs under ``<main checkout>/data/p113``.
 Writes ``data/chance_persistence.csv``. Run from the repo root (nice -n 15), drive mounted for the first run.
@@ -53,7 +53,8 @@ def source_sectors() -> list:
 
 def trial(segs):
     p = npl.persistent_periodicity(segs, snr_min=12.0)
-    return p["persistent"], p["P_persist"], p["snr_persist"], p["n_seg_above"]
+    q = npl.persistent_periodicity(segs, snr_min=12.0, min_frac=0.3)
+    return p["persistent"], p["P_persist"], p["snr_persist"], p["n_seg_above"], q["persistent"], q["snr_persist"]
 
 
 def main():
@@ -75,10 +76,10 @@ def main():
     with ProcessPoolExecutor(6, initializer=determinism.init_worker) as ex:
         res = list(ex.map(trial, [j[1] for j in jobs], chunksize=5))
     d = pd.DataFrame([(j[0], len(j[1]), *r) for j, r in zip(jobs, res)],
-                     columns=["n_sectors", "n_used", "persistent", "P_persist", "snr_persist", "n_seg_above"])
+                     columns=["n_sectors", "n_used", "persistent", "P_persist", "snr_persist", "n_seg_above", "persistent_30", "snr_persist_30"])
     d.to_csv(HERE / "data" / "chance_persistence.csv", index=False)
     print(len(src), "source sectors")
-    print(d.groupby("n_sectors").agg(n=("persistent", "size"), chance=("persistent", "mean"), P=("P_persist", "median")))
+    print(d.groupby("n_sectors").agg(n=("persistent", "size"), chance=("persistent", "mean"), chance_30=("persistent_30", "mean"), P=("P_persist", "median")))
 
 
 if __name__ == "__main__":

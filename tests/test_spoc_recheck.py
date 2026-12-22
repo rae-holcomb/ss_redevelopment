@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "quiet_stars"))
 import bulk_checks as bc  # noqa: E402
+import noise_pool as npl  # noqa: E402
 
 PARS = dict(persist_snr=12.0, cm_snr=8.0, cm_frac=0.3, max_nb=12)
 SPOC, SPOC_SAP, QLP = ("spoc", "PDCSAP_FLUX"), ("spoc", "SAP_FLUX"), ("qlp", "SAP_FLUX")
@@ -235,3 +236,17 @@ def test_sky_weights_add_up_to_the_catalogue():
     w = sl.sky_weights(tics, (rw.reindex(tics).values, rw.sum()), c)
     assert list(w[1:3]) == [10.0, 10.0] and w[4] == 30.0
     assert w[0] == pytest.approx(130 * 40 / 170) and np.isfinite(w).all()
+
+
+def test_added_stars_do_not_move_the_noise_reference():
+    rng = np.random.default_rng(3)
+    mag = rng.uniform(8, 14, 300)
+    rms = 1e-4 * 10 ** (0.2 * (mag - 8)) * rng.lognormal(0, 0.1, 300)
+    alone = npl.excess_rms(rms, mag)
+    more_mag = rng.uniform(8, 14, 300)
+    more = 0.5e-4 * 10 ** (0.2 * (more_mag - 8))
+    both, m = np.r_[rms, more], np.r_[mag, more_mag]
+    is_ref = np.arange(600) < 300
+    assert np.array_equal(npl.excess_rms(both, m, fit_on=is_ref)[:300], alone)
+    assert not np.allclose(npl.excess_rms(both, m)[:300], alone)
+    assert np.allclose(npl.excess_rms(both, m, fit_on=is_ref)[300:], 0.5, atol=0.05)

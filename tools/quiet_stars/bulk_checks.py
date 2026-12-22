@@ -253,11 +253,14 @@ def _job(cone, stars, index, root, a, path, pairs, lcs=None, nb_stars=None):
     return cone, len(stars), time.time() - t0
 
 
-def finish(rows: list, recs: list) -> tuple:
-    """Excess RMS over the whole run, then the per-star summaries and ``lc_class``."""
+def finish(rows: list, recs: list, ref_tics=None) -> tuple:
+    """Excess RMS over the whole run, then the per-star summaries and ``lc_class``. ``ref_tics``: stars that set the noise
+    expected at each Tmag (default all). The top-up adds as many sectors as the P102 draw, nearly all from many-sector stars
+    near the ecliptic poles, so the fit keeps to the draw and the threshold stays the same for its stars."""
     sec_df = pd.DataFrame(rows)
     grp = sec_df["product"] + "_" + sec_df.flux_column + "_" + sec_df.cadence_s.astype(str)
-    sec_df["excess_rms"] = npl.excess_rms(sec_df.rms_1h.values, sec_df.Tmag.values, grp.values)
+    sec_df["excess_rms"] = npl.excess_rms(sec_df.rms_1h.values, sec_df.Tmag.values, grp.values,
+                                          fit_on=None if ref_tics is None else sec_df.tic.isin(ref_tics).values)
     # shared excess noise: on each star's primary flux, compared with the cone's other stars in the same sector
     prim = {r["tic"]: tuple(r["primary"].split(":")) for r in recs if r.get("primary")}
     is_prim = np.array([prim.get(t) == (p, c) for t, p, c in zip(sec_df.tic, sec_df["product"], sec_df.flux_column)])
@@ -374,13 +377,14 @@ def main(argv=None) -> int:
     index = pd.read_csv(root / "files_index.csv")
     index = index[index.status.isin(["done", "skipped"])]
     pairs = pd.read_csv(NB_PAIRS, dtype={"nb_id": str})
-    checked = stars
+    checked, ref_tics = stars, None
     if is_spoc:
         pairs = pd.concat([pairs, pd.read_csv(WORK / "new_nb_pairs_v3_1.csv", dtype={"nb_id": str})], ignore_index=True)
         classes = pd.read_csv(WORK / "classes_all_v3_1.csv", low_memory=False)
         if a.topup:
             import spoc_topup as st
             new, new_index, new_pairs = st.load()
+            ref_tics = set(stars.tic)
             stars = pd.concat([stars, new], ignore_index=True)
             classes = pd.concat([classes, new], ignore_index=True)
             index, pairs = pd.concat([index, new_index], ignore_index=True), pd.concat([pairs, new_pairs], ignore_index=True)
@@ -411,7 +415,7 @@ def main(argv=None) -> int:
             r, s = pickle.load(fh)
         rows += r
         recs += s
-    sec_df, res = finish(rows, recs)
+    sec_df, res = finish(rows, recs, ref_tics)
     sec_df.to_csv(out_dir / f"lc_sectors_{tag}.csv.gz", index=False)
     res.to_csv(out_dir / f"classes_{tag}.csv", index=False)
     (out_dir / f"meta_{tag}.json").write_text(json.dumps(dict(cones=cones, seed=a.seed, n_stars=int(len(res)),

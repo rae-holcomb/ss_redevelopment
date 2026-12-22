@@ -54,7 +54,7 @@ LIST_COLS = ["tic", "source", "cone", "cell", "Tmag", "cov_stratum", "cov_stratu
              "lc_reasons", "persistent", "P_persist", "snr_persist", "amp_persist", "n_segments", "n_seg_above",
              "common_mode", "frac_sharing", "cm_nb_source", "n_nb_spoc", "n_nb", "noise_common_mode",
              "n_sectors_noise_shared", "excess_rms", "nb_leak", "nb_leak_id", "nb_leak_period", "nb_leak_frac",
-             "sap_persistent", "sap_P_persist", "sap_amp_persist", "sap_common_mode", "sap_frac_sharing",
+             "sap_persistent", "sap_P_persist", "sap_amp_persist", "sap_common_mode", "sap_frac_sharing", "sap_n_neighbours",
              "bls_depth_snr", "bls_dip_to_bump", "bls_period", "flare_rate_per_day", "class_v3_1", "pipeline_v3_1",
              "in_pool_v3_1", "class_any_two_rule", "qlp_period", "qlp_test", "drop_reason", "sky_weight", "passed",
              "in_pool", "pool_weight"]
