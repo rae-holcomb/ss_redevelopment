@@ -1,0 +1,73 @@
+signals,option,minus,success,success_lo,success_hi,not_right,not_right_lo,not_right_hi
+spots 7-30 d,A + B,current,7.639,5.077,10.51,-0.03086,-1.713,2.238
+spots 7-30 d,both current,current,7.747,5.617,10.37,3.549,2.114,5.093
+spots 7-30 d,A,current,3.966,2.299,5.818,-1.59,-2.423,-0.8488
+spots 7-30 d,triple,current,12.48,10.05,15.03,2.145,1.466,2.886
+spots 7-30 d,A + D,current,11.22,8.256,14.6,0.4321,-1.528,2.979
+spots 7-30 d,triple,A + B,4.846,2.654,7.315,2.176,-0.2315,4.043
+spots 7-30 d,A + D,A + B,3.58,2.269,5.031,0.463,-1.559,2.84
+spots 7-30 d,A + D,triple,-1.265,-3.534,1.111,-1.713,-3.519,0.3549
+spots 7-30 d,reference,A + B,19.51,14.94,25.53,-5.046,-7.346,-3.071
+spots 1-3 d,A + B,current,-3.056,-5.139,-1.389,2.546,0.0463,6.436
+spots 1-3 d,both current,current,3.241,1.898,4.398,2.037,0.5556,4.213
+spots 1-3 d,A,current,-2.685,-3.519,-1.852,-0.09259,-0.4167,0.2315
+spots 1-3 d,triple,current,4.306,3.333,5.324,1.62,0.5093,3.102
+spots 1-3 d,A + D,current,-4.074,-7.037,-1.806,3.241,-0.0463,8.241
+spots 1-3 d,triple,A + B,7.361,5.324,9.909,-0.9259,-5.278,2.084
+spots 1-3 d,A + D,A + B,-1.019,-3.611,0.6944,0.6944,-2.593,5.37
+spots 1-3 d,A + D,triple,-8.38,-11.25,-6.019,1.62,-1.205,5.463
+spots 1-3 d,reference,A + B,3.241,-0.9722,8.704,-2.5,-6.111,-0.09259
+"spots 7-30 d, tuning stars",A + B,current,7.899,4.398,12.47,0.2894,-2.807,4.485
+"spots 7-30 d, tuning stars",both current,current,9.288,5.439,13.34,2.807,1.389,4.688
+"spots 7-30 d, tuning stars",A,current,4.167,1.968,7.235,-1.968,-3.27,-0.8681
+"spots 7-30 d, tuning stars",triple,current,13.31,9.404,17.27,2.054,1.36,2.749
+"spots 7-30 d, tuning stars",A + D,current,11.6,7.175,17.19,-0.9259,-3.067,1.331
+"spots 7-30 d, tuning stars",triple,A + B,5.411,1.62,9.52,1.765,-2.373,4.861
+"spots 7-30 d, tuning stars",A + D,A + B,3.704,1.881,5.613,-1.215,-3.299,0.2033
+"spots 7-30 d, tuning stars",A + D,triple,-1.707,-4.919,1.939,-2.98,-5.237,-0.6366
+"spots 7-30 d, tuning stars",reference,A + B,21.73,14,31.86,-5.758,-9.491,-2.343
+"spots 7-30 d, held-out stars",A + B,current,7.341,4.034,10.52,-0.3968,-1.257,0.3646
+"spots 7-30 d, held-out stars",both current,current,5.985,4.762,7.11,4.398,2.216,6.681
+"spots 7-30 d, held-out stars",A,current,3.737,1.554,6.019,-1.157,-2.083,-0.2646
+"spots 7-30 d, held-out stars",triple,current,11.54,8.663,13.86,2.249,1.091,3.638
+"spots 7-30 d, held-out stars",A + D,current,10.78,7.573,13.96,1.984,-0.8929,6.515
+"spots 7-30 d, held-out stars",triple,A + B,4.2,2.116,6.217,2.646,1.025,4.233
+"spots 7-30 d, held-out stars",A + D,A + B,3.439,1.62,5.39,2.381,-0.4299,6.779
+"spots 7-30 d, held-out stars",A + D,triple,-0.7606,-3.704,2.646,-0.2646,-2.447,3.01
+"spots 7-30 d, held-out stars",reference,A + B,16.96,13.1,20.57,-4.233,-5.886,-2.745
+"spots 7-30 d, lifetime 1",A + B,current,3.889,1.343,6.898,1.528,-1.528,5.648
+"spots 7-30 d, lifetime 1",both current,current,4.769,2.824,6.852,4.63,2.731,6.713
+"spots 7-30 d, lifetime 1",A,current,1.204,-0.4167,2.917,-1.481,-2.87,-0.2778
+"spots 7-30 d, lifetime 1",triple,current,8.287,5.926,10.6,5.231,3.565,6.991
+"spots 7-30 d, lifetime 1",A + D,current,6.759,3.333,10.51,2.917,-0.4167,6.991
+"spots 7-30 d, lifetime 1",triple,A + B,4.398,2.315,6.574,3.704,-0.5093,6.852
+"spots 7-30 d, lifetime 1",A + D,A + B,2.87,1.019,4.954,1.389,-2.222,5.047
+"spots 7-30 d, lifetime 1",A + D,triple,-1.528,-3.75,0.9259,-2.315,-5.37,0.9259
+"spots 7-30 d, lifetime 1",reference,A + B,8.194,2.87,13.8,-1.435,-6.435,2.778
+"spots 7-30 d, lifetime 4",A + B,current,9.352,6.25,12.69,-0.9722,-2.824,0.9722
+"spots 7-30 d, lifetime 4",both current,current,9.352,6.343,13.06,2.963,1.019,5.139
+"spots 7-30 d, lifetime 4",A,current,5.417,3.519,7.361,-2.269,-3.611,-1.019
+"spots 7-30 d, lifetime 4",triple,current,15,11.76,18.24,0.8333,0.1389,1.62
+"spots 7-30 d, lifetime 4",A + D,current,13.19,9.861,16.71,-0.6481,-3.102,2.361
+"spots 7-30 d, lifetime 4",triple,A + B,5.648,2.406,9.259,1.806,-0.1852,3.657
+"spots 7-30 d, lifetime 4",A + D,A + B,3.843,2.037,5.787,0.3241,-1.435,2.917
+"spots 7-30 d, lifetime 4",A + D,triple,-1.806,-4.861,1.204,-1.481,-3.704,1.065
+"spots 7-30 d, lifetime 4",reference,A + B,25.32,19.31,32.55,-6.481,-8.472,-4.583
+"spots 7-30 d, lifetime 1000",A + B,current,9.676,6.806,12.73,-0.6481,-1.713,0.6019
+"spots 7-30 d, lifetime 1000",both current,current,9.12,6.204,12.41,3.056,1.435,5.046
+"spots 7-30 d, lifetime 1000",A,current,5.278,2.778,7.917,-1.019,-1.714,-0.2778
+"spots 7-30 d, lifetime 1000",triple,current,14.17,11.43,17.18,0.3704,-0.1389,0.8796
+"spots 7-30 d, lifetime 1000",A + D,current,13.7,10.65,17.08,-0.9722,-1.991,0.09259
+"spots 7-30 d, lifetime 1000",triple,A + B,4.491,2.269,6.852,1.019,-0.3704,2.176
+"spots 7-30 d, lifetime 1000",A + D,A + B,4.028,2.685,5.417,-0.3241,-1.343,0.6944
+"spots 7-30 d, lifetime 1000",A + D,triple,-0.463,-2.824,2.083,-1.343,-2.546,-0.1852
+"spots 7-30 d, lifetime 1000",reference,A + B,25,19.72,32.08,-7.222,-9.676,-4.954
+sinusoids 7-30 d,A + B,current,12.22,8.704,15.93,-0.7407,-3.333,1.481
+sinusoids 7-30 d,both current,current,10.93,7.407,14.45,2.222,0.7407,3.889
+sinusoids 7-30 d,A,current,4.815,2.963,6.667,-0.9259,-2.593,0.5602
+sinusoids 7-30 d,triple,current,16.67,12.96,20.74,-1.481,-3.333,-0.1852
+sinusoids 7-30 d,A + D,current,17.04,13.88,20.19,-1.296,-4.074,0.9259
+sinusoids 7-30 d,triple,A + B,4.444,1.667,7.222,-0.7407,-2.037,0.3704
+sinusoids 7-30 d,A + D,A + B,4.815,2.593,7.407,-0.5556,-1.852,0.9259
+sinusoids 7-30 d,A + D,triple,0.3704,-2.407,3.704,0.1852,-1.111,1.667
+sinusoids 7-30 d,reference,A + B,14.63,8.148,22.41,-1.852,-3.333,-0.7361

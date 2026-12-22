@@ -416,6 +416,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** P27: a causal pixel model that can keep long signals, considered as a light-curve source; not chosen.
 - **Used for (P107 phase 1, 2026-12-17):** `unpopular` is TARS's extraction; our numpy CPM proxy reimplements the TARS settings (from the TARS HLSP readme, not from this paper) to time the reduction. Still not read.
 - **Used for (P109, 2026-12-21):** the package itself (github.com/soichiro-hattori/unpopular @ `5653498`), timed and compared with TARS, SPOC, QLP and TGLC on one star. Source code read; paper still not read.
+- **Used for (P124, 2026-12-22):** the tuned settings tested on evolving spots with our fast solver of the package's regression. Paper still not read.
 - **Used for (P112 preparation, 2026-12-21):** the package itself, run on one public cutout with injected slow signals, with and without its polynomial term.
 - **Used for (P112 pilot, 2026-12-22):** three settings run on 40 stars with injected 15-120 d signals; the polynomial term protects 30 d and longer but fails at 15 d (`reports/2026-12-21_p112-lc-pilot-results/`).
 - **Used for (P126, 2026-12-22):** the first adapter of the reusable pixel-injection module; the way the package opens a cutout (`cutout_data.py`) read in the source to serve pixels from memory.

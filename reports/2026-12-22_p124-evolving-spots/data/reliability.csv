@@ -1,0 +1,25 @@
+measure,option,value,minus_current,lo,hi
+right_when_answering,A,85.12,3.602,2.181,5.17
+right_when_answering,A + B,83.86,2.334,-1.056,5.07
+right_when_answering,A + D,84.14,2.623,-0.8195,5.604
+right_when_answering,both current,79.28,-2.241,-4.338,-0.187
+right_when_answering,current,81.52,0,0,0
+right_when_answering,reference,93.56,12.04,9.969,14.02
+right_when_answering,"reference, levels kept",94.38,12.86,10.53,15.22
+right_when_answering,triple,82.34,0.814,-0.1871,1.825
+found_of_recoverable,A,61.81,5.12,3.153,7.221
+found_of_recoverable,A + B,66.48,9.785,6.729,12.96
+found_of_recoverable,A + D,71.23,14.54,11.1,18.31
+found_of_recoverable,both current,67.13,10.44,7.701,13.72
+found_of_recoverable,current,56.69,0,0,0
+found_of_recoverable,reference,100,43.31,38.81,49.28
+found_of_recoverable,"reference, levels kept",89.98,33.28,28.74,38.78
+found_of_recoverable,triple,72.6,15.9,12.94,18.96
+half_or_double,A,6.543,-1.497,-2.253,-0.8025
+half_or_double,A + B,6.991,-1.049,-1.991,-0.1235
+half_or_double,A + D,6.744,-1.296,-2.284,-0.3704
+half_or_double,both current,9.414,1.373,0.4012,2.47
+half_or_double,current,8.04,0,0,0
+half_or_double,reference,1.728,-6.312,-7.639,-4.799
+half_or_double,"reference, levels kept",1.821,-6.219,-7.685,-4.552
+half_or_double,triple,8.704,0.6636,0.3549,0.9877
