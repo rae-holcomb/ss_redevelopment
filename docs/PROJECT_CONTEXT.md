@@ -879,3 +879,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: next steps agreed (Rae).** Order in `docs/TASKS.md` ("Next up"): own light-curve pilot with `unpopular` and TGLC, published CDIPS as a
   comparison (P109, P112), and a SPOC-only quiet-star list (P113); then `_v10` with the small mission config (P92) and cadence-dependent shortest period
   (P106); then an EB second look on declined stars only (P114, P115; rotators first); then the SPOC ranker and the variable classifier (T29).
+- **2026-12-21: `unpopular` and TGLC timed (P109, draft).** `reports/2026-12-21_p109-lc-timings/`. One-pixel `unpopular` with TARS settings matches the published
+  TARS light curve of one star to 0.005 ppt in three sectors, so TARS-like light curves can be made for stars TARS lacks. TGLC's cost is per field, not per star.
+  `ss_lcpipe`'s OpenBLAS ignores `OPENBLAS_NUM_THREADS`: pin with `determinism.pin_blas_threads()`.
