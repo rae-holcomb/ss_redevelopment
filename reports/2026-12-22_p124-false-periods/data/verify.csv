@@ -1,0 +1,31 @@
+tic,version,found,from_setting,amp_ours,plain_period,verdict,amps,published
+219394146,triple,28.488,PO,0.00056621,,false,plain aperture 2.53; qlp SAP 0.04; spoc SAP 0.41,qlp SAP_FLUX other nan; qlp SAP_FLUX same 14.33; spoc SAP_FLUX other 16.27; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+219394146,with polynomial,28.488,PO,0.00056621,,false,plain aperture 2.53; qlp SAP 0.04; spoc SAP 0.41,qlp SAP_FLUX other nan; qlp SAP_FLUX same 14.33; spoc SAP_FLUX other 16.27; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+219397165,triple,7.0678,C,0.00032932,,uncertain,plain aperture 3.58; qlp SAP 0.39,qlp SAP_FLUX other nan; qlp SAP_FLUX same 14.34
+219397165,C,7.0678,C,0.00032932,,uncertain,plain aperture 3.58; qlp SAP 0.39,qlp SAP_FLUX other nan; qlp SAP_FLUX same 14.34
+220397966,triple,0.63309,C,3.3523e-05,,uncertain,plain aperture 0.35; qlp SAP 0.04,qlp SAP_FLUX same nan; qlp SAP_FLUX other 14.38
+220397966,C,0.63309,C,3.3523e-05,,uncertain,plain aperture 0.35; qlp SAP 0.04,qlp SAP_FLUX same nan; qlp SAP_FLUX other 14.38
+220398895,triple,15.43,C,0.0013197,,likely real,plain aperture 77.43; qlp SAP 23.78,qlp SAP_FLUX other 17.62; qlp SAP_FLUX same nan
+220398895,C,15.43,C,0.0013197,,likely real,plain aperture 77.43; qlp SAP 23.78,qlp SAP_FLUX other 17.62; qlp SAP_FLUX same nan
+231810088,triple,27.503,PO,0.0010492,,false,plain aperture 3.25; qlp SAP 0.14; spoc SAP 3.65,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+231810088,with polynomial,27.503,PO,0.0010492,,false,plain aperture 3.25; qlp SAP 0.14; spoc SAP 3.65,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+231815159,triple,26.71,PO,0.0011682,,false,plain aperture 3.69; qlp SAP 0.04; spoc SAP 0.49,qlp SAP_FLUX other nan; qlp SAP_FLUX same 14.32; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+231815159,with polynomial,26.71,PO,0.0011682,,false,plain aperture 3.69; qlp SAP 0.04; spoc SAP 0.49,qlp SAP_FLUX other nan; qlp SAP_FLUX same 14.32; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+232633276,triple,13.802,C,0.000566,,uncertain,plain aperture 86.73; qlp SAP 15.03; spoc SAP 1.07,qlp SAP_FLUX other 14.18; qlp SAP_FLUX same nan; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+232633276,C,13.802,C,0.000566,,uncertain,plain aperture 86.73; qlp SAP 15.03; spoc SAP 1.07,qlp SAP_FLUX other 14.18; qlp SAP_FLUX same nan; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+233632243,triple,13.458,C,0.00016999,,uncertain,plain aperture 1.03; qlp SAP 0.17,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan
+233632243,C,13.458,C,0.00016999,,uncertain,plain aperture 1.03; qlp SAP 0.17,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan
+233738913,triple,26.212,PO,0.001477,,uncertain,plain aperture 8.85; qlp SAP 1.21,qlp SAP_FLUX same nan; qlp SAP_FLUX other nan
+233738913,with polynomial,26.212,PO,0.001477,,uncertain,plain aperture 8.85; qlp SAP 1.21,qlp SAP_FLUX same nan; qlp SAP_FLUX other nan
+233744517,triple,7.2937,C,0.00031995,,uncertain,plain aperture 64.24; qlp SAP 0.42,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan; spoc SAP_FLUX other 27.81; spoc PDCSAP_FLUX other nan
+233744517,C,7.2937,C,0.00031995,,uncertain,plain aperture 64.24; qlp SAP 0.42,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan; spoc SAP_FLUX other 27.81; spoc PDCSAP_FLUX other nan
+302282584,triple,29.124,PO,0.0014142,,uncertain,plain aperture 4.75; qlp SAP 8.56,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan
+302282584,with polynomial,29.124,PO,0.0014142,,uncertain,plain aperture 4.75; qlp SAP 8.56,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan
+306473228,triple,27.503,PO,0.0011114,14.627,false,plain aperture 0.76; qlp SAP 0.10,qlp SAP_FLUX other nan; qlp SAP_FLUX same 14.37
+306473228,with polynomial,27.503,PO,0.0011114,14.627,false,plain aperture 0.76; qlp SAP 0.10,qlp SAP_FLUX other nan; qlp SAP_FLUX same 14.37
+307487843,triple,13.453,C,0.00029008,,uncertain,plain aperture 16.73; qlp SAP 0.80; spoc SAP 0.31,qlp SAP_FLUX other 15.01; qlp SAP_FLUX same nan; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+307487843,C,13.453,C,0.00029008,,uncertain,plain aperture 16.73; qlp SAP 0.80; spoc SAP 0.31,qlp SAP_FLUX other 15.01; qlp SAP_FLUX same nan; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+356699955,triple,6.1533,C,0.00027968,,uncertain,plain aperture 2.48; qlp SAP 0.50; spoc SAP 0.20,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+356699955,C,6.1533,C,0.00027968,,uncertain,plain aperture 2.48; qlp SAP 0.50; spoc SAP 0.20,qlp SAP_FLUX other nan; qlp SAP_FLUX same nan; spoc SAP_FLUX other nan; spoc PDCSAP_FLUX other nan; spoc SAP_FLUX same nan; spoc PDCSAP_FLUX same nan
+372909500,triple,6.5197,C,0.00021544,,uncertain,plain aperture 2.18; qlp SAP 0.44,qlp SAP_FLUX other nan; qlp SAP_FLUX same 13.05
+372909500,C,6.5197,C,0.00021544,,uncertain,plain aperture 2.18; qlp SAP 0.44,qlp SAP_FLUX other nan; qlp SAP_FLUX same 13.05

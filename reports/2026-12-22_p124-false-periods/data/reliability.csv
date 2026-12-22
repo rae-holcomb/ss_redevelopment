@@ -1,0 +1,241 @@
+counted,signals,share_without_rotation,version,reliability,right_per_100,wrong_per_100
+all reported,7-30 d,0,current,0.8152,43.98,9.969
+all reported,7-30 d,0,triple,0.8234,56.47,12.11
+all reported,7-30 d,0.05,current,0.8152,41.78,9.471
+all reported,7-30 d,0.05,triple,0.814,53.64,12.26
+all reported,7-30 d,0.1,current,0.8152,39.58,8.972
+all reported,7-30 d,0.1,triple,0.8038,50.82,12.4
+all reported,7-30 d,0.15,current,0.8152,37.38,8.474
+all reported,7-30 d,0.15,triple,0.7928,48,12.55
+all reported,7-30 d,0.2,current,0.8152,35.19,7.975
+all reported,7-30 d,0.2,triple,0.7807,45.17,12.69
+all reported,7-30 d,0.25,current,0.8152,32.99,7.477
+all reported,7-30 d,0.25,triple,0.7674,42.35,12.84
+all reported,7-30 d,0.3,current,0.8152,30.79,6.978
+all reported,7-30 d,0.3,triple,0.7528,39.53,12.98
+all reported,7-30 d,0.35,current,0.8152,28.59,6.48
+all reported,7-30 d,0.35,triple,0.7366,36.7,13.12
+all reported,7-30 d,0.4,current,0.8152,26.39,5.981
+all reported,7-30 d,0.4,triple,0.7186,33.88,13.27
+all reported,7-30 d,0.45,current,0.8152,24.19,5.483
+all reported,7-30 d,0.45,triple,0.6984,31.06,13.41
+all reported,7-30 d,0.5,current,0.8152,21.99,4.985
+all reported,7-30 d,0.5,triple,0.6756,28.23,13.56
+all reported,7-30 d,0.55,current,0.8152,19.79,4.486
+all reported,7-30 d,0.55,triple,0.6497,25.41,13.7
+all reported,7-30 d,0.6,current,0.8152,17.59,3.988
+all reported,7-30 d,0.6,triple,0.62,22.59,13.85
+all reported,7-30 d,0.65,current,0.8152,15.39,3.489
+all reported,7-30 d,0.65,triple,0.5855,19.76,13.99
+all reported,7-30 d,0.7,current,0.8152,13.19,2.991
+all reported,7-30 d,0.7,triple,0.5451,16.94,14.13
+all reported,7-30 d,0.75,current,0.8152,11,2.492
+all reported,7-30 d,0.75,triple,0.4971,14.12,14.28
+all reported,7-30 d,0.8,current,0.8152,8.796,1.994
+all reported,7-30 d,0.8,triple,0.4392,11.29,14.42
+all reported,7-30 d,0.85,current,0.8152,6.597,1.495
+all reported,7-30 d,0.85,triple,0.3677,8.47,14.57
+all reported,7-30 d,0.9,current,0.8152,4.398,0.9969
+all reported,7-30 d,0.9,triple,0.2774,5.647,14.71
+all reported,7-30 d,0.95,current,0.8152,2.199,0.4985
+all reported,7-30 d,0.95,triple,0.1597,2.823,14.86
+all reported,1-3 d,0,current,0.9903,76.02,0.7407
+all reported,1-3 d,0,triple,0.9714,80.32,2.361
+all reported,1-3 d,0.05,current,0.9903,72.22,0.7037
+all reported,1-3 d,0.05,triple,0.9623,76.31,2.993
+all reported,1-3 d,0.1,current,0.9903,68.42,0.6667
+all reported,1-3 d,0.1,triple,0.9523,72.29,3.625
+all reported,1-3 d,0.15,current,0.9903,64.62,0.6296
+all reported,1-3 d,0.15,triple,0.9413,68.28,4.257
+all reported,1-3 d,0.2,current,0.9903,60.81,0.5926
+all reported,1-3 d,0.2,triple,0.9293,64.26,4.889
+all reported,1-3 d,0.25,current,0.9903,57.01,0.5556
+all reported,1-3 d,0.25,triple,0.9161,60.24,5.521
+all reported,1-3 d,0.3,current,0.9903,53.21,0.5185
+all reported,1-3 d,0.3,triple,0.9014,56.23,6.153
+all reported,1-3 d,0.35,current,0.9903,49.41,0.4815
+all reported,1-3 d,0.35,triple,0.885,52.21,6.785
+all reported,1-3 d,0.4,current,0.9903,45.61,0.4444
+all reported,1-3 d,0.4,triple,0.8666,48.19,7.417
+all reported,1-3 d,0.45,current,0.9903,41.81,0.4074
+all reported,1-3 d,0.45,triple,0.8459,44.18,8.049
+all reported,1-3 d,0.5,current,0.9903,38.01,0.3704
+all reported,1-3 d,0.5,triple,0.8223,40.16,8.681
+all reported,1-3 d,0.55,current,0.9903,34.21,0.3333
+all reported,1-3 d,0.55,triple,0.7951,36.15,9.312
+all reported,1-3 d,0.6,current,0.9903,30.41,0.2963
+all reported,1-3 d,0.6,triple,0.7636,32.13,9.944
+all reported,1-3 d,0.65,current,0.9903,26.61,0.2593
+all reported,1-3 d,0.65,triple,0.7266,28.11,10.58
+all reported,1-3 d,0.7,current,0.9903,22.81,0.2222
+all reported,1-3 d,0.7,triple,0.6825,24.1,11.21
+all reported,1-3 d,0.75,current,0.9903,19,0.1852
+all reported,1-3 d,0.75,triple,0.6291,20.08,11.84
+all reported,1-3 d,0.8,current,0.9903,15.2,0.1481
+all reported,1-3 d,0.8,triple,0.5629,16.06,12.47
+all reported,1-3 d,0.85,current,0.9903,11.4,0.1111
+all reported,1-3 d,0.85,triple,0.479,12.05,13.1
+all reported,1-3 d,0.9,current,0.9903,7.602,0.07407
+all reported,1-3 d,0.9,triple,0.369,8.032,13.74
+all reported,1-3 d,0.95,current,0.9903,3.801,0.03704
+all reported,1-3 d,0.95,triple,0.2185,4.016,14.37
+not likely real,7-30 d,0,current,0.8152,43.98,9.969
+not likely real,7-30 d,0,triple,0.8234,56.47,12.11
+not likely real,7-30 d,0.05,current,0.8152,41.78,9.471
+not likely real,7-30 d,0.05,triple,0.8146,53.64,12.21
+not likely real,7-30 d,0.1,current,0.8152,39.58,8.972
+not likely real,7-30 d,0.1,triple,0.8051,50.82,12.3
+not likely real,7-30 d,0.15,current,0.8152,37.38,8.474
+not likely real,7-30 d,0.15,triple,0.7947,48,12.4
+not likely real,7-30 d,0.2,current,0.8152,35.19,7.975
+not likely real,7-30 d,0.2,triple,0.7834,45.17,12.49
+not likely real,7-30 d,0.25,current,0.8152,32.99,7.477
+not likely real,7-30 d,0.25,triple,0.7709,42.35,12.59
+not likely real,7-30 d,0.3,current,0.8152,30.79,6.978
+not likely real,7-30 d,0.3,triple,0.7571,39.53,12.68
+not likely real,7-30 d,0.35,current,0.8152,28.59,6.48
+not likely real,7-30 d,0.35,triple,0.7418,36.7,12.77
+not likely real,7-30 d,0.4,current,0.8152,26.39,5.981
+not likely real,7-30 d,0.4,triple,0.7247,33.88,12.87
+not likely real,7-30 d,0.45,current,0.8152,24.19,5.483
+not likely real,7-30 d,0.45,triple,0.7055,31.06,12.96
+not likely real,7-30 d,0.5,current,0.8152,21.99,4.985
+not likely real,7-30 d,0.5,triple,0.6838,28.23,13.06
+not likely real,7-30 d,0.55,current,0.8152,19.79,4.486
+not likely real,7-30 d,0.55,triple,0.6589,25.41,13.15
+not likely real,7-30 d,0.6,current,0.8152,17.59,3.988
+not likely real,7-30 d,0.6,triple,0.6303,22.59,13.25
+not likely real,7-30 d,0.65,current,0.8152,15.39,3.489
+not likely real,7-30 d,0.65,triple,0.597,19.76,13.34
+not likely real,7-30 d,0.7,current,0.8152,13.19,2.991
+not likely real,7-30 d,0.7,triple,0.5577,16.94,13.43
+not likely real,7-30 d,0.75,current,0.8152,11,2.492
+not likely real,7-30 d,0.75,triple,0.5106,14.12,13.53
+not likely real,7-30 d,0.8,current,0.8152,8.796,1.994
+not likely real,7-30 d,0.8,triple,0.4533,11.29,13.62
+not likely real,7-30 d,0.85,current,0.8152,6.597,1.495
+not likely real,7-30 d,0.85,triple,0.3818,8.47,13.72
+not likely real,7-30 d,0.9,current,0.8152,4.398,0.9969
+not likely real,7-30 d,0.9,triple,0.2902,5.647,13.81
+not likely real,7-30 d,0.95,current,0.8152,2.199,0.4985
+not likely real,7-30 d,0.95,triple,0.1688,2.823,13.91
+not likely real,1-3 d,0,current,0.9903,76.02,0.7407
+not likely real,1-3 d,0,triple,0.9714,80.32,2.361
+not likely real,1-3 d,0.05,current,0.9903,72.22,0.7037
+not likely real,1-3 d,0.05,triple,0.9629,76.31,2.943
+not likely real,1-3 d,0.1,current,0.9903,68.42,0.6667
+not likely real,1-3 d,0.1,triple,0.9535,72.29,3.525
+not likely real,1-3 d,0.15,current,0.9903,64.62,0.6296
+not likely real,1-3 d,0.15,triple,0.9433,68.28,4.107
+not likely real,1-3 d,0.2,current,0.9903,60.81,0.5926
+not likely real,1-3 d,0.2,triple,0.932,64.26,4.689
+not likely real,1-3 d,0.25,current,0.9903,57.01,0.5556
+not likely real,1-3 d,0.25,triple,0.9195,60.24,5.271
+not likely real,1-3 d,0.3,current,0.9903,53.21,0.5185
+not likely real,1-3 d,0.3,triple,0.9057,56.23,5.853
+not likely real,1-3 d,0.35,current,0.9903,49.41,0.4815
+not likely real,1-3 d,0.35,triple,0.8903,52.21,6.435
+not likely real,1-3 d,0.4,current,0.9903,45.61,0.4444
+not likely real,1-3 d,0.4,triple,0.8729,48.19,7.017
+not likely real,1-3 d,0.45,current,0.9903,41.81,0.4074
+not likely real,1-3 d,0.45,triple,0.8532,44.18,7.599
+not likely real,1-3 d,0.5,current,0.9903,38.01,0.3704
+not likely real,1-3 d,0.5,triple,0.8308,40.16,8.181
+not likely real,1-3 d,0.55,current,0.9903,34.21,0.3333
+not likely real,1-3 d,0.55,triple,0.8049,36.15,8.763
+not likely real,1-3 d,0.6,current,0.9903,30.41,0.2963
+not likely real,1-3 d,0.6,triple,0.7747,32.13,9.344
+not likely real,1-3 d,0.65,current,0.9903,26.61,0.2593
+not likely real,1-3 d,0.65,triple,0.7391,28.11,9.926
+not likely real,1-3 d,0.7,current,0.9903,22.81,0.2222
+not likely real,1-3 d,0.7,triple,0.6963,24.1,10.51
+not likely real,1-3 d,0.75,current,0.9903,19,0.1852
+not likely real,1-3 d,0.75,triple,0.6442,20.08,11.09
+not likely real,1-3 d,0.8,current,0.9903,15.2,0.1481
+not likely real,1-3 d,0.8,triple,0.5792,16.06,11.67
+not likely real,1-3 d,0.85,current,0.9903,11.4,0.1111
+not likely real,1-3 d,0.85,triple,0.4958,12.05,12.25
+not likely real,1-3 d,0.9,current,0.9903,7.602,0.07407
+not likely real,1-3 d,0.9,triple,0.3849,8.032,12.84
+not likely real,1-3 d,0.95,current,0.9903,3.801,0.03704
+not likely real,1-3 d,0.95,triple,0.2304,4.016,13.42
+false only,7-30 d,0,current,0.8152,43.98,9.969
+false only,7-30 d,0,triple,0.8234,56.47,12.11
+false only,7-30 d,0.05,current,0.8152,41.78,9.471
+false only,7-30 d,0.05,triple,0.8208,53.64,11.71
+false only,7-30 d,0.1,current,0.8152,39.58,8.972
+false only,7-30 d,0.1,triple,0.8181,50.82,11.3
+false only,7-30 d,0.15,current,0.8152,37.38,8.474
+false only,7-30 d,0.15,triple,0.815,48,10.9
+false only,7-30 d,0.2,current,0.8152,35.19,7.975
+false only,7-30 d,0.2,triple,0.8115,45.17,10.49
+false only,7-30 d,0.25,current,0.8152,32.99,7.477
+false only,7-30 d,0.25,triple,0.8077,42.35,10.09
+false only,7-30 d,0.3,current,0.8152,30.79,6.978
+false only,7-30 d,0.3,triple,0.8033,39.53,9.68
+false only,7-30 d,0.35,current,0.8152,28.59,6.48
+false only,7-30 d,0.35,triple,0.7983,36.7,9.274
+false only,7-30 d,0.4,current,0.8152,26.39,5.981
+false only,7-30 d,0.4,triple,0.7925,33.88,8.869
+false only,7-30 d,0.45,current,0.8152,24.19,5.483
+false only,7-30 d,0.45,triple,0.7859,31.06,8.463
+false only,7-30 d,0.5,current,0.8152,21.99,4.985
+false only,7-30 d,0.5,triple,0.778,28.23,8.057
+false only,7-30 d,0.55,current,0.8152,19.79,4.486
+false only,7-30 d,0.55,triple,0.7686,25.41,7.651
+false only,7-30 d,0.6,current,0.8152,17.59,3.988
+false only,7-30 d,0.6,triple,0.7571,22.59,7.246
+false only,7-30 d,0.65,current,0.8152,15.39,3.489
+false only,7-30 d,0.65,triple,0.7429,19.76,6.84
+false only,7-30 d,0.7,current,0.8152,13.19,2.991
+false only,7-30 d,0.7,triple,0.7247,16.94,6.434
+false only,7-30 d,0.75,current,0.8152,11,2.492
+false only,7-30 d,0.75,triple,0.7007,14.12,6.029
+false only,7-30 d,0.8,current,0.8152,8.796,1.994
+false only,7-30 d,0.8,triple,0.6676,11.29,5.623
+false only,7-30 d,0.85,current,0.8152,6.597,1.495
+false only,7-30 d,0.85,triple,0.6188,8.47,5.217
+false only,7-30 d,0.9,current,0.8152,4.398,0.9969
+false only,7-30 d,0.9,triple,0.5399,5.647,4.811
+false only,7-30 d,0.95,current,0.8152,2.199,0.4985
+false only,7-30 d,0.95,triple,0.3906,2.823,4.406
+false only,1-3 d,0,current,0.9903,76.02,0.7407
+false only,1-3 d,0,triple,0.9714,80.32,2.361
+false only,1-3 d,0.05,current,0.9903,72.22,0.7037
+false only,1-3 d,0.05,triple,0.969,76.31,2.443
+false only,1-3 d,0.1,current,0.9903,68.42,0.6667
+false only,1-3 d,0.1,triple,0.9663,72.29,2.525
+false only,1-3 d,0.15,current,0.9903,64.62,0.6296
+false only,1-3 d,0.15,triple,0.9632,68.28,2.607
+false only,1-3 d,0.2,current,0.9903,60.81,0.5926
+false only,1-3 d,0.2,triple,0.9598,64.26,2.689
+false only,1-3 d,0.25,current,0.9903,57.01,0.5556
+false only,1-3 d,0.25,triple,0.956,60.24,2.771
+false only,1-3 d,0.3,current,0.9903,53.21,0.5185
+false only,1-3 d,0.3,triple,0.9517,56.23,2.853
+false only,1-3 d,0.35,current,0.9903,49.41,0.4815
+false only,1-3 d,0.35,triple,0.9468,52.21,2.935
+false only,1-3 d,0.4,current,0.9903,45.61,0.4444
+false only,1-3 d,0.4,triple,0.9411,48.19,3.017
+false only,1-3 d,0.45,current,0.9903,41.81,0.4074
+false only,1-3 d,0.45,triple,0.9345,44.18,3.099
+false only,1-3 d,0.5,current,0.9903,38.01,0.3704
+false only,1-3 d,0.5,triple,0.9266,40.16,3.181
+false only,1-3 d,0.55,current,0.9903,34.21,0.3333
+false only,1-3 d,0.55,triple,0.9172,36.15,3.263
+false only,1-3 d,0.6,current,0.9903,30.41,0.2963
+false only,1-3 d,0.6,triple,0.9057,32.13,3.344
+false only,1-3 d,0.65,current,0.9903,26.61,0.2593
+false only,1-3 d,0.65,triple,0.8914,28.11,3.426
+false only,1-3 d,0.7,current,0.9903,22.81,0.2222
+false only,1-3 d,0.7,triple,0.8729,24.1,3.508
+false only,1-3 d,0.75,current,0.9903,19,0.1852
+false only,1-3 d,0.75,triple,0.8483,20.08,3.59
+false only,1-3 d,0.8,current,0.9903,15.2,0.1481
+false only,1-3 d,0.8,triple,0.8139,16.06,3.672
+false only,1-3 d,0.85,current,0.9903,11.4,0.1111
+false only,1-3 d,0.85,triple,0.7624,12.05,3.754
+false only,1-3 d,0.9,current,0.9903,7.602,0.07407
+false only,1-3 d,0.9,triple,0.6768,8.032,3.836
+false only,1-3 d,0.95,current,0.9903,3.801,0.03704
+false only,1-3 d,0.95,triple,0.5062,4.016,3.918

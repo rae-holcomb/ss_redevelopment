@@ -1,0 +1,54 @@
+{
+ "recovery": {
+  "7-30 d": {
+   "current": [
+    0.4398148148148148,
+    0.09969135802469135
+   ],
+   "triple": [
+    0.5646604938271605,
+    0.12114197530864197
+   ]
+  },
+  "1-3 d": {
+   "current": [
+    0.7601851851851852,
+    0.007407407407407408
+   ],
+   "triple": [
+    0.8032407407407407,
+    0.02361111111111111
+   ]
+  }
+ },
+ "all reported": {
+  "false_current": 0.0,
+  "false_triple": 0.15,
+  "only_triple": 15,
+  "only_current": 0,
+  "difference": 0.15,
+  "lo": 0.08235294117647059,
+  "hi": 0.2222222222222222,
+  "decision": "not worth it"
+ },
+ "not likely real": {
+  "false_current": 0.0,
+  "false_triple": 0.14,
+  "only_triple": 14,
+  "only_current": 0,
+  "difference": 0.14,
+  "lo": 0.07692307692307693,
+  "hi": 0.2087912087912088,
+  "decision": "not worth it"
+ },
+ "false only": {
+  "false_current": 0.0,
+  "false_triple": 0.04,
+  "only_triple": 4,
+  "only_current": 0,
+  "difference": 0.04,
+  "lo": 0.009523809523809525,
+  "hi": 0.07964601769911504,
+  "decision": "unclear: more stars needed"
+ }
+}

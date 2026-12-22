@@ -1127,6 +1127,8 @@ collaborator's pipeline there too if available.
 ### P123. Catch bright stars beyond 42 arcsec in the neighbour-light check (from P112, 2026-12-22)
 - Three of P112's ten rotators have 5-12x their own light in a 3x3 aperture although the 42-arcsec check gave 11-48%. Weight each neighbour by the light it spills into the aperture, out to
   a radius that grows with its brightness. The quiet-star vetting uses the same kind of check: count how many of its stars this touches.
+- **2026-12-22:** `tools/lc_pilot/neighbour_light.py` weights every TIC star within 150 arcsec by the real PRF. On P124's 100 quiet stars it follows the measured excess light; 7 hold more foreign than own light, one of them
+  missed by the old check. Not yet run on the whole pool.
 
 ### P126. Reusable signal injection into TESS pixels (Rae, 2026-12-21; from P112)
 - **Status (2026-12-22): built, report in draft** (`reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py`, adapter and usage in `tools/injection/`. Reproduces the pilot's
@@ -1138,7 +1140,9 @@ collaborator's pipeline there too if available.
 ### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
 - **Status (2026-12-22): evolving-spot part done, report in draft** (`reports/2026-12-22_p124-evolving-spots/`). The rule fixed beforehand keeps the current version: A + B and A + D lose 1-3 d rotators, the triple finds
   the most periods but gives clearly more bad ones. **Rae (2026-12-22):** the current version and the triple go on to the false-period check; A + B and A + D are dropped.
-  Start with 100 quiet stars (30-min and 10-min eras, ~47 GB), keep the cutouts for testing Robby's pipeline, and add stars only if the answer is unclear. In progress.
+  Start with 100 quiet stars (30-min and 10-min eras, ~47 GB), keep the cutouts for testing Robby's pipeline, and add stars only if the answer is unclear.
+- **False-period check done, report in draft** (`reports/2026-12-22_p124-false-periods/`): current version 0 of 100 quiet stars, triple 15 of 100, mostly near half, one and two TESS orbits. By the rule fixed beforehand the
+  triple is not worth it; no more stars needed. **For Rae:** stay with the current version and drop the triple as it is?
 - P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
 - Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.
 - Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?
@@ -1154,3 +1158,8 @@ collaborator's pipeline there too if available.
 - **Rae (2026-12-22):** wants both the full-frame (FFI) and the 2-minute SPOC light curves eventually; the FFI ones come first (P99, P113).
 - Different from the FFI job: its own star list and download, brighter and hand-picked targets, different trend vectors in SPOC's correction, 2-minute cadence (the 1-hour shortest period applies).
 - Reuse from the FFI job: signal draws, labels, splits, judging table. To decide then: whether one ranker can serve both, or each needs its own. Start after the FFI ranker is judged.
+
+### P128. Slow rotators from `unpopular` without periods tied to the TESS orbit (from P124, 2026-12-22)
+- The current version finds 44% of 7-30 d spot signals and gave no false period on 100 quiet stars. The stronger-regularised (C) and polynomial versions find more, but their false periods sit near 0.5, 1 and 2 TESS orbits
+  (13.7 d) at 0.03-1.5 ppt. Requiring two versions to agree removes them and the gain. Ideas: remove a shared orbit-locked signal (from neighbours on the same detector) before the period search; or an amplitude floor.
+- Develop on `data/p124/cutouts`; judge on fresh quiet stars and spots (a new download: ask Rae). Test signals below 0.5% too.
