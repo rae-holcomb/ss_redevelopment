@@ -1120,3 +1120,19 @@ STScI's cloud platform next to the MAST buckets, for reductions that need TESScu
 ~77 h through TESScut from the laptop). Rae's plan: build training light curves on the RRN and download them for local dev work; run the full
 catalog on the RRN. To work out together: how the Claude workflow fits (where code runs, how agents hand jobs to the RRN, how results and
 reports come back to the repo), environment and pins (`ss_openblas`), storage and quotas, and costs. Start with a discussion, then a small pilot.
+
+### P102. Quiet TESS stars as real noise for our own ranker training set (from P99/P90, 2026-12-16)
+- **Status (2026-12-17): in review** (`reports/2026-12-16_p102-quiet-stars/`, branch `claude/p102-quiet-stars-1270d3`). Full run done: 9,445 of 14,147 drawn stars pass; common mode capped at 1/3 per coverage stratum (1/2 in CVZ and single-year 200 s): pool 4,257 (`in_pool` in `datasets/proposed/p102_noise_pool_v3.csv.gz`). Rae leans away from QLP for the final catalogue (2026-12-17). Candidate table,
+  pilot classes, draw, sizing and TARS Table 2 done. **Bulk download for the 10k target started 2026-12-16** (Rae's OK; 14,147 stars, 88,495 files, all sectors uncapped, ~39 GB, `/Volumes/Data_Vault/p102_quiet_noise`, `pilot.py bulk --target 10000`); batch 1 (1,002 stars) checked under one pipeline per star: 65.6% kept; contaminated-neighbour cut, an excess-noise rule and the remaining 13,145 stars wait for Rae.
+- **What:** the first step of P99: choose real quiet TESS stars (Tmag 8–15, TESS-SPOC and QLP FFI light curves) to use as injection
+  noise. **Label, don't just cut:** a candidate table with a class and reasons, not a short list of the flattest stars (that would make
+  the noise unrealistically clean and keep the ~13.7 d orbit problem, P90). Classes `quiet` and `systematic_common_mode` (noise pool),
+  `contaminated_neighbour` (labelled subset), `periodic_low_amplitude` and `variable` (out; EBs and pulsators are future labelled periodic
+  variables with their true period, not negatives: Rae, 2026-12-16; see P103).
+- **Rae (2026-12-15):** Tmag 8–15; giants included as a flagged subset; SPOC SAP + PDCSAP and the matching QLP fluxes; stars only; a quiet
+  star's own weak periodicity is accepted and recorded (`P_ref`-like).
+- **Do:** catalogue parent sample (minus `tess_validation_v1`, TOIs, hosts) with flags (TARS, Gaia DR3 variability, VSX, TESS EBs,
+  contamination, neighbours, RUWE, LMC); coverage-aware stratified draw with restoring weights; light-curve checks on a ~200-star pilot
+  (persistent periodicity that catches the T20 misses, excess RMS, common-mode, box dips, flares); figures; sizing. The bulk download
+  of the 10k target was approved by Rae on 2026-12-16. Code: `claude_files/noise_pool.py` (survey-agnostic) + `tools/quiet_stars/`.
+- **Agent:** `data-auditor`.

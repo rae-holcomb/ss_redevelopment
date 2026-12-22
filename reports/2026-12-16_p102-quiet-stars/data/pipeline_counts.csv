@@ -1,0 +1,14 @@
+by,value,n,spoc,qlp,has_some_spoc,switched_spoc_to_qlp,stars_losing_sectors
+Tmag_bin,"(10.0, 11.0]",848,115,733,611,496,6
+Tmag_bin,"(11.0, 12.0]",2202,207,1995,972,765,18
+Tmag_bin,"(12.0, 13.0]",5009,242,4767,965,723,20
+Tmag_bin,"(13.0, 13.5]",4285,69,4216,225,156,1
+Tmag_bin,"(13.5, 14.0]",586,5,581,14,9,6
+Tmag_bin,"(14.0, 15.0]",716,13,703,31,18,15
+Tmag_bin,"(7.999, 10.0]",501,102,399,445,343,4
+cov_stratum,cvz_multiyear,314,11,303,121,110,40
+cov_stratum,multiyear,10985,580,10405,2979,2399,30
+cov_stratum,single_sector,597,104,493,104,0,0
+cov_stratum,single_sector_200s,1704,48,1656,48,0,0
+cov_stratum,single_year_multi,176,9,167,10,1,0
+cov_stratum,single_year_multi_200s,371,1,370,1,0,0

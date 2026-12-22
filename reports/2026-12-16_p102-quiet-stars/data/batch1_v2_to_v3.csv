@@ -1,0 +1,14 @@
+v2,v3,n
+contaminated_neighbour,contaminated_neighbour,7
+contaminated_neighbour,quiet,19
+contaminated_neighbour,systematic_common_mode,45
+periodic_low_amplitude,periodic_low_amplitude,174
+quiet,contaminated_neighbour,1
+quiet,quiet,251
+systematic_common_mode,contaminated_neighbour,4
+systematic_common_mode,systematic_common_mode,330
+variable,contaminated_neighbour,1
+variable,periodic_low_amplitude,15
+variable,quiet,2
+variable,systematic_common_mode,32
+variable,variable,121

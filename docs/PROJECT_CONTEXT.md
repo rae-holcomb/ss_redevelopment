@@ -824,3 +824,34 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: new workstation (M5 Pro) checked; histogram tie order fixed (Rae: keep longer first).** Native env `ss_arm64` (`environment_arm64.yml`, conda-forge
   OpenBLAS); determinism tests pass; 12 exact-match tests now accept 1e-12 relative rounding between CPUs (`tools/table_match.py`). `guess_pairwise_histogram` left tied support counts to NumPy's
   CPU-dependent sort; ties now go longer period first (stable sort). Reproduces the `_v9` success and wrong rates except one star. `reports/2026-12-21_histogram-tie-order/`.
+
+  Other periodic variables enter as training negatives (P99), as flags (T29) and as catalog type flags.
+- **2026-12-16: P102 quiet-star noise selection (draft, branch `claude/p102-quiet-stars-1270d3`).** First step of P99. A 500-cone stratified
+  sky sample of TIC stars, Tmag 8–15, gives 18,978 candidates with SPOC or QLP light curves (`datasets/proposed/p102_noise_candidates.csv.gz`;
+  class, reasons, coverage signature, all-sky weight). Catalogue classes: 15,272 `quiet`, 1,889 `contaminated_neighbour`, 1,817 `variable` (TARS Table 2 applied; Table 4 not used).
+  On a 200-star pilot, 72% of catalogue-quiet stars stay in the noise pool (`quiet` 40%, `systematic_common_mode` 33%), and the kept set keeps the
+  13.7 d orbit hump. New survey-agnostic module `claude_files/noise_pool.py`. Its persistence test (joint S/N across independent segments)
+  catches 76% of the 34 T20 coherent-quiet misses; top-peak matching caught 26%. Noise pools of 2k / 5k / 10k stars cost 8.5 / 19.3 / 39.3 GB
+  uncapped (6.0 / 16.5 / 33.8 GB at a 12-sector cap); more than ~12k needs more cones. Rae chose 10k, no sector cap and one pipeline per star (SPOC only if it covers every sector, else QLP; never mixed). Downloaded: 14,147 stars, 37 GB. EBs and pulsators are kept out as
+  future labelled periodic variables (true period), not negatives (Rae, 2026-12-16). `tess_lc` bins mixed cadences by averaging; proposed: inject at native cadence, then bin. Report: `reports/2026-12-16_p102-quiet-stars/`.
+- **2026-12-16: P102 batch 1 + variable-neighbour evidence (draft, same branch).** Checks on 1,002 bulk stars (31 cones, every sector, one
+  pipeline per star; `tools/quiet_stars/bulk_checks.py`) keep 65.6% (pilot 71%), so the 10k draw gives ~9,300 noise stars. The persistence test
+  holds with many segments (kept fraction flat in segment count). The excess-noise flag partly catches cone-wide sector systematics;
+  a proposed rule (not applied) would return 48 stars. 753 of 14,147 drawn stars are SPOC; 2,510 switch to QLP. Variable neighbours leak well
+  beyond the ΔG < 4 cut (neighbour's period found in 75/63/52/38% at ΔG <2/2–4/4–5.5/5.5–7 vs 15% by chance; `nb_variables.py`). The cut, the
+  excess-noise rule and running the other 13,145 stars wait for Rae. Report: `reports/2026-12-16_p102-quiet-stars/`.
+- **2026-12-17: P102 noise pool (draft, same branch).** Full light-curve checks on all 14,147 drawn stars (476 cones, 4.8 h, v3 rules:
+  `contaminated_neighbour` only when the star's own light curve shows a catalogued variable neighbour's period; excess noise shared by
+  the cone discounted, Rae 2026-12-16). 9,445 kept (66.8%; `quiet` 2,991, `systematic_common_mode` 6,454, almost all QLP);
+  `datasets/proposed/p102_noise_pool_v3.csv.gz`. SPOC stars keep 85%, QLP 66%. Rae (2026-12-17): common mode capped at 1/3 per coverage
+  stratum, 1/2 in CVZ and single-year 200 s (`noise_pool.cap_class_share`): pool 4,257 (3,635 QLP, 622 SPOC). Rae leans away from QLP for the final catalogue, so the
+  final noise pool will be redrawn from the chosen pipeline.
+- **2026-12-20: P110 TIC list for Robby, part 1 (Tmag 8-15; same branch).** 861 stars (125 per 1-mag bin, 111 at 8-9), all 28 sky
+  cells, at most 5 per cone (10 in the CVZ), stars with 13+ sectors first, then probability proportional to sectors
+  (`tools/quiet_stars/robby_list.py`, `datasets/proposed/p110_robby_tic_list.csv` + `p110_robby_tics.txt`). Part 2 (Tmag 15-16, 125
+  catalogue-only stars, every sky cell >= 2 then many-sector first) added 2026-12-20: 986 stars in all; 8-15 unchanged.
+  Bug found: the CfA VizieR mirror's outage pages were cached as empty results in the P102 parent build (38 queries, 29 cones); now
+  rejected and retried (`catalogs.check_asu`); the list uses re-vetted classes for those cones.
+- **2026-12-20: P102 pool v3.1 (same branch).** The 345 drawn stars in the 14 affected cones re-vetted (`tools/quiet_stars/revet_pool.py`,
+  `datasets/proposed/p102_noise_pool_v3_1.csv.gz`): 1 star becomes `variable`; the 37 stars with newly found variable neighbours were
+  leak-tested on their light curves (`--leak`): no class changed. Pool 4,256 (v3: 4,257); v3 membership kept, not redrawn.
