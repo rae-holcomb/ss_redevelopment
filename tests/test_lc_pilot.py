@@ -240,3 +240,27 @@ def test_manifest_and_price():
         for s in m.sectors.str.split():
             s = list(map(int, s))
             assert 4 <= len(s) <= 6 and s == list(range(s[0], s[0] + len(s))) and len({S.era_of(x) for x in s}) == 1
+
+
+# --- the overnight run (P112 results) ----------------------------------------------------------------------------------
+
+def test_shared_cadences_drops_only_a_few():
+    import evaluate as E
+    t = np.arange(100) * 0.02
+    a = [dict(sector=1, time=t, flux=t * 1.0)]
+    b = [dict(sector=1, time=np.delete(t, 7), flux=np.delete(t, 7) + 1)]
+    x, y = E.shared_cadences(a, b)
+    assert x[0]["time"].size == 99 and np.allclose(y[0]["flux"] - x[0]["flux"], 1)
+    with pytest.raises(ValueError):
+        E.shared_cadences(a, [dict(sector=1, time=t[:50], flux=t[:50])])
+
+
+def test_two_detector_cutout_prefers_real_pixels(tmp_path):
+    import fetch_cutouts as F
+    good, edge = np.ones((5, 50, 50), np.float32), np.zeros((5, 50, 50), np.float32)
+    good[:, :, :1], edge[:, :, :5] = 0, 1
+    cov = {}
+    for name, cube in (("good", good), ("edge", edge)):
+        fits.HDUList([fits.PrimaryHDU(), fits.BinTableHDU.from_columns([fits.Column("FLUX", "2500E", dim="(50,50)", array=cube)])]).writeto(tmp_path / name)
+        cov[name] = F.coverage(tmp_path / name)
+    assert max(cov, key=cov.get) == "good" and cov["edge"][0] == 0

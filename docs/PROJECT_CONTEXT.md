@@ -885,4 +885,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: light-curve pilot prepared, not run** (P112, `reports/2026-12-21_p112-lc-pilot-prep/`). `tess_lc.load_tess_star(keep_levels=True)` keeps level changes
   between sectors (TESS-SPOC only; default unchanged): published QLP, TARS, TGLC and CDIPS files have lost the level. 40 stars in `datasets/proposed/p112_pilot_stars.csv`,
   measurements in `tools/lc_pilot/`. On one star `unpopular` with TARS settings removed half or more of 60-120 d signals; its polynomial term keeps them.
-  **Rae: TGLC only on the three most crowded rotators** (no cleaner than `unpopular` on P109's star, at 70-210x the CPU). Waiting for the OK on 42.6 GB.
+  **Rae: TGLC only on the three most crowded rotators** (no cleaner than `unpopular` on P109's star, at 70-210x the CPU). Run the next night (next entry).
+- **2026-12-22: light-curve pilot run** (P112, draft, `reports/2026-12-21_p112-lc-pilot-results/`). 40 stars, 2% sinusoids injected into the pixels. `unpopular` 3x3 without the polynomial
+  term found all 10 cluster rotators and 15 d in 26/30 injections, but 30 d in 13/30 and keeps under 15% of 60-120 d signals; with it, 30-120 d keep 97-99% but 15 d is found in 1/30 (false
+  trends, 2P). TGLC on three crowded rotators: noisier, ~290x the CPU per star-sector, truer amplitudes. Own apertures leave ~5% level steps between sectors (SPOC 1.8%). Follow-ups P122, P123.

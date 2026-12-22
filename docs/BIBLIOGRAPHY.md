@@ -387,6 +387,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P107 phase 1, 2026-12-17):** the ePSF cost, about 0.4 s per cutout and about 350 CPU-h per primary-mission sector (Sec. III.4, via a web read of the arXiv HTML), scaled to a full local TGLC run (~169k CPU-h); the 150x150 cutout grid (Sec. III, summary only); TGLC HLSP coverage (S1-11 in MAST records). Read: Sec. III.4 quoted; Sec. IV onward only as a summary.
 - **Used for (P109, 2026-12-21):** the `tglc` 0.8.1 package, timed on 50x50 cutouts; `aperture_flux` and `psf_flux` (not detrended) compared on one star. Source code read.
 - **Used for (P112 preparation, 2026-12-21):** TGLC shifts each sector's median to the catalogue Tmag; confirmed on published files, whose sector levels cannot be recovered. Files from tglc >= 0.8 keep the raw flux.
+- **Used for (P112 pilot, 2026-12-22):** the package run on three crowded rotators and compared with `unpopular`; recommended to stop there.
 - **Read:** not recorded (P27 scoping; checked against the paper or product documentation).
 
 **Handberg, R., Lund, M. N., White, T. R., Hall, O. J., et al. 2021, AJ, 162, 170.** "TESS Data for Asteroseismology: Photometry." [doi:10.3847/1538-3881/ac09f1](https://doi.org/10.3847/1538-3881/ac09f1), arXiv:2106.08341
@@ -405,6 +406,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P107 phase 1, 2026-12-17):** `unpopular` is TARS's extraction; our numpy CPM proxy reimplements the TARS settings (from the TARS HLSP readme, not from this paper) to time the reduction. Still not read.
 - **Used for (P109, 2026-12-21):** the package itself (github.com/soichiro-hattori/unpopular @ `5653498`), timed and compared with TARS, SPOC, QLP and TGLC on one star. Source code read; paper still not read.
 - **Used for (P112 preparation, 2026-12-21):** the package itself, run on one public cutout with injected slow signals, with and without its polynomial term.
+- **Used for (P112 pilot, 2026-12-22):** three settings run on 40 stars with injected 15-120 d signals; the polynomial term protects 30 d and longer but fails at 15 d (`reports/2026-12-21_p112-lc-pilot-results/`).
 - **Read:** paper not read; the package's source code, as installed (2026-12-21).
 
 **Huang, C. X., Vanderburg, A., Pál, A., Sha, L., et al. 2020, RNAAS, 4, 204.** "Photometry of 10 Million Stars from the First Two Years of TESS Full Frame Images: Part I." [doi:10.3847/2515-5172/abca2e](https://doi.org/10.3847/2515-5172/abca2e), arXiv:2011.06459
