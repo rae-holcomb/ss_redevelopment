@@ -18,6 +18,7 @@ For a **fresh coordinator session, on Rae's new workstation.** Coordinator #5 ra
   (Gaia DR4 after detection, multi-period stars, blend attribution).
 
 ## Waiting for Rae's review (pushed, not merged)
+**Update 2026-12-21: all three are merged to `main` (Rae).** The workstation is set up (`environment_arm64.yml`) and `_v9` re-validated; see the changelog.
 1. **Quiet TESS noise pool (P102)**, `claude/p102-quiet-stars-1270d3` @ `a00ce18`. Pool v3.1 = 4,256 stars (`datasets/proposed/p102_noise_pool_v3_1.csv.gz`),
    mostly QLP, so a final pool gets redrawn from the chosen pipeline. Also holds the **list for Robby (P110)**: 986 TICs, Tmag 8–16,
    `datasets/proposed/p110_robby_tics.txt`. The re-vet is complete (leak tests run; no pending stars).

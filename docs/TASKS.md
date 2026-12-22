@@ -58,16 +58,11 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
    0.01–0.02 success. **Rae (2026-12-15): train the P90 retrain with log-flat weights**; judge it also on a set without the SMARTS prior (P95).
 6. **Real TESS training noise** (P90 with D3): quiet SPOC and QLP stars as non-rotators and as noise for injected signals. Develop on stars outside
    `tess_validation_v1`. TARS (P79) helps choose quiet stars. Retrain the ranker once here, with steps 3, 4 and 5 included.
-   **Before the retrain (Rae, 2026-12-16): choose the light-curve pipeline (P107).** The catalog run's source is undecided (TESS-SPOC FFI, QLP,
-   TGLC, ...), and the training noise must match it. Rae is opening a separate discussion session on it; P107's quick tests follow. Training uses
-   one pipeline per star (SPOC where it covers every sector, else QLP for all sectors).
-
-   **First step, P102 (2026-12-16, in review: `reports/2026-12-16_p102-quiet-stars/`):** candidate table of 18,978 TESS stars (Tmag 8–15) with
-   classes and reasons (`datasets/proposed/p102_noise_candidates.csv.gz`), 200-star pilot checked (72% of catalogue-quiet stars kept as noise,
-   13.7 d orbit hump preserved; TARS Table 2 applied), noise pools of 2k / 5k / 10k stars sized at 8.5 / 19.3 / 39.3 GB. **Bulk download for the 10k target started 2026-12-16** (Rae's OK; 14,147 stars, 88,495 files, all sectors uncapped, ~39 GB, `/Volumes/Data_Vault/p102_quiet_noise`, `pilot.py bulk --target 10000`);
-   full run done 2026-12-17 under Rae's rules (contaminated from the light curve, shared excess noise discounted): **9,445 of 14,147 kept**
-   (`datasets/proposed/p102_noise_pool_v3.csv.gz`); common mode capped at 1/3 per coverage stratum (1/2 in CVZ and single-year 200 s): **pool 4,257** (Rae, 2026-12-17).
-   Rae leans away from QLP for the final catalogue: the final noise pool will be redrawn from the chosen pipeline.
+   **Before the retrain (Rae, 2026-12-16): choose the light-curve pipeline (P107); the training noise must match it.** QLP is out for the final training
+   set and catalog (Rae, 2026-12-17; comparison only). Leading options: TARS and Robby's TGLC-like pipeline. Phase 1 merged 2026-12-21
+   (`reports/2026-12-17_p107-pipeline-phase1/`); next, Rae chooses the phase-2 candidates.
+   **Quiet-star pool, P102 (merged 2026-12-21, `reports/2026-12-16_p102-quiet-stars/`):** 9,445 of 14,147 drawn stars passed the checks; after the common-mode
+   cap the pool is v3.1, **4,256 stars** (`datasets/proposed/p102_noise_pool_v3_1.csv.gz`). It is mostly QLP, so the final pool is redrawn from the chosen pipeline.
 7. **Roman-cadence non-rotating variables through the pipeline** (1,417 WG6 objects), then the two flags (T29): detect everything, then flag the type.
    **Rae (2026-12-16):** the ranker finds any trustworthy period (EBs: orbital); it declines only quiet stars, noise and systematics; the type flag is a
    separate classifier after it. Scope it first with P103 (rotation-assumption audit + OGLE-truth probe), before P99's training-set design is fixed.

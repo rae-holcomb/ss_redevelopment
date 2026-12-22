@@ -815,18 +815,10 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   train on the light curve's repeat period (type flag applies x2); pulsator scope set (P103: Tier 1 gamma Dor, RR Lyr, red-giant SR/OSARG < 100 d,
   delta Sct >= 0.1 d, Cepheids; Tier 2 SPB, Be, beta Cep); out-of-range variables trained as "decline, out of range"; solar-like oscillations
   as "no trustworthy period" + `pulsation`.
-- **2026-12-17: light-curve sources (Rae).** QLP is out for the final training set and catalog (a comparison point only). Robby's TGLC-like pipeline
-  is in: access agreed, a ~1k quiet-star TIC list for him is due 2026-12-17 (P110), and rotation-recovery findings go back to him. Cutout-based
-  reductions and the full catalog run move to the Roman Research Nexus / TIKE (P111). P107 phase 1 is on `claude/hungry-kapitsa-3bd17c` (unmerged).
 - **2026-12-16 (P94 addendum):** multi-seed ranker verdicts use the noise tolerance: both sides pick their target against one fixed cap, and rise / regress / resolved mean
   beyond the null 95% range in `benchmarks/baselines/ranker_seed_null_p94.csv` (rebuild with `--make-null` when the default model or its tables change). The first null test
   was off centre because only the variant re-picked. 3-seed ranges: 0.011-0.020 success, 0.003-0.006 wrong; an unchanged model passes no-regression ~92% per direction.
-- **2026-12-21: new workstation (M5 Pro) checked; histogram tie order fixed (Rae: keep longer first).** Native env `ss_arm64` (`environment_arm64.yml`, conda-forge
-  OpenBLAS); determinism tests pass; 12 exact-match tests now accept 1e-12 relative rounding between CPUs (`tools/table_match.py`). `guess_pairwise_histogram` left tied support counts to NumPy's
-  CPU-dependent sort; ties now go longer period first (stable sort). Reproduces the `_v9` success and wrong rates except one star. `reports/2026-12-21_histogram-tie-order/`.
-
-  Other periodic variables enter as training negatives (P99), as flags (T29) and as catalog type flags.
-- **2026-12-16: P102 quiet-star noise selection (draft, branch `claude/p102-quiet-stars-1270d3`).** First step of P99. A 500-cone stratified
+- **2026-12-16: P102 quiet-star noise selection (merged 2026-12-21).** First step of P99. A 500-cone stratified
   sky sample of TIC stars, Tmag 8–15, gives 18,978 candidates with SPOC or QLP light curves (`datasets/proposed/p102_noise_candidates.csv.gz`;
   class, reasons, coverage signature, all-sky weight). Catalogue classes: 15,272 `quiet`, 1,889 `contaminated_neighbour`, 1,817 `variable` (TARS Table 2 applied; Table 4 not used).
   On a 200-star pilot, 72% of catalogue-quiet stars stay in the noise pool (`quiet` 40%, `systematic_common_mode` 33%), and the kept set keeps the
@@ -834,30 +826,14 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   catches 76% of the 34 T20 coherent-quiet misses; top-peak matching caught 26%. Noise pools of 2k / 5k / 10k stars cost 8.5 / 19.3 / 39.3 GB
   uncapped (6.0 / 16.5 / 33.8 GB at a 12-sector cap); more than ~12k needs more cones. Rae chose 10k, no sector cap and one pipeline per star (SPOC only if it covers every sector, else QLP; never mixed). Downloaded: 14,147 stars, 37 GB. EBs and pulsators are kept out as
   future labelled periodic variables (true period), not negatives (Rae, 2026-12-16). `tess_lc` bins mixed cadences by averaging; proposed: inject at native cadence, then bin. Report: `reports/2026-12-16_p102-quiet-stars/`.
-- **2026-12-16: P102 batch 1 + variable-neighbour evidence (draft, same branch).** Checks on 1,002 bulk stars (31 cones, every sector, one
+- **2026-12-16: P102 batch 1 + variable-neighbour evidence (merged 2026-12-21).** Checks on 1,002 bulk stars (31 cones, every sector, one
   pipeline per star; `tools/quiet_stars/bulk_checks.py`) keep 65.6% (pilot 71%), so the 10k draw gives ~9,300 noise stars. The persistence test
   holds with many segments (kept fraction flat in segment count). The excess-noise flag partly catches cone-wide sector systematics;
   a proposed rule (not applied) would return 48 stars. 753 of 14,147 drawn stars are SPOC; 2,510 switch to QLP. Variable neighbours leak well
   beyond the ΔG < 4 cut (neighbour's period found in 75/63/52/38% at ΔG <2/2–4/4–5.5/5.5–7 vs 15% by chance; `nb_variables.py`). The cut, the
   excess-noise rule and running the other 13,145 stars wait for Rae. Report: `reports/2026-12-16_p102-quiet-stars/`.
-- **2026-12-17: P102 noise pool (draft, same branch).** Full light-curve checks on all 14,147 drawn stars (476 cones, 4.8 h, v3 rules:
-  `contaminated_neighbour` only when the star's own light curve shows a catalogued variable neighbour's period; excess noise shared by
-  the cone discounted, Rae 2026-12-16). 9,445 kept (66.8%; `quiet` 2,991, `systematic_common_mode` 6,454, almost all QLP);
-  `datasets/proposed/p102_noise_pool_v3.csv.gz`. SPOC stars keep 85%, QLP 66%. Rae (2026-12-17): common mode capped at 1/3 per coverage
-  stratum, 1/2 in CVZ and single-year 200 s (`noise_pool.cap_class_share`): pool 4,257 (3,635 QLP, 622 SPOC). Rae leans away from QLP for the final catalogue, so the
-  final noise pool will be redrawn from the chosen pipeline.
-- **2026-12-20: P110 TIC list for Robby, part 1 (Tmag 8-15; same branch).** 861 stars (125 per 1-mag bin, 111 at 8-9), all 28 sky
-  cells, at most 5 per cone (10 in the CVZ), stars with 13+ sectors first, then probability proportional to sectors
-  (`tools/quiet_stars/robby_list.py`, `datasets/proposed/p110_robby_tic_list.csv` + `p110_robby_tics.txt`). Part 2 (Tmag 15-16, 125
-  catalogue-only stars, every sky cell >= 2 then many-sector first) added 2026-12-20: 986 stars in all; 8-15 unchanged.
-  Bug found: the CfA VizieR mirror's outage pages were cached as empty results in the P102 parent build (38 queries, 29 cones); now
-  rejected and retried (`catalogs.check_asu`); the list uses re-vetted classes for those cones.
-- **2026-12-20: P102 pool v3.1 (same branch).** The 345 drawn stars in the 14 affected cones re-vetted (`tools/quiet_stars/revet_pool.py`,
-  `datasets/proposed/p102_noise_pool_v3_1.csv.gz`): 1 star becomes `variable`; the 37 stars with newly found variable neighbours were
-  leak-tested on their light curves (`--leak`): no class changed. Pool 4,256 (v3: 4,257); v3 membership kept, not redrawn.
-
-- **2026-12-16: P103 scoping, what breaks for EBs and pulsators** (`reports/2026-12-16_p103-periodic-vars-scope/`, branch
-  `claude/p103-periodic-vars-scope-493134`, draft). Nothing clips points; eclipses survive the 30-min regrid (median depth kept 0.82). On the 33
+- **2026-12-16: P103 scoping, what breaks for EBs and pulsators** (`reports/2026-12-16_p103-periodic-vars-scope/`,
+  merged 2026-12-21). Nothing clips points; eclipses survive the 30-min regrid (median depth kept 0.82). On the 33
   unlocked TESS EBs (existing run) the label-rule period is proposed for 28 but passes the comb gates for 8; 21 are declined (19 of them P_orb > 3 d):
   the parabola-tooth gates (`mean_height_snr`, `frac_positive_heights`, `half_lag`) reject the narrow eclipse ACF spikes. Delta Sct below ~0.125 d
   can't be fit on the 30-min grid (comb window < 4 points). RRab, gamma Dor and T2CEP probe stars were correct; the ellipsoidal landed at P_orb/2.
@@ -865,9 +841,33 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   with unequal eclipses, 21% contact/ellipsoidal and 13% near-equal (Prša+2022). Probe (30 stars, round 2 with Rae's OK): 14/19 pulsators
   correct, 8/8 contact/ellipsoidal/near-equal EBs at P_orb/2, 0/3 detached-unequal EBs. Short-period floor = 6 x grid cadence (TESS 30 min:
   0.125 d; Roman: 0.05 d); recommended cadence-dependent `p_min` + "decline, out of range" below it, 10-min pass later (P106). Detached-EB gates vs ranker: P105.
-
-- **2026-12-17: P107 phase 1, light-curve pipeline census** (`reports/2026-12-17_p107-pipeline-phase1/`, branch `claude/hungry-kapitsa-3bd17c`, not merged).
+- **2026-12-17: light-curve sources (Rae).** QLP is out for the final training set and catalog (a comparison point only). Robby's TGLC-like pipeline
+  is in: access agreed, a ~1k quiet-star TIC list for him is due 2026-12-17 (P110), and rotation-recovery findings go back to him. Cutout-based
+  reductions and the full catalog run move to the Roman Research Nexus / TIKE (P111). P107 phase 1: merged 2026-12-21.
+- **2026-12-17: P102 noise pool (merged 2026-12-21).** Full light-curve checks on all 14,147 drawn stars (476 cones, 4.8 h, v3 rules:
+  `contaminated_neighbour` only when the star's own light curve shows a catalogued variable neighbour's period; excess noise shared by
+  the cone discounted, Rae 2026-12-16). 9,445 kept (66.8%; `quiet` 2,991, `systematic_common_mode` 6,454, almost all QLP);
+  `datasets/proposed/p102_noise_pool_v3.csv.gz`. SPOC stars keep 85%, QLP 66%. Rae (2026-12-17): common mode capped at 1/3 per coverage
+  stratum, 1/2 in CVZ and single-year 200 s (`noise_pool.cap_class_share`): pool 4,257 (3,635 QLP, 622 SPOC). Rae leans away from QLP for the final catalogue, so the
+  final noise pool will be redrawn from the chosen pipeline.
+- **2026-12-17: P107 phase 1, light-curve pipeline census** (`reports/2026-12-17_p107-pipeline-phase1/`, merged 2026-12-21).
   TARS covers 95% of its T < 16, < 500 pc targets (49% >= 4 sectors); QLP 50%, TESS-SPOC 23%, other HLSPs only parts of S1-26. TARS files have bad
   cadences pre-removed (98.9% of SPOC-good kept, 87% of default-flagged dropped), sector jumps ~4x smaller than SPOC SAP, white noise ~2x higher
   (`APERTURE = 1`), long-period power 9-16x below SAP/QLP (systematics or signal: phase 2). Only 21% of the P102 pool lies inside TARS's selection.
   Own reductions: CPU cheap, TESScut access dominates. `tess_lc` reads TARS files; QLP `DET_FLUX` refused. Follow-ups P108, P109.
+- **2026-12-20: P110 TIC list for Robby, part 1 (Tmag 8-15; merged 2026-12-21).** 861 stars (125 per 1-mag bin, 111 at 8-9), all 28 sky
+  cells, at most 5 per cone (10 in the CVZ), stars with 13+ sectors first, then probability proportional to sectors
+  (`tools/quiet_stars/robby_list.py`, `datasets/proposed/p110_robby_tic_list.csv` + `p110_robby_tics.txt`). Part 2 (Tmag 15-16, 125
+  catalogue-only stars, every sky cell >= 2 then many-sector first) added 2026-12-20: 986 stars in all; 8-15 unchanged.
+  Bug found: the CfA VizieR mirror's outage pages were cached as empty results in the P102 parent build (38 queries, 29 cones); now
+  rejected and retried (`catalogs.check_asu`); the list uses re-vetted classes for those cones.
+- **2026-12-20: P102 pool v3.1 (merged 2026-12-21).** The 345 drawn stars in the 14 affected cones re-vetted (`tools/quiet_stars/revet_pool.py`,
+  `datasets/proposed/p102_noise_pool_v3_1.csv.gz`): 1 star becomes `variable`; the 37 stars with newly found variable neighbours were
+  leak-tested on their light curves (`--leak`): no class changed. Pool 4,256 (v3: 4,257); v3 membership kept, not redrawn.
+- **2026-12-21: new workstation (M5 Pro) checked; histogram tie order fixed (Rae: keep longer first).** Native env `ss_arm64` (`environment_arm64.yml`, conda-forge
+  OpenBLAS); determinism tests pass; 12 exact-match tests now accept 1e-12 relative rounding between CPUs (`tools/table_match.py`). `guess_pairwise_histogram` left tied support counts to NumPy's
+  CPU-dependent sort; ties now go longer period first (stable sort). Reproduces the `_v9` success and wrong rates except one star. `reports/2026-12-21_histogram-tie-order/`.
+  Other periodic variables enter as training negatives (P99), as flags (T29) and as catalog type flags.
+- **2026-12-21: P102, P103 and P107 phase 1 merged; two decisions (Rae).** The shortest period searched will depend on cadence (P103 recommends 6 x cadence: 0.125 d
+  on TESS's 30-min grid, 0.05 d on Roman's); not implemented yet (P106). `unpopular` and `tglc` may be installed, in their own env (P109). Still open: the
+  phase-2 pipeline candidates (P107), gates vs ranker for detached EBs (P105), the near-equal EB label (P103 report, question 2).

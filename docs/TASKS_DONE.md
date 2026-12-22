@@ -616,3 +616,55 @@ board phase they were filed under, in board order. Statuses for T1, T16e, T21, T
 - **Proposed by:** ranker v1 report. This was optional in the brief and was not cheap: it needs feature tables for the validation stars, not just scorecard runs.
 - **Idea:** build T10-style tables for the unlocked 70% (`TESS_VALIDATION_ROOT`, local, ~8 min of pipeline plus features). Score v1 at the 0.86 per-bin pick, and compare with `runs/tessval_v1_l0x_*`. This is the first real-data check of the decline model's transfer.
 - **Status: done 2026-12-14, merged (Rae)** (`reports/2026-12-14_p64-ranker-tess/`). SAP: ranker 48 right / 28 wrong vs hand 47 / 18 (n=190); PDCSAP 64 / 8 vs 58 / 11 (n=130). Most bad SAP answers are ~13.7 d orbit systematics on QLP-only stars.
+
+### P102. Quiet TESS stars as real noise for our own ranker training set (from P99/P90, 2026-12-16)
+- **Status: done, merged 2026-12-21 (Rae)** (`reports/2026-12-16_p102-quiet-stars/`). Current pool: v3.1, 4,256 stars (`p102_noise_pool_v3_1.csv.gz`). History: Full run done: 9,445 of 14,147 drawn stars pass; common mode capped at 1/3 per coverage stratum (1/2 in CVZ and single-year 200 s): pool 4,257 (`in_pool` in `datasets/proposed/p102_noise_pool_v3.csv.gz`). Rae leans away from QLP for the final catalogue (2026-12-17). Candidate table,
+  pilot classes, draw, sizing and TARS Table 2 done. **Bulk download for the 10k target started 2026-12-16** (Rae's OK; 14,147 stars, 88,495 files, all sectors uncapped, ~39 GB, `/Volumes/Data_Vault/p102_quiet_noise`, `pilot.py bulk --target 10000`); batch 1 (1,002 stars) checked under one pipeline per star: 65.6% kept; contaminated-neighbour cut, an excess-noise rule and the remaining 13,145 stars wait for Rae.
+- **What:** the first step of P99: choose real quiet TESS stars (Tmag 8–15, TESS-SPOC and QLP FFI light curves) to use as injection
+  noise. **Label, don't just cut:** a candidate table with a class and reasons, not a short list of the flattest stars (that would make
+  the noise unrealistically clean and keep the ~13.7 d orbit problem, P90). Classes `quiet` and `systematic_common_mode` (noise pool),
+  `contaminated_neighbour` (labelled subset), `periodic_low_amplitude` and `variable` (out; EBs and pulsators are future labelled periodic
+  variables with their true period, not negatives: Rae, 2026-12-16; see P103).
+- **Rae (2026-12-15):** Tmag 8–15; giants included as a flagged subset; SPOC SAP + PDCSAP and the matching QLP fluxes; stars only; a quiet
+  star's own weak periodicity is accepted and recorded (`P_ref`-like).
+- **Do:** catalogue parent sample (minus `tess_validation_v1`, TOIs, hosts) with flags (TARS, Gaia DR3 variability, VSX, TESS EBs,
+  contamination, neighbours, RUWE, LMC); coverage-aware stratified draw with restoring weights; light-curve checks on a ~200-star pilot
+  (persistent periodicity that catches the T20 misses, excess RMS, common-mode, box dips, flares); figures; sizing. The bulk download
+  of the 10k target was approved by Rae on 2026-12-16. Code: `claude_files/noise_pool.py` (survey-agnostic) + `tools/quiet_stars/`.
+- **Agent:** `data-auditor`.
+
+### P103. Scoping: can the pipeline find all periodic variables, not only rotators? (Rae, 2026-12-16)
+- **Status: done, merged 2026-12-21 (Rae)** (`reports/2026-12-16_p103-periodic-vars-scope/`). Rae (2026-12-21): the shortest period searched depends on
+  cadence (P106). Still open: gates vs ranker for detached EBs (P105) and the near-equal EB label (report, question 2).
+- **Decision behind it (Rae, 2026-12-16):** the ranker answers "is there a trustworthy period, and which candidate is it" for any periodic signal;
+  it declines only quiet stars, noise and systematics. A separate type flag (T29) runs after it. Eclipsing binaries' true period is the **orbital**
+  period (their light curves repeat at P_orb/2). This fixes a contradiction in `docs/ROADMAP_LONG_TERM.md`, which had EBs and pulsators as decline
+  negatives. Before the training-set design (P99) is fixed, size what this changes.
+- **Scope and labels (Rae, 2026-12-16):**
+  - **EB labels:** catalog truth is P_orb. In training, detached EBs with unequal eclipses are labelled P_orb; ambiguous near-sinusoidal EBs
+    (contact, ellipsoidal) are labelled with the period the light curve repeats at (P_orb/2), and the type flag (T29) applies the factor 2.
+    This keeps the ranker from learning to double rotators' periods.
+  - **Pulsators in scope** (periodic or quasi-periodic, ~0.1–100 d, common in the survey). Tier 1: gamma Dor; RR Lyrae (RRab, RRc); red-giant
+    semi-regulars and OSARGs with P < 100 d; delta Sct with dominant P >= 0.1 d and delta Sct / gamma Dor hybrids; classical and type II Cepheids.
+    Tier 2 (low weight): SPB, Be stars, beta Cep. Labelled with the dominant-mode period; multiperiodic and quasi-periodic stars flagged.
+  - **Out of range** (delta Sct below 0.1 d, Miras and other P > 100 d): labelled "decline, out of range" in training, not left out.
+    Out of scope: roAp, sdB, white dwarfs, BLAPs, heartbeat stars.
+  - **Solar-like oscillations in red giants:** "no trustworthy period", flagged `pulsation` (no single true period).
+- **Do (read-mostly, small runs):**
+  1. **Audit rotation assumptions.** List every place in `claude_files/` and `benchmarks/` that assumes the signal is rotation: outlier clipping,
+     binning or smoothing, the shortest searched period and other period-range limits, comb checks and gates, features whose meaning
+     depends on spots, scorecard truth and outcomes. For each: file:line, what it assumes, whether it breaks EBs or pulsators, and the likely fix.
+  2. **Probe run (~5–30 stars; ask Rae before going past 5):** known EBs (detached and contact), and pulsators of a few types with periods the
+     cadence can reach. Take them from the Roman-cadence WG6 non-rotating variables with OGLE OCVS truth (`tools/fetch_ogle_truth.py`; the
+     drive is needed, so check the mount), plus TESS EBs and in-scope TESS pulsators from published catalogs (required, since
+     P99 is a TESS set; none from `tess_validation_v1`'s locked 30%). For each star: does preprocessing keep the eclipses or pulsations, is the true period (EBs: P_orb) proposed by any method, does it
+     pass the comb checks, and what does the current pipeline report (P_orb, P_orb/2, other, declined)?
+- **Figures (required):** per-star stage-by-stage outcome (survives preprocessing / proposed / passes checks / final answer) for each class;
+  before/after-clipping light curves for a few EBs; reported vs true period (P_orb/2 and 2P lines marked).
+- **Also report:** the fraction of EBs that are detached-with-unequal-eclipses vs ambiguous near-sinusoidal (sets the label rule's reach); a
+  recommended source of training EBs (real catalog stars vs simulated with an eclipse model, with the dependency cost); truth catalogs for each
+  in-scope pulsator class (OGLE OCVS incl. its OSARG/SRV lists, Gaia DR3 classes, published TESS catalogs, checked against ADS).
+- **Output:** a ranked change list (must change / check / leave alone) with rough sizes, and what it means for P99's design and the scorecard
+  (class-aware truth, an EB outcome; protected files, so propose, don't edit). No method changes in this task.
+- **Rules:** don't edit protected files (goals, scorecard metrics, `evaluation.py`, manifests, test assertions); bibliography entries for any
+  catalog or paper used (checked against ADS). **Agent:** `data-auditor` (read-only on pipeline code), or a general session on Sonnet.

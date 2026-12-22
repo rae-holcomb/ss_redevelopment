@@ -360,6 +360,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **`romrot_v0` build decisions (Rae, 2026-11-19, from P49):** white floor raised to σ² = σ_WG6² + (0.9 mmag)²
   (Wilson's 1.3 ppt); a per-star blend fraction scaling Rvar down, recorded as a column (P56); F146 factor stays ×0.7
   (D5 closed); no 1–50 d systematics layer until season-1 data (P55 parked); plus the `p_best_achievable` diagnostic column.
+
 ### P35. `claude_files/wg6.py` loader + `datasets/wg6_roman_v0.csv` manifest (from T28 scoping, revised 2026-11-12)
 - **Status:** merged 2026-11-19 (`reports/2026-11-13_p35-wg6-loader/`; Rae's scoring answers applied). The manifest stays
   v0, not frozen. **CEP added 2026-11-19** (branch `claude/wg6-cep-rebuild-b097cd`, not merged): Rae's improved-noise Cepheid zip
@@ -996,42 +997,6 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
   others, or unavailable for some missions without benefit). Be generous about keeping the rest. Retrain, judge with seed averaging (P94) and
   the two-set rule; also trims feature-extraction cost (P100). **When:** after P99/P90, before the freeze. **Agent:** `ranking-model-builder`.
 
-### P103. Scoping: can the pipeline find all periodic variables, not only rotators? (Rae, 2026-12-16)
-- **Status (2026-12-16):** done (draft report, awaiting Rae's review): audit + 30-star probe, `reports/2026-12-16_p103-periodic-vars-scope/`, branch
-  `claude/p103-periodic-vars-scope-493134`. Open for Rae: gates vs ranker for detached EBs (P105), near-equal EB label, short-period floor (P106).
-- **Decision behind it (Rae, 2026-12-16):** the ranker answers "is there a trustworthy period, and which candidate is it" for any periodic signal;
-  it declines only quiet stars, noise and systematics. A separate type flag (T29) runs after it. Eclipsing binaries' true period is the **orbital**
-  period (their light curves repeat at P_orb/2). This fixes a contradiction in `docs/ROADMAP_LONG_TERM.md`, which had EBs and pulsators as decline
-  negatives. Before the training-set design (P99) is fixed, size what this changes.
-- **Scope and labels (Rae, 2026-12-16):**
-  - **EB labels:** catalog truth is P_orb. In training, detached EBs with unequal eclipses are labelled P_orb; ambiguous near-sinusoidal EBs
-    (contact, ellipsoidal) are labelled with the period the light curve repeats at (P_orb/2), and the type flag (T29) applies the factor 2.
-    This keeps the ranker from learning to double rotators' periods.
-  - **Pulsators in scope** (periodic or quasi-periodic, ~0.1–100 d, common in the survey). Tier 1: gamma Dor; RR Lyrae (RRab, RRc); red-giant
-    semi-regulars and OSARGs with P < 100 d; delta Sct with dominant P >= 0.1 d and delta Sct / gamma Dor hybrids; classical and type II Cepheids.
-    Tier 2 (low weight): SPB, Be stars, beta Cep. Labelled with the dominant-mode period; multiperiodic and quasi-periodic stars flagged.
-  - **Out of range** (delta Sct below 0.1 d, Miras and other P > 100 d): labelled "decline, out of range" in training, not left out.
-    Out of scope: roAp, sdB, white dwarfs, BLAPs, heartbeat stars.
-  - **Solar-like oscillations in red giants:** "no trustworthy period", flagged `pulsation` (no single true period).
-- **Do (read-mostly, small runs):**
-  1. **Audit rotation assumptions.** List every place in `claude_files/` and `benchmarks/` that assumes the signal is rotation: outlier clipping,
-     binning or smoothing, the shortest searched period and other period-range limits, comb checks and gates, features whose meaning
-     depends on spots, scorecard truth and outcomes. For each: file:line, what it assumes, whether it breaks EBs or pulsators, and the likely fix.
-  2. **Probe run (~5–30 stars; ask Rae before going past 5):** known EBs (detached and contact), and pulsators of a few types with periods the
-     cadence can reach. Take them from the Roman-cadence WG6 non-rotating variables with OGLE OCVS truth (`tools/fetch_ogle_truth.py`; the
-     drive is needed, so check the mount), plus TESS EBs and in-scope TESS pulsators from published catalogs (required, since
-     P99 is a TESS set; none from `tess_validation_v1`'s locked 30%). For each star: does preprocessing keep the eclipses or pulsations, is the true period (EBs: P_orb) proposed by any method, does it
-     pass the comb checks, and what does the current pipeline report (P_orb, P_orb/2, other, declined)?
-- **Figures (required):** per-star stage-by-stage outcome (survives preprocessing / proposed / passes checks / final answer) for each class;
-  before/after-clipping light curves for a few EBs; reported vs true period (P_orb/2 and 2P lines marked).
-- **Also report:** the fraction of EBs that are detached-with-unequal-eclipses vs ambiguous near-sinusoidal (sets the label rule's reach); a
-  recommended source of training EBs (real catalog stars vs simulated with an eclipse model, with the dependency cost); truth catalogs for each
-  in-scope pulsator class (OGLE OCVS incl. its OSARG/SRV lists, Gaia DR3 classes, published TESS catalogs, checked against ADS).
-- **Output:** a ranked change list (must change / check / leave alone) with rough sizes, and what it means for P99's design and the scorecard
-  (class-aware truth, an EB outcome; protected files, so propose, don't edit). No method changes in this task.
-- **Rules:** don't edit protected files (goals, scorecard metrics, `evaluation.py`, manifests, test assertions); bibliography entries for any
-  catalog or paper used (checked against ADS). **Agent:** `data-auditor` (read-only on pipeline code), or a general session on Sonnet.
-
 ### P104. Type-free Roman rotator set, `romrot_v2` (Rae, 2026-12-15; from P96)
 
 Drop the six stellar types (partly invented priors and correlations). Draw period, amplitude, lifetime, shear, latitudes and spot count
@@ -1049,7 +1014,7 @@ Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Ra
 
 **Priority (Rae, 2026-12-16): moved up, before P99 and the P90 retrain** (roadmap step 6). **Phase 1 is the next step.**
 
-**Status (2026-12-17): phase 1 done, awaiting Rae** (`reports/2026-12-17_p107-pipeline-phase1/`, branch `claude/hungry-kapitsa-3bd17c`, not merged).
+**Status (2026-12-17): phase 1 done, merged 2026-12-21; phase 2 waits for Rae's choice of candidates** (`reports/2026-12-17_p107-pipeline-phase1/`).
 TARS covers 95% of its 7.48M targets (49% with >= 4 sectors); QLP 50%, TESS-SPOC 23%; only 21% of the P102 pool is inside TARS's selection.
 TARS: bad cadences pre-removed, sector jumps ~4x smaller than SPOC SAP, white noise ~2x higher (`APERTURE = 1`), long-period power 9-16x
 below SAP/QLP. Own reductions: compute cheap, TESScut access dominates (~24 TB for the P102 pool). Phase-2 candidate choice is Rae's.
@@ -1113,7 +1078,7 @@ on P102 (pipeline recorded per star and per sector).
 
 ### P110. ~1k quiet-star TIC list for Robby's pipeline (Rae, 2026-12-17; due end of 2026-12-17; criteria under discussion)
 Robby runs his TGLC-like pipeline on a ~1k TIC list of quiet stars for our training and dev light curves; scale up later. Draw from P102's checked
-stars (`datasets/proposed/p102_noise_pool_v3.csv.gz` on `claude/p102-quiet-stars-1270d3`). Never include `tess_validation_v1` stars. 
+stars (`datasets/proposed/p102_noise_pool_v3.csv.gz`). Never include `tess_validation_v1` stars. 
 **Criteria (Rae, 2026-12-17):** (1) the full magnitude range, Tmag 8 to 16, as evenly as practical; T 15–16 is new (catalogue vetting only, plus
 light-curve checks where SPOC or QLP light curves exist; `lc_checked` column). (2) Good sky coverage across all P102 sky cells. Draw 8–15 from all
 stars that passed P102's checks, without the common-mode cap. Coverage group and distance (within 500 pc, TARS overlap) recorded, not targeted.
@@ -1128,29 +1093,15 @@ STScI's cloud platform next to the MAST buckets, for reductions that need TESScu
 catalog on the RRN. To work out together: how the Claude workflow fits (where code runs, how agents hand jobs to the RRN, how results and
 reports come back to the repo), environment and pins (`ss_openblas`), storage and quotas, and costs. Start with a discussion, then a small pilot.
 
-### P102. Quiet TESS stars as real noise for our own ranker training set (from P99/P90, 2026-12-16)
-- **Status (2026-12-17): in review** (`reports/2026-12-16_p102-quiet-stars/`, branch `claude/p102-quiet-stars-1270d3`). Full run done: 9,445 of 14,147 drawn stars pass; common mode capped at 1/3 per coverage stratum (1/2 in CVZ and single-year 200 s): pool 4,257 (`in_pool` in `datasets/proposed/p102_noise_pool_v3.csv.gz`). Rae leans away from QLP for the final catalogue (2026-12-17). Candidate table,
-  pilot classes, draw, sizing and TARS Table 2 done. **Bulk download for the 10k target started 2026-12-16** (Rae's OK; 14,147 stars, 88,495 files, all sectors uncapped, ~39 GB, `/Volumes/Data_Vault/p102_quiet_noise`, `pilot.py bulk --target 10000`); batch 1 (1,002 stars) checked under one pipeline per star: 65.6% kept; contaminated-neighbour cut, an excess-noise rule and the remaining 13,145 stars wait for Rae.
-- **What:** the first step of P99: choose real quiet TESS stars (Tmag 8–15, TESS-SPOC and QLP FFI light curves) to use as injection
-  noise. **Label, don't just cut:** a candidate table with a class and reasons, not a short list of the flattest stars (that would make
-  the noise unrealistically clean and keep the ~13.7 d orbit problem, P90). Classes `quiet` and `systematic_common_mode` (noise pool),
-  `contaminated_neighbour` (labelled subset), `periodic_low_amplitude` and `variable` (out; EBs and pulsators are future labelled periodic
-  variables with their true period, not negatives: Rae, 2026-12-16; see P103).
-- **Rae (2026-12-15):** Tmag 8–15; giants included as a flagged subset; SPOC SAP + PDCSAP and the matching QLP fluxes; stars only; a quiet
-  star's own weak periodicity is accepted and recorded (`P_ref`-like).
-- **Do:** catalogue parent sample (minus `tess_validation_v1`, TOIs, hosts) with flags (TARS, Gaia DR3 variability, VSX, TESS EBs,
-  contamination, neighbours, RUWE, LMC); coverage-aware stratified draw with restoring weights; light-curve checks on a ~200-star pilot
-  (persistent periodicity that catches the T20 misses, excess RMS, common-mode, box dips, flares); figures; sizing. The bulk download
-  of the 10k target was approved by Rae on 2026-12-16. Code: `claude_files/noise_pool.py` (survey-agnostic) + `tools/quiet_stars/`.
-- **Agent:** `data-auditor`.
-
 ### P105. Detached-EB recovery: comb gates vs ranker (from P103, 2026-12-16; needs Rae's choice)
 - P103: on the 33 unlocked TESS EBs the comb gates reject the label-rule period for 20 of the 28 stars where it is proposed. Narrow eclipse ACF spikes
   fail the parabola-tooth gates (`mean_height_snr`, `frac_positive_heights`, `half_lag`). Options: (a) an EB-aware gate variant (narrow tooth
   window, height vs local ACF baseline), judged on dev_medium so rotators don't regress; (b) the ranker scores gate-failing candidates and the gates
   become features only (fits P99). See `reports/2026-12-16_p103-periodic-vars-scope/` (open question 1).
 
-### P106. Short-period pass for delta Sct 0.1–0.125 d (from P103, 2026-12-16; needs Rae's choice)
+### P106. Short-period pass for delta Sct 0.1–0.125 d (from P103, 2026-12-16)
+- **Rae (2026-12-21): the shortest period searched depends on cadence** (recommended `p_min = 6 x cadence`). To do: implement it and use it for P99's
+  "decline, out of range" labels. The 10-min pass below is not decided.
 - On the 30-min grid a ±0.25 P comb window holds < 4 ACF points below P ≈ 0.125 d (`comb_fit._build_windows`), so these delta Sct can't be fit
   (the floor is ~6 x cadence: the same fit is correct at 0.115 d on Roman's 12.1-min grid). P103's recommendation: a cadence-dependent `p_min`
   now (P99 labels below it "decline, out of range"); this task, a 10-min pass for stars with 10-min/200-s sectors (S27+), only if 0.1–0.125 d matters.
@@ -1159,7 +1110,10 @@ reports come back to the repo), environment and pins (`ss_openblas`), storage an
 Add `tars` as a product to `tools/download_tess_validation.py` (MAST `provenance_name='TARS'`, `target_name` = TIC, `_lc.fits` only), then Rae
 runs it: 274 of 480 stars, 2,307 files, ~198 MB, ~40 min (P107 phase-1 report). Rae to say whether the 79 holdout stars are included.
 
-### P109. Real `unpopular` / `tglc` timings (from P107 phase 1, 2026-12-17; needs Rae's OK to install)
+### P109. Real `unpopular` / `tglc` timings (from P107 phase 1, 2026-12-17; install approved by Rae, 2026-12-21)
+**Installed 2026-12-21** in env `ss_lcpipe` (`~/micromamba/envs/ss_lcpipe`; python 3.12, conda-forge numpy 1.26.4 on OpenBLAS, astropy 6.1.7): `tglc` 0.8.1 from PyPI
+and `unpopular` from github.com/soichiro-hattori/unpopular @ `5653498` (not on PyPI). Kept apart because `tglc` needs astropy < 6.2.
+`astrocut` is not installed (Rae's OK covered `unpopular` and `tglc`). Timings not run yet.
 P107 timed our own numpy CPM proxy and took TGLC's cost from its paper. With `tess-cpm`/`unpopular`, `tglc` and `astrocut` installed (separate env if
 the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scripts/reduce_bench.py` on the same three cutouts, and time the
 collaborator's pipeline there too if available.
