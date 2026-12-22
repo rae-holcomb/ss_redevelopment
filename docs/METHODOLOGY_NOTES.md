@@ -19,6 +19,9 @@ mostly-mechanical.
   samples only; not yet run against anything close to the full ~1M-star
   corpus. Treat any specific numbers below as illustrative, not final.
 
+*Period limits (Sections 3, 4), the fit (5.2) and the checks (6.3) were brought up to date with the code on 2026-12-22 (`_v10` pipeline,
+comb variant `local_evo_l0x`).*
+
 ---
 
 ## 1. Overview
@@ -95,6 +98,8 @@ re-identified rather than left interpolated:
    missing cadences represented as NaN (not dropped, not interpolated) —
    see Section 3 for why this representation matters.
 
+Real TESS light curves do not need gap recovery: `tess_lc.py` normalizes each sector and places it on an even grid, with gaps kept as NaN.
+
 This gap-recovery step is itself somewhat delicate (thresholds for what
 counts as a "gap" vs. genuine low-scatter data) and has been visually
 validated (gap detections overlaid on real light curves) but not
@@ -141,21 +146,29 @@ $O(N \log N)$; the whole procedure adds no meaningful cost over the naive
 (gap-incapable) version.
 
 **Truncation.** The returned ACF is truncated at whichever comes first:
-(a) a fixed fraction of the full baseline (default 1/3), or (b) the first
+(a) a fixed fraction of the full baseline (default 0.7), or (b) the first
 lag at which $N_\text{valid}(k)$ falls below a fraction (default 0.3) of
 $N_\text{valid}(0)$ and does not recover — beyond that point the ACF value
 is an average over too few surviving pairs to trust, which matters far
-more for gappy data (a single large dropout can leave almost no valid
-pairs at moderate-to-large lags well before the nominal baseline-fraction
-cutoff would have stopped) than for the clean case that fraction-of-
-baseline cutoff alone was designed for.
+more for gappy data than for a contiguous light curve. The lag where this
+happens is the ACF's **reach**, $R$. (The guessing methods look first at a
+shorter view, 1/3 of the baseline, and add longer periods from the full one.)
+
+**Period limits.** Both depend only on the time sampling, never on the flux (`coverage.searchable_range`).
+- *Longest:* $P_\text{max} = R/2$ (D4, 2026-10-22). For contiguous data $R \approx 0.7$ of the baseline, so $P_\text{max} \approx 0.35$ of it:
+  about 9 d for one TESS sector, 25 d for a 71-d Roman season and 120 d for an unbroken year. Longer candidates are recorded but not
+  fitted; success beyond the limit was zero in every test.
+- *Shortest:* $P_\text{min} = \max(6 \times \text{cadence}, 1\ \text{hour})$ (Rae, 2026-12-22): 0.125 d at 30 min, 0.050 d at Roman's 12.1 min,
+  1 hour at 10 min or faster. It applies to the candidates and to the fitted period.
 
 ---
 
 ## 4. Candidate period generation 🟡
 
 Seven methods, each proposing a short ranked list of candidate periods
-from a different lens on the data. **None of them checks a candidate
+from a different lens on the data. Three run by default (Sections 4.1-4.3); the others are opt-in. In 4.2 and 4.3,
+half of each method's slots go to the strongest peaks and half to the peaks that stand out most from their local surroundings, so
+slow noise cannot fill the list and hide a short period (T5, 2026-11-11). **None of them checks a candidate
 against the ACF's actual shape, and none does any curve fitting** — that
 distinction (candidate proposal vs. evaluation) is central to the design;
 see Section 1 and Section 6.1.
@@ -219,6 +232,8 @@ capability is not yet used downstream — only the time-averaged GWPS feeds
 candidate generation currently.
 
 ### 4.5 Short-period-focused variants (opt-in) 🟡
+
+*Since T5's slot sharing (above), these are not needed in the default pipeline.*
 
 Added specifically to address weak recovery of periods below ~10 days
 (Section 6.5). Three variants:
@@ -293,15 +308,20 @@ evolution) without abandoning the tied structure.
 
 ### 5.2 Optimization
 
-Fit via `lmfit`'s `least_squares` backend with a robust loss function
-(`soft_l1` by default), rather than ordinary least squares, so that one
-badly-behaved window does not dominate the fit of the *shared* $P$/$t_0$
-that every other window's fit also depends on. $P$ is bounded to
-$P_0 (1 \pm 0.3)$ around the candidate's initial value — i.e. the joint
-fit can refine a candidate by up to 30% from where it started, which is
-also the operational tolerance used when evaluating whether a raw
-candidate-generation proposal is "close enough" to plausibly be recovered
-downstream (see Section 4.5).
+The default solver works in closed form (since 2026-11-15; variant `local_evo_l0x` since 2026-12-22):
+
+1. Each window gets its own weighted quadratic fit. If it opens downward with its vertex inside the window, the vertex is a local peak position.
+2. $P$ and $t_0$ come from a robust line fit $c_n = t_0 + nP$ through those positions (iteratively reweighted, soft-L1).
+3. Each tooth is centred on the comb, plus its own offset clipped to the jitter bound.
+4. With the centres fixed, $h_n$ and $A_n \geq 0$ follow from a linear least-squares fit in each window.
+
+Residuals are weighted by the number of valid pairs at each lag. The tooth at lag 0 is left out of the outlier rejection and of the
+mean-height check, because ACF(0) = 1 says nothing about $P$. A trailing run of teeth with no peak (the signal has decayed) is dropped.
+The original solver, a joint `lmfit` `least_squares` fit with a `soft_l1` loss, is kept as variant `lsq`; the closed-form solver
+is about three times faster at equal or slightly better success.
+
+$P$ is bounded to $P_0 (1 \pm 0.3)$ around the candidate's initial value, so the fit can refine a candidate by up to 30%. That is also
+the tolerance for calling a raw candidate "close enough" to be recovered downstream (see Section 4.5).
 
 ### 5.3 Iterative peak rejection
 
@@ -345,35 +365,28 @@ generally, in a methods section rather than case-by-case.
 
 ### 6.3 Reliability gates
 
-A successfully-fit candidate must pass **all three** of the following to
-be eligible for selection:
+A fitted candidate must pass **all** of these to be eligible (`fit_rotation_period`; thresholds of the default variant):
 
-1. $n_\text{peaks,used} \geq$ `min_peaks_required` (default 4): enough
-   expected peaks survived fitting (and rejection, Section 5.3) to
-   indicate a sustained periodicity rather than a couple of coincidental
-   local matches.
-2. $\text{frac\_positive\_heights} \geq$ `min_frac_positive_heights`
-   (default 0.8): the fitted peak heights $h_n$ must mostly be genuine
-   positive bumps. This gate exists because a comb can otherwise achieve
-   a deceptively small reduced $\chi^2$ by fitting parabolae to the ACF's
-   smooth decay *through* zero near lag 0 rather than to real periodic
-   structure — a technically excellent local fit to a slope, not evidence
-   of periodicity. Discovered empirically as a real failure mode, not
-   anticipated in advance.
-3. $\overline{\text{height\_snr}} \geq$ `min_mean_height_snr` (default
-   1.0), where $\text{height\_snr}_n = h_n / \sigma_\text{ACF}$: peaks
-   must be tall enough relative to the ACF's overall noise level, on
-   average, to be distinguishable from noise fluctuations.
+1. **Enough peaks.** At least 4 teeth survive the fit, or as many as fit in the ACF's range if that is fewer (never below 2).
+2. **Mostly real bumps.** At least 80% of the fitted heights $h_n$ are positive. A comb can otherwise reach a small reduced $\chi^2$ by
+   following the ACF's smooth decay through zero. Found empirically.
+3. **Tall enough.** The mean of $h_n / \sigma_\text{ACF}$, without the lag-0 tooth, is at least 1.02.
+4. **In the right place.** For at least 60% of the teeth (lag-0 tooth excluded), the local peak lies within $0.05\,P\sqrt{n}$ of the comb.
+   The tolerance grows with $n$ because spots drift.
+5. **Half-lag check.** The ACF must be higher near every $kP$ than near $(k - \tfrac12)P$, for $k = 1$ to 6 in range, or higher by at least
+   0.1 on average. True periods have troughs at half-lags; red noise does not. (T18, 2026-10-14.)
+6. **Few-peak guard.** If gate 1 was relaxed, the ACF near $P$ must also reach 0.4.
 
-Among candidates passing all three, the one with the lowest reduced
-$\chi^2$ is selected. **If no candidate passes all three gates, no period
-is returned** (`success = False`) — an explicit, logged non-detection
-rather than the best available (but non-plausible) fit. This is a
-deliberate design stance for an automated, large-scale pipeline: a
-silently-wrong period is more costly downstream than a flagged
-non-detection, and there is no reason to expect the "least bad" candidate
-among a set that all failed basic plausibility checks to be meaningfully
-more likely correct than any other.
+**Evolving-spot route** (P83; default since 2026-12-22). When spots live only a few rotations, later ACF peaks fade and drift, and gates 4 and 5
+fail for correct periods. A candidate that fails either one still passes both if its first 2 half-lag differences exceed 0.04 and at least 60% of
+its first 4 teeth are in place. The other gates still apply. It added 54 successes over the four dev runs, with 3 and 1 more wrong answers
+on set B (full-year and assigned) (`reports/2026-12-15_p83-evolving-spots/`, `reports/2026-12-22_v10-refresh/`).
+
+Among candidates that pass, the lowest reduced $\chi^2$ wins. If another passing candidate lies near twice or half that period, a separate guard decides
+between them from the heights of the shorter comb's in-between teeth, because reduced $\chi^2$ favours $P/2$ (Section 6.4).
+**If no candidate passes, no period is returned** (`success = False`), with the reasons recorded. This is a deliberate
+stance for an automated, large-scale pipeline: a silently wrong period costs more downstream than a flagged non-detection, and the
+"least bad" of a set that all failed basic checks is not meaningfully more likely to be right.
 
 ### 6.4 Model-independent cross-checks (optional diagnostics)
 
@@ -441,8 +454,8 @@ genuine peak.
 
 ### 6.5 Documented weak points
 
-For completeness/honesty in an eventual limitations section: sub-10-day
-periods remain the pipeline's weakest regime (Section 4.5); very
+For completeness/honesty in an eventual limitations section: the main ones as of 2026-12-22 are spots that live only a rotation or so,
+slow rotation in real TESS data (nothing beyond 20 d was recovered on the unlocked validation stars) and trends tied to TESS's 13.7-d orbit; very
 weak-signal targets (rotation amplitude small relative to noise) are
 correctly *not* recovered by the gating logic in Section 6.3 rather than
 being force-fit, but that means the pipeline's honest non-detection rate
@@ -459,20 +472,15 @@ very different claims about the method's performance.
 *Refreshed 2026-11-11 (P30). The items below now exist in code and reports but don't yet have a methods-style
 write-up here.*
 
-- **The candidate ranker** 🟡. Ranker v0 exists (T10/T11, `claude_files/ranking_model.py`, `tools/train_ranker.py`):
-  XGBoost learning-to-rank (`rank:ndcg`), one query per star, every candidate as a document (gate-failed ones
-  included, with the gates as features), graded labels (2 correct, 1 diffrot, 0 other), and folds grouped by noise
-  source so no light curve or noise source is on both sides of a split. It declines when the top score is below a
-  threshold set on out-of-fold training predictions. On dev_medium full-year it beats hand arbitration at matched
-  precision (success 0.248 → 0.267; 0.273 on 3k training stars), and its weak point is the single global decline
-  threshold (reports `2026-11-10_t11-ranker-v0/`, `2026-11-11_ranker-3k-learning-curve/`). Ranker v1 adds a
-  star-level, period-aware decline model trained with non-rotator negatives (SMARTS noise-only light curves, T27).
-  `FEATURE_DOCUMENTATION.txt` remains the feature reference; this section needs its own write-up once v1 settles.
-- **Recovery statistics on representative samples** 🟡. The frozen SMARTS dev sets (`datasets/dev_small.csv`, 50
-  stars; `dev_medium.csv`, 1,000 stars; a locked 3,000-star holdout, T2) and `benchmarks/scorecard.py` now give
-  recovery rates per period bin, coverage class, active-band width, searchable/unsearchable range, noise-source
-  class and detectability. Everything is still on SMARTS (injected signals on real TESS noise), not on real stars
-  with known periods; a real-TESS validation set is proposed (P27). No corpus-scale (~1M) statistics exist.
+- **The candidate ranker** 🟡. XGBoost learning-to-rank (`rank:ndcg`; `claude_files/ranking_model.py`, `tools/train_ranker.py`), one query per
+  star, every candidate as a document (gate-failed ones included, with the gates as features), graded labels (2 correct, 1 diffrot,
+  0 other), folds grouped by noise source. A second, star-level model decides whether to answer. Adopted version: P62, trained on SMARTS (2026-12-14).
+  On clean dev stars it beats the hand gates; on real TESS SAP light curves it does not (48 right and 28 wrong of 190, against 47 and 18), so it is
+  not part of the default pipeline (`reports/2026-12-14_p64-ranker-tess/`). The next one is meant to train on injected spots in real quiet
+  stars (P99, P139). `FEATURE_DOCUMENTATION.txt` remains the feature reference.
+- **Recovery statistics on representative samples** 🟡. Dev sets A and B (`dev_medium_clean_v2`, 852 stars; `dev_medium_b_clean`, 1,000) and
+  `benchmarks/scorecard.py` give recovery per period bin, coverage class, noise class and detectability; the 3,000-star holdout is still unscored.
+  A validation set of 480 real TESS stars exists since 2026-11-19 (P27), 30% of it locked. No corpus-scale (~1M) statistics exist.
 - **Completeness / reliability characterization** 🟡. Partly done: T26 defines a per-star detectability
   D_band·√N_cyc (injected-signal strength against the noise on rotation timescales) and shows outcome against it,
   and scorecard v4 has a completeness map in period and coverage. A paper-ready completeness/reliability figure

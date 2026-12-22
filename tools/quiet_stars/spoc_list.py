@@ -11,7 +11,8 @@ a row stands for (``sky_weights``); ``pool_weight`` is the weight to use with ``
 ``qlptest`` (run between ``bulk_checks`` and the final ``list``; drive, one process): for stars that pass on SPOC but have a
 persistent, unshared period on QLP, is the QLP period in the SPOC data (S/N >= 8 in >= 30% of sectors, PDCSAP or SAP)? ->
 ``data/p113/qlp_period_test.csv``. Rae (2026-12-21): such stars are dropped from the list when QLP had them as
-``periodic_low_amplitude``; their rows stay, with ``drop_reason``.
+``periodic_low_amplitude``; Rae (2026-12-22): also when QLP had them as ``variable``. Their rows stay, with ``drop_reason``
+(``DROP_QLP``). Top-up stars without QLP files (``qlp_test`` = ``no_qlp_on_disk``) are kept (Rae, 2026-12-22).
 
 ``topup``: stars of the P102 catalogue sample (``data/p102/candidates.csv.gz``) that were never downloaded, are not
 catalogue variables and have at least ``--min-sectors`` SPOC sectors -> ``datasets/proposed/p113_spoc_topup_candidates.csv``,
@@ -44,7 +45,8 @@ PROPOSED = REPO / "datasets" / "proposed"
 LIST_OUT = PROPOSED / "p113_spoc_quiet_stars.csv.gz"
 TOPUP_OUT = PROPOSED / "p113_spoc_topup_candidates.csv"
 QLP_TEST = DATA / "p113" / "qlp_period_test.csv"
-DROP_QLP = "qlp_period_in_spoc"
+#: drop reason by QLP class
+DROP_QLP = {"periodic_low_amplitude": "qlp_period_in_spoc", "variable": "qlp_variable_period_in_spoc"}
 KEEP = ["quiet", "systematic_common_mode"]
 #: P102's common-mode cap (reports/2026-12-16_p102-quiet-stars/make_figures.py)
 CM_MAX_SHARE = {"default": 1 / 3, "cvz_multiyear": 0.5, "single_year_multi_200s": 0.5}
@@ -150,6 +152,11 @@ def checked_classes() -> pd.DataFrame:
     return pd.read_csv(DATA / "p113" / "bulk_checks" / "classes_all_spoc_v2.csv", low_memory=False)
 
 
+def qlp_drop_reason(qlp_test: pd.Series, qlp_class: pd.Series) -> pd.Series:
+    """``DROP_QLP`` of the QLP class where the QLP period was found in the SPOC data, else None."""
+    return qlp_class.map(DROP_QLP).where(qlp_test.eq("found")).astype(object).where(lambda x: x.notna(), None)
+
+
 def build_list() -> pd.DataFrame:
     f = checked_classes()
     old = pd.read_csv(PROPOSED / "p102_noise_pool_v3_1.csv.gz", low_memory=False).set_index("tic")
@@ -170,13 +177,12 @@ def build_list() -> pd.DataFrame:
     f["qlp_test"] = f.tic.map(q.found.map({True: "found", False: "not_found"}).where(q.qlp_class.ne("not_periodic"),
                                                                                      "not_periodic"))
     f.loc[f.source.eq("topup") & f.qlp_test.isna() & f.lc_class.isin(KEEP), "qlp_test"] = "no_qlp_on_disk"
-    drop = f.qlp_test.eq("found") & f.tic.map(q.qlp_class).eq("periodic_low_amplitude")
-    f["drop_reason"] = pd.Series(np.where(drop, DROP_QLP, None), f.index, dtype=object)
+    f["drop_reason"] = qlp_drop_reason(f.qlp_test, f.tic.map(q.qlp_class))
     f = add_pool(f)
     check_not_validation(f.tic)
     f = f[LIST_COLS].sort_values("tic")
     f.to_csv(LIST_OUT, index=False)
-    print(f"{len(f)} stars, class passes {f.lc_class.isin(KEEP).sum()}, dropped {drop.sum()}, passed {f.passed.sum()} "
+    print(f"{len(f)} stars, class passes {f.lc_class.isin(KEEP).sum()}, dropped {f.drop_reason.value_counts().to_dict()}, passed {f.passed.sum()} "
           f"({f.passed.mean():.1%}), in pool {f.in_pool.sum()} -> {LIST_OUT.name}")
     return f
 

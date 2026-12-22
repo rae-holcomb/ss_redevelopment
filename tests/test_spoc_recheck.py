@@ -250,3 +250,12 @@ def test_added_stars_do_not_move_the_noise_reference():
     assert np.array_equal(npl.excess_rms(both, m, fit_on=is_ref)[:300], alone)
     assert not np.allclose(npl.excess_rms(both, m)[:300], alone)
     assert np.allclose(npl.excess_rms(both, m, fit_on=is_ref)[300:], 0.5, atol=0.05)
+
+
+def test_qlp_drop_reason_depends_on_the_test_and_the_qlp_class():
+    import spoc_list as sl
+    test = pd.Series(["found", "found", "not_found", "no_qlp_on_disk", None])
+    cls = pd.Series(["periodic_low_amplitude", "variable", "variable", None, None])
+    got = sl.qlp_drop_reason(test, cls)
+    assert list(got[:2]) == ["qlp_period_in_spoc", "qlp_variable_period_in_spoc"]
+    assert got[2:].isna().all()

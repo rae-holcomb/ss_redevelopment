@@ -51,8 +51,9 @@ Computed in Python in the scoping notebook:
 - **Points per season:** the WG6 grid has 8,450 F146 points in 71 d (12.1 min); a 15-min cadence would give ~6,800. A TESS
   year at 30 min has 17,520.
 - **Nyquist period:** 2 × 12.1 min = 0.0168 d. The short-period limit is set by the methods (`P_min`), not by sampling.
-- **Per-season P_max:** one contiguous 71 d season gives R/2 = 35.5 d. R/3 is ~23.7 d (the "low-20s d" in
-  `docs/TASKS.md` corresponds to R/3, the 3-peak ACF criterion). Seasons several months or years apart
+- **Per-season P_max: 24.8 d** for one contiguous 71 d season (`coverage.searchable_range`, 12.1-min cadence; corrected 2026-12-22). The ACF's reach R
+  is 0.7 of the season (49.7 d), not the whole season, and P_max = R/2. Earlier text and reports, and the Roman set names' "P <= 35.5 d" cut, took R = 71 d.
+  Stars at 24.8-35.5 d in those sets are therefore beyond the pipeline's limit and can only be declined. Seasons several months or years apart
   can't be stitched for rotation (spots evolve), so treat each season as one batch (T16h).
 - **Colour bands:** F087/F213 at 6 h (WG6 grid) give 284 points per season each. That is useful for colour-dependent
   amplitude (a pulsator-vs-spot discriminant), but too sparse for periods below ~1 d.

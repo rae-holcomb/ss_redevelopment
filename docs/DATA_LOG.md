@@ -51,8 +51,8 @@ Sets marked "no index" are not searched by this; look in the folder (one subfold
 
 | Where | What | Stars / files | Size | Index | Used by | Plan |
 |---|---|---|---|---|---|---|
-| `data/p112/cutouts` | FITS cutouts, 50x50 px (some 90x90), S4-90: 70 at 30 min, 64 at 10 min, 40 at 200 s. 15 quiet stars, plus rotators and other pilot stars | 40 / 174 | 40.7 GB | `log.jsonl` | P112, P122, P124, P131 | work done; **proposed: move to Data_Vault.** Wanted again for half periods (P127) and Robby's pipeline |
-| `data/p124/cutouts` | FITS cutouts, 50x50 px, quiet stars, 4 consecutive sectors each, 50 stars at 30 min and 50 at 10 min | 100 / 400 | about 47 GB (planned) | `log.jsonl` | P124 false periods | downloading 2026-12-22; move to Data_Vault after the report. Keep for Robby's pipeline |
+| `data/p112/cutouts` | FITS cutouts, 50x50 px (some 90x90), S4-90: 70 at 30 min, 64 at 10 min, 40 at 200 s. 15 quiet stars, plus rotators and other pilot stars | 40 / 174 | 40.7 GB | `log.jsonl` | P112, P122, P124, P131 | work done (last used 2026-12-22, P124 spots), not needed on the laptop; **stays on the laptop for now (Rae, 2026-12-22);** Data_Vault later. Wanted again for half periods (P127) and Robby's pipeline |
+| `data/p124/cutouts` | FITS cutouts, 50x50 px, quiet stars, 4 consecutive sectors each (S1-55), 50 stars at 30 min and 50 at 10 min | 100 / 400 | 47.3 GB | `log.jsonl` | P124 false periods | complete 2026-12-22, report merged. No longer needed on the laptop; **stays on the laptop for now (Rae, 2026-12-22);** Data_Vault later. Wanted again for P128 and Robby's pipeline |
 | `data/p107/cutouts` | three single-sector cutouts and reduced versions, S24, S40, S57 | 3 / 8 | 0.8 GB | no index | P107, P109 timings | keep until P109 closes, then move |
 
 ## Tables and models

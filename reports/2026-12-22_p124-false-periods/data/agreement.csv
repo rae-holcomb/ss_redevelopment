@@ -1,0 +1,5 @@
+rule,success_slow,bad_slow,success_fast,bad_fast,reported_quiet,n_quiet,lo,hi
+current,43.98,9.969,76.02,0.7407,0,100,0,3.622
+triple,56.47,12.11,80.32,2.361,15,100,8.645,23.53
+"triple, two must agree",43.44,7.361,74.72,0.3241,0,100,0,3.622
+"current, else two agree",45.82,10.02,76.39,0.787,0,100,0,3.622

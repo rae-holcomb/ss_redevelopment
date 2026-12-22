@@ -25,15 +25,15 @@ report (`write-report` skill) and, if code changed, a before/after
 beginner-friendly pipeline **ready to deploy on Roman GBTDS Season 1** and publish its rotators quickly.
 Critical path: **ranker → Roman training data → Roman validation**. TESS multi-year handling is
 off the critical path: one GBTDS season is essentially one contiguous ~70 d batch, so per-season P_max = R/2 ≈
-low-20s d. Check this against the current survey design (T28).
+25 d (24.8 d for 71 d; corrected 2026-12-22). Check this against the current survey design (T28).
 
 **Long-term plan (to the papers, catalogs and release): `docs/ROADMAP_LONG_TERM.md`** (Rae, 2026-12-15). Final ranker trains on our own set, with no pre-computed
 SMARTS light curves (our own butterpy light curves are fine; P99);
 efficiency review (P100) and feature pruning (P101) before the freeze.
 
 **Next up (agreed with Rae, 2026-12-21; the numbered list below stays as the status record):**
-1. **Now, in parallel:** our own light curves: timing, pilot and tuning done (P109, P112, P122; merged 2026-12-22), evolving-spot test done, in draft (P124), pixel injection merged (P126);
-   the SPOC quiet-star list (P113, done 2026-12-22 with the top-up, waiting for Rae's review).
+1. **Now, in parallel:** our own light curves: timing, pilot and tuning done (P109, P112, P122; merged 2026-12-22), evolving-spot test merged, false-period check merged (P124; the current version stays), pixel injection merged (P126);
+   the SPOC quiet-star list (P113, done 2026-12-22 with the top-up: 2,808 stars; not merged, waiting for Rae).
 2. **Next:** the `_v10` baselines, with the small mission config (P92) and the cadence-dependent shortest period (P106) included. Editing the protected
    scoring files for `wrong_systematic` (P98) needs Rae's separate OK first (given 2026-12-22). **Done 2026-12-22:** `_v10` installed, `reports/2026-12-22_v10-refresh/`.
 3. **Started 2026-12-22 (Rae):** the EB second look (P114, P115), judged against `_v10`. Rotators come first; EBs are a bonus.

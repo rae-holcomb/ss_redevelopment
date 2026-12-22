@@ -248,7 +248,7 @@ def fig_qlp_drops(f):
     fig, ax = plt.subplots(1, 2, figsize=(11, 3.7))
     grp = [("QLP class periodic: found, dropped", q.found & q.qlp_class.eq("periodic_low_amplitude"), "#c23b22"),
            ("QLP class periodic: not found, kept", ~q.found & q.qlp_class.eq("periodic_low_amplitude"), "#2a78b5"),
-           ("QLP class variable: found, kept and flagged", q.found & q.qlp_class.eq("variable"), "#e8a33d"),
+           ("QLP class variable: found, dropped", q.found & q.qlp_class.eq("variable"), "#e8a33d"),
            ("QLP class variable: not found, kept", ~q.found & q.qlp_class.eq("variable"), "#a9cbe3")]
     ax[0].hist([best[m] for _, m, _ in grp], bins=np.linspace(0, 1.05, 22) - 1e-6, stacked=True, color=[c for *_, c in grp],
                label=[f"{n} ({m.sum()})" for n, m, _ in grp])
