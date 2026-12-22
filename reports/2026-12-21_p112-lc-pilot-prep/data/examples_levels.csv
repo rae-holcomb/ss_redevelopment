@@ -1,0 +1,116 @@
+tic,group,version,n,scatter,max_over_min,sector,median
+141609745,quiet,"SAP, as stored",5,0.0825488,1.23755,,
+141609745,quiet,"SAP, aperture corrected",5,0.0299,1.0765,,
+141609745,quiet,PDCSAP,5,0.0304637,1.0783,,
+141609745,quiet,qlp sector median,1,,,27,1
+141609745,quiet,qlp sector median,1,,,28,1
+141609745,quiet,qlp sector median,1,,,29,1
+141609745,quiet,qlp sector median,1,,,30,1
+141609745,quiet,qlp sector median,1,,,31,1
+141609745,quiet,tars sector median,1,,,27,1
+141609745,quiet,tars sector median,1,,,28,1
+141609745,quiet,tars sector median,1,,,29,1
+141609745,quiet,tars sector median,1,,,30,1
+141609745,quiet,tars sector median,1,,,31,1
+167164869,lpv,qlp sector median,1,,,6,1
+167164869,lpv,qlp sector median,1,,,7,1
+167164869,lpv,qlp sector median,1,,,8,1
+167164869,lpv,qlp sector median,1,,,9,1
+167164869,lpv,qlp sector median,1,,,10,1
+167164869,lpv,tglc_psf sector median,1,,,6,1459.9
+167164869,lpv,tglc_psf sector median,1,,,7,1459.87
+167164869,lpv,tglc_psf sector median,1,,,8,1460.67
+167164869,lpv,tglc_psf sector median,1,,,9,1459.47
+167164869,lpv,tglc_psf sector median,1,,,10,1460.24
+167164869,lpv,tglc_aper sector median,1,,,6,1460.03
+167164869,lpv,tglc_aper sector median,1,,,7,1461.53
+167164869,lpv,tglc_aper sector median,1,,,8,1461.79
+167164869,lpv,tglc_aper sector median,1,,,9,1460.38
+167164869,lpv,tglc_aper sector median,1,,,10,1460.04
+198212686,quiet,"SAP, as stored",5,0.09235,1.28801,,
+198212686,quiet,"SAP, aperture corrected",5,0.0265429,1.07725,,
+198212686,quiet,PDCSAP,5,0.0268258,1.07806,,
+202354345,quiet,"SAP, as stored",4,0.0352308,1.07947,,
+202354345,quiet,"SAP, aperture corrected",4,0.0154265,1.03177,,
+202354345,quiet,PDCSAP,4,0.0156315,1.03176,,
+202354345,quiet,qlp sector median,1,,,75,1
+202354345,quiet,qlp sector median,1,,,76,1
+202354345,quiet,qlp sector median,1,,,77,1
+202354345,quiet,qlp sector median,1,,,78,1
+202354345,quiet,tars sector median,1,,,75,1
+202354345,quiet,tars sector median,1,,,76,1
+202354345,quiet,tars sector median,1,,,77,1
+202354345,quiet,tars sector median,1,,,78,1
+220398903,quiet,"SAP, as stored",5,0.148265,1.49478,,
+220398903,quiet,"SAP, aperture corrected",5,0.0259285,1.06742,,
+220398903,quiet,PDCSAP,5,0.0263785,1.06906,,
+230379450,quiet,"SAP, as stored",5,0.0519813,1.12947,,
+230379450,quiet,"SAP, aperture corrected",5,0.0119389,1.03184,,
+230379450,quiet,PDCSAP,5,0.0118541,1.0321,,
+230379450,quiet,qlp sector median,1,,,14,1
+230379450,quiet,qlp sector median,1,,,15,1
+230379450,quiet,qlp sector median,1,,,16,1
+230379450,quiet,qlp sector median,1,,,17,1
+230379450,quiet,qlp sector median,1,,,18,1
+232604291,quiet,"SAP, as stored",4,0.0410138,1.10426,,
+232604291,quiet,"SAP, aperture corrected",4,0.019649,1.04154,,
+232604291,quiet,PDCSAP,4,0.0197506,1.04192,,
+299833327,quiet,"SAP, as stored",4,0.0143995,1.03436,,
+299833327,quiet,"SAP, aperture corrected",4,0.0064784,1.01466,,
+299833327,quiet,PDCSAP,4,0.00654161,1.01497,,
+349788901,lpv,"SAP, as stored",4,0.465837,3.16709,,
+349788901,lpv,"SAP, aperture corrected",4,0.427169,2.82029,,
+349788901,lpv,PDCSAP,4,0.417156,2.75143,,
+349788901,lpv,qlp sector median,1,,,61,1
+349788901,lpv,qlp sector median,1,,,62,1
+349788901,lpv,qlp sector median,1,,,63,1
+349788901,lpv,qlp sector median,1,,,64,1
+358467394,rotator,qlp sector median,1,,,7,1
+358467394,rotator,qlp sector median,1,,,8,1
+358467394,rotator,qlp sector median,1,,,9,1
+358467394,rotator,qlp sector median,1,,,10,1
+358467394,rotator,qlp sector median,1,,,11,1
+358467394,rotator,tars sector median,1,,,7,1
+358467394,rotator,tars sector median,1,,,8,1
+358467394,rotator,tars sector median,1,,,9,1
+358467394,rotator,tars sector median,1,,,10,1
+358467394,rotator,tars sector median,1,,,11,1
+358467394,rotator,tglc_psf sector median,1,,,7,1541.84
+358467394,rotator,tglc_psf sector median,1,,,8,1542.54
+358467394,rotator,tglc_psf sector median,1,,,9,1541.52
+358467394,rotator,tglc_psf sector median,1,,,10,1542.15
+358467394,rotator,tglc_psf sector median,1,,,11,1545.09
+358467394,rotator,tglc_aper sector median,1,,,7,1541.88
+358467394,rotator,tglc_aper sector median,1,,,8,1542
+358467394,rotator,tglc_aper sector median,1,,,9,1541.51
+358467394,rotator,tglc_aper sector median,1,,,10,1541.75
+358467394,rotator,tglc_aper sector median,1,,,11,1539.25
+358467394,rotator,cdips_raw sector median,1,,,7,1053.13
+358467394,rotator,cdips_raw sector median,1,,,8,987.538
+358467394,rotator,cdips_raw sector median,1,,,9,979.035
+358467394,rotator,cdips_raw sector median,1,,,10,1005.26
+358467394,rotator,cdips_raw sector median,1,,,11,1061.49
+358467394,rotator,cdips_pca sector median,1,,,7,1054.09
+358467394,rotator,cdips_pca sector median,1,,,8,988.195
+358467394,rotator,cdips_pca sector median,1,,,9,979.07
+358467394,rotator,cdips_pca sector median,1,,,10,1006.5
+358467394,rotator,cdips_pca sector median,1,,,11,1061.64
+372913044,rotator,qlp sector median,1,,,34,1
+372913044,rotator,qlp sector median,1,,,35,1
+372913044,rotator,qlp sector median,1,,,36,1
+372913044,rotator,qlp sector median,1,,,37,1
+372913044,rotator,tars sector median,1,,,34,1
+372913044,rotator,tars sector median,1,,,35,1
+372913044,rotator,tars sector median,1,,,36,1
+372913044,rotator,tars sector median,1,,,37,1
+372913044,rotator,cdips_raw sector median,1,,,34,3365.91
+372913044,rotator,cdips_raw sector median,1,,,35,3416.05
+372913044,rotator,cdips_raw sector median,1,,,36,3327.51
+372913044,rotator,cdips_raw sector median,1,,,37,3489.68
+372913044,rotator,cdips_pca sector median,1,,,34,3375.42
+372913044,rotator,cdips_pca sector median,1,,,35,3395.96
+372913044,rotator,cdips_pca sector median,1,,,36,3347.49
+372913044,rotator,cdips_pca sector median,1,,,37,3477.35
+441714591,quiet,"SAP, as stored",5,0.0677884,1.18781,,
+441714591,quiet,"SAP, aperture corrected",5,0.0278012,1.07421,,
+441714591,quiet,PDCSAP,5,0.0280795,1.07497,,

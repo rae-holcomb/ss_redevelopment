@@ -1,0 +1,11 @@
+{
+ "cutouts": 174,
+ "download_gb": 40.70870000000001,
+ "unpopular_runs": 1566,
+ "unpopular_cpu_h": 1.3305277777777778,
+ "unpopular_cpu_s_per_star_sector": 3.0586845466155808,
+ "tglc_runs": 24,
+ "tglc_cpu_h": 5.903277777777777,
+ "tglc_cpu_s_per_star_sector": 880.4499999999998,
+ "cost_ratio": 287.8525021399194
+}

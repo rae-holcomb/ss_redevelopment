@@ -1,0 +1,13 @@
+option,minus,correct_diff,lo,hi
+single,"current, no polynomial",-1,-11.0,8.0
+"single_amended, single_net","current, no polynomial",9,4.0,15.0
+both current,"current, no polynomial",15,8.0,23.0
+pair,single,18,4.0,31.0
+pair,both current,2,-9.0,15.0
+triple,pair,13,0.0,28.0
+triple,both current,15,8.0,21.0
+pair_amended,"single_amended, single_net",15,6.0,25.0
+triple_amended,pair_amended,4,-4.0,14.0
+pair_net,"single_amended, single_net",27,20.0,34.0
+triple_net,pair_net,2,-2.0,7.0
+pair_net,triple,6,-6.0,21.0

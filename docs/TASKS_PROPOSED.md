@@ -1131,6 +1131,12 @@ the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scr
 collaborator's pipeline there too if available.
 
 ### P112. Our own light curves: 40-star pilot with `unpopular` and TGLC (Rae, 2026-12-21; after P109's timings)
+- **Status (2026-12-22): run, report in draft** (`reports/2026-12-21_p112-lc-pilot-results/`). `unpopular` without its polynomial term works to ~15 d, with it from 30 d up; TGLC did not
+  clearly win. **Rae, 2026-12-22:** TGLC paused until Robby's pipeline can be compared on the same stars; keep the cutouts; keep the three contaminated rotators as
+  hard cases; making both versions for every star waits; tune 7-30 d (P122, done).
+- **Preparation (2026-12-21):** `reports/2026-12-21_p112-lc-pilot-prep/`; stars `datasets/proposed/p112_pilot_stars.csv`; code
+  `tools/lc_pilot/`; loader option `load_tess_star(keep_levels=True)`. Rae approved the download, star list and pass limits.
+  **Rae, 2026-12-21:** `unpopular` on all 40 stars; TGLC only on the three most crowded rotators, dropped if it does not clearly win there. 42.6 GB in all.
 - **Goal:** how good our own light curves look, above all across sectors, and what they cost. Large runs go to the RRN (P111).
 - **Loader option first:** `tess_lc.load_tess_star` divides each sector by its own median, which erases real level changes between sectors. Add an option
   that keeps the levels; the default stays as it is.
@@ -1165,3 +1171,29 @@ collaborator's pipeline there too if available.
 - **Priority (Rae):** rotators first. Take the easy EBs; don't chase the hard ones or any that cost rotator recovery.
 - **Judge on** both dev sets in both coverage modes, and on the quiet stars. **Stop rule:** if wrong answers rise, drop it and leave EBs to the ranker.
 - Its eclipse measurements can seed the "EB-like" flag of the variable classifier (T29), a separate step after the ranker that never changes the period.
+
+### P120. Look for silently empty catalogue queries in the quiet-star vetting (from P112, 2026-12-21)
+- The CfA VizieR mirror sometimes answers with a valid header and no rows and no error line; the same query repeated returns the stars. `check_asu` (P110)
+  catches only answers with an error line, so such an answer would be cached as "no neighbours".
+- `data/p102_cache` holds 24 empty tables. Some may be truly empty or already re-vetted. Repeat those queries; if any return rows, re-vet the stars they touch.
+  Then make `asu_cone` refuse an empty answer wherever the star itself must be in the cone. Small.
+
+### P121. Do kept sector levels help periods longer than a sector? (from P112, 2026-12-21; after the pilot)
+- `keep_levels=True` stops the loader from dividing each sector by its own median, which removes part of any signal longer than ~27 d. Test on SPOC stars
+  with known long periods whether recovery improves, and whether the 1-2% calibration steps left between sectors create false periods on quiet stars.
+
+### P122. An `unpopular` setting that keeps 7-30 d signals (from P112, 2026-12-22; Rae approved)
+- **Status (2026-12-22): done, report in draft** (`reports/2026-12-22_p122-unpopular-tuning/`). One setting is not enough. Pair A + B, taking the stronger answer: 218 of 252 held-out
+  injections correct, against 194 for the current version. Shortlist for P124; nothing adopted. **Waiting for Rae:** which options go on.
+- Neither pilot setting is reliable there: without the polynomial term a 15-d signal keeps ~40% of its amplitude and 30 d is found in 13 of 30 tries; with it, 15 d is found in 1 of 30.
+- Vary the regularisation, number of predictor pixels, block size (k) and polynomial order on P112's cutouts (local, no download); inject 7-30 d at several amplitudes. Tune on
+  half the quiet stars, judge on the other half. If no setting covers the range, design how the pipeline combines the two versions.
+
+### P123. Catch bright stars beyond 42 arcsec in the neighbour-light check (from P112, 2026-12-22)
+- Three of P112's ten rotators have 5-12x their own light in a 3x3 aperture although the 42-arcsec check gave 11-48%. Weight each neighbour by the light it spills into the aperture, out to
+  a radius that grows with its brightness. The quiet-star vetting uses the same kind of check: count how many of its stars this touches.
+
+### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
+- P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
+- Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.
+- Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?
