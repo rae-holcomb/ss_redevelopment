@@ -43,3 +43,19 @@ def test_noise_spots_and_flares_give_nothing(seed):
     t, f = lc(seed=seed, spots=0.01)
     f[np.random.default_rng(seed).integers(0, t.size, 15)] += 0.05
     assert second_look(t, f, res(2.0, 4.0, 6.1, 13.7))["period"] is None
+
+
+@pytest.mark.parametrize("k", [3, 5])
+def test_a_multiple_of_the_period_is_brought_back(k):
+    t, f = lc(P=3.0, depth2=0.0)
+    assert second_look(t, f, res(3.0 * k))["period"] == pytest.approx(3.0, rel=0.01)
+
+
+def test_multi_year_data():
+    t, f = lc(P=4.0)
+    rng = np.random.default_rng(3)
+    t = np.concatenate([t, t + 740, t + 1470])
+    f = rng.normal(0, 0.002, t.size)
+    for ph, d in ((0.3, 0.05), (0.8, 0.02)):
+        f -= d * (np.abs((t / 4.0 - ph + 0.5) % 1 - 0.5) < 0.02)
+    assert second_look(t, f, res(4.03))["period"] == pytest.approx(4.0, rel=1e-3)

@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO / "claude_files"))
 import eclipse_look as el  # noqa: E402
 from evaluation import REL_TOL  # noqa: E402
 
+ERRORS: dict = {}
 SNR, SCATTER = (8, 10, 12, 15, 20, 30), (0.15, 0.25, 0.35, 0.5)
 
 
@@ -48,7 +49,7 @@ def table(rows, s, lim, label="label_period") -> pd.DataFrame:
     out = []
     for r in rows:
         if r["error"]:
-            print("ERROR", r["star_id"], r["error"])
+            ERRORS[r["star_id"]] = r["error"]
             continue
         q = s.loc[r["star_id"]]
         L = q[label]

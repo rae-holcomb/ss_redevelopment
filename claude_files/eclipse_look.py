@@ -12,6 +12,10 @@ import numpy as np
 from scipy.ndimage import median_filter
 
 
+SEASON_DAYS = 400.0
+SUBMULTIPLES = (2, 3, 4, 5, 6)
+
+
 @dataclass(frozen=True)
 class Limits:
     """Starting values from the design note. Only ``min_snr`` and ``max_depth_scatter`` may be tuned (tuning half only)."""
@@ -35,6 +39,13 @@ def flatten(t, f, width_days):
     for ix in np.split(np.arange(t.size), np.flatnonzero(np.diff(t) > 0.5) + 1):
         out[ix] = f[ix] - median_filter(f[ix], size=min(max(3, int(width_days / dt) | 1), 2 * ix.size + 1), mode="nearest")
     return out
+
+
+def _fullest(t, days):
+    """Slice of the ``days``-long stretch holding the most points."""
+    hi = np.searchsorted(t, t + days)
+    k = int(np.argmax(hi - np.arange(t.size)))
+    return slice(k, int(hi[k]))
 
 
 def _best_box(t, y, P, nb, widths):
@@ -63,12 +74,17 @@ def measure(t, f, P0, lim=Limits(), half_range=0.02):
     nb = int(np.clip(P0 / dt, 20, 200))
     widths = sorted({int(w) for w in np.unique(np.round(np.geomspace(1, max(1, lim.max_width * nb), 7)))})
     span = t[-1] - t[0]
-    step = P0 * max(2 * dt, P0 / nb) / span / 2  # half an eclipse-scale drift over the whole baseline
-    n = int(min(4000, np.ceil(half_range * P0 / step)))
-    grid = P0 + np.arange(-n, n + 1) * min(step, half_range * P0 / max(n, 1))
-    z = [_best_box(t, y, P, nb, widths) for P in grid]
-    k = int(np.argmax([a[0][0] for a in z]))
-    P, ((dip, b, w), bump) = float(grid[k]), z[k]
+    # Multi-year data need a very fine period grid. So search the whole range on the fullest SEASON_DAYS, then a narrow one on everything (10x faster).
+    P, half = P0, half_range * P0
+    first = _fullest(t, SEASON_DAYS) if span > SEASON_DAYS else slice(None)
+    for part in ((first, slice(None)) if span > SEASON_DAYS else (first,)):
+        tt, yy = t[part], y[part]
+        step = P0 * max(2 * dt, P0 / nb) / (tt[-1] - tt[0]) / 2  # half an eclipse-scale drift over this stretch
+        n = int(min(4000, np.ceil(half / step)))
+        grid = P + np.arange(-n, n + 1) * half / n
+        z = [_best_box(tt, yy, q, nb, widths) for q in grid]
+        k = int(np.argmax([a[0][0] for a in z]))
+        P, half, ((dip, b, w), bump) = float(grid[k]), 2 * half / n, z[k]
     width, phase = w / nb, (b + w / 2) / nb
     x = (t / P - phase + 0.5) % 1.0 - 0.5
     cyc = np.round(t / P - phase).astype(int)
@@ -104,14 +120,20 @@ def failed_tests(m, lim=Limits()):
 
 
 def measure_all(t, f, periods, p_min, p_max, lim=Limits()):
-    """Measurements at every trial period: the given ones, their doubles and halves, inside [p_min, p_max], near-duplicates merged."""
+    """Measurements at every trial period: the given ones, their doubles and halves, inside [p_min, p_max], near-duplicates merged,
+    then the submultiples of every trial that passes."""
     ok = np.isfinite(f)
     t, f = np.asarray(t)[ok], np.asarray(f)[ok]
     trials = []
     for p in sorted(x for c in periods for x in (c / 2, c, 2 * c)):
         if p_min <= p <= p_max and not (trials and abs(p / trials[-1] - 1) < 0.02):
             trials.append(p)
-    return [measure(t, f, p, lim) for p in trials]
+    ms = [measure(t, f, p, lim) for p in trials]
+    # Folding at 3 or 5 times the true period still shows clean eclipses (every third, every fifth). Try the shorter repeats of each accepted trial:
+    # the true one holds more eclipses, so it wins on significance in ``decide``.
+    for m in [m for m in ms if not failed_tests(m, lim)]:
+        ms += [measure(t, f, m["period"] / k, lim, half_range=0.005) for k in SUBMULTIPLES if m["period"] / k >= p_min]
+    return ms
 
 
 def decide(ms, p_max, lim=Limits()):

@@ -38,3 +38,8 @@ Limits come from the meaning of each test where possible. At most two are tuned,
 ## Comparison asked for by Rae
 On the same declined stars, accept candidates that fail only the four gates that reject EBs (`mean_height_snr`, `frac_positive_heights`, `half_lag_consistency`,
 `frac_vertex_tol`), and count EBs gained against wrong answers added on the dev sets. Analysis only.
+
+## Changes made while tuning (tuning half only, before any dev, quiet-star or judging run)
+- Every accepted period is also tried at P/2 ... P/6. Two tuning stars had been given 3 and 5 times the right period.
+- Periods are found on the fullest 400 d first, then refined on all data: speed only.
+- Neither free limit changes any result on the tuning half over the grid tried, so both keep their starting values.
