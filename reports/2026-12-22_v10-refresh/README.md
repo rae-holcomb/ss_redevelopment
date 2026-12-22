@@ -9,7 +9,7 @@ From `_v9` to the proposed `_v10`, the share of stars with a successful period r
 `dev_medium_clean_v2`, full-year), 15.7% → 17.3% (A, assigned sectors), 27.2% → 28.9% (set B, `dev_medium_b_clean`, full-year) and 16.8% → 17.7%
 (B, assigned). All of that comes from the check that tolerates evolving spots (P83).
 
-**One thing needs your decision.** On set B, that check also adds wrong answers: 32 → 35 stars full-year and 19 → 20 assigned. You approved it when the
+**Decided (Rae, 2026-12-22): adopt the evolving-spots check**, knowing its cost on set B. On set B, that check also adds wrong answers: 32 → 35 stars full-year and 19 → 20 assigned. You approved it when the
 cost was one star. By the strict two-set rule this is a regression on B. `check_goals.py` still says PASS, because it does not guard the wrong rate.
 The three stars involved had no answer before, and now get a period at or near that of the real star whose noise was added.
 
@@ -200,7 +200,7 @@ the fit's default sources, and the pass/fail summary did not show it. The grid n
 (commit `ea494f9`, with a test). All numbers here are from the corrected code.
 
 ## Open questions for Rae
-1. **Adopt the evolving-spots check despite set B?** Across the four runs it gives 54 more successes than today's code and 4 more wrong stars, all on B. I recommend yes: no correct
+1. **Adopt the evolving-spots check despite set B?** **Answered (Rae, 2026-12-22): adopt it.** Across the four runs it gives 54 more successes than today's code and 4 more wrong stars, all on B. I recommend yes: no correct
    answer is lost, and the new wrong answers follow the noise star's slow signal, which the ranker or a systematic flag can address. A strict reading of the two-set rule says no.
 2. **May I update five more test assertions?** `tests/test_p43_decayed_tail.py:55`, `tests/test_t31_variants.py:25`, `tests/test_t32_local_drift.py:40` (old default name),
    `tests/test_searchable_range.py:64` (old 4-cadence limit), and optionally `tests/test_scorecard_v4.py:100` (`SCORECARD_VERSION` 6 → 7 for the new keys). Merging before that leaves 8 failing tests (full suite now: 871 passed, 2 skipped, 8 failed, all 8 from these lines).

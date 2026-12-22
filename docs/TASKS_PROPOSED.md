@@ -819,7 +819,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Not started.** Sources in `docs/BIBLIOGRAPHY.md` (Waalkes et al. 2024; Rackham et al. 2018).
 
 ### P83. Comb checks that tolerate evolving spots (from P77, 2026-12-14)
-- **Status (2026-12-22):** default on the `_v10` branch, for review. +54 successes over the four dev runs, but +3 / +1 wrong stars on set B (full-year / assigned): `reports/2026-12-22_v10-refresh/`.
+- **Status (2026-12-22):** default on the `_v10` branch, for review. +54 successes over the four dev runs, but +3 / +1 wrong stars on set B (full-year / assigned). **Rae (2026-12-22): adopt it**: `reports/2026-12-22_v10-refresh/`.
 - **Status (2026-12-15): merged** (`reports/2026-12-15_p83-evolving-spots/`, variant `local_evo_l0x`). **Rae (2026-12-15): adopt it as the default, but
   at the next baseline refresh, batched with other changes** (queue in `TASKS.md`, under the roadmap). Not the default until then.
   Judging set +1.6 points success in both modes with wrong unchanged; tuning set full-year +1 wrong star (noise-source period). Noise-free gain is small (P97).
