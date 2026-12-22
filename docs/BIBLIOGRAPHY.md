@@ -776,6 +776,12 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** P34 `romrot_v1` (2026-12-14): the same 1.3 ppt noise floor as `romrot_v0`.
 - **Read:** the passages above and Table 1, in the ar5iv HTML, as full text. The rest only through a machine summary (in P34) and the P49 survey.
 
+### Roman commissioning datasets (STScI, web documentation, 2026)
+- **Citation:** STScI, Roman User Documentation, "Roman Commissioning Datasets" (published 2026-12-08, updated 2026-12-14) and "High-Cadence Time Series Datasets" (2026-12-08): [overview](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets), [time series](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/high-cadence-time-series-datasets).
+- **Used:** dates, spans, filters, exposure counts and caveats of datasets J (bulge), L (M13) and M (LMC).
+- **Used for:** P146, which field to scope first and what these data can't show (rotation).
+- **Read:** both pages in full, 2026-12-22; not the data-considerations or known-issues pages.
+
 ## WG6 variable-star truth catalogues
 
 **ASAS-SN Sky Patrol V3** (web service), https://asassn-v3.ifa.hawaii.edu, data release 85548276addd484b, queried 2026-12-21. V2 was retired on 2026-12-01; the V3 description (Shappee et al.) is in preparation.

@@ -924,7 +924,7 @@ collaborator's pipeline there too if available.
   3. Then change one thing at a time: signal realism, EBs and pulsators (P142), eclipse features (P137), the half-period trap in PDCSAP, number of stars. SAP improved with more stars (300 to 1,493); PDCSAP did not, so a bigger set comes after realism.
   4. **Get fresh real rotators for judging.** The 130 have been used for four comparisons and the 195 Kepler stars for two; the weakening was measured on the latter. The locked 30% stays locked.
 - **Judge** each version against our previous own version, with the SMARTS-trained ranker shown for reference only.
-- **Open for Rae:** SAP or PDCSAP as the main light curve; whether to report a period only when both agree (P144); when to build the full set (about 2,800 stars).
+- **Open for Rae:** SAP or PDCSAP as the main light curve (one-flux and possible-half periods get flags, P144); when to build the full set (about 2,800 stars).
 - **From the design, still valid:** About 2,860 quiet stars and 8,900 signals; 250 to 2,000 training stars, and 1, 2 or 4 signals per star, 3 seeds each. About 20 min of computing per flux after 1-1.5 h of reading. Rae's local run.
 
 ### P142. Real EBs and pulsators for the SPOC training set (from P99's SPOC design, 2026-12-22; after P141, needs Rae's OK for about 2 GB)
@@ -934,8 +934,30 @@ collaborator's pipeline there too if available.
 - Seen after the fact, so it needs fresh stars. SMARTS-trained ranker at its own limit, PDCSAP alone against both within 10%, right / wrong: 195 Kepler rotators 80 / 19 to 65 / 6; 130 real rotators 64 / 15 to 43 / 6.
   At the quiet-star limit, 21 of 1,493 quiet stars get a period in PDCSAP and none in both. Costs a fifth to a third of the right periods. It targets slow rotators that PDCSAP reports at half their period.
 - Repeat with our own rankers (P141), one per flux, on rotators not used before.
+- **Rae (2026-12-22): flag rather than withhold.** Flag PDCSAP periods near or above 10 d as possible half periods, and report periods found in only one of SAP and PDCSAP, with a flag. This replaces "report only when both agree"; the test on fresh rotators now measures how reliable each flag group is.
+- **First look (coordinator, 2026-12-22; 195 Kepler rotators, SMARTS-trained ranker at its own limit, right / wrong, from `reports/2026-12-22_p139-last-tests/data/test1/per_star.csv.gz`; these stars suggested the idea, so not a test):**
+  by reported PDCSAP period: below 8 d 59 / 8, **8-10 d 14 / 11 (6 of them half periods)**, above 10 d 7 / 0. By agreement: both agree 65 / 6, PDCSAP only 14 / 11, SAP only 16 / 3. So the half-period flag should start at about 8 d, not 10 d (threshold not decided), and SAP-only periods look worth reporting.
 
 ### P145. First full Roman scorecard, then a ranker on Roman data (on the critical path; from the 2026-12-22 stock-take)
 - `romrot_v2a` has been ready since 2026-12-16 and has never had its full run. Commands, updated for this machine, are in `docs/HANDOFF.md`. Needs no drive and no download.
 - Longest searchable period is 24.8 d for a 71-d season, so report the stars at 24.8-35.5 d (6%) separately: they can only be declined.
+- **2026-12-22 (Rae):** the scorecard runs in its own agent session (report `reports/2026-12-22_p145-roman-scorecard/`).
+- **Rae (2026-12-22): the Roman ranker is preliminary.** Once real Roman light curves are in hand, the training set and ranker are rebuilt with real Roman noise. So keep the noise source replaceable and the build scripted end to end; don't over-tune to the simulated noise. Commissioning data: P146.
 - Then: no record of any ranker being scored on Roman data. Training for Roman follows the same rule: our own light curves, not SMARTS. `romrot_v2a` is self-made, but it is the test set; draw training stars separately.
+
+### P146. Scope light curves from the Roman commissioning data (Rae, 2026-12-22)
+- **Why:** first real Roman noise, crowding and file formats, ahead of rebuilding the Roman training set on real data (P145). Source: [commissioning datasets](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets) and its high-cadence time-series page, read 2026-12-22. Level 1 and 2 images are in MAST; the pages list source catalogs per visit but **no light curves**, so we would extract them.
+- **Candidates:**
+  - **LMC, dataset M (look here first):** F146, 66 s exposures about every 2 min; 6.9 h on Nov 17 and **21.2 h on Nov 29-30** (579 exposures, after the detector dryout); guided and in final focus; small dithers.
+  - **M13, dataset L:** 19 h on Oct 2 (before final focus, 0.1 Hz pointing oscillation up to 15 mas) and 19.4 h on Nov 4-5 (degraded focus while the telescope structure was heated). Several filters.
+  - **Bulge survey fields, dataset J:** the right fields, but only 2.3 h (unguided) and 8.4 h, before any focus adjustment.
+- **Limit:** the longest run is under a day. Good for short-term noise, crowded-field photometry and variables of a few hours; it **cannot** show rotation at days to weeks, or noise on those timescales, which is what limits our ranker.
+- **Do (scoping only):** data volume from the visit lists and MAST, per detector; where to work (Roman Research Nexus, P111, or one detector locally); photometry tools that exist for WFI; official caveats and known issues; how measured scatter could be compared with our simulated noise against magnitude; known variables in the fields as a check. Recommend one small pilot with size and time.
+- **Rules:** no downloads and no account or Nexus set-up without Rae. Output: a report, and new facts in `docs/ROMAN_REFERENCE.md`.
+
+### P147. Better results on real TESS stars: find where they are lost, then try a wide range of fixes (Rae, 2026-12-22; first step of P141's improvement work)
+- **Rae (2026-12-22):** the ranker probably does better on fake signals because they are artificially easier; that is no reason for discouragement. Keep looking for ways to do better on **real stars**. Wide-ranging ideas are welcome: "we're not locked into the way the pipeline is currently built".
+- **Rae's directions:** (a) pre-treat the light curves differently; (b) new ranker features that separate the difficult cases; (c) change how candidates are selected; (d) "circle back" steps after the first ranking (for example re-test P, P/2 and 2P of the top answer in SAP, or on a different detrending).
+- **Step 1, diagnosis (no new method):** for each real rotator we miss, find the stage: period absent from the light curve, never proposed, rejected by the comb checks, ranked too low, or declined. Compare with the fake signals. The size of each group says which of (a)-(d) can gain most. Related: P66, P67, P137, P128, P144.
+- **Step 2:** small trials of the best two or three ideas, one at a time.
+- **Test stars first:** the 130 real rotators and 195 Kepler rotators are nearly used up. Use them for diagnosis, and propose a fresh development set of real rotators and a separate judging set before any method is tuned. The locked 30% stays locked.

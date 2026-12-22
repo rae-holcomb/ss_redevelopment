@@ -33,10 +33,10 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
 
 **Next up (2026-12-22, coordinator's order after Rae's direction; replaces the 2026-12-21 list, which is done except for its last item):**
 **Rae (2026-12-22): we leave the pre-computed SMARTS light curves behind and work from our own training light curves, even if they start out slightly worse.** The SMARTS-trained ranker is a comparison, not a bar to clear.
-1. **The first full Roman scorecard** on `romrot_v2a` (P145): the critical path, ready to run.
-2. **Our own TESS ranker as the working model** (P141): save it, find out why real stars are harder for it than fake signals, then improve one thing at a time.
-3. **A ranker on Roman data** (P145), trained on our own light curves.
-4. **Report a TESS period only when SAP and PDCSAP agree** (P144): test on rotators not used before; it bears on the open SAP or PDCSAP choice.
+1. **The first full Roman scorecard** on `romrot_v2a` (P145): the critical path; running in its own session since 2026-12-22.
+2. **Our own TESS ranker as the working model** (P141): save it, find where real stars are lost, then try a wide range of fixes (P147: pre-treatment, features, candidate selection, a second look after ranking; Rae, 2026-12-22).
+3. **A ranker on Roman data** (P145), trained on our own light curves; preliminary, to be rebuilt on real Roman noise. Scope the M13 and LMC commissioning data alongside it (P146).
+4. **Flag TESS periods found in only one of SAP and PDCSAP, and possible PDCSAP half periods** (P144; Rae, 2026-12-22: flag, don't withhold): measure each flag group on rotators not used before.
 Then the variable classifier (T29). Done 2026-12-21/22: our own light curves timed, piloted and tuned (P109, P112, P122, P124), pixel injection (P126), SPOC quiet stars (P113, 2,807), `_v10` baselines, EB second look (not adopted), SPOC training pilot (P139), PDCSAP signal loss (P140).
 
 **Current order (agreed with Rae, 2026-12-14, after the noise-free results; replaces the earlier versions and the sequence below):**
