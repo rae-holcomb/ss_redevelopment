@@ -148,6 +148,7 @@ from guesses import two_view_guesses  # noqa: E402
 from acf_utils import STAGE1_MAX_LAG_FRAC, compute_acf  # noqa: E402
 import comb_fit  # noqa: E402
 from comb_fit import fit_rotation_period  # noqa: E402
+from mission import ROMAN, get_mission  # noqa: E402
 
 SCORECARD_VERSION = 6  # v6 (2026-11-10, T26/P26): per-star detectability/detectable columns + final.detectable.*, final.undetectable.*, final.detectable_searchable.*; earlier keys unchanged. v5 v5 (2026-11-10): noise-source columns/breakdowns (T24, T25), beyond_reach candidate rows (P22b); v4: v2 (2026-10-13): diffrot outcome; recall/union_recall count success
 # v3 (2026-10-14, T16a): --coverage dataset option + per-star coverage descriptor
@@ -207,6 +208,7 @@ def _load(task: dict):
     period_range is the active-latitude-band (P_lo, P_hi) for the DIFFROT
     outcome, or None if the differential-rotation truth isn't available.
     sectors is the list of sectors actually present (for coverage descriptors).
+    meta['mission'] is the name of the loader's mission record (mission.py); synthetic stars have none.
     """
     if task["kind"] == "synthetic":
         lc = task["lc"]
@@ -217,15 +219,15 @@ def _load(task: dict):
         from wg6 import load_wg6_roman
         lc = load_wg6_roman(task["path"], task["member"], band="F146", season=task["season"],
                             true_period=task["true_period"])
-        return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"]), lc.sectors_used
+        return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"], mission=lc.mission.name), lc.sectors_used
     if task["kind"] == "romrot":
         mr = _romrot_module(task.get("version", "v0"))
         lc = mr.make_romrot(task["row"], task["f146"])
-        return task["star_id"], lc.time, lc.flux, lc.true_period, lc.params["period_range"], dict(task["meta"]), [1]
+        return task["star_id"], lc.time, lc.flux, lc.true_period, lc.params["period_range"], dict(task["meta"], mission=ROMAN.name), [1]
     if task["kind"] == "tessval":
         from tess_lc import load_tess_star
         lc = load_tess_star(task["paths"], flux_column=task["flux_column"], true_period=task["true_period"], tic=task["meta"].get("tic"))
-        return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"]), lc.sectors_used
+        return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"], mission=lc.mission.name), lc.sectors_used
     from astropy.io import fits
     from preprocessing import load_smarts_fits
     pre = load_smarts_fits(task["path"], **task.get("load_kwargs", {}))
@@ -240,7 +242,7 @@ def _load(task: dict):
     prange = None
     if not any(_missing(v) for v in (shear, minlat, maxlat)):
         prange = ev.active_band_period_range(float(true_p), float(shear), float(minlat), float(maxlat))
-    meta = {"path": str(task["path"]), "shear": shear, "minlat_deg": minlat, "maxlat_deg": maxlat}
+    meta = {"path": str(task["path"]), "shear": shear, "minlat_deg": minlat, "maxlat_deg": maxlat, "mission": pre.mission.name}
     if task.get("load_kwargs", {}).get("sectors") is not None:
         # requested pattern; `sectors` (descriptor column) is what survived flagged-sector removal
         meta["sectors_requested"] = cov.format_pattern(task["load_kwargs"]["sectors"])

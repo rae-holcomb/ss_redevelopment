@@ -98,7 +98,7 @@ Star-level light-curve features (Section A, same for every row of a star): `r_va
 
 Coverage context (Section H): `n_sectors_observed`, `n_contiguous_segments`,
 `longest_contiguous_days`, `largest_gap_days` (star-level); `P_over_longest_segment`,
-`n_cycles_observed_total`, `tess_timescale_rel_dist`, `P_over_reach` (candidate P / R).
+`n_cycles_observed_total`, `tess_timescale_rel_dist` (distance to the mission's known systematic periods, `mission.py`; NaN if it has none), `P_over_reach` (candidate P / R).
 
 Cross-candidate agreement (Section E; fitted rows only): `n_agreeing_candidates`,
 `n_agreeing_methods`, `best_competing_redchi`, `redchi_ratio_to_best_competing`,

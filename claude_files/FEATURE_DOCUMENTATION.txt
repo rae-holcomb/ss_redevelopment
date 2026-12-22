@@ -1054,10 +1054,12 @@ gapped coverage, which is the point of having them.
 n_sectors_observed
 --------------------------------------------------------------------------
 Definition   : Sum over contiguous segments of
-               max(1, floor((segment_span + 1 d) / 27.4 d + 0.5)), where
+               max(1, floor((segment_span + 1 d) / sector_days + 0.5)), where
+               sector_days is the mission's sector length (mission.py, P92:
+               TESS 27.4 d, Roman 71 d, arrays with no mission 27.4 d) and
                segment_span is first-to-last finite cadence of the segment.
                The +1 d restores the trailing orbit gap that trimming removes.
-Description  : Number of 27.4-d TESS-sector equivalents observed, inferred
+Description  : Number of sector equivalents (27.4 d for TESS) observed, inferred
                from the sampling alone. Exactly len(pattern) for every one of
                the 535 coverage-library patterns plus full coverage on synthetic
                data. Year 8+ ~55-d pointings would count as 2 (sector
@@ -1124,9 +1126,13 @@ Stage        : 5 (feature extraction).
 --------------------------------------------------------------------------
 tess_timescale_rel_dist
 --------------------------------------------------------------------------
-Definition   : min over T in 13.7 d x {1/4, 1/3, 1/2, 1, 2, 3, 4} of
-               |fitted_P / T - 1|  (T = 3.43, 4.57, 6.85, 13.7, 27.4, 41.1,
-               54.8 d). NaN for non-positive P.
+Definition   : min over T in S x {1/4, 1/3, 1/2, 1, 2, 3, 4} of
+               |fitted_P / T - 1|, where S runs over the mission's known
+               systematic periods (mission.py, P92). TESS: S = 13.7 d, so
+               T = 3.43, 4.57, 6.85, 13.7, 27.4, 41.1, 54.8 d. NaN for
+               non-positive P, and for a mission with no known systematic
+               period (Roman, plain arrays). The name is historical: saved
+               tables and trained rankers use it, so it was not renamed.
 Description  : How close the candidate sits to the TESS orbit period, the
                sector length, or their simple fractions/multiples, where
                orbit-gap and ramp systematics and the window function create

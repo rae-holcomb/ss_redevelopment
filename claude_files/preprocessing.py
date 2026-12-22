@@ -47,6 +47,8 @@ import pandas as pd
 from scipy import stats
 from astropy.io import fits
 
+from mission import NO_MISSION, TESS, MissionConfig
+
 
 # ==========================================================================
 # Cadence regridding / binning
@@ -895,6 +897,7 @@ class PreprocessedLightCurve:
     source_path: Optional[str] = None
     n_orbits_total: int = 0
     n_orbits_flagged: int = 0
+    mission: MissionConfig = NO_MISSION  # set by the loader (P92, mission.py)
 
 
 def load_smarts_fits(
@@ -1006,4 +1009,5 @@ def load_smarts_fits(
         source_path=str(fits_path),
         n_orbits_total=len(segments),
         n_orbits_flagged=int(np.sum(diagnostics["segment_flagged"])),
+        mission=TESS,  # SMARTS signals sit on real TESS noise and sampling
     )
