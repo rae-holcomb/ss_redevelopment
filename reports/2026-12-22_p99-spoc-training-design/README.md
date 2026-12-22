@@ -1,6 +1,6 @@
 # Design: SPOC training set and SPOC ranker
 
-**Date:** 2026-12-22 · **Author:** SPOC training-set design session · **Branch:** `claude/p99-spoc-training-design-7285f5` · **Status:** draft, for Rae's review. Nothing has been built.
+**Date:** 2026-12-22 · **Author:** SPOC training-set design session · **Branch:** `claude/p99-spoc-training-design-7285f5` · **Status:** draft. Rae approved the pilot with the limits in section 7 (2026-12-22); the other decisions are open.
 
 ## Key Question/Problem
 The ranker chooses one candidate period per star, or declines. It learned from simulations, and on real TESS light curves that learning did not carry over. How should we build a

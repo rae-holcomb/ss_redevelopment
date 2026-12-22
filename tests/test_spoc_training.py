@@ -1,0 +1,49 @@
+"""Sky split and signal injection of the SPOC training pilot (P139)."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "spoc_training"))
+import inject as inj  # noqa: E402
+import split as sp  # noqa: E402
+
+
+def _pieces():
+    t = np.concatenate([np.arange(0, 12, 1 / 48), np.arange(14, 26, 1 / 48)])
+    return [dict(t=t, f=np.full(t.size, 500.0), share=0.8), dict(t=t + 27.4, f=np.full(t.size, 900.0), share=0.8)]
+
+
+def test_injection_amplitude_dilution_and_labels():
+    pc = _pieces()
+    tobs = np.concatenate([p["t"] for p in pc])
+    for seed in range(12):
+        d, g, s = inj.make_signal(np.random.default_rng(seed), 13.0, tobs)
+        assert np.isclose(100 * np.subtract(*np.percentile(s, [95, 5])), d["rvar_pct"])
+        assert d["coverage"] <= inj.MAX_COVER + 1e-9 and inj.RVAR[0] <= d["rvar_pct"] <= inj.RVAR[1]
+        assert inj.outcome_at(d["label_period"], d) == "correct"
+        assert inj.outcome_at(2 * d["label_period"], d) == "double" and inj.outcome_at(d["label_period"] / 2, d) == "half"
+        assert d["inside"] == (d["p_eq"] <= 13.0)
+
+
+def test_no_signal_is_flat_and_sap_is_diluted():
+    pc = _pieces()
+    t, f = inj.light_curve(pc)
+    assert np.nanmax(np.abs(f)) < 1e-12 and np.isnan(f).any()
+    g = np.arange(0, 55, 1 / 144)
+    s = 0.01 * np.sin(2 * np.pi * g / 2.0)
+    full, dil = (inj.light_curve(pc, g, s, dilute=x)[1] for x in (False, True))
+    assert np.isclose(np.nanstd(dil) / np.nanstd(full), 0.8, atol=0.01)
+
+
+def test_split_by_block_only():
+    rng = np.random.default_rng(0)
+    lon, lat = rng.uniform(0, 360, 5000), np.degrees(np.arcsin(rng.uniform(-1, 1, 5000)))
+    b = pd.Series(sp.block(lon, lat))
+    many = pd.Series(np.abs(lat) > 70)
+    a = sp.assign(b, many, tries=300)
+    assert a == sp.assign(b, many, tries=300) and set(a) == set(b)
+    share = b.map(a).value_counts(normalize=True)
+    assert all(abs(share[k] - v) < 0.06 for k, v in sp.SHARES.items())
+    assert list(sp.block([10, 10, 370], [85, -85, 85])) == ["Ncap0", "Scap0", "Ncap0"]
