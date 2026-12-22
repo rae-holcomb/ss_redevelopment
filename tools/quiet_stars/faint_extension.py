@@ -3,7 +3,7 @@
 
 Same catalogue vetting as ``build_parent.py`` (TIC stars only, no duplicates/artifacts, no ``tess_validation_v1`` star, no
 TOI or planet host; flags for TARS Table 2 rotators, Gaia DR3 variability, VSX, Prsa+2022 EBs, variable and bright Gaia
-neighbours within 42", RUWE, giants, LMC/SMC) and the same ``noise_pool.catalog_class``. Coverage comes from the cone's
+neighbours within 42", RUWE, LMC/SMC) and the same ``noise_pool.catalog_class``. Coverage comes from the cone's
 geometric TESScut sectors (``cone_coverage.csv``), since these stars have no product list. Catalogue queries only (cached in
 the main checkout's ``data/p102_cache``); nothing reads the drive.
 

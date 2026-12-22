@@ -207,49 +207,46 @@ Pool by coverage stratum (from `data/sizing_pool_by_coverage.csv`):
 - **By pipeline:** 3,635 QLP (2,375 quiet, 1,260 common mode) and 622 SPOC (616 quiet, 6 common mode).
 - **By Tmag:** 138 / 249 / 611 / 1,458 / 1,503 / 298 at Tmag 8–10 / 10–11 / 11–12 / 12–13 / 13–14 / 14–15.
 
-### P110: ~1,000-star TIC list for Robby's pipeline (Rae, 2026-12-17)
+### P110: ~1,000-star TIC list for Robby's pipeline (Rae, 2026-12-17; redrawn 2026-12-21)
+![robby balance](figures/fig_robby_balance.png)
+(a) Teff against Tmag in the old list. (b) The new list. (c) New list, stars per Tmag and Teff bin. (d) Expected share of the aperture light that comes from neighbours.
+
 ![robby list](figures/fig_robby_list.png)
-(a) Stars per Tmag bin, light-curve checked or catalogue only. (b) Coverage group of the list against the stars that passed the P102 checks. (c) Sectors per star in each bin: the uniform spread draw (hatched) against the list (solid). (d) The list on the sky.
+(a) Stars per Tmag bin, light-curve checked or catalogue only. (b) Coverage group of the list against the stars that passed the P102 checks. (c) Sectors per star in each bin: no sector preference (hatched) against the list (solid). (d) The list on the sky.
 
-**Delivered in two parts, now one list of 986 stars** in `datasets/proposed/p110_robby_tic_list.csv` and `p110_robby_tics.txt`. Part 1 (Tmag 8–15, 861 stars, `71d8068`) went out first. Part 2 (Tmag 15–16, 125 stars) was added on 2026-12-20, after outages on the CfA VizieR mirror; see the bug note below. Adding it left the 8–15 selection exactly unchanged (same 861 TICs).
+**999 stars** in `datasets/proposed/p110_robby_tic_list.csv` and `p110_robby_tics.txt`. This replaces the 986-star list of 2026-12-20 (in git at `a00ce18`); 376 stars are in both.
 
-**How it was drawn** (`tools/quiet_stars/robby_list.py`, `noise_pool.spread_draw`, seed 110):
-- **Eligible, 8–15:** every star that passed the P102 checks (`quiet` + `systematic_common_mode`, before the common-mode cap; `lc_checked` True). Where a bin runs short (only 8–9), the gap is filled with catalogue-`quiet` stars from the same cones that were never drawn for light-curve checks (`lc_checked` False). Rae accepted about 112 in this bin.
-- **Never included:** any `tess_validation_v1` star, and any star with a catalogue or light-curve variability class. Known rotators (TARS Table 2, Gaia rotation), EBs and pulsators are therefore all out.
-- **More sectors first** (Rae, 2026-12-17): within each bin, every star with 13 or more sectors is taken first. The rest are drawn with probability proportional to the number of sectors (`n_sectors_used` from the P102 checks).
-- **Eligible, 15–16:** catalogue-`quiet` TIC stars at 15 < T ≤ 16 in all 476 cones (`faint_extension.py`: the P102 catalogue vetting, with TIC from VizieR or, during outages, MAST). Their sector count is the cone's on-sky sectors (TESScut), since they have no light curves; `lc_checked` is False. 44,176 are eligible.
-- **Sky spread:** round-robin over the 28 sky cells within each bin. At most 5 stars per cone, or 10 in CVZ cones. 203 checked stars with 13+ sectors were left out because their cones were full.
-- **Per-cell minimum for catalogue-only stars:** at 15–16 nearly all stars with 13+ on-sky sectors lie in the CVZ cells, and taking them first put the whole bin in 7 cells. So in the catalogue-only fill (15–16, and the 8–9 top-up) every cell first gets up to 2 stars, then the many-sector tier, then sector-weighted. The 8–15 selection did not change.
-- **`selection_weight`:** the star's population weight (P102 restore weight, else the cone weight) divided by its inclusion probability in its (bin, cell, tier). Weighted, the list restores the eligible all-sky mix within a bin. The probability ignores the per-cell minimum pass, so for catalogue-only stars it is approximate.
-- **Recorded, not targeted:** `coverage_group`, `within_500pc` (TIC distance; TARS's volume), and `giant`.
+**Why it was redrawn** (Rae, 2026-12-21): in the old list nearly every star at Tmag 14-15 was cooler than 4,100 K (123 of 124 with a Teff), and hardly any star sat at 13.65-14. The old draw took light-curve-checked stars first, and QLP covers only cool dwarfs at those magnitudes.
 
-| Tmag | stars | light-curve checked | sky cells | median sectors | within 500 pc | giants |
-|---|---|---|---|---|---|---|
-| 8–9 | 111 | 66 | 26 | 5 | 53 | 84 |
-| 9–10 | 125 | 125 | 27 | 5 | 52 | 82 |
-| 10–11 | 125 | 125 | 27 | 6 | 45 | 84 |
-| 11–12 | 125 | 125 | 28 | 9 | 44 | 55 |
-| 12–13 | 125 | 125 | 28 | 36 | 35 | 45 |
-| 13–14 | 125 | 125 | 28 | 9 | 23 | 25 |
-| 14–15 | 125 | 125 | 28 | 5 | 109 | 1 |
-| 15–16 | 125 | 0 | 28 | 42 | 12 | 13 |
-| **all** | **986** | **816** | **28** | **7** | **373** | **389** |
+**How it is drawn** (`tools/quiet_stars/robby_list.py`, seed 110):
+- **Even in Tmag and Teff:** per 0.25-mag step, 8 stars in each of < 4000, 4000-5000, 5000-6000 and 6000-7000 K, plus 1 hotter star. Few hot stars, because they are not spot rotators (session choice).
+- **Checked stars first, then catalogue-only ones:** 723 stars passed the P102 light-curve checks (`lc_checked` True). The other 276 are catalogue-`quiet` stars whose light curves we have not checked, with no Gaia variability flag: all of 15-16, 91 of 132 at 14-15.
+- **More sectors and sky spread, as before:** 13+ sectors first, then in proportion to sectors, round-robin over the 28 sky cells, at most 5 stars per cone (10 in the CVZ). Unchecked stars count their cone's on-sky sectors.
+- **Never included:** `tess_validation_v1` stars, variables of any class, stars without a TIC Teff, and stars whose TIC brightness disagrees with Gaia (TIC 276204127: Tmag 9.0, G = 13.2).
+- **`selection_weight`** is approximate, as before.
 
-**Sectors per star, list vs the uniform spread draw it replaces** (all 986):
+**Limits:**
+- **Tmag 8-10 is still uneven.** The 500 cones hold too few stars there: 4 eligible stars at 5000-6000 K in Tmag 8-8.5, and 18 below 4000 K in all of 8-10. No Teff bin is topped up by more than 3 stars per step, so 8-9 has 80 stars instead of 132. Evening it out needs more cones or an all-sky query of bright stars.
+- **Teff is not the same as star type.** Bright cool stars are evolved and faint cool stars are mostly dwarfs; `rad_rsun` shows which (368 stars above 4 Rsun).
+- **Neighbour light** grows from a median of 0.2% at 8-9 to 42% at 15-16. 154 stars get more than half their light from neighbours, and 142 have a brighter Gaia star within 42".
 
-| draw | 1 | 2–3 | 4–12 | 13–26 | 27+ |
+| Tmag | stars | light-curve checked | sky cells | median sectors | median neighbour light |
 |---|---|---|---|---|---|
-| uniform | 168 | 243 | 425 | 40 | 109 |
-| sector-weighted (list) | 77 | 164 | 406 | 86 | 253 |
+| 8-9 | 80 | 59 | 26 | 4.5 | 0.2% |
+| 9-10 | 127 | 116 | 28 | 5 | 0.4% |
+| 10-11 | 132 | 131 | 27 | 6 | 1.2% |
+| 11-12 | 132 | 132 | 27 | 9 | 2.4% |
+| 12-13 | 132 | 132 | 26 | 12.5 | 7.6% |
+| 13-14 | 132 | 112 | 26 | 6 | 16% |
+| 14-15 | 132 | 41 | 26 | 11.5 | 23% |
+| 15-16 | 132 | 0 | 26 | 39.5 | 42% |
 
-At 15–16 alone the list has 3 / 7 / 32 / 11 / 72 stars in these sector groups, against 16 / 30 / 53 / 8 / 18 for the uniform draw.
+**`giant` label dropped** (Rae, 2026-12-21). It was the TIC's `LClass`, which is a hand-set, Teff-dependent radius cut made to keep evolved stars out of the TIC's planet-search target list (Stassun et al. 2019, Sec. 3.1). 11% of the "giants" in our sample are smaller than 3 Rsun. The list carries the TIC radius instead. The code no longer makes the flag; the frozen P102 tables still have `f_giant`, and it never changed a class.
 
-Per bin: `data/p110_sector_mix.csv`. The gain is largest at Tmag 11–14. At 8–9 and 9–10 there are few many-sector stars to take.
-
-- **Class mix:** 612 `systematic_common_mode`, 204 `quiet` and 170 `catalogue_quiet` (unchecked: 45 at 8–9, 125 at 15–16). Many-sector stars are mostly common mode in QLP, because long baselines pick up orbit systematics. These classes come from QLP light curves, so Robby's light curves will need their own checks.
-- **Coverage mix:** 620 multi-year, 243 CVZ multi-year, 52 single-sector 200 s, 16 single-sector, 11 single-year 200 s, 9 single-year.
-- **15–16 leans on the CVZ:** 72 of its 125 stars are in CVZ cells (2 or more in every other cell). That follows from preferring many sectors; a larger per-cell minimum would even it out. The many-sector preference shifts the list toward CVZ and multi-year stars, against the passed stars as a whole.
-- **Within 500 pc:** 373 of 986 (38%); only 12 of the 125 stars at 15–16. At 14–15 the share is 109 of 125: stars that faint passed the checks mainly where QLP covers them, which favours nearby dwarfs.
+**Bug found: wrong Gaia sources** (2026-12-21). The matching trusted the TIC's Gaia DR2 id, which in DR3 can belong to another star, and otherwise looked only 2" around the J2000 position. TIC 459548412 (Tmag 9.5) was matched to a G = 19 star, and some fast-moving stars were counted as their own neighbour.
+- **Fix:** `build_parent.target_gaia` now also requires a matching brightness and looks out to 15" (`tests/test_quiet_stars_matching.py`). `rematch_gaia.py` reran it on all 121,412 catalogue stars from the cache and adds the expected neighbour light.
+- **Effect:** neighbour or RUWE values changed for 3,192 stars, 230 of them among the 14,147 drawn for the noise pool. None of those 230 gained or lost a Gaia variable flag or gained a variable neighbour, so **no pool class changes**. Two pool stars have a TIC Tmag that disagrees with Gaia by over 1 mag (TIC 175200541, 109371998). The frozen pool tables keep their old neighbour columns; the corrected ones are in `data/p102/gaia_rematch.csv.gz`.
+- **Neighbour light is an estimate:** a round Gaussian PSF (sigma 0.8 px) in a 3 x 3 px box, with Gaia neighbours within 42" and G < 19. It ranks stars like the TIC's contamination ratio (Spearman 0.87, 10,931 stars) but its median is about twice as high (12.6% against 6.7%).
 
 **Bug found: cached VizieR error pages (P102 parent build).** On 2026-12-16 and 17 the CfA VizieR mirror's database went down at times. It answered with an error header that parsed as an empty table, and the empty result was cached. In the 2026-12-16 parent build this hit 38 cone queries across 29 cones (15 TIC, 11 Gaia, 12 VSX).
 - **Consequences:** 10 cones lost their stars. Stars in up to 19 cones may lack Gaia or VSX variability and neighbour flags.
@@ -260,7 +257,7 @@ Per bin: `data/p110_sector_mix.csv`. The gain is largest at Tmag 11–14. At 8�
   - **Classes:** `lc_class` is recomputed with the v3 rule. The same function reproduces v3's class and reasons for 3,000 of 3,000 randomly chosen unaffected stars.
   - **Neighbours the leak test never saw:** the refreshed cones add 82 Gaia or VSX variable neighbours on 57 stars; 39 have a testable period (0.04–13 d), on 37 stars. 30 of those 37 are already out (`periodic_low_amplitude` 15, `variable` 10, `contaminated_neighbour` 5). All 37 were then leak-tested on their light curves (`revet_pool.py --leak`, drive mounted, 2026-12-20; every testable neighbour, old and new, with the v3 rule). None changed class. The 7 kept stars show their new neighbour's period in at most 22% of sectors (threshold 30%), so they stay `systematic_common_mode`; 25 of the other 30 do show a leak but were already out. `nb_leak_pending` is now False for every star.
   - **Pool membership:** v3's membership minus the newly ineligible stars, rather than a fresh seeded draw. A fresh draw would have reshuffled 889 memberships, because the random selection depends on the whole group. Result: 4,256 stars (v3: 4,257); the only star removed is TIC 189804843. The per-stratum caps still hold; `pool_weight` is recomputed.
-  - **Not fixed:** the 10 cones whose TIC query failed never had stars drawn, so they stay out of the pool; adding them needs light-curve downloads. Robby's list contains none of the changed or pending stars.
+  - **Not fixed:** the 10 cones whose TIC query failed never had stars drawn, so they stay out of the pool; adding them needs light-curve downloads. Robby's list of 2026-12-20 contained none of the changed or pending stars.
 
 ### Batch 1: the checks on every sector (1,002 stars)
 ![batch 1](figures/fig_batch1.png)

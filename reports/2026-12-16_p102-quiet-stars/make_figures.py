@@ -940,12 +940,12 @@ def fig_robby(lst, pool, mix=None):
     a.bar(bins, un, bottom=ck, color="#bbbbbb", label="catalogue only (lc_checked False)")
     for k, b in enumerate(bins):
         a.text(k, ck[b] + un[b] + 2, str(ck[b] + un[b]), ha="center", fontsize=8)
-    a.axhline(125, color="k", ls=":", lw=1)
+    a.axhline(132, color="k", ls=":", lw=1)
     a.set_ylim(0, 145)
     a.set_xlabel("Tmag bin")
     a.set_ylabel("stars")
     a.legend(fontsize=7, loc="lower center")
-    a.set_title(f"(a) {len(lst):,} stars by Tmag (dotted: 125 per bin)", fontsize=9)
+    a.set_title(f"(a) {len(lst):,} stars by Tmag (dotted: 132 per bin)", fontsize=9)
     if mix is not None:
         a = fig.add_subplot(gs[0, 2])
         sb = ["1", "2-3", "4-12", "13-26", "27+"]
@@ -998,10 +998,61 @@ def fig_robby(lst, pool, mix=None):
     a.set_yticks(y, order, fontsize=8)
     a.set_xlabel("fraction of stars")
     a.legend(fontsize=7)
-    a.set_title(f"(b) coverage group (recorded, not targeted); within 500 pc: {lst.within_500pc.mean():.0%}, "
-                f"giants: {lst.giant.mean():.0%}", fontsize=9)
+    a.set_title(f"(b) coverage group (recorded, not targeted); within 500 pc: {lst.within_500pc.mean():.0%}", fontsize=9)
     fig.tight_layout()
     fig.savefig(FIG / "fig_robby_list.png")
+    plt.close(fig)
+
+
+def fig_robby_balance(lst, v1_ref="a00ce18"):
+    """P110 v2: Teff against Tmag before and after balancing, and the expected neighbour light."""
+    import io
+    import subprocess
+    raw = subprocess.run(["git", "show", f"{v1_ref}:datasets/proposed/p110_robby_tic_list.csv"], cwd=REPO, capture_output=True,
+                         text=True, check=True).stdout
+    teff = pd.concat([pd.read_csv(cat.main_checkout() / "data" / "p102" / f, usecols=["tic", "Teff", "Rad"], low_memory=False)
+                      for f in ("parent_catalog.csv.gz", "faint_15_16.csv.gz")]).drop_duplicates("tic")
+    v1 = pd.read_csv(io.StringIO(raw)).merge(teff, on="tic", how="left").rename(columns={"Rad": "rad_rsun"})
+    fig, axes = plt.subplots(2, 2, figsize=(13, 9.5))
+    for a, d, name in ((axes[0, 0], v1, "(a) Old list"), (axes[0, 1], lst, "(b) New list")):
+        d = d[d.Teff.notna()]
+        big = d.rad_rsun > 4
+        for m, c, lab in ((~big, "#257de0", "radius up to 4 Rsun, or unknown"), (big, "#f47230", "radius above 4 Rsun (evolved)")):
+            a.plot(d.Teff[m], d.Tmag[m], "o", ms=4.5, mfc=c, mec="w", mew=0.4, label=f"{lab}: {int(m.sum())}")
+        for x in (4000, 5000, 6000, 7000):
+            a.axvline(x, color="0.85", lw=0.8, zorder=0)
+        a.set(xlim=(8600, 2700), ylim=(16.1, 7.9), xlabel="TIC Teff (K)", ylabel="Tmag")
+        a.set_title(f"{name}: {len(d)} stars with a Teff ({int((d.Teff > 8600).sum())} hotter ones off the plot)", fontsize=10, loc="left")
+        a.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.11), ncol=2, frameon=False)
+    bins = sorted(lst.tmag_bin.unique(), key=lambda x: float(x.split("-")[0]))
+    teffs = ["<4000", "4000-5000", "5000-6000", "6000-7000", ">7000"]
+    a = axes[1, 0]
+    t = pd.crosstab(lst.tmag_bin, lst.teff_bin).reindex(index=bins, columns=teffs, fill_value=0)
+    a.imshow(t.values, cmap="Blues", vmin=0, vmax=60, aspect="auto")
+    for i in range(len(bins)):
+        for j in range(len(teffs)):
+            a.text(j, i, t.values[i, j], ha="center", va="center", fontsize=9)
+    a.set_xticks(range(len(teffs)), teffs)
+    a.set_yticks(range(len(bins)), bins)
+    a.set(xlabel="TIC Teff (K)", ylabel="Tmag bin")
+    a.set_title("(c) New list: stars per bin", fontsize=10, loc="left")
+    a = axes[1, 1]
+    labs, cols = ["< 5%", "5-20%", "20-50%", "> 50%"], ["#dce9fa", "#93c0f2", "#257de0", "#0b3f7d"]
+    f = pd.crosstab(lst.tmag_bin, pd.cut(lst.neighbour_light, [0, 0.05, 0.2, 0.5, 1.01], labels=labs, right=False)).reindex(bins)
+    f = f.div(f.sum(axis=1), axis=0)
+    left = np.zeros(len(bins))
+    for lab, c in zip(labs, cols):
+        a.barh(bins, f[lab], left=left, color=c, edgecolor="w", height=0.78, label=lab)
+        for i, v in enumerate(f[lab]):
+            if v >= 0.08:
+                a.text(left[i] + v / 2, i, f"{v:.0%}", ha="center", va="center", fontsize=8, color="w" if c in cols[2:] else "k")
+        left += f[lab].values
+    a.invert_yaxis()
+    a.set(xlim=(0, 1), xlabel="fraction of the bin's stars", ylabel="Tmag bin")
+    a.set_title("(d) New list: expected neighbour light in a 3 x 3 px aperture", fontsize=10, loc="left")
+    a.legend(fontsize=8, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.11), frameon=False)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_robby_balance.png", dpi=120)
     plt.close(fig)
 
 
@@ -1032,6 +1083,7 @@ def main(skip_lc: bool = False):
         fig_pool_cap(pool)
         if ROBBY.exists():
             fig_robby(pd.read_csv(ROBBY), pool, pd.read_csv(DAT / "p110_sector_mix.csv"))
+            fig_robby_balance(pd.read_csv(ROBBY))
     if (DAT / "pipeline_per_star.csv").exists():
         fig_pipeline(pd.read_csv(DAT / "pipeline_per_star.csv"))
     if (DAT / "nb_leak_test.csv").exists():

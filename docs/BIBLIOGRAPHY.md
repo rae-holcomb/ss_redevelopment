@@ -414,7 +414,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Paegert, M., Stassun, K. G., Collins, K. A., Pepper, J., et al. 2021, arXiv:2108.04778.** "TESS Input Catalog versions 8.1 and 8.2: Phantoms in the 8.0 Catalog and How to Handle Them." [doi:10.48550/arXiv.2108.04778](https://doi.org/10.48550/arXiv.2108.04778)
 - **Used:** TIC v8.2, the version of every TIC lookup (Teff, Tmag, `contratio`, `lumclass`).
 - **Used for:** T20 noise-source audit; P27 cuts (Tmag ≤ 14, `contratio` < 0.2) and the check of Zach Claytor's list.
-- **Used for (P102):** the parent sample: TIC v8.2 cones (CfA VizieR mirror of IV/39/tic82), Tmag 8-15, `objType`, `Disp` (duplicates/artifacts/splits removed), `Rcont` (contamination ratio > 0.2 flagged), `LClass` (giants flagged).
+- **Used for (P102):** the parent sample: TIC v8.2 cones (CfA VizieR mirror of IV/39/tic82), Tmag 8-15, `objType`, `Disp` (duplicates/artifacts/splits removed), `Rcont` (contamination ratio > 0.2 flagged), `LClass` (giants flagged until 2026-12-21, then dropped).
 - **Read:** not read. Citation verified only.
 
 **Powell, B. P., Kruse, E., Montet, B. T., Feinstein, A. D., et al. 2022, RNAAS, 6, 111.** "The NASA GSFC TESS Full Frame Image Light Curve Data Set." [doi:10.3847/2515-5172/ac74c4](https://doi.org/10.3847/2515-5172/ac74c4)
@@ -433,8 +433,9 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Read:** Fig. 4 at least (the figure was recreated); the rest not recorded.
 
 **Stassun, K. G., Oelkers, R. J., Paegert, M., Torres, G., et al. 2019, AJ, 158, 138.** "The Revised TESS Input Catalog and Candidate Target List." [doi:10.3847/1538-3881/ab3467](https://doi.org/10.3847/1538-3881/ab3467), arXiv:1905.10694
-- **Used for:** the TIC reference, with Paegert et al. 2021 (as above).
-- **Read:** not read. Citation verified only.
+- **Used:** Eq. 1 (T from Gaia G and BP-RP); Sec. 3.1 and Fig. 10 (the Teff-dependent radius cut that separates red giants from the target list).
+- **Used for:** the TIC reference, with Paegert et al. 2021 (as above); P102/P110: checking that a Gaia match has the right brightness, and dropping the TIC giant label (2026-12-21).
+- **Read:** Eq. 1 and the giant passages of Sec. 3.1 in the arXiv HTML version (2026-12-21); the rest not read.
 
 **TESS Science Office,** "TESS orbit times", https://tess.mit.edu/public/files/TESS_orbit_times.csv (fetched 2026-10-15). A data file, not a paper.
 - **Used:** sector and year lengths and orbit boundaries.

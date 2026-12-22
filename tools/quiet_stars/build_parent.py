@@ -12,7 +12,7 @@ Removed outright: non-stars (TIC objType != STAR, including the SMARTS galaxies)
 in ``datasets/tess_validation_v1.csv`` (TIC list only; no light curve is opened), TOIs and confirmed-planet hosts.
 Flags (catalogue only): TARS rotators (Table 2, the default catalogue, with its period and quality flags), Gaia DR3 variability class / rotation modulation /
 unclassified variable flag, VSX, Prsa+2022 TESS EBs, TIC contamination ratio, Gaia neighbours within ``--nb-radius``
-(brightness and variability), RUWE, giants, LMC/SMC proximity.
+(brightness and variability), RUWE, LMC/SMC proximity.
 
 Output (main checkout, gitignored): ``data/p102/parent_catalog.csv.gz`` and ``data/p102/cones.csv``.
 Network only (no light curves). Resumable: every query is cached.
@@ -74,21 +74,37 @@ def place_cones(n_cones: int, floor: int, radius: float, seed: int) -> tuple:
     return cones, area
 
 
-def target_gaia(stars: pd.DataFrame, gaia: pd.DataFrame) -> pd.Series:
-    """Index into ``gaia`` of each star's own Gaia DR3 source (by DR2 id, else nearest within 2" with |dG| < 1)."""
+def gaia_tmag(g, bp_rp) -> np.ndarray:
+    """TESS magnitude from Gaia G and BP-RP (Stassun et al. 2019, eq. 1); G - 0.430 where BP-RP is missing."""
+    g, c = np.asarray(g, float), np.asarray(pd.to_numeric(pd.Series(bp_rp), errors="coerce"), float)
+    return np.where(np.isfinite(c), g - 0.00522555 * c ** 3 + 0.0891337 * c ** 2 - 0.633923 * c + 0.0324473, g - 0.430)
+
+
+def target_gaia(stars: pd.DataFrame, gaia: pd.DataFrame, max_sep: float = 15.0, max_dmag: float = 1.0) -> pd.Series:
+    """Index into ``gaia`` of each star's own Gaia DR3 source, or -1.
+
+    A source qualifies only within ``max_sep`` arcsec (room for proper motion since J2000) and with a brightness that fits
+    the TIC: T from Gaia within ``max_dmag`` of ``Tmag``, or G within ``max_dmag`` / 2 of the TIC's ``Gmag``. Among those,
+    the one with the TIC's DR2 id wins, else the best mix of separation and brightness. The id alone is not enough: some
+    DR2 ids belong to another source in DR3 (2026-12-21: TIC 459548412, Tmag 9.5, was matched to a G = 19 star).
+    """
     idx = pd.Series(-1, index=stars.index)
     if gaia.empty:
         return idx
-    pos = {int(s): i for i, s in enumerate(gaia.source_id.astype("int64"))}
+    ids = gaia.source_id.astype("int64").values
+    ra, dec, g = gaia.ra.values.astype(float), gaia.dec.values.astype(float), gaia.phot_g_mean_mag.values.astype(float)
+    t = gaia_tmag(g, gaia.bp_rp.values)
     for k, r in stars.iterrows():
-        g = r.get("gaia_dr2")
-        if pd.notna(g) and int(g) in pos:
-            idx[k] = pos[int(g)]
+        near = np.flatnonzero(np.abs(dec - r.dec) < max_sep / 3600)
+        sep = cat.angsep_deg(r.ra, r.dec, ra[near], dec[near]) * 3600
+        dt, dg = np.abs(t[near] - r.Tmag), np.abs(g[near] - r.Gmag)
+        ok = (sep < max_sep) & ((dt < max_dmag) | (dg < max_dmag / 2))
+        if not ok.any():
             continue
-        sep = cat.angsep_deg(r.ra, r.dec, gaia.ra.values, gaia.dec.values) * 3600
-        j = int(np.argmin(sep))
-        if sep[j] < 2 and (not np.isfinite(r.Gmag) or abs(gaia.phot_g_mean_mag.values[j] - r.Gmag) < 1):
-            idx[k] = j
+        dr2 = r.get("gaia_dr2")
+        hit = ok & (ids[near] == int(dr2)) if pd.notna(dr2) else np.zeros(len(near), bool)
+        score = np.where(ok, sep / 2 + np.fmin(dt, dg), np.inf)
+        idx[k] = near[np.flatnonzero(hit)[0] if hit.any() else int(np.argmin(score))]
     return idx
 
 
@@ -96,12 +112,15 @@ def cone_flags(stars: pd.DataFrame, gaia: pd.DataFrame, vsx: pd.DataFrame, nb_ra
                nb_dmag_bright: float = 2.5, nb_dmag_var: float = 4.0) -> pd.DataFrame:
     """Per-star Gaia/VSX quantities for the stars of one cone."""
     j = target_gaia(stars, gaia)
+    g_tess = gaia_tmag(gaia.phot_g_mean_mag.values, gaia.bp_rp.values) if len(gaia) else np.array([])
     rows = []
     for (k, r), jj in zip(stars.iterrows(), j.values):
         g_t = gaia.phot_g_mean_mag.values[jj] if jj >= 0 else (r.Gmag if np.isfinite(r.Gmag) else r.Tmag + 0.5)
         rec = dict(gaia_dr3=int(gaia.source_id.values[jj]) if jj >= 0 else pd.NA,
                    ruwe=float(gaia.ruwe.values[jj]) if jj >= 0 else np.nan,
-                   gaia_varflag=(str(gaia.phot_variable_flag.values[jj]) == "VARIABLE") if jj >= 0 else False)
+                   gaia_varflag=(str(gaia.phot_variable_flag.values[jj]) == "VARIABLE") if jj >= 0 else False,
+                   # the TIC Tmag disagrees with Gaia by > 1 mag (e.g. TIC 276204127: Tmag 9.0, G 13.2): don't trust it
+                   tmag_mismatch=bool(jj >= 0 and abs(g_tess[jj] - r.Tmag) > 1))
         if not gaia.empty:
             sep = cat.angsep_deg(r.ra, r.dec, gaia.ra.values, gaia.dec.values) * 3600
             nb = (sep < nb_radius_arcsec) & (np.arange(len(gaia)) != jj) & (sep > 0.5)
@@ -158,7 +177,6 @@ def flags_and_class(df: pd.DataFrame, tars: pd.DataFrame | None, gaia_cls: pd.Da
     f["blend_contratio"] = df.contratio > 0.2
     f["bright_neighbour"] = df.nb_brightest_dG < 2.5
     f["high_ruwe"] = df.ruwe > 1.4
-    f["giant"] = df.lumclass.astype(str).eq("GIANT")
     f["near_lmc"] = d_lmc < 8
     f["near_smc"] = d_smc < 4
     out = [npl.catalog_class(r) for r in f.to_dict("records")]
