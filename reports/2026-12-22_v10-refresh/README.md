@@ -208,6 +208,15 @@ the fit's default sources, and the pass/fail summary did not show it. The grid n
 4. **Redo the runtime baseline on this laptop?** It needs an edit to `goals.json`, so I left it.
 5. **Rename `tess_timescale_rel_dist` at the next ranker retrain?** That is the cheap moment.
 
+**The 8 failing tests, by name** (left untouched until Rae approves; no other assertion contradicts an approved change):
+
+- `test_p43_decayed_tail.py::test_p43_variants_registered_and_default_unchanged` (old default name)
+- `test_t31_variants.py::test_resolve_comb_variant_default_env_and_unknown` (old default name)
+- `test_t32_local_drift.py::test_t32_variants_registered_and_default_unchanged` (old default name)
+- `test_searchable_range.py::test_reach_matches_reference_definition`, all five cases: `contiguous_1sector`, `1sector_orbit_gap`, `consecutive_2`, `gapped_2`, `1-2-13` (old 4-cadence limit)
+
+`test_scorecard_v4.py:100` passes today; it would change only if the scorecard version is raised to 7.
+
 ## Reproduce
 ```bash
 # From this worktree. runs/v10 is not in git, so install before the worktree is removed, or rescore first:
