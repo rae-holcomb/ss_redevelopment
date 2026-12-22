@@ -60,7 +60,7 @@ from guesses import InitialGuess
 #
 # Result-changing speed variants of the Stage 2 comb fit, kept behind a switch
 # so they can be scored side by side. "lsq" is the joint least-squares comb of
-# parabolae (the pre-T31 fit). Default since the T31 merge (Rae, 2026-11-13):
+# parabolae (the pre-T31 fit). The default is DEFAULT_COMB_VARIANT, below the table. The T31 default (2026-11-13) was
 # "local_screen2", which reproduces lsq's answers on dev_medium at ~2x the
 # production-path speed (see reports/2026-11-13_t31-comb-fit-speed/). Every variant returns the same
 # CombFitResult schema (P, P_err, t0, redchi, per_peak center/height/curvature/
@@ -217,7 +217,7 @@ COMB_VARIANTS = {
                           evo_half_lag_k=P83_EVO_HALF_LAG_K, evo_half_lag_min=P83_EVO_HALF_LAG_MIN,
                           evo_first_teeth=P83_EVO_FIRST_TEETH),
 }
-DEFAULT_COMB_VARIANT = "local_tol_trim_l0x"  # Rae, 2026-11-20 (P44); was "local_tol_trim" (P43 clean rerun, 2026-11-19), "local_tol" (T32, 2026-11-15), "local_screen2" (T31), "lsq" before
+DEFAULT_COMB_VARIANT = "local_evo_l0x"  # Rae, 2026-12-22 (P83); was "local_tol_trim_l0x" (P44, 2026-11-20), "local_tol_trim" (P43 clean rerun, 2026-11-19), "local_tol" (T32, 2026-11-15), "local_screen2" (T31), "lsq" before
 COMB_VARIANT_ENV = "SS_COMB_VARIANT"
 
 
@@ -2596,7 +2596,7 @@ def fit_rotation_period(
         1/sqrt(pairs), and long lags (now reachable, ~0.7 B) have far fewer
         pairs. None = unweighted (the pre-2026-10-13 behavior).
     comb_variant : T31 comb-fit solver variant, a key of COMB_VARIANTS
-        (None = the SS_COMB_VARIANT environment variable, else DEFAULT_COMB_VARIANT, "local_tol_trim"; "lsq" is the
+        (None = the SS_COMB_VARIANT environment variable, else DEFAULT_COMB_VARIANT, "local_evo_l0x"; "lsq" is the
         unchanged joint least-squares fit). A variant's "max_points" entry
         overrides max_points_per_window.
     max_points_per_window : forwarded to _build_windows (stride-decimate
