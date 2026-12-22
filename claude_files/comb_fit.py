@@ -50,7 +50,7 @@ import numpy as np
 from scipy.optimize import least_squares as scipy_least_squares
 
 from alias_metrics import acf_window_max, half_lag_contrast_terms
-from coverage import PMIN_CADENCES, REACH_PERIOD_FRAC, reach_from_pair_counts
+from coverage import REACH_PERIOD_FRAC, is_too_short, reach_from_pair_counts, shortest_period
 from guesses import InitialGuess
 
 
@@ -60,7 +60,7 @@ from guesses import InitialGuess
 #
 # Result-changing speed variants of the Stage 2 comb fit, kept behind a switch
 # so they can be scored side by side. "lsq" is the joint least-squares comb of
-# parabolae (the pre-T31 fit). Default since the T31 merge (Rae, 2026-11-13):
+# parabolae (the pre-T31 fit). The default is DEFAULT_COMB_VARIANT, below the table. The T31 default (2026-11-13) was
 # "local_screen2", which reproduces lsq's answers on dev_medium at ~2x the
 # production-path speed (see reports/2026-11-13_t31-comb-fit-speed/). Every variant returns the same
 # CombFitResult schema (P, P_err, t0, redchi, per_peak center/height/curvature/
@@ -217,7 +217,7 @@ COMB_VARIANTS = {
                           evo_half_lag_k=P83_EVO_HALF_LAG_K, evo_half_lag_min=P83_EVO_HALF_LAG_MIN,
                           evo_first_teeth=P83_EVO_FIRST_TEETH),
 }
-DEFAULT_COMB_VARIANT = "local_tol_trim_l0x"  # Rae, 2026-11-20 (P44); was "local_tol_trim" (P43 clean rerun, 2026-11-19), "local_tol" (T32, 2026-11-15), "local_screen2" (T31), "lsq" before
+DEFAULT_COMB_VARIANT = "local_evo_l0x"  # Rae, 2026-12-22 (P83); was "local_tol_trim_l0x" (P44, 2026-11-20), "local_tol_trim" (P43 clean rerun, 2026-11-19), "local_tol" (T32, 2026-11-15), "local_screen2" (T31), "lsq" before
 COMB_VARIANT_ENV = "SS_COMB_VARIANT"
 
 
@@ -1975,7 +1975,7 @@ class EnsembleResult:
     failed_candidates: list  # list[CandidateResult] that errored during fitting
     few_peaks: bool = False  # the selected candidate passed a relaxed (< min_peaks_required) peak gate
     # T16b (2026-10-21): None on success. On a decline, a dict saying why:
-    # kind ('no_guesses' | 'none_sane' | 'all_beyond_reach' | 'none_fit' | 'gates'); for 'gates',
+    # kind ('no_guesses' | 'none_sane' | 'all_beyond_reach' | 'none_fit' | 'all_below_range' | 'gates'); for 'gates',
     # also gates (union of the gates that rejected the DECLINE_TOP_N
     # best-fitting candidates, GATE_NAMES order), best_candidates (their P,
     # redchi and failed gates), gate_fail_counts / sole_gate_counts over all
@@ -1989,6 +1989,10 @@ class EnsembleResult:
     # the record (CandidateResult with beyond_reach=True, fit=None) but
     # never fit. Not counted in n_candidates_tried.
     beyond_reach_candidates: list = field(default_factory=list)
+    # P106 (2026-12-22): candidates below the shortest period searched (coverage.shortest_period), kept for the record only.
+    # fit=None: P0 was already too short, never fit. fit set: the fit drifted below the limit from a longer P0. Neither is
+    # ever selected, ranked or counted in `candidates`.
+    below_range_candidates: list = field(default_factory=list)
 
 
 def _resolve_searchable_range(max_period, acf_lags: np.ndarray,
@@ -2027,9 +2031,9 @@ def _resolve_searchable_range(max_period, acf_lags: np.ndarray,
         if acf_counts is None:
             return None
         reach = reach_from_pair_counts(acf_lags, acf_counts)
-        return dict(p_min=PMIN_CADENCES * dt, reach=reach, p_max=REACH_PERIOD_FRAC * reach,
+        return dict(p_min=shortest_period(dt), reach=reach, p_max=REACH_PERIOD_FRAC * reach,
                     source="acf_counts")
-    return dict(p_min=PMIN_CADENCES * dt, reach=float("nan"), p_max=float(max_period),
+    return dict(p_min=shortest_period(dt), reach=float("nan"), p_max=float(max_period),
                 source="explicit")
 
 
@@ -2435,8 +2439,9 @@ def fit_rotation_period(
     1. Normalize `initial_guesses` to a list (a single InitialGuess is
        also accepted, for convenience/backward compatibility).
 
-    2. Sanity-filter (period not absurdly short, and long enough baseline
-       to fit at least 2 cycles), then cap the short-period-focused
+    2. Sanity-filter (period not below coverage.shortest_period, i.e.
+       max(6 cadences, 1 hour), and long enough baseline to fit at least
+       2 cycles), then cap the short-period-focused
        candidate families (lombscargle_short, acf_fft_short,
        acf_fft_highpass) down to their top `short_period_cap_n` candidates
        each by comb_score (see cap_short_period_candidates) -- these
@@ -2462,6 +2467,10 @@ def fit_rotation_period(
        EnsembleResult.beyond_reach_candidates without being fit. Stage 1
        is not capped; the skip happens after dedup, so every in-reach
        candidate is grouped and fit exactly as before.
+
+    2c. Shortest period (P106): the limit in step 2 applies to the fitted
+       period too. A candidate whose fit drifts below it is moved to
+       EnsembleResult.below_range_candidates and can't be selected.
 
     3. For each surviving candidate:
          a. If it doesn't already have a t0 (candidate generation doesn't
@@ -2596,7 +2605,7 @@ def fit_rotation_period(
         1/sqrt(pairs), and long lags (now reachable, ~0.7 B) have far fewer
         pairs. None = unweighted (the pre-2026-10-13 behavior).
     comb_variant : T31 comb-fit solver variant, a key of COMB_VARIANTS
-        (None = the SS_COMB_VARIANT environment variable, else DEFAULT_COMB_VARIANT, "local_tol_trim"; "lsq" is the
+        (None = the SS_COMB_VARIANT environment variable, else DEFAULT_COMB_VARIANT, "local_evo_l0x"; "lsq" is the
         unchanged joint least-squares fit). A variant's "max_points" entry
         overrides max_points_per_window.
     max_points_per_window : forwarded to _build_windows (stride-decimate
@@ -2658,9 +2667,19 @@ def fit_rotation_period(
         weights = np.sqrt(np.clip(acf_counts, 0, None) / max(acf_counts[0], 1.0))
 
     # --- sanity filter + dedup (by period, ascending) ---
+    srange = _resolve_searchable_range(max_period, acf_lags, acf_counts)
+    # Shortest period (P106). Enforced whatever max_period is. A searchable_range() dict measures the cadence from the
+    # finite points, which can be coarser than the lag grid (mixed cadences), so the larger limit applies.
+    p_min = shortest_period(dt_acf)
+    if srange is not None:
+        p_min = float(np.fmax(p_min, srange["p_min"]))
+        srange["p_min"] = p_min
+    below = [CandidateResult(period=g.P0, t0=g.t0 if g.t0 is not None else float("nan"), source_guess=g, fit=None,
+                             diagnostics=None, contributing_methods=(g.method,))
+             for g in initial_guesses if is_too_short(g.P0, p_min)]
     sane = [
         g for g in initial_guesses
-        if g.P0 > 2 * dt_acf and _teeth_count(g.P0, g.t0 or lag_min, lag_max) >= 2
+        if not is_too_short(g.P0, p_min) and _teeth_count(g.P0, g.t0 or lag_min, lag_max) >= 2
     ]
 
     # --- cap short-period-focused families before the expensive fitting
@@ -2703,7 +2722,6 @@ def fit_rotation_period(
 
     # --- step 2b: searchable range (T16c). Skip after dedup so in-reach
     # groups (and their representatives) are unchanged. ---
-    srange = _resolve_searchable_range(max_period, acf_lags, acf_counts)
     beyond = []
     if srange is not None and np.isfinite(srange["p_max"]):
         keep = [i for i, g in enumerate(deduped) if not g.P0 > srange["p_max"]]
@@ -2729,7 +2747,7 @@ def fit_rotation_period(
             best_fit=None, best_guess=None, candidates=[],
             n_candidates_tried=0, failed_candidates=[],
             decline_reason=dict(kind="all_beyond_reach", n_beyond_reach=len(beyond)),
-            searchable_range=srange, beyond_reach_candidates=beyond,
+            searchable_range=srange, beyond_reach_candidates=beyond, below_range_candidates=below,
         )
     if len(deduped) == 0:
         return EnsembleResult(
@@ -2741,7 +2759,7 @@ def fit_rotation_period(
             ),
             best_fit=None, best_guess=None, candidates=[],
             n_candidates_tried=0, failed_candidates=[], decline_reason=dict(kind="none_sane"),
-            searchable_range=srange,
+            searchable_range=srange, below_range_candidates=below,
         )
 
     # --- fit every surviving candidate ---
@@ -2924,8 +2942,23 @@ def fit_rotation_period(
             best_fit=None, best_guess=None, candidates=[],
             n_candidates_tried=len(deduped), failed_candidates=failed,
             decline_reason=dict(kind="none_fit", n_failed=len(failed)),
-            searchable_range=srange, beyond_reach_candidates=beyond,
+            searchable_range=srange, beyond_reach_candidates=beyond, below_range_candidates=below,
         )
+
+    # Shortest period (step 2c): the fit may move P by several percent, so check the fitted period as well.
+    drifted = [r for r in fit_ok if is_too_short(r.fit.P, p_min)]
+    if drifted:
+        below = below + drifted
+        fit_ok = [r for r in fit_ok if not is_too_short(r.fit.P, p_min)]
+        if not fit_ok:
+            return EnsembleResult(
+                success=False,
+                message=(f"Every fitted period is below the shortest period searched ({p_min:.4g} d); nothing to report."),
+                best_fit=None, best_guess=None, candidates=[],
+                n_candidates_tried=len(deduped), failed_candidates=failed,
+                decline_reason=dict(kind="all_below_range", n_below_range=len(drifted)),
+                searchable_range=srange, beyond_reach_candidates=beyond, below_range_candidates=below,
+            )
 
     # Optional fallback tier (step 4b): nothing passed the T18 gates, so
     # accept candidates that pass the original gates + few-peak guard with
@@ -2973,7 +3006,7 @@ def fit_rotation_period(
             best_guess=InitialGuess(P0=best.period, t0=best.t0, method="ensemble_best_unreliable"),
             candidates=fit_ok, n_candidates_tried=len(deduped),
             failed_candidates=failed, decline_reason=reason,
-            searchable_range=srange, beyond_reach_candidates=beyond,
+            searchable_range=srange, beyond_reach_candidates=beyond, below_range_candidates=below,
         )
 
     best = passing[0]
@@ -2995,5 +3028,5 @@ def fit_rotation_period(
         best_guess=InitialGuess(P0=best.period, t0=best.t0, method="ensemble_best"),
         candidates=fit_ok, n_candidates_tried=len(deduped),
         failed_candidates=failed, few_peaks=bool(best.few_peaks),
-        searchable_range=srange, beyond_reach_candidates=beyond,
+        searchable_range=srange, beyond_reach_candidates=beyond, below_range_candidates=below,
     )

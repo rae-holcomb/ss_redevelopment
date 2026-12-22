@@ -34,7 +34,7 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
 **Next up (agreed with Rae, 2026-12-21; the numbered list below stays as the status record):**
 1. **Now, in parallel:** our own light curves, timing then pilot (P109, P112); the SPOC quiet-star list (P113).
 2. **Next:** the `_v10` baselines, with the small mission config (P92) and the cadence-dependent shortest period (P106) included. Editing the protected
-   scoring files for `wrong_systematic` (P98) needs Rae's separate OK first.
+   scoring files for `wrong_systematic` (P98) needs Rae's separate OK first (given 2026-12-22). **Done 2026-12-22:** `_v10` installed, `reports/2026-12-22_v10-refresh/`.
 3. **Then:** the EB second look (P114, P115), judged against `_v10`. Its star sample can be built earlier. Rotators come first; EBs are a bonus.
 4. **After that:** the SPOC training set and SPOC ranker, then the variable classifier (T29).
 
@@ -78,10 +78,11 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
 
 On hold: long-period detrending (P80; Rae expects real long-term trends, in TESS especially, to come mostly from sector offsets). Deprioritized: the finer
 LS grid (P78; no gain in P77), revisit if slow rotators we should get keep being missed.
+**Status (2026-12-22): refresh done (Rae)** (`reports/2026-12-22_v10-refresh/`; P83, P92, P98, P106). **Judge new work against `_v10`**; `_v9` is kept as history. The queue below is finished.
 **Batched for the next baseline refresh (Rae, 2026-12-15):** baselines (`_v9` → `_v10`) are rerun only once enough method changes have built up to be
 worth it. Queue: (1) make `local_evo_l0x` the default comb variant (P83; updates the default-variant assertions in `tests/test_p44_lag0_out.py` and
 `tests/test_p59_lag0_gates.py`); (2) report answers at a systematic's period as their own outcome, `wrong_systematic` (P98, Rae
-2026-12-15). Add later adopt-at-refresh changes here; until then judge new work against `_v9` with the variant named explicitly.
+2026-12-15). Add later adopt-at-refresh changes here for the next refresh.
 Waiting: wiring the ranker into `fit_rotation_period` for TESS SAP data, on step 6.
 Mission config (P92): **Rae (2026-12-15): try the small version only** (a mission record per loaded light curve: cadence, known systematic periods,
 segment length, flux column; rename `tess_timescale_rel_dist` to a generic systematic-period distance, identical TESS values). Don't over-commit:

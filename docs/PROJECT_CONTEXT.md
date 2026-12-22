@@ -882,3 +882,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: `unpopular` and TGLC timed (P109, draft).** `reports/2026-12-21_p109-lc-timings/`. One-pixel `unpopular` with TARS settings matches the published
   TARS light curve of one star to 0.005 ppt in three sectors, so TARS-like light curves can be made for stars TARS lacks. TGLC's cost is per field, not per star.
   `ss_lcpipe`'s OpenBLAS ignores `OPENBLAS_NUM_THREADS`: pin with `determinism.pin_blas_threads()`.
+- **2026-12-22: `_v10` baselines installed (Rae); `_v9` kept as history.** `reports/2026-12-22_v10-refresh/`. (1) `local_evo_l0x` is the default comb variant (P83): success +0.9 to +1.7 points in
+  the four dev runs; wrong stars +3 / +1 on `dev_medium_b_clean`; **Rae (2026-12-22): adopt it anyway**. (2) Shortest period searched and reported = max(6 x cadence, 1 h), defined in
+  `coverage.shortest_period` (P106). (3) `claude_files/mission.py` holds name, systematic periods and sector length (P92). (4) Wrong answers are split into systematic
+  and other; goals judge the total (P98). Lesson: `guess_wavelet` measures its noise level over its whole trial grid, so changing the grid's range changes which peaks survive.

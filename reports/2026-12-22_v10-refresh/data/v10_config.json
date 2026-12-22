@@ -1,0 +1,47 @@
+{
+ "a_fy": {
+  "union": 0.9096244131455399,
+  "runtime": {
+   "median_seconds": 0.23161104099926888,
+   "p90_seconds": 0.2547475958002906
+  },
+  "commit": "ea494f9",
+  "variant": "local_evo_l0x"
+ },
+ "a_as": {
+  "union": 0.7640845070422535,
+  "runtime": {
+   "median_seconds": 0.12461612500192132,
+   "p90_seconds": 0.229852091702196
+  },
+  "commit": "ea494f9",
+  "variant": "local_evo_l0x"
+ },
+ "b_fy": {
+  "union": 0.915,
+  "runtime": {
+   "median_seconds": 0.2595483750010317,
+   "p90_seconds": 0.282277037496533
+  },
+  "commit": "ea494f9",
+  "variant": "local_evo_l0x"
+ },
+ "b_as": {
+  "union": 0.755,
+  "runtime": {
+   "median_seconds": 0.12269431250024354,
+   "p90_seconds": 0.23064789170020958
+  },
+  "commit": "ea494f9",
+  "variant": "local_evo_l0x"
+ },
+ "synth": {
+  "union": 0.955,
+  "runtime": {
+   "median_seconds": 0.19811947899870574,
+   "p90_seconds": 0.21617179640161338
+  },
+  "commit": "ea494f9",
+  "variant": "local_evo_l0x"
+ }
+}

@@ -33,7 +33,7 @@ def test_l0x2_variants_registered_default_unchanged():
     for name, sp in C.COMB_VARIANTS.items():
         if not name.endswith(("_l0x2", "_l0x2b")):
             assert "lag0_gates" not in sp and "min_peaks_required" not in sp, name
-    assert C.DEFAULT_COMB_VARIANT == "local_tol_trim_l0x"
+    assert C.DEFAULT_COMB_VARIANT == "local_evo_l0x"  # Rae, 2026-12-22 (P83)
     assert (C.DEFAULT_MIN_PEAKS_REQUIRED, C.DEFAULT_MIN_FRAC_POSITIVE_HEIGHTS) == (4, 0.8)
 
 

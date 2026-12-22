@@ -324,8 +324,7 @@ def is_searchable(period_lo, reach) -> bool:
 # The SMARTS noise light curves (the "galaxy" stacks) sometimes carry a real periodic
 # signal (T20: mostly neighbour-star contamination). A `wrong` answer that equals that
 # period is the pipeline being right about the data but not about the label. These helpers
-# only *break down* `wrong`; they never create a new top-level outcome, never change
-# classify_period/best_outcome, and a noise-period match is never a success.
+# only *break down* `wrong`; they never change classify_period/best_outcome, and a noise-period match is never a success.
 # ---------------------------------------------------------------------------
 
 def noise_period_match(measured, noise_period, rel_tol: float = REL_TOL) -> bool:
@@ -355,6 +354,40 @@ def noise_alias_kind(measured, noise_period, rel_tol: float = REL_TOL) -> Option
     if _in_window(m, 2 * p, rel_tol):
         return DOUBLE
     return None
+
+
+# ---------------------------------------------------------------------------
+# Wrong answers, split by cause (P98, scorecard v7).
+#
+# A `wrong` answer at a systematic's own period says something about the data, not the method: it tells us whether the
+# catalog runs need systematics removed first. It is still a wrong answer. So `wrong` keeps its definition and its name,
+# and every goal, guard and adoption rule keeps judging on it; the two kinds below only divide it and always add up to it.
+# ---------------------------------------------------------------------------
+WRONG_SYSTEMATIC = "wrong_systematic"  # matches the noise source's own period or a known systematic period of the mission
+WRONG_OTHER = "wrong_other"            # every other wrong answer
+WRONG_KINDS = (WRONG_SYSTEMATIC, WRONG_OTHER)
+
+
+def split_wrong(outcome: str, measured, noise_period=None, systematic_periods: Iterable = (),
+                rel_tol: float = REL_TOL) -> str:
+    """`outcome` unchanged unless it is WRONG, then WRONG_SYSTEMATIC or WRONG_OTHER.
+
+    A correct answer (or a half/double alias) near a systematic period keeps its outcome. The match uses the same relative
+    tolerance as a correct answer. Only the period itself counts, not its fractions or multiples: with those, a 10% window
+    around TESS's 13.7 d would cover about half of 3-60 d.
+
+    Parameters
+    ----------
+    outcome : a classify_period result.
+    measured : the reported period (days).
+    noise_period : the noise source's own period (days), or None/NaN if unknown.
+    systematic_periods : the mission's known systematic periods (mission.MissionConfig.systematic_periods).
+    """
+    if outcome != WRONG:
+        return outcome
+    if any(noise_period_match(measured, s, rel_tol) for s in (noise_period, *systematic_periods)):
+        return WRONG_SYSTEMATIC
+    return WRONG_OTHER
 
 
 # ---------------------------------------------------------------------------------------------------------------------

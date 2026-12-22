@@ -27,6 +27,7 @@ from typing import Optional, Union
 
 import numpy as np
 
+from mission import ROMAN
 from preprocessing import PreprocessedLightCurve  # noqa: F401  (container re-used from the SMARTS loader)
 
 from dataclasses import dataclass, field
@@ -166,7 +167,7 @@ def load_wg6_roman(zip_or_path: Union[str, Path], member: Optional[str] = None, 
     return WG6LightCurve(time=jd - jd[0], flux=flux - 1.0, true_period=None if true_period is None else float(true_period),
                          sectors_used=[season] if season is not None else list(range(1, n_seasons + 1)),
                          segments=[], diagnostics={"n_nan": n_nan}, source_path=label,
-                         flux_err=ferr, meta=meta)
+                         mission=ROMAN, flux_err=ferr, meta=meta)
 
 
 def fix_ogle_time(t: np.ndarray) -> np.ndarray:

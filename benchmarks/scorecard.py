@@ -85,6 +85,11 @@ Outputs (in --outdir)
                                  timescales) and detectable (detectability >=
                                  --detectable-threshold, default 5); empty where the star /
                                  coverage pattern has no table row (synthetic, other draws)
+                                 (v7, P98) final_outcome_split: final_outcome with `wrong`
+                                 divided into wrong_systematic (within --rel-tol of the noise
+                                 source's own period or of a known systematic period of the
+                                 mission, claude_files/mission.py) and wrong_other. final_outcome
+                                 itself is unchanged, so `wrong` is still the total
     per_method.csv               one row per (star, method)
     per_candidate.csv            one row per (star, candidate tested by the comb
                                  fit): fitted period and its outcome, every
@@ -148,6 +153,7 @@ from guesses import two_view_guesses  # noqa: E402
 from acf_utils import STAGE1_MAX_LAG_FRAC, compute_acf  # noqa: E402
 import comb_fit  # noqa: E402
 from comb_fit import fit_rotation_period  # noqa: E402
+from mission import ROMAN, get_mission  # noqa: E402
 
 SCORECARD_VERSION = 6  # v6 (2026-11-10, T26/P26): per-star detectability/detectable columns + final.detectable.*, final.undetectable.*, final.detectable_searchable.*; earlier keys unchanged. v5 v5 (2026-11-10): noise-source columns/breakdowns (T24, T25), beyond_reach candidate rows (P22b); v4: v2 (2026-10-13): diffrot outcome; recall/union_recall count success
 # v3 (2026-10-14, T16a): --coverage dataset option + per-star coverage descriptor
@@ -165,6 +171,9 @@ SCORECARD_VERSION = 6  # v6 (2026-11-10, T26/P26): per-star detectability/detect
 # final.unsearchable.*, plus the completeness-map figure. Every v3 metric key
 # and the outcome logic are unchanged (bit-identical on the same data); old
 # baselines simply lack the new keys, so check_goals reports but cannot guard them.
+# v7 keys (2026-12-22, P98): every `final` outcome block gains wrong_systematic and wrong_other, which add up to its
+# unchanged `wrong`; per-star final_outcome_split. All earlier keys and final_outcome are unchanged, so check_goals still
+# judges on total `wrong`, and older baselines simply lack the two new keys.
 # One worker per physical performance core (4 on the i5 workstation, 10 on a
 # 10P+4E Apple Silicon chip). T14 measured 4/8/10 workers on the 4-core/8-thread
 # i5: identical throughput within run-to-run noise, so extra hyperthread workers
@@ -207,6 +216,7 @@ def _load(task: dict):
     period_range is the active-latitude-band (P_lo, P_hi) for the DIFFROT
     outcome, or None if the differential-rotation truth isn't available.
     sectors is the list of sectors actually present (for coverage descriptors).
+    meta['mission'] is the name of the loader's mission record (mission.py); synthetic stars have none.
     """
     if task["kind"] == "synthetic":
         lc = task["lc"]
@@ -217,15 +227,15 @@ def _load(task: dict):
         from wg6 import load_wg6_roman
         lc = load_wg6_roman(task["path"], task["member"], band="F146", season=task["season"],
                             true_period=task["true_period"])
-        return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"]), lc.sectors_used
+        return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"], mission=lc.mission.name), lc.sectors_used
     if task["kind"] == "romrot":
         mr = _romrot_module(task.get("version", "v0"))
         lc = mr.make_romrot(task["row"], task["f146"])
-        return task["star_id"], lc.time, lc.flux, lc.true_period, lc.params["period_range"], dict(task["meta"]), [1]
+        return task["star_id"], lc.time, lc.flux, lc.true_period, lc.params["period_range"], dict(task["meta"], mission=ROMAN.name), [1]
     if task["kind"] == "tessval":
         from tess_lc import load_tess_star
         lc = load_tess_star(task["paths"], flux_column=task["flux_column"], true_period=task["true_period"], tic=task["meta"].get("tic"))
-        return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"]), lc.sectors_used
+        return task["star_id"], lc.time, lc.flux, float(task["true_period"]), None, dict(task["meta"], mission=lc.mission.name), lc.sectors_used
     from astropy.io import fits
     from preprocessing import load_smarts_fits
     pre = load_smarts_fits(task["path"], **task.get("load_kwargs", {}))
@@ -240,7 +250,7 @@ def _load(task: dict):
     prange = None
     if not any(_missing(v) for v in (shear, minlat, maxlat)):
         prange = ev.active_band_period_range(float(true_p), float(shear), float(minlat), float(maxlat))
-    meta = {"path": str(task["path"]), "shear": shear, "minlat_deg": minlat, "maxlat_deg": maxlat}
+    meta = {"path": str(task["path"]), "shear": shear, "minlat_deg": minlat, "maxlat_deg": maxlat, "mission": pre.mission.name}
     if task.get("load_kwargs", {}).get("sectors") is not None:
         # requested pattern; `sectors` (descriptor column) is what survived flagged-sector removal
         meta["sectors_requested"] = cov.format_pattern(task["load_kwargs"]["sectors"])
@@ -457,6 +467,32 @@ def add_detectability_columns(per_star: pd.DataFrame, table: pd.DataFrame | None
     out["detectability"] = snr.to_numpy()
     out["detectable"] = [None if pd.isna(v) else bool(v >= threshold) for v in snr]
     return out
+
+
+def add_wrong_split(per_star: pd.DataFrame, rel_tol: float = ev.REL_TOL) -> pd.DataFrame:
+    """Append v7 `final_outcome_split` (P98): final_outcome with `wrong` divided into wrong_systematic / wrong_other.
+
+    Uses only columns already in the table (final_period, noise_P_ref, meta_mission), so it also works on resumed runs. A
+    star without a noise row or a mission has fewer periods to match, never an error. final_outcome is not touched.
+    """
+    n = len(per_star)
+    pref = per_star["noise_P_ref"] if "noise_P_ref" in per_star.columns else [None] * n
+    mission = per_star["meta_mission"] if "meta_mission" in per_star.columns else [None] * n
+    split = [ev.split_wrong(o, P, s, get_mission(m).systematic_periods, rel_tol)
+             for o, P, s, m in zip(per_star["final_outcome"], per_star["final_period"], pref, mission)]
+    return per_star.assign(final_outcome_split=split)
+
+
+def _outcome_block(df: pd.DataFrame) -> dict:
+    """ev.outcome_fractions of final_outcome, plus (v7) the wrong_systematic / wrong_other parts of `wrong`.
+
+    The two parts are left out for a table without final_outcome_split (written before v7).
+    """
+    d = ev.outcome_fractions(df["final_outcome"])
+    if "final_outcome_split" in df.columns:
+        for k in ev.WRONG_KINDS:
+            d[k] = float((df["final_outcome_split"] == k).mean()) if len(df) else float("nan")
+    return d
 
 
 def score_one_star(task: dict, pipeline_methods: tuple, rel_tol: float) -> dict:
@@ -914,6 +950,7 @@ def compute_metrics(per_star: pd.DataFrame, per_method: pd.DataFrame, rel_tol: f
 
     Layout:
         final.overall.{n,success,correct,diffrot,half,double,alias,wrong,none}
+            (v7) plus wrong_systematic and wrong_other, which add up to `wrong` (the total)
         final.by_bin.<bin>.{...same...}
         methods.<method>.overall.{...outcome fractions..., recall, top1_success, error_rate}
         methods.<method>.by_bin.<bin>.{...}
@@ -923,8 +960,8 @@ def compute_metrics(per_star: pd.DataFrame, per_method: pd.DataFrame, rel_tol: f
         errors.n_star_errors
     """
     m: dict = {"final": {}, "methods": {}, "union_recall": {}, "runtime": {}, "errors": {}}
-    m["final"]["overall"] = ev.outcome_fractions(per_star["final_outcome"])
-    m["final"]["by_bin"] = {b: ev.outcome_fractions(g["final_outcome"])
+    m["final"]["overall"] = _outcome_block(per_star)
+    m["final"]["by_bin"] = {b: _outcome_block(g)
                             for b, g in per_star.groupby("period_bin")}
     if len(per_method):
         pm = per_method.copy()
@@ -965,7 +1002,7 @@ def compute_metrics(per_star: pd.DataFrame, per_method: pd.DataFrame, rel_tol: f
 
 
 def _breakdown(df: pd.DataFrame, col: str) -> dict:
-    """{value of `col`: outcome_fractions of final_outcome} over the non-null rows of `col`.
+    """{value of `col`: _outcome_block} over the non-null rows of `col`.
 
     The one place a new subset breakdown (e.g. T25's quiet-subset metrics) needs
     to hook in: add a column in score_one_star and call this on it.
@@ -973,12 +1010,12 @@ def _breakdown(df: pd.DataFrame, col: str) -> dict:
     if col not in df.columns:
         return {}
     d = df[df[col].notna()]
-    return {str(k): ev.outcome_fractions(g["final_outcome"]) for k, g in d.groupby(col)}
+    return {str(k): _outcome_block(g) for k, g in d.groupby(col)}
 
 
 def _subset_block(df: pd.DataFrame) -> dict:
     """overall + by_bin + by_coverage_class outcome fractions for a subset of stars."""
-    return {"overall": ev.outcome_fractions(df["final_outcome"]),
+    return {"overall": _outcome_block(df),
             "by_bin": _breakdown(df, "period_bin"),
             "by_coverage_class": _breakdown(df, "coverage_class")}
 
@@ -1062,18 +1099,23 @@ def _v6_detectability_breakdowns(per_star: pd.DataFrame) -> dict:
 
 
 OUTCOME_COLORS = {ev.CORRECT: "#2e7d32", ev.DIFFROT: "#81c784", ev.HALF: "#f9a825", ev.DOUBLE: "#ef6c00",
-                  ev.WRONG: "#c62828", ev.NONE: "#9e9e9e"}
+                  ev.WRONG: "#c62828", ev.NONE: "#9e9e9e",
+                  ev.WRONG_OTHER: "#c62828", ev.WRONG_SYSTEMATIC: "#7b1fa2"}
+# Outcomes as the figures draw them: `wrong` in its two parts (P98)
+FIG_OUTCOMES = ev.OUTCOMES[:-2] + (ev.WRONG_OTHER, ev.WRONG_SYSTEMATIC, ev.NONE)
 
 
 def make_figures(per_star: pd.DataFrame, per_method: pd.DataFrame, outdir: Path, title: str):
     """Write the three standard scorecard figures to `outdir`."""
     bins = [b for b in ev.PERIOD_BIN_LABELS if b in set(per_star["period_bin"])]
+    if "final_outcome_split" not in per_star.columns:
+        per_star = add_wrong_split(per_star)
 
     # 1. stacked final outcomes by period bin
     fig, ax = plt.subplots(figsize=(7, 4))
     bottom = np.zeros(len(bins))
-    for o in ev.OUTCOMES:
-        vals = np.array([np.mean(per_star.loc[per_star.period_bin == b, "final_outcome"] == o) for b in bins])
+    for o in FIG_OUTCOMES:
+        vals = np.array([np.mean(per_star.loc[per_star.period_bin == b, "final_outcome_split"] == o) for b in bins])
         ax.bar(bins, vals, bottom=bottom, color=OUTCOME_COLORS[o], label=o)
         bottom += vals
     counts = per_star["period_bin"].value_counts()
@@ -1113,8 +1155,8 @@ def make_figures(per_star: pd.DataFrame, per_method: pd.DataFrame, outdir: Path,
     xx = np.array([lo, hi])
     for fac, ls in [(1, "-"), (0.5, "--"), (2, "--")]:
         ax.plot(xx, fac * xx, color="0.6", ls=ls, lw=0.8)
-    for o in ev.OUTCOMES[:-1]:
-        s = per_star[per_star.final_outcome == o]
+    for o in FIG_OUTCOMES[:-1]:
+        s = per_star[per_star.final_outcome_split == o]
         ax.scatter(s.true_period, s.final_period, s=12, color=OUTCOME_COLORS[o], label=f"{o} ({len(s)})")
     n_none = int((per_star.final_outcome == ev.NONE).sum())
     ax.set_xscale("log")
@@ -1280,6 +1322,7 @@ def main(argv=None):
     per_star, per_method = flatten(list(done.values()))
     per_star = add_detectability_columns(per_star, load_detectability_table(args.detectability_table),
                                          args.detectable_threshold)
+    per_star = add_wrong_split(per_star, args.rel_tol)
     per_star.to_csv(outdir / "per_star.csv", index=False)
     per_method.to_csv(outdir / "per_method.csv", index=False)
     flatten_candidates(list(done.values())).to_csv(outdir / "per_candidate.csv", index=False)
@@ -1306,7 +1349,8 @@ def main(argv=None):
     f = metrics["final"]["overall"]
     print(f"\nFinal answer (n={f['n']}): success {f['success']:.1%} (correct {f['correct']:.1%}, "
           f"diffrot {f['diffrot']:.1%})  alias {f['alias']:.1%} "
-          f"(half {f['half']:.1%}, double {f['double']:.1%})  wrong {f['wrong']:.1%}  none {f['none']:.1%}")
+          f"(half {f['half']:.1%}, double {f['double']:.1%})  wrong {f['wrong']:.1%} "
+          f"(systematic {f['wrong_systematic']:.1%}, other {f['wrong_other']:.1%})  none {f['none']:.1%}")
     print(f"Wrote {outdir}/metrics.json and figures.")
 
 

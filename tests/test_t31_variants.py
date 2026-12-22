@@ -20,9 +20,9 @@ from synthetic import make_suite
 
 # ---------------------------------------------------------------- switches
 def test_resolve_comb_variant_default_env_and_unknown(monkeypatch):
-    """Default is local_tol (Rae, T32 merge 2026-11-15), the env var selects, unknown names raise."""
+    """Default is local_evo_l0x (Rae, 2026-12-22), the env var selects, unknown names raise."""
     monkeypatch.delenv(C.COMB_VARIANT_ENV, raising=False)
-    assert C.resolve_comb_variant()[0] == "local_tol_trim_l0x"  # Rae, 2026-11-20 (P44)
+    assert C.resolve_comb_variant()[0] == "local_evo_l0x"  # Rae, 2026-12-22 (P83)
     monkeypatch.setenv(C.COMB_VARIANT_ENV, "local")
     assert C.resolve_comb_variant()[0] == "local"
     assert C.resolve_comb_variant("lsq_tol4")[1]["tol"] == 1e-4

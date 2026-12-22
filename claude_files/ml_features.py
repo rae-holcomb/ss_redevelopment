@@ -47,6 +47,7 @@ from alias_metrics import (  # shared with comb_fit (T18); moved verbatim from h
 from comb_fit import EnsembleResult, comb_drift_frac
 from coverage import GAP_SPLIT_DAYS, sampling_descriptors, searchable_range
 from guesses import _abs2, _peak_coverage_fraction
+from mission import NO_MISSION, TESS, MissionConfig
 
 
 # ==========================================================================
@@ -836,18 +837,17 @@ def _lightcurve_level_features(time: np.ndarray, flux: np.ndarray, sectors: Opti
 # than duplicated. Multi-season features (n_seasons, per-season agreement)
 # are deferred to T16g/D2 (Rae, 2026-10-15).
 
-# TESS orbit and nominal sector length (days). Sectors stay ~27 d in every year
-# through Year 7 (PROJECT_CONTEXT changelog 2026-10-15); Year 8+ pointings are
-# ~55 d and would count as 2 sector-equivalents in n_sectors_observed.
-TESS_ORBIT_DAYS = 13.7
-TESS_SECTOR_DAYS = 27.4
-# Orbit-period ladder for tess_timescale_rel_dist: 13.7 d times these factors,
-# i.e. 3.43, 4.57, 6.85, 13.7, 27.4 (one sector), 41.1, 54.8 d.
-TESS_TIMESCALE_FACTORS = (1.0 / 4.0, 1.0 / 3.0, 1.0 / 2.0, 1.0, 2.0, 3.0, 4.0)
+# The orbit period and sector length come from the light curve's mission record
+# (mission.py, P92). TESS sectors stay ~27 d in every year through Year 7
+# (PROJECT_CONTEXT changelog 2026-10-15); Year 8+ pointings are ~55 d and would
+# count as 2 sector-equivalents in n_sectors_observed.
+# Fractions and multiples of each systematic period used by tess_timescale_rel_dist;
+# for TESS (13.7 d) they give 3.43, 4.57, 6.85, 13.7, 27.4 (one sector), 41.1, 54.8 d.
+SYSTEMATIC_PERIOD_FACTORS = (1.0 / 4.0, 1.0 / 3.0, 1.0 / 2.0, 1.0, 2.0, 3.0, 4.0)
 
 
 def _star_coverage_features(time: np.ndarray, flux: np.ndarray,
-                            gap_split_days: float = GAP_SPLIT_DAYS) -> tuple:
+                            gap_split_days: float = GAP_SPLIT_DAYS, mission: MissionConfig = TESS) -> tuple:
     """Star-level coverage context from the light curve's own finite-flux sampling.
 
     Parameters
@@ -855,14 +855,15 @@ def _star_coverage_features(time: np.ndarray, flux: np.ndarray,
     time, flux : the light curve (flux NaN at missing cadences). Only the
         finite-flux mask and the times are used.
     gap_split_days : gap that splits contiguous segments (coverage.GAP_SPLIT_DAYS).
+    mission : its sector_days is the unit of n_sectors_observed (27.4 d for TESS, and for arrays with no mission).
 
     Returns
     -------
     (features, segment_days):
         features : dict with
             n_sectors_observed      : sum over contiguous segments of
-                                      max(1, floor((span + 1 d) / 27.4 d + 0.5)),
-                                      i.e. 27.4-d sector equivalents (the +1 d
+                                      max(1, floor((span + 1 d) / sector_days + 0.5)),
+                                      i.e. sector equivalents (the +1 d
                                       restores the trimmed trailing orbit gap);
             n_contiguous_segments   : stretches separated by gaps > gap_split_days;
             longest_contiguous_days : span of the longest segment;
@@ -874,7 +875,7 @@ def _star_coverage_features(time: np.ndarray, flux: np.ndarray,
     """
     d = sampling_descriptors(time, flux, gap_split_days)
     seg = np.asarray(d["segment_days"], float)
-    n_sec = int(np.sum(np.maximum(1, np.floor((seg + 1.0) / TESS_SECTOR_DAYS + 0.5)))) if len(seg) else 0
+    n_sec = int(np.sum(np.maximum(1, np.floor((seg + 1.0) / mission.sector_days + 0.5)))) if len(seg) else 0
     feats = dict(
         n_sectors_observed=n_sec,
         n_contiguous_segments=int(len(seg)),
@@ -884,26 +885,33 @@ def _star_coverage_features(time: np.ndarray, flux: np.ndarray,
     return feats, seg
 
 
-def _tess_timescale_rel_dist(P: float) -> float:
-    """Relative distance |P/T - 1| from P to the nearest TESS timescale T.
+def _systematic_period_rel_dist(P: float, systematic_periods: tuple) -> float:
+    """Relative distance |P/T - 1| from P to the nearest known systematic timescale T.
 
-    T runs over 13.7 d x TESS_TIMESCALE_FACTORS (orbit-gap / ramp period, its
-    fractions and its multiples, including the 27.4-d sector). NaN for a
-    non-positive or non-finite P.
+    T runs over every systematic period x SYSTEMATIC_PERIOD_FACTORS. For TESS that is the 13.7-d orbit (gaps and ramps), its
+    fractions and its multiples, including the 27.4-d sector. NaN for a non-positive or non-finite P, or if there are no
+    known systematic periods.
     """
-    if not (np.isfinite(P) and P > 0):
+    if not (np.isfinite(P) and P > 0) or len(systematic_periods) == 0:
         return float("nan")
-    ladder = TESS_ORBIT_DAYS * np.asarray(TESS_TIMESCALE_FACTORS)
+    ladder = np.outer(systematic_periods, SYSTEMATIC_PERIOD_FACTORS).ravel()
     return float(np.min(np.abs(P / ladder - 1.0)))
 
 
-def _candidate_coverage_features(P: float, star_cov: dict, segment_days: np.ndarray) -> dict:
+def _tess_timescale_rel_dist(P: float) -> float:
+    """_systematic_period_rel_dist for TESS, under its old name."""
+    return _systematic_period_rel_dist(P, TESS.systematic_periods)
+
+
+def _candidate_coverage_features(P: float, star_cov: dict, segment_days: np.ndarray,
+                                 mission: MissionConfig = TESS) -> dict:
     """Per-candidate coverage context for fitted period P.
 
     Parameters
     ----------
     P : the candidate's fitted period (days).
     star_cov, segment_days : output of _star_coverage_features.
+    mission : supplies the known systematic periods.
 
     Returns
     -------
@@ -913,14 +921,16 @@ def _candidate_coverage_features(P: float, star_cov: dict, segment_days: np.ndar
                                   number of complete cycles seen inside
                                   contiguous data (gaps and partial cycles
                                   don't count);
-        tess_timescale_rel_dist : see _tess_timescale_rel_dist.
+        tess_timescale_rel_dist : _systematic_period_rel_dist for this mission (NaN if it has no known
+                                  systematic period). The column keeps its old name on purpose: saved
+                                  feature tables and trained rankers use it (P92).
     """
     longest = star_cov["longest_contiguous_days"]
     ok = np.isfinite(P) and P > 0
     return dict(
         P_over_longest_segment=(P / longest) if ok and np.isfinite(longest) and longest > 0 else np.nan,
         n_cycles_observed_total=int(np.sum(np.floor(segment_days / P))) if ok else np.nan,
-        tess_timescale_rel_dist=_tess_timescale_rel_dist(P),
+        tess_timescale_rel_dist=_systematic_period_rel_dist(P, mission.systematic_periods),
     )
 
 
@@ -961,6 +971,7 @@ def extract_candidate_features(
     sectors: Optional[list] = None,
     true_period: Optional[float] = None,
     label_rel_tol: float = 0.03,
+    mission: MissionConfig = NO_MISSION,
 ) -> pd.DataFrame:
     """Flatten an EnsembleResult into a one-row-per-candidate feature table.
 
@@ -1000,6 +1011,8 @@ def extract_candidate_features(
         available).
     label_rel_tol : relative tolerance used to build `label` from
         `true_period`.
+    mission : the light curve's mission record (``PreprocessedLightCurve.mission``; mission.py). The default has no
+        known systematic periods, so ``tess_timescale_rel_dist`` is NaN.
 
     Returns
     -------
@@ -1017,7 +1030,7 @@ def extract_candidate_features(
     lc_baseline = float(t_fin[-1] - t_fin[0]) if len(t_fin) > 1 else np.nan
     method_reps = _group_guesses_by_method(guesses)
     lc_features = _lightcurve_level_features(time, flux, sectors=sectors)
-    star_cov, segment_days = _star_coverage_features(time, flux)
+    star_cov, segment_days = _star_coverage_features(time, flux, mission=mission)
     reach = searchable_range(time, flux)["reach"]
 
     # --- per-candidate (intrinsic) features ---
@@ -1106,7 +1119,7 @@ def extract_candidate_features(
         row.update(_method_spectrum_features(fit.P, fit.t0, method_reps, agreement_rel_tol))
         row.update(lc_features)
         row.update(star_cov)
-        row.update(_candidate_coverage_features(fit.P, star_cov, segment_days))
+        row.update(_candidate_coverage_features(fit.P, star_cov, segment_days, mission))
         row.update(_reach_features(fit.P, reach))
         rows.append(row)
 
@@ -1140,6 +1153,7 @@ def extract_unfit_candidate_features(
     *,
     star_id: Optional[Union[str, int]] = None,
     agreement_rel_tol: float = 0.03,
+    mission: MissionConfig = NO_MISSION,
 ) -> pd.DataFrame:
     """One feature row per candidate that has no comb fit, evaluated at its pre-fit period P0.
 
@@ -1163,7 +1177,7 @@ def extract_unfit_candidate_features(
     time, flux : the light curve.
     acf_lags, acf : the ACF passed to fit_rotation_period.
     star_id : identifier copied into every row.
-    agreement_rel_tol : as in extract_candidate_features.
+    agreement_rel_tol, mission : as in extract_candidate_features.
 
     Returns
     -------
@@ -1178,7 +1192,7 @@ def extract_unfit_candidate_features(
     lc_baseline = float(t_fin[-1] - t_fin[0]) if len(t_fin) > 1 else np.nan
     method_reps = _group_guesses_by_method(guesses)
     lc_features = _lightcurve_level_features(time, flux)
-    star_cov, segment_days = _star_coverage_features(time, flux)
+    star_cov, segment_days = _star_coverage_features(time, flux, mission=mission)
     reach = searchable_range(time, flux)["reach"]
     rows = []
     for c, beyond in unfit:
@@ -1207,7 +1221,7 @@ def extract_unfit_candidate_features(
             row.update(_method_spectrum_features(P, c.t0, method_reps, agreement_rel_tol))
         row.update(lc_features)
         row.update(star_cov)
-        row.update(_candidate_coverage_features(P, star_cov, segment_days))
+        row.update(_candidate_coverage_features(P, star_cov, segment_days, mission))
         row.update(_reach_features(P, reach))
         rows.append(row)
     return pd.DataFrame(rows)
