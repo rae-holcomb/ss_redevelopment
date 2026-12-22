@@ -1,6 +1,6 @@
 # Design: SPOC training set and SPOC ranker
 
-**Date:** 2026-12-22 · **Author:** SPOC training-set design session · **Branch:** `claude/p99-spoc-training-design-7285f5` · **Status:** draft. Rae approved the pilot with the limits in section 7 (2026-12-22); decisions 3, 7 and 8 are also made; 2, 4, 5, 6 and SAP or PDCSAP are open.
+**Date:** 2026-12-22 · **Author:** SPOC training-set design session · **Branch:** `claude/p99-spoc-training-design-7285f5` · **Status:** draft. Rae approved the pilot with the limits in section 7 (2026-12-22); all eight design decisions are made; SAP or PDCSAP is open.
 
 ## Key Question/Problem
 The ranker chooses one candidate period per star, or declines. It learned from simulations, and on real TESS light curves that learning did not carry over. How should we build a
@@ -20,7 +20,7 @@ cheap: about 20 minutes of computing per flux type on this laptop, plus one long
 
 The quiet-star list is still being rechecked, so counts are provisional. The recipe works for SAP or PDCSAP.
 
-**Still to decide:** points 2, 4, 5 and 6 under "Decisions for Rae", and SAP or PDCSAP. The most urgent is how to handle the PDC loss.
+**Still to decide:** SAP or PDCSAP, and the download of SPOC's trend vectors once it is priced. The eight design points are decided (below).
 
 ## The proposed set on one page
 
@@ -29,13 +29,14 @@ The quiet-star list is still being rechecked, so counts are provisional. The rec
 | Light curves | TESS-SPOC full-frame, every sector, 30-min grid, one flux type per ranker | decided, except SAP or PDCSAP |
 | Quiet stars | about 2,860: 2,460 passing now + about 400 expected from the top-up | provisional |
 | Split, by sky region | 70% train (2,000) / 10% tune (290) / 20% judge (570) | proposal |
-| Signals per star | 2; or 6 where 13.7 d is searchable (796 stars). 8,900 in all, 6,200 in training | proposal; learning curve tests it |
-| Period | per star, log-uniform: 85% from 0.125 d to its own limit, 15% from there to 100 d | log-flat decided; rest proposed |
+| Signals per star | 2; or 6 where 13.7 d is searchable (796 stars). 8,900 in all, 6,200 in training | decided; learning curve tests it |
+| Period | per star, log-uniform: 85% from 0.125 d to its own limit, 15% from there to 100 d | decided |
 | Amplitude (5-95% range) | log-uniform 0.03-20%, at most half the star covered | covers 99% of TARS |
 | Spot decay time | 3-300 d for P < 10 d; 0.3-30 rotations for slower stars | the Roman set's ranges |
 | Spots at once; inclination | log-uniform 3-100, independent of period; isotropic | the Roman set's ranges |
 | Latitudes; shear | band edges 0-80 deg; -0.3 to +0.6 | assumptions |
-| Label | the period of the visible spots | proposal |
+| Label | the period of the visible spots | decided |
+| PDC loss (PDCSAP only) | random per star, between none and the maximum | decided; needs the trend vectors |
 | Declines | every quiet star once without a signal; systematics stay in | decided |
 | EBs and pulsators | stage 3: about 300 + 200 real stars with checked periods | decided that they are positives |
 | Weights | log-flat in period; quiet stars total 1 per rotator | log-flat decided |
@@ -44,14 +45,17 @@ The quiet-star list is still being rechecked, so counts are provisional. The rec
 **Training stars by class** (full build, before weights): 5,300 searchable rotators, 930 rotators beyond the star's range, 2,000 quiet stars, 300 EBs, 200 pulsators.
 
 ## Decisions for Rae
+All eight are decided. Points 2 to 6, 8 and the change to limit C reached this session through the coordinating session. They apply to the full build: the pilot keeps its own protocol (2 signals per star, no simulated PDC loss). If the pilot or the
+Kepler test argues against one, it comes back to you. **Still open: SAP or PDCSAP, and the trend-vector download.**
+
 1. **Run the 300-star pilot (P139)?** **Decided: yes** (Rae, 2026-12-22). No download, under an hour in a session. It stops the project if any test in "Stages" fails.
-2. **PDC loss: a random loss per star, between none and the maximum?** *Recommend yes*, if you choose PDCSAP. It needs SPOC's published trend vectors (a download, still to be priced).
+2. **PDC loss: a random loss per star, between none and the maximum?** **Decided: yes** (Rae, 2026-12-22), if PDCSAP is chosen. It needs SPOC's published trend vectors: that download still has to be priced and approved.
    Alternative: accept the bias and trust PDCSAP periods only below about 8 d.
 3. **Measure the real loss on about 200 Kepler stars with known periods (P140)?** **Decided: yes** (Rae, 2026-12-22; plan in `tools/spoc_training/KEPLER_PLAN.md`). About 0.7 GB of TESS-SPOC files, none of them validation stars.
-4. **Slow rotators beyond a star's range: keep their true period, as 15% of injections?** *Recommend yes.* The ranker then learns to decline because no candidate is right.
+4. **Slow rotators beyond a star's range: keep their true period, as 15% of injections?** **Decided: yes** (Rae, 2026-12-22). The ranker then learns to decline because no candidate is right.
    Alternative: mark them "decline" outright, which would punish a correct answer.
-5. **Label with the visible spots' period instead of the equatorial one?** *Recommend yes*, and never count twice or half the period as partly right.
-6. **More signals on many-sector stars (6 against 2)?** *Recommend yes.* Otherwise only 37 of 4,920 signals fall within 10% of 13.7 d on stars that can show them; with it, and the top-up, 140 of 8,904.
+5. **Label with the visible spots' period instead of the equatorial one?** **Decided: yes** (Rae, 2026-12-22), and never count twice or half the period as partly right.
+6. **More signals on many-sector stars (6 against 2)?** **Decided: yes** (Rae, 2026-12-22). Otherwise only 37 of 4,920 signals fall within 10% of 13.7 d on stars that can show them; with it, and the top-up, 140 of 8,904.
 7. **Are the pass and reject limits below right?** **Decided: yes** (Rae, 2026-12-22), with limit C changed the same day.
 8. **Does "SPOC" mean the TESS-SPOC full-frame light curves?** **Decided: yes, for now** (Rae, 2026-12-22). The 2-minute light curves are a separate later job (P143). The signal draws, labels, sky split
    and judging table would carry over; the star list, download, noise stars, trend vectors and 1-hour shortest period would not.

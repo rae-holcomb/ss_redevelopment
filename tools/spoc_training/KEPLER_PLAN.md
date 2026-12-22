@@ -7,9 +7,9 @@ Beyond 13 d, PDCSAP keeps only 0.2-0.4 of the SAP amplitude of our known rotator
 Here **Kepler's amplitude is an independent third reference**, measured by another instrument that has no 13.7-d orbit.
 
 ## Stars (`kepler_stars.py select`, seed 140; catalogue values only)
-- Period and amplitude (`Rper`) from McQuillan+2014; the period must agree within 10% with Santos+2019/2021, which also drops every factor-of-two case. Stars with a Santos binary/pulsator flag (`flag1`/`Fl1`) are dropped.
+- Period and amplitude (`Rper`) from McQuillan+2014; the period must agree within 10% with Santos+2019/2021, which also drops every factor-of-two case. Stars with a Santos binary/pulsator flag (`flag1`/`Fl1`) are dropped, except below 3 d (see the revision).
 - 1-40 d, seven period bins (edges 1, 3, 5, 8, 12, 16, 24, 40 d), 30 stars each, half with Rper 0.3-0.7% and half with 0.7-2%, so that amplitude does not change with period.
-- Tmag 8-13.5, TIC contamination ratio below 0.1, at least 2 TESS-SPOC FFI sectors.
+- Kepler magnitude below 14, Tmag 8-13.5, TIC contamination ratio below 0.2 (CROWDSAP corrects for it), at least 2 TESS-SPOC FFI sectors.
 - None in `tess_validation_v0/v1` (either split), among the SMARTS noise stars (which covers the holdout without opening it), or in the EB lists.
 
 ## Measurement
@@ -17,7 +17,7 @@ Here **Kepler's amplitude is an independent third reference**, measured by anoth
    A is the 5-95% range of the fitted curve over the sector's own cadences. SAP is divided by CROWDSAP; PDCSAP is already corrected for dilution.
 2. **Remove systematics on average:** the same fit, at the same periods, to the pilot's quiet stars gives the squared amplitude A0^2 that systematics and noise produce alone (median, by flux type, period and Tmag half).
    Per star: A^2 = mean over sectors of A^2, minus A0^2, floored at zero.
-3. **Kept fraction** of a period bin = median of A / Rper, divided by the same median in the 1-3 d bin. This cancels the TESS/Kepler colour difference and the different amplitude definitions.
+3. **Kept fraction** of a period bin = median of A / Rper, divided by the same median in the 3-5 d bin. This cancels the TESS/Kepler colour difference and the different amplitude definitions.
    95% interval: bootstrap over stars, both bins resampled.
 
 ## Reading the result, fixed now
@@ -26,3 +26,11 @@ Here **Kepler's amplitude is an independent third reference**, measured by anoth
 - Expected precision: with 30 stars per bin and a factor-2 star-to-star scatter, about 20%. That can show the losses expected beyond 10 d, but not a 5-10% loss at 3-5 d.
 - **Known weakness:** Kepler observed 2009-2013 and TESS from 2019, so each star's spots have changed. Only medians over many stars mean anything, and they assume the change does not depend on period.
 - Also reported: SAP and PDCSAP amplitudes against period star by star, the split by Kepler amplitude, and the number of stars whose A^2 is floored.
+
+## Revision, 2026-12-22, before any light curve was read
+The first catalogue query gave only 70 stars, one of them below 3 d. Two causes, two changes:
+- **My shortcut** drew 400 stars per cell before cutting on brightness, and most were too faint. The Kepler magnitude cut now comes first.
+- **Bright 1-3 d stars are nearly all flagged** as possible close binaries or pulsators. The reference bin is therefore 3-5 d, unflagged. Flagged stars fill the 1-3 d bin, which is a **check only**:
+  their signals are steadier than spots, so they should keep about the same fraction as the reference, and any difference shows how much spot changes since Kepler matter.
+- **Cost of the new reference:** by the design's upper bound PDC may remove 5-9% at 3-5 d, so the kept fractions could be up to 9% (relative) too high. That is below the 20% precision, and it is stated with the result.
+- **Second draw: 108 stars** (10 in the 3-5 d bin). **Wider cuts:** about half the bright stars have fewer than 2 TESS-SPOC sectors, so the Kepler magnitude limit went from 13.5 to 14 and the contamination limit from 0.1 to 0.2. Up to 60 candidates per cell are checked. Cells that still hold fewer than 15 stars stay short, and their intervals will be wider.
