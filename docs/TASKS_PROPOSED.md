@@ -945,7 +945,8 @@ collaborator's pipeline there too if available.
 - **Rae (2026-12-22): the Roman ranker is preliminary.** Once real Roman light curves are in hand, the training set and ranker are rebuilt with real Roman noise. So keep the noise source replaceable and the build scripted end to end; don't over-tune to the simulated noise. Commissioning data: P146.
 - Then: no record of any ranker being scored on Roman data. Training for Roman follows the same rule: our own light curves, not SMARTS. `romrot_v2a` is self-made, but it is the test set; draw training stars separately.
 
-### P146. Scope light curves from the Roman commissioning data (Rae, 2026-12-22)
+### P146. Scope light curves from the Roman commissioning data (Rae, 2026-12-22; ON HOLD)
+- **On hold (Rae, 2026-12-22):** the M13 and LMC data will probably not resemble Season 1 closely. They may help us get used to the file formats, but **no ranker or training set is built on them.** If picked up again, the scope is file formats only. The notes below are kept for that.
 - **Why:** first real Roman noise, crowding and file formats, ahead of rebuilding the Roman training set on real data (P145). Source: [commissioning datasets](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets) and its high-cadence time-series page, read 2026-12-22. Level 1 and 2 images are in MAST; the pages list source catalogs per visit but **no light curves**, so we would extract them.
 - **Candidates:**
   - **LMC, dataset M (look here first):** F146, 66 s exposures about every 2 min; 6.9 h on Nov 17 and **21.2 h on Nov 29-30** (579 exposures, after the detector dryout); guided and in final focus; small dithers.

@@ -48,7 +48,7 @@ Rae hasn't confirmed this. It should feed the roadmap rewrite.
 **First look, hand arbitration, unlocked 70%:** the pipeline gave 29% of the non-rotator dwarfs a period (10 of 35), 6% of red-clump giants (2 of 34), and no white dwarfs (0 of 15).
 
 ## 4. Roman data
-**Update (Rae, 2026-12-22):** scoping is now a task, P146. Earlier: Rae's own task, exploring the available data and how to access it.
+**Update (Rae, 2026-12-22):** scoping is P146, on hold (file formats only, no training use). Earlier: Rae's own task, exploring the available data and how to access it.
 - Commissioning data was due to go public on 2026-12-08 through Roman's web nexus ([Astronomy](https://www.astronomy.com/science/nasa-releases-first-images-from-nancy-grace-roman-space-telescope/)). Science operations are due to begin in early January ([Spaceflight Now](https://spaceflightnow.com/2026/12/07/first-images-from-nasas-roman-telescope-capture-unprecedented-detail-of-the-cosmos/)). Neither has been checked against the archive itself.
 - It should help with file formats and crowding more than with rotation, which needs long time series.
 - No release date was found for bulge survey light curves.

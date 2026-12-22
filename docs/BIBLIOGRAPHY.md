@@ -779,7 +779,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 ### Roman commissioning datasets (STScI, web documentation, 2026)
 - **Citation:** STScI, Roman User Documentation, "Roman Commissioning Datasets" (published 2026-12-08, updated 2026-12-14) and "High-Cadence Time Series Datasets" (2026-12-08): [overview](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets), [time series](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/high-cadence-time-series-datasets).
 - **Used:** dates, spans, filters, exposure counts and caveats of datasets J (bulge), L (M13) and M (LMC).
-- **Used for:** P146, which field to scope first and what these data can't show (rotation).
+- **Used for:** P146 (on hold): what these data can't show (rotation), and the decision not to train on them.
 - **Read:** both pages in full, 2026-12-22; not the data-considerations or known-issues pages.
 
 ## WG6 variable-star truth catalogues
