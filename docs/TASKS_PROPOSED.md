@@ -936,7 +936,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 ### P99. Our own ranker training set on real TESS noise, without the pre-computed SMARTS light curves (Rae, 2026-12-15)
 - **SPOC version (Rae, 2026-12-22): all eight design decisions made, full-frame light curves only; pilot done (one stop rule fired, Rae to decide), full set not built** (`reports/2026-12-22_p99-spoc-training-design/`).
   Decided: random PDC loss per star if PDCSAP; true period kept beyond a star's range (15% of injections); label = visible spots' period, half and double never partly right; 6 signals on many-sector
-  stars, 2 on the rest; limit C counts only stars searchable to 13.7 d. **Open: SAP or PDCSAP; the trend-vector download.** Follow-ups P139-P142.
+  stars, 2 on the rest; limit C counts only stars searchable to 13.7 d. **Open: SAP or PDCSAP.** Follow-ups P139-P142.
 - **Rae (2026-12-15):** the downloaded SMARTS light curves don't go into the final ranker's training set; too many issues found (contaminated
   noise sources, period prior, spot-count trend). What is excluded is only the **pre-computed SMARTS light curves** downloaded to the Data_Vault drive. Allowed: generating our own light
   curves with butterpy in a SMARTS-like way (Claytor's recipe, multiplicative combination, SMARTS's parameter tables as a reference), injecting them

@@ -20,7 +20,7 @@ cheap: about 20 minutes of computing per flux type on this laptop, plus one long
 
 The quiet-star list is still being rechecked, so counts are provisional. The recipe works for SAP or PDCSAP.
 
-**Still to decide:** SAP or PDCSAP, and the download of SPOC's trend vectors once it is priced. The eight design points are decided (below).
+**Still to decide:** SAP or PDCSAP. (SPOC's trend vectors are no longer needed.) The eight design points are decided (below).
 
 ## The proposed set on one page
 
@@ -46,7 +46,7 @@ The quiet-star list is still being rechecked, so counts are provisional. The rec
 
 ## Decisions for Rae
 All eight are decided. Points 2 to 6, 8 and the change to limit C reached this session through the coordinating session. They apply to the full build: the pilot keeps its own protocol (2 signals per star, no simulated PDC loss). If the pilot or the
-Kepler test argues against one, it comes back to you. **Still open: SAP or PDCSAP, and the trend-vector download.**
+Kepler test argues against one, it comes back to you. **Still open: SAP or PDCSAP.**
 
 1. **Run the 300-star pilot (P139)?** **Decided: yes** (Rae, 2026-12-22). No download, under an hour in a session. It stops the project if any test in "Stages" fails.
 2. **PDC loss: a random loss per star, between none and the maximum?** **Decided: yes** (Rae, 2026-12-22), if PDCSAP is chosen. It needs SPOC's published trend vectors: that download still has to be priced and approved.
@@ -108,7 +108,7 @@ Fraction of a sinusoid that survives. The black line is what injecting after the
 
 - **How I got this:** each star's correction (SAP minus PDCSAP) is a mix of the same trends, so I recovered the trends from 13-16 stars per CCD. As a check, the trends from the other stars explain a median 99% of a star's correction.
 - **Limits:** eight trends is my assumption for SPOC's setting, and PDC limits its fit with a prior meant to reduce such distortion, so real losses should be smaller. It is a bound for sinusoids, not a measurement.
-- **What to do for PDCSAP:** for each star, remove a random fraction (0 to 1) of the part the trends could absorb. The ranker then sees both extremes. SPOC publishes the trend vectors for these light curves.
+- **What to do for PDCSAP** *(replaced 2026-12-22 by the loss measured on Kepler stars, decision 2)***:** for each star, remove a random fraction (0 to 1) of the part the trends could absorb. The ranker then sees both extremes. SPOC publishes the trend vectors for these light curves.
 - **How to measure it:** take Kepler stars with periods of 1-40 d and compare their amplitude at the known period in SAP and PDCSAP, by period and brightness. Kepler's periods owe nothing to TESS.
 - *Main alternative:* a fixed loss with period. Simpler, but the scatter from phase to phase is as large as the trend.
 
@@ -121,7 +121,7 @@ Fraction of a sinusoid that survives. The black line is what injecting after the
 | What the ranker must learn | to reject orbit systematics | to accept weakened slow signals |
 | "Quiet" stars | 47% of the stars that pass have a persistent signal in SAP, probably mostly systematics (median 7.1 d): useful declines, but a real slow signal could hide among them | cleaner, as the stars were chosen in PDCSAP |
 | Current ranker, 130 real SPOC rotators | 44 right, 8 wrong | 64 right, 8 wrong |
-| Extra download | none | trend vectors |
+| Extra download | none | none (was: trend vectors) |
 
 The recipe differs in one step, so both sets can use the same stars, signals and splits. Building both costs little and gives a paired comparison. The peak shares come from a search that stopped at 9.6 d, so they say nothing about 13.7 d itself.
 
@@ -178,7 +178,7 @@ How well a false-period rate can be measured with a given number of quiet stars.
 |---|---|---|---|
 | 0 | Fix the limits above; freeze the final quiet-star list and the split | short | Rae, then a session |
 | 1. **Pilot (P139)** | 300 quiet stars (100 with many sectors), both flux types; score hand rules and current ranker; first small ranker | under 1 h | session |
-| 2. **PDC loss (P140)** | trend vectors; Kepler rotators | download, then under 1 h | session, after your OK |
+| 2. **PDC loss (P140)** | Kepler rotators (trend vectors not needed) | **done 2026-12-22** | session |
 | 3. **Full build (P141)** | read 15,600 star-sectors once into a local copy, then build and train | about 1-1.5 h reading; 20 min per flux; about 1 h training | Rae's local run |
 | 4. **EBs and pulsators (P142)** | about 500 real stars | about 2 GB download | session, after your OK |
 
