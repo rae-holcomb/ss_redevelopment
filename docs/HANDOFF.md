@@ -27,7 +27,7 @@ For a **fresh coordinator session, on Rae's new workstation.** Coordinator #5 ra
 3. **Light-curve pipeline comparison, phase 1 (P107)**, `claude/hungry-kapitsa-3bd17c` @ `0636c17`. TARS covers ~95% of its own population; 78% of the
    P102 pool is beyond 500 pc (no TARS). Reserves P108 (TARS validation download, Rae's job) and P109 (real `unpopular`/`tglc` timings). Phase 2 not started.
 - Merge only on Rae's word, `--no-ff`. Each branch touches TASKS_PROPOSED / changelog: keep both sides, changelog in date order. Next free task
-  number after these: **P139** (reserved: P116-P119 SPOC quiet-star session, P127-P130 light-curve pilot session, P131-P134 pixel-injection session, P135-P138 EB session).
+  number after these: **P143** (reserved: P116-P119 SPOC quiet-star session, P127-P130 light-curve pilot session, P131-P134 pixel-injection session, P135-P138 EB session, P139-P142 SPOC training-set design session).
 
 ## Next steps (confirm with Rae)
 - **2026-12-21: the agreed order is "Next up" at the top of the roadmap in `docs/TASKS.md`.** Older items below still stand unless it replaces them.
