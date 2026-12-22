@@ -1,6 +1,6 @@
 # Second look for eclipses on declined stars (P136): design, written before any result
 
-Status 2026-12-22: an untuned prototype exists (`claude_files/eclipse_look.py`, off, called by nothing) and passes simulated-light-curve tests only. No real star has been run. Light curves of the new sample have not been downloaded.
+Status 2026-12-22: tested once with everything frozen (`4c6e565`) and **not adopted**: both limits below failed. Results: `reports/2026-12-22_p135-eb-sample/`. The rest of this note is as written before the results.
 
 ## Where it sits
 - New module `claude_files/eclipse_look.py`. It is called after `fit_rotation_period`, and only if that result has `success == False`. Off by default.

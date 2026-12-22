@@ -1,4 +1,6 @@
-"""Second look for eclipses on stars the pipeline declined (P136). PROTOTYPE: off by default, called by nothing, limits not tuned.
+"""Second look for eclipses on stars the pipeline declined (P136). TESTED AND NOT ADOPTED (2026-12-22): off, called by nothing.
+
+It recovers EBs but adds wrong periods on the dev sets and quiet stars: ``reports/2026-12-22_p135-eb-sample/``.
 
 Design and the physical reason for each test: ``tools/eb_second_look/DESIGN.md``. It never changes a gate, a candidate or an existing answer:
 ``second_look`` returns ``period=None`` at once when the pipeline already has one. All measurements are returned whatever the verdict, so an

@@ -902,3 +902,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   the four dev runs; wrong stars +3 / +1 on `dev_medium_b_clean`; **Rae (2026-12-22): adopt it anyway**. (2) Shortest period searched and reported = max(6 x cadence, 1 h), defined in
   `coverage.shortest_period` (P106). (3) `claude_files/mission.py` holds name, systematic periods and sector length (P92). (4) Wrong answers are split into systematic
   and other; goals judge the total (P98). Lesson: `guess_wavelet` measures its noise level over its whole trial grid, so changing the grid's range changes which peaks survive.
+- **2026-12-22: eclipse second look on declined stars, tested and not adopted** (P135/P136, draft, `reports/2026-12-22_p135-eb-sample/`). 295 EBs and pulsators, tuning and judging halves fixed first.
+  Unequal-eclipse EBs: right period proposed for 100 of 115, passes the checks for 42; the P83 default changes no answer. The second look adds 10 right, 4 double and 0 wrong EB periods on the judging
+  half, but wrong dev stars rise 15 to 26, 20 to 27, 35 to 50 and 20 to 32, and 18 of 2,841 quiet stars gain a period. Relaxing the comb gates is worse. `claude_files/eclipse_look.py` stays off.
+  `check_goals.py` does not guard against rising wrong answers. One EB found in the quiet pool and one in a SMARTS noise source (P138).

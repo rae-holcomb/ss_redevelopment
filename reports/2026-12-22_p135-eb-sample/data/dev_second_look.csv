@@ -1,0 +1,5 @@
+run,n,answers_moved,wrong_before,wrong_after,systematic_before,systematic_after,other_before,other_after,new_periods,new_right,new_half_double
+A full-year,852,0,15,26,5,5,10,21,15,0,4
+A assigned,852,0,20,27,5,6,15,21,8,0,1
+B full-year,1000,0,35,50,10,10,25,40,16,0,1
+B assigned,1000,0,20,32,4,6,16,26,14,0,2

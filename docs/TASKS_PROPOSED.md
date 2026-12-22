@@ -1139,8 +1139,16 @@ collaborator's pipeline there too if available.
 - Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?
 
 ### P135. Build the larger sample of non-rotating periodic variables (from P114, 2026-12-22)
-- `tools/eb_second_look/build_sample.py` -> `datasets/proposed/p135_periodic_vars.csv`: EBs and pulsators with checked periods, split into tuning and judging
-  halves by class, period and brightness before any result. The light-curve download needs Rae's OK.
+- **Status (2026-12-22): done, report in draft** (`reports/2026-12-22_p135-eb-sample/`). 295 stars in `datasets/proposed/p135_periodic_vars.csv`; both halves have now been used once.
 
 ### P136. Eclipse second look on declined stars: design, prototype and test (from P115, 2026-12-22)
-- Design, required tests and the limits fixed before any result: `tools/eb_second_look/DESIGN.md`. Code only after the light curves arrive; off by default.
+- **Status (2026-12-22): done, NOT adopted, report in draft** (`reports/2026-12-22_p135-eb-sample/`). It recovers EBs (judging half: 10 right, 4 double, 0 wrong added) but fails both limits fixed in advance:
+  wrong answers rise in all four dev runs, and 0.63% of quiet stars gain a period (limit 0.1%). `claude_files/eclipse_look.py` stays off, called by nothing.
+
+### P137. Eclipse measurements as ranker features, or a stricter second look on new stars (from P136, 2026-12-22)
+- Every EB period the second look added had S/N of 100 or more; false ones were mostly below 85. This was seen after judging, so test it only on stars P136 never used, with quiet stars in the tuning half.
+- Cheaper alternative: give the ranker depth, S/N, odd-even ratio and dip-against-bump from `eclipse_look.measure`.
+
+### P138. Eclipsing stars left in the quiet and noise lists (from P136, 2026-12-22)
+- TIC 233738966 (9.271 d, 6% deep, 33 sectors) is `quiet` in the P113 v2 table: the box search counted one event. Fix the event count for deep, narrow dips and rerun the screen.
+- TIC 10002408980, a SMARTS noise source, shows eclipses at 2.817 d in three dev stars. Decide on `noise_exclude`, and run an eclipse search over the other noise sources.
