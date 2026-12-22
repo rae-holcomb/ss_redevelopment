@@ -1,0 +1,28 @@
+# How much slow rotation does PDCSAP remove? Kepler-star test (P140b): plan, committed before any of these light curves is read
+
+Rae approved the test on 2026-12-22 (relayed by the coordinating session). FFI light curves (TESS-SPOC) only.
+
+## Problem with the stars already on disk, and why this sample avoids it
+Beyond 13 d, PDCSAP keeps only 0.2-0.4 of the SAP amplitude of our known rotators, but SAP itself is mostly systematics there, so that ratio is not a loss.
+Here **Kepler's amplitude is an independent third reference**, measured by another instrument that has no 13.7-d orbit.
+
+## Stars (`kepler_stars.py select`, seed 140; catalogue values only)
+- Period and amplitude (`Rper`) from McQuillan+2014; the period must agree within 10% with Santos+2019/2021, which also drops every factor-of-two case. Stars with a Santos binary/pulsator flag (`flag1`/`Fl1`) are dropped.
+- 1-40 d, seven period bins (edges 1, 3, 5, 8, 12, 16, 24, 40 d), 30 stars each, half with Rper 0.3-0.7% and half with 0.7-2%, so that amplitude does not change with period.
+- Tmag 8-13.5, TIC contamination ratio below 0.1, at least 2 TESS-SPOC FFI sectors.
+- None in `tess_validation_v0/v1` (either split), among the SMARTS noise stars (which covers the holdout without opening it), or in the EB lists.
+
+## Measurement
+1. **Amplitude per sector:** least-squares fit of a constant plus sine and cosine at the known period (plus the first harmonic when the period is below 13.7 d) to the 30-min light curve;
+   A is the 5-95% range of the fitted curve over the sector's own cadences. SAP is divided by CROWDSAP; PDCSAP is already corrected for dilution.
+2. **Remove systematics on average:** the same fit, at the same periods, to the pilot's quiet stars gives the squared amplitude A0^2 that systematics and noise produce alone (median, by flux type, period and Tmag half).
+   Per star: A^2 = mean over sectors of A^2, minus A0^2, floored at zero.
+3. **Kept fraction** of a period bin = median of A / Rper, divided by the same median in the 1-3 d bin. This cancels the TESS/Kepler colour difference and the different amplitude definitions.
+   95% interval: bootstrap over stars, both bins resampled.
+
+## Reading the result, fixed now
+- **Validity check:** SAP should keep everything. In a bin where the SAP kept fraction lies outside 0.75-1.33 with an interval that excludes 1, the method has failed there and the PDCSAP value is "not measured".
+- Otherwise the PDCSAP kept fraction is the measured loss. It is set against the design's upper bound (kept, 8 trends: .95, .91, .78, .72, .41, .41, .28 at 3, 5, 7, 10, 13.7, 20 and 30 d).
+- Expected precision: with 30 stars per bin and a factor-2 star-to-star scatter, about 20%. That can show the losses expected beyond 10 d, but not a 5-10% loss at 3-5 d.
+- **Known weakness:** Kepler observed 2009-2013 and TESS from 2019, so each star's spots have changed. Only medians over many stars mean anything, and they assume the change does not depend on period.
+- Also reported: SAP and PDCSAP amplitudes against period star by star, the split by Kepler amplitude, and the number of stars whose A^2 is floored.
