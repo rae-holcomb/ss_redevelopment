@@ -1128,8 +1128,8 @@ collaborator's pipeline there too if available.
 
 ### P112. Our own light curves: 40-star pilot with `unpopular` and TGLC (Rae, 2026-12-21; after P109's timings)
 - **Status (2026-12-21): prepared, not run.** Report `reports/2026-12-21_p112-lc-pilot-prep/`; stars `datasets/proposed/p112_pilot_stars.csv`; code
-  `tools/lc_pilot/`; loader option `load_tess_star(keep_levels=True)`. **Waiting for Rae:** download size, star list, pass limits. Proposed: about 50 GB (50x50 for all, 90x90 for three stars);
-  `unpopular` takes minutes, TGLC about a night on 6 workers (P109 rates).
+  `tools/lc_pilot/`; loader option `load_tess_star(keep_levels=True)`. **Waiting for Rae:** download size, star list, pass limits.
+  **Rae, 2026-12-21:** `unpopular` on all 40 stars; TGLC only on the three most crowded rotators, dropped if it does not clearly win there. 42.6 GB in all.
 - **Goal:** how good our own light curves look, above all across sectors, and what they cost. Large runs go to the RRN (P111).
 - **Loader option first:** `tess_lc.load_tess_star` divides each sector by its own median, which erases real level changes between sectors. Add an option
   that keeps the levels; the default stays as it is.

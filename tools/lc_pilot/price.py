@@ -54,6 +54,26 @@ def price(manifest: pd.DataFrame) -> pd.DataFrame:
     return d
 
 
+def tglc_stars(manifest: pd.DataFrame, n: int = 3) -> pd.DataFrame:
+    """The ``n`` rotators with most light from neighbours: the only stars TGLC is run on (Rae, 2026-12-21)."""
+    return manifest[manifest.group == "rotator"].nlargest(n, "nb_frac")
+
+
+def plan(manifest: pd.DataFrame) -> pd.DataFrame:
+    """The agreed plan: 90x90 cutouts for the TGLC stars (their centre also serves ``unpopular``), 50x50 for the others."""
+    t = tglc_stars(manifest)
+    rows = []
+    for name, d, size in (("unpopular only", manifest.drop(t.index), "50x50"), ("TGLC and unpopular", t, "90x90")):
+        x = price(d).query("era == 'all' and cutout == @size").iloc[0]
+        rows.append(dict(stars=len(d), used_for=name, cutout=size, star_sectors=int(x.star_sectors), gb=x.gb, minutes_1_stream=x.minutes_1_stream))
+    r = pd.DataFrame(rows)
+    tot = r[["stars", "star_sectors", "gb", "minutes_1_stream"]].sum().to_dict() | dict(used_for="total", cutout="")
+    r = pd.concat([r, pd.DataFrame([tot])], ignore_index=True)
+    c = cpu_price(t).set_index("tool").cpu_hours
+    r["tglc_cpu_h_if_50x50"] = [0.0, c["TGLC 50x50, 6 workers"], c["TGLC 50x50, 6 workers"]]
+    return r
+
+
 if __name__ == "__main__":
     m = pd.read_csv(ROOT / "datasets" / "proposed" / "p112_pilot_stars.csv")
     t, c = price(m), cpu_price(m)
@@ -62,3 +82,8 @@ if __name__ == "__main__":
         c.to_csv(Path(sys.argv[1]).with_name("price_cpu.csv"), index=False)
     print(t.round(1).to_string(index=False))
     print(c.round(2).to_string(index=False))
+    pl = plan(m)
+    if len(sys.argv) > 1:
+        pl.to_csv(Path(sys.argv[1]).with_name("price_plan.csv"), index=False)
+    print(tglc_stars(m)[["star_id", "era", "sectors", "Tmag", "nb_frac", "truth_period"]].to_string(index=False))
+    print(pl.round(2).to_string(index=False))

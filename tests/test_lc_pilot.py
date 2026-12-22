@@ -233,6 +233,8 @@ def test_manifest_and_price():
     assert s.loc["TGLC 50x50, 6 workers", "200s"] == pytest.approx(1946.05, abs=0.1)  # the measured S57 total
     if S.OUTFILE.exists():
         m = pd.read_csv(S.OUTFILE)
+        pl = price.plan(m)
+        assert pl.stars.tolist() == [37, 3, 40] and pl.star_sectors.iloc[-1] == m.n_sectors.sum()
         assert m.tic.is_unique and not set(m.tic) & S.K.forbidden_tics()
         assert m.groupby("group").size().to_dict() == {"lpv": 15, "quiet": 15, "rotator": 10}
         for s in m.sectors.str.split():

@@ -885,4 +885,4 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: light-curve pilot prepared, not run** (P112, `reports/2026-12-21_p112-lc-pilot-prep/`). `tess_lc.load_tess_star(keep_levels=True)` keeps level changes
   between sectors (TESS-SPOC only; default unchanged): published QLP, TARS, TGLC and CDIPS files have lost the level. 40 stars in `datasets/proposed/p112_pilot_stars.csv`,
   measurements in `tools/lc_pilot/`. On one star `unpopular` with TARS settings removed half or more of 60-120 d signals; its polynomial term keeps them.
-  Waiting for Rae: about 50 GB (50x50 for all, 90x90 for three stars; 125 GB if 90x90 for all). CPU: 17-39 h for TGLC at 50x50.
+  **Rae: TGLC only on the three most crowded rotators** (no cleaner than `unpopular` on P109's star, at 70-210x the CPU). Waiting for the OK on 42.6 GB.

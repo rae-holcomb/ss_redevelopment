@@ -3,10 +3,9 @@
 **Date:** 2026-12-21 · **Author:** Claude session "P112 preparation" · **Branch:** `claude/p112-lc-pilot-prep-aeab4c` · **Status:** draft
 
 ## TL;DR
-The pilot is ready to run once you approve the download. It has 40 stars and 174 star-sectors: **38.5 GB** as 50x50-pixel cutouts, or **125 GB** as 90x90 (TGLC's
-default). TGLC also runs on 50x50, so I recommend 50x50 for all stars plus 90x90 for three of them, **about 50 GB**, to see whether TGLC needs the larger field. On this
-laptop `unpopular` takes minutes and TGLC roughly a night (17-39 CPU hours at 50x50; 90x90 is not timed). For the pilot stars I have downloaded only small
-published light curves.
+The pilot is ready to run once you approve the download: **42.6 GB** for 40 stars and 174 star-sectors. As you decided on 2026-12-21, `unpopular` runs on all 40 stars and
+**TGLC only on the three most crowded rotators**. On the one star tested so far (P109), TGLC was noisier than `unpopular` with a 3x3 aperture in two of three sectors and took
+70-210 times the CPU. For the pilot stars I have downloaded only small published light curves.
 
 - **Loader.** `load_tess_star(keep_levels=True)` divides a star by one constant instead of one per sector. The default output is unchanged. **Only TESS-SPOC keeps
   usable levels:** the published QLP, TARS, TGLC and CDIPS files do not. On eight quiet stars, corrected SPOC levels still scatter by 0.6-3.0% between sectors,
@@ -21,7 +20,7 @@ published light curves.
 **Deviations from the brief:** I ran `unpopular` on one public cutout already on disk (not a pilot star) to test the injection code. The rotators have a looser
 limit on neighbours' light. CPU costs come from the timing task (P109), measured on one star.
 
-**You decide:** the download, the two `unpopular` settings, and the pass limits (below).
+**You decide:** the download, the two `unpopular` settings, the pass limits and the star list (below).
 
 ## Question / goal
 P112 in `docs/TASKS_PROPOSED.md`: how good are light curves we make ourselves, above all across sectors? This is preparation only: loader option, star list,
@@ -71,7 +70,7 @@ many semiregular stars also vary within a sector.
 | TGLC, published | no | every sector is shifted to the catalogue magnitude. Undoing the shift gives -800 to +30 e-/s offsets on a 1,542 e-/s rotator |
 | CDIPS, published | no | sector medians of two rotators range over 4-8%, from a separate reference for each sector |
 | `unpopular`, our own | yes | the corrected pixels keep their own medians |
-| TGLC, our own (>= 0.8) | to be tested | raw columns are kept, but they may carry the same offsets as the published files. The quiet stars will tell |
+| TGLC, our own (>= 0.8) | to be tested | raw columns are kept, but they may carry the same offsets as the published files. The three-star test may tell |
 
 The loader raises an error for QLP and TARS, and warns if you ask for uncorrected SAP levels.
 
@@ -114,22 +113,31 @@ either. These are checks that the code runs, not a ranking of the products (`dat
 ### 4. Price
 ![Download size and time](figures/price.png)
 
-| option | download | time, one stream | five streams |
-|---|---|---|---|
-| 50x50 only (`unpopular`) | 38.5 GB | 41 min | 8 min |
-| **50x50, plus 90x90 for one star per era** | **about 50 GB** (38.5 + 11.2) | up to 53 min | up to 11 min |
-| 90x90, shared by both tools | 125 GB | up to 133 min | up to 27 min |
-| both sizes separately | 163 GB | | |
-| 90x90 without the ten 200-s stars | 55 GB | | |
+| part of the plan | stars | star-sectors | cutouts | download | time, one stream |
+|---|---|---|---|---|---|
+| `unpopular` only | 37 | 162 | 50x50 | 36.7 GB | 39 min |
+| TGLC and `unpopular` | 3 | 12 | 90x90 (the centre serves `unpopular`) | 5.9 GB | up to 7 min |
+| **total** | 40 | 174 | | **42.6 GB** | up to 46 min |
 
-Volumes and 50x50 times use P107's measured per-sector figures; the 90x90 times are scaled by area and not measured. Five streams assumes each runs at full speed.
-The 200-s stars are over half of the volume. Cutouts can be deleted once processed.
+The orange part of the top bar is all that TGLC adds. Volumes and 50x50 times use P107's measured per-sector figures; the 90x90 time is scaled by area and not measured.
+Cutouts can be deleted once processed.
+
+**The TGLC test.** The three rotators have the most light from neighbours in the list, and separating neighbours is what TGLC is designed for:
+
+| star | sectors | Tmag | neighbours' light / own | published period |
+|---|---|---|---|---|
+| TIC 358466920 | 34-37 (10 min) | 12.64 | 0.62 | 3.21 d |
+| TIC 372913433 | 34-37 (10 min) | 12.43 | 0.48 | 3.50 d |
+| TIC 308307384 | 7-10 (30 min) | 12.16 | 0.47 | 3.03 d |
+
+If TGLC does not clearly beat `unpopular` on them (noise, jumps, recovery of the published period), it is dropped. At the 50x50 rate the test costs about 1.9 CPU hours; 90x90
+will cost more, by an amount nobody has measured. It will not test 200-s data, stars fainter than Tmag 12.6, or slow signals.
 
 ![CPU time](figures/price_cpu.png)
 
-Compare blue with orange: `unpopular` is negligible, TGLC is the whole cost.
+Compare blue with orange. This is the cost **if each tool ran on all 40 stars**, and is why TGLC does not.
 
-| tool (50x50 cutout) | CPU s per star-sector, 30 min / 10 min / 200 s | whole pilot, CPU | spread over 6 workers |
+| tool (50x50 cutout) | CPU s per star-sector, 30 min / 10 min / 200 s | all 40 stars, CPU | spread over 6 workers |
 |---|---|---|---|
 | `unpopular`, 1 pixel (TARS settings) | 0.03 / 0.10 / 0.29 | 0.3 min | seconds |
 | `unpopular`, 3x3 pixels | 1.4 / 3.8 / 9.1 | 12 min | about 2 min |
@@ -152,8 +160,7 @@ Compare blue with orange: `unpopular` is negligible, TGLC is the whole cost.
 - **Services:** CDS VizieR was down, and ASAS-SN Sky Patrol V2 was retired on 2026-12-01 (I used V3).
 
 ## Open questions for Rae
-1. **Download size: may I (or the coordinator) stream about 50 GB** from MAST: 50x50 for all 40 stars, plus 90x90 for one star per cadence era? If TGLC is clearly
-   better at 90x90, the remaining stars would be a second request. The alternative is 125 GB of 90x90 for every star now.
+1. **Download: may I (or the coordinator) stream 42.6 GB** from MAST for the plan above?
 2. **Run `unpopular` both with and without its polynomial term?** Recommended. It adds CPU time but no download.
 3. **Pass limits.** I propose that a correction must keep at least 80% of the injected signal and must not have larger jumps than plain aperture photometry. Both numbers
    are my suggestions, not measured requirements.
