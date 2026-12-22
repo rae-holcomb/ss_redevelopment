@@ -64,3 +64,16 @@ def test_without_removes_every_version_of_one_star():
     c = pd.DataFrame(dict(star_id=["a", "a1", "a1", "b", "b"], x=range(5)))
     c2, s2 = judge2.without(c, s, 1)
     assert s2.star_id.tolist() == ["b"] and c2.x.tolist() == [3, 4]
+
+
+def test_weakening_spares_short_periods_and_never_strengthens():
+    import weaken as wk
+    P = np.geomspace(0.1, 200, 200)
+    for z in (-2, 0, 2):
+        k = wk.kept(P, z)
+        assert (k > 0).all() and (k <= 1).all() and (k[P <= 5] == 1).all()
+    assert np.allclose(wk.kept([10, 14, 20, 29, 100]), [0.77, 0.25, 0.25, 0.12, 0.12])
+    t = np.arange(0, 300, wk.STEP)
+    fast, slow = np.sin(2 * np.pi * t / 2), np.sin(2 * np.pi * t / 16)
+    left = fast + slow - wk.removed(fast + slow, 0)
+    assert np.abs(left - fast - 0.25 * slow)[7200:-7200].max() < 0.03
