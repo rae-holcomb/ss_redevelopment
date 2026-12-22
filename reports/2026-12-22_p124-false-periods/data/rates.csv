@@ -1,0 +1,166 @@
+version,counted,era,period,k,n,rate,lo,hi
+C,all reported,all,all,9,100,0.09,0.04198,0.164
+C,all reported,30min,all,3,50,0.06,0.01255,0.1655
+C,all reported,10min,all,6,50,0.12,0.04534,0.2431
+C,all reported,all,0-3 d,1,100,0.01,0.0002531,0.05446
+C,all reported,all,3-7 d,2,100,0.02,0.002431,0.07038
+C,all reported,all,7-12.5 d,2,100,0.02,0.002431,0.07038
+C,all reported,all,12.5-13 d,0,100,0,0,0.03622
+C,all reported,all,13-14 d,3,100,0.03,0.00623,0.08518
+C,all reported,all,14-15 d,0,100,0,0,0.03622
+C,all reported,all,15-30 d,1,100,0.01,0.0002531,0.05446
+C,all reported,all,>30 d,0,100,0,0,0.03622
+C,not likely real,all,all,8,100,0.08,0.03517,0.1516
+C,not likely real,30min,all,3,50,0.06,0.01255,0.1655
+C,not likely real,10min,all,5,50,0.1,0.03328,0.2181
+C,not likely real,all,0-3 d,1,100,0.01,0.0002531,0.05446
+C,not likely real,all,3-7 d,2,100,0.02,0.002431,0.07038
+C,not likely real,all,7-12.5 d,2,100,0.02,0.002431,0.07038
+C,not likely real,all,12.5-13 d,0,100,0,0,0.03622
+C,not likely real,all,13-14 d,3,100,0.03,0.00623,0.08518
+C,not likely real,all,14-15 d,0,100,0,0,0.03622
+C,not likely real,all,15-30 d,0,100,0,0,0.03622
+C,not likely real,all,>30 d,0,100,0,0,0.03622
+C,false only,all,all,0,100,0,0,0.03622
+C,false only,30min,all,0,50,0,0,0.07112
+C,false only,10min,all,0,50,0,0,0.07112
+C,false only,all,0-3 d,0,100,0,0,0.03622
+C,false only,all,3-7 d,0,100,0,0,0.03622
+C,false only,all,7-12.5 d,0,100,0,0,0.03622
+C,false only,all,12.5-13 d,0,100,0,0,0.03622
+C,false only,all,13-14 d,0,100,0,0,0.03622
+C,false only,all,14-15 d,0,100,0,0,0.03622
+C,false only,all,15-30 d,0,100,0,0,0.03622
+C,false only,all,>30 d,0,100,0,0,0.03622
+current,all reported,all,all,0,100,0,0,0.03622
+current,all reported,30min,all,0,50,0,0,0.07112
+current,all reported,10min,all,0,50,0,0,0.07112
+current,all reported,all,0-3 d,0,100,0,0,0.03622
+current,all reported,all,3-7 d,0,100,0,0,0.03622
+current,all reported,all,7-12.5 d,0,100,0,0,0.03622
+current,all reported,all,12.5-13 d,0,100,0,0,0.03622
+current,all reported,all,13-14 d,0,100,0,0,0.03622
+current,all reported,all,14-15 d,0,100,0,0,0.03622
+current,all reported,all,15-30 d,0,100,0,0,0.03622
+current,all reported,all,>30 d,0,100,0,0,0.03622
+current,not likely real,all,all,0,100,0,0,0.03622
+current,not likely real,30min,all,0,50,0,0,0.07112
+current,not likely real,10min,all,0,50,0,0,0.07112
+current,not likely real,all,0-3 d,0,100,0,0,0.03622
+current,not likely real,all,3-7 d,0,100,0,0,0.03622
+current,not likely real,all,7-12.5 d,0,100,0,0,0.03622
+current,not likely real,all,12.5-13 d,0,100,0,0,0.03622
+current,not likely real,all,13-14 d,0,100,0,0,0.03622
+current,not likely real,all,14-15 d,0,100,0,0,0.03622
+current,not likely real,all,15-30 d,0,100,0,0,0.03622
+current,not likely real,all,>30 d,0,100,0,0,0.03622
+current,false only,all,all,0,100,0,0,0.03622
+current,false only,30min,all,0,50,0,0,0.07112
+current,false only,10min,all,0,50,0,0,0.07112
+current,false only,all,0-3 d,0,100,0,0,0.03622
+current,false only,all,3-7 d,0,100,0,0,0.03622
+current,false only,all,7-12.5 d,0,100,0,0,0.03622
+current,false only,all,12.5-13 d,0,100,0,0,0.03622
+current,false only,all,13-14 d,0,100,0,0,0.03622
+current,false only,all,14-15 d,0,100,0,0,0.03622
+current,false only,all,15-30 d,0,100,0,0,0.03622
+current,false only,all,>30 d,0,100,0,0,0.03622
+plain aperture,all reported,all,all,10,100,0.1,0.049,0.1762
+plain aperture,all reported,30min,all,4,50,0.08,0.02223,0.1923
+plain aperture,all reported,10min,all,6,50,0.12,0.04534,0.2431
+plain aperture,all reported,all,0-3 d,0,100,0,0,0.03622
+plain aperture,all reported,all,3-7 d,0,100,0,0,0.03622
+plain aperture,all reported,all,7-12.5 d,0,100,0,0,0.03622
+plain aperture,all reported,all,12.5-13 d,1,100,0.01,0.0002531,0.05446
+plain aperture,all reported,all,13-14 d,3,100,0.03,0.00623,0.08518
+plain aperture,all reported,all,14-15 d,4,100,0.04,0.011,0.09926
+plain aperture,all reported,all,15-30 d,1,100,0.01,0.0002531,0.05446
+plain aperture,all reported,all,>30 d,1,100,0.01,0.0002531,0.05446
+plain aperture,not likely real,all,all,0,100,0,0,0.03622
+plain aperture,not likely real,30min,all,0,50,0,0,0.07112
+plain aperture,not likely real,10min,all,0,50,0,0,0.07112
+plain aperture,not likely real,all,0-3 d,0,100,0,0,0.03622
+plain aperture,not likely real,all,3-7 d,0,100,0,0,0.03622
+plain aperture,not likely real,all,7-12.5 d,0,100,0,0,0.03622
+plain aperture,not likely real,all,12.5-13 d,0,100,0,0,0.03622
+plain aperture,not likely real,all,13-14 d,0,100,0,0,0.03622
+plain aperture,not likely real,all,14-15 d,0,100,0,0,0.03622
+plain aperture,not likely real,all,15-30 d,0,100,0,0,0.03622
+plain aperture,not likely real,all,>30 d,0,100,0,0,0.03622
+plain aperture,false only,all,all,0,100,0,0,0.03622
+plain aperture,false only,30min,all,0,50,0,0,0.07112
+plain aperture,false only,10min,all,0,50,0,0,0.07112
+plain aperture,false only,all,0-3 d,0,100,0,0,0.03622
+plain aperture,false only,all,3-7 d,0,100,0,0,0.03622
+plain aperture,false only,all,7-12.5 d,0,100,0,0,0.03622
+plain aperture,false only,all,12.5-13 d,0,100,0,0,0.03622
+plain aperture,false only,all,13-14 d,0,100,0,0,0.03622
+plain aperture,false only,all,14-15 d,0,100,0,0,0.03622
+plain aperture,false only,all,15-30 d,0,100,0,0,0.03622
+plain aperture,false only,all,>30 d,0,100,0,0,0.03622
+triple,all reported,all,all,15,100,0.15,0.08645,0.2353
+triple,all reported,30min,all,5,50,0.1,0.03328,0.2181
+triple,all reported,10min,all,10,50,0.2,0.1003,0.3372
+triple,all reported,all,0-3 d,1,100,0.01,0.0002531,0.05446
+triple,all reported,all,3-7 d,2,100,0.02,0.002431,0.07038
+triple,all reported,all,7-12.5 d,2,100,0.02,0.002431,0.07038
+triple,all reported,all,12.5-13 d,0,100,0,0,0.03622
+triple,all reported,all,13-14 d,3,100,0.03,0.00623,0.08518
+triple,all reported,all,14-15 d,0,100,0,0,0.03622
+triple,all reported,all,15-30 d,7,100,0.07,0.02861,0.1389
+triple,all reported,all,>30 d,0,100,0,0,0.03622
+triple,not likely real,all,all,14,100,0.14,0.07871,0.2237
+triple,not likely real,30min,all,5,50,0.1,0.03328,0.2181
+triple,not likely real,10min,all,9,50,0.18,0.08576,0.3144
+triple,not likely real,all,0-3 d,1,100,0.01,0.0002531,0.05446
+triple,not likely real,all,3-7 d,2,100,0.02,0.002431,0.07038
+triple,not likely real,all,7-12.5 d,2,100,0.02,0.002431,0.07038
+triple,not likely real,all,12.5-13 d,0,100,0,0,0.03622
+triple,not likely real,all,13-14 d,3,100,0.03,0.00623,0.08518
+triple,not likely real,all,14-15 d,0,100,0,0,0.03622
+triple,not likely real,all,15-30 d,6,100,0.06,0.02233,0.126
+triple,not likely real,all,>30 d,0,100,0,0,0.03622
+triple,false only,all,all,4,100,0.04,0.011,0.09926
+triple,false only,30min,all,1,50,0.02,0.0005062,0.1065
+triple,false only,10min,all,3,50,0.06,0.01255,0.1655
+triple,false only,all,0-3 d,0,100,0,0,0.03622
+triple,false only,all,3-7 d,0,100,0,0,0.03622
+triple,false only,all,7-12.5 d,0,100,0,0,0.03622
+triple,false only,all,12.5-13 d,0,100,0,0,0.03622
+triple,false only,all,13-14 d,0,100,0,0,0.03622
+triple,false only,all,14-15 d,0,100,0,0,0.03622
+triple,false only,all,15-30 d,4,100,0.04,0.011,0.09926
+triple,false only,all,>30 d,0,100,0,0,0.03622
+with polynomial,all reported,all,all,6,100,0.06,0.02233,0.126
+with polynomial,all reported,30min,all,2,50,0.04,0.004881,0.1371
+with polynomial,all reported,10min,all,4,50,0.08,0.02223,0.1923
+with polynomial,all reported,all,0-3 d,0,100,0,0,0.03622
+with polynomial,all reported,all,3-7 d,0,100,0,0,0.03622
+with polynomial,all reported,all,7-12.5 d,0,100,0,0,0.03622
+with polynomial,all reported,all,12.5-13 d,0,100,0,0,0.03622
+with polynomial,all reported,all,13-14 d,0,100,0,0,0.03622
+with polynomial,all reported,all,14-15 d,0,100,0,0,0.03622
+with polynomial,all reported,all,15-30 d,6,100,0.06,0.02233,0.126
+with polynomial,all reported,all,>30 d,0,100,0,0,0.03622
+with polynomial,not likely real,all,all,6,100,0.06,0.02233,0.126
+with polynomial,not likely real,30min,all,2,50,0.04,0.004881,0.1371
+with polynomial,not likely real,10min,all,4,50,0.08,0.02223,0.1923
+with polynomial,not likely real,all,0-3 d,0,100,0,0,0.03622
+with polynomial,not likely real,all,3-7 d,0,100,0,0,0.03622
+with polynomial,not likely real,all,7-12.5 d,0,100,0,0,0.03622
+with polynomial,not likely real,all,12.5-13 d,0,100,0,0,0.03622
+with polynomial,not likely real,all,13-14 d,0,100,0,0,0.03622
+with polynomial,not likely real,all,14-15 d,0,100,0,0,0.03622
+with polynomial,not likely real,all,15-30 d,6,100,0.06,0.02233,0.126
+with polynomial,not likely real,all,>30 d,0,100,0,0,0.03622
+with polynomial,false only,all,all,4,100,0.04,0.011,0.09926
+with polynomial,false only,30min,all,1,50,0.02,0.0005062,0.1065
+with polynomial,false only,10min,all,3,50,0.06,0.01255,0.1655
+with polynomial,false only,all,0-3 d,0,100,0,0,0.03622
+with polynomial,false only,all,3-7 d,0,100,0,0,0.03622
+with polynomial,false only,all,7-12.5 d,0,100,0,0,0.03622
+with polynomial,false only,all,12.5-13 d,0,100,0,0,0.03622
+with polynomial,false only,all,13-14 d,0,100,0,0,0.03622
+with polynomial,false only,all,14-15 d,0,100,0,0,0.03622
+with polynomial,false only,all,15-30 d,4,100,0.04,0.011,0.09926
+with polynomial,false only,all,>30 d,0,100,0,0,0.03622

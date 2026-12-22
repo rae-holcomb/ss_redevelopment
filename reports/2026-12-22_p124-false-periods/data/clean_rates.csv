@@ -1,0 +1,6 @@
+version,k,n,lo,hi
+C,8,93,0.0379,0.162
+current,0,93,0,0.0389
+plain aperture,0,93,0,0.0389
+triple,13,93,0.0766,0.227
+with polynomial,5,93,0.0177,0.121

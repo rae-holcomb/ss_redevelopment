@@ -903,6 +903,8 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-22: `unpopular` tuned for 7-30 d** (P122, draft, `reports/2026-12-22_p122-unpopular-tuning/`). Protocol fixed first; 8 stars to tune, 7 held out. Regularisation 1 with 200 blocks beats the current setting
   (203 vs 194 of 252 injections); adding a polynomial version and taking the stronger answer gives 218. 1-d signals unharmed. False periods of the polynomial settings gather at the 13.7-d TESS orbit. A shortlist for an
   evolving-spot test (P124), not adopted. `tools/lc_pilot/fast_unpopular.py` solves all injected versions at once (the correction is linear in the target's flux). **Rae:** TGLC paused until Robby's pipeline can be compared.
+- **2026-12-22: false periods on 100 quiet stars** (P124, draft, `reports/2026-12-22_p124-false-periods/`). Current `unpopular` version 0 of 100 (95% range 0-4%), triple 15 of 100, 13 of them within ~10% of 0.5, 1 or 2 TESS
+  orbits and all from a single one of its versions. By the rule fixed beforehand the triple is not worth it. Lesson: look for orbit systematics at 7 and 27 d too, not only at 13.7 d. Slow rotators stay open (P128).
 - **2026-12-22: `unpopular` shortlist tested on evolving spots** (P124, draft, `reports/2026-12-22_p124-evolving-spots/`). Success at 7-30 d: current 44%, A + B 52%, A + D 55%, triple 57%, no pixels 71%. The rule fixed
   beforehand keeps the current version (A + B, A + D lose 1-3 d rotators; the triple adds bad answers, though it is right as often when it answers). Lesson: steady sinusoids hid the fast-rotator loss; test settings on
   evolving spots, with a no-pixel run as reference. Nothing adopted; Rae decides on the triple and on 200 more quiet stars (94 GB).
