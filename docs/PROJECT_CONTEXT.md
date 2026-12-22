@@ -855,3 +855,13 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-20: P102 pool v3.1 (same branch).** The 345 drawn stars in the 14 affected cones re-vetted (`tools/quiet_stars/revet_pool.py`,
   `datasets/proposed/p102_noise_pool_v3_1.csv.gz`): 1 star becomes `variable`; the 37 stars with newly found variable neighbours were
   leak-tested on their light curves (`--leak`): no class changed. Pool 4,256 (v3: 4,257); v3 membership kept, not redrawn.
+
+- **2026-12-16: P103 scoping, what breaks for EBs and pulsators** (`reports/2026-12-16_p103-periodic-vars-scope/`, branch
+  `claude/p103-periodic-vars-scope-493134`, draft). Nothing clips points; eclipses survive the 30-min regrid (median depth kept 0.82). On the 33
+  unlocked TESS EBs (existing run) the label-rule period is proposed for 28 but passes the comb gates for 8; 21 are declined (19 of them P_orb > 3 d):
+  the parabola-tooth gates (`mean_height_snr`, `frac_positive_heights`, `half_lag`) reject the narrow eclipse ACF spikes. Delta Sct below ~0.125 d
+  can't be fit on the 30-min grid (comb window < 4 points). RRab, gamma Dor and T2CEP probe stars were correct; the ellipsoidal landed at P_orb/2.
+  `ranking_model.is_nonrotator` would make EBs and pulsators negatives, so P99 needs class-aware truth (`label_period`). TESS EBs are 56% detached
+  with unequal eclipses, 21% contact/ellipsoidal and 13% near-equal (Prša+2022). Probe (30 stars, round 2 with Rae's OK): 14/19 pulsators
+  correct, 8/8 contact/ellipsoidal/near-equal EBs at P_orb/2, 0/3 detached-unequal EBs. Short-period floor = 6 x grid cadence (TESS 30 min:
+  0.125 d; Roman: 0.05 d); recommended cadence-dependent `p_min` + "decline, out of range" below it, 10-min pass later (P106). Detached-EB gates vs ranker: P105.

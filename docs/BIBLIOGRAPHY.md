@@ -322,6 +322,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Ochsenbein, F., Bauer, P., & Marcout, J. 2000, A&AS, 143, 23.** "The VizieR database of astronomical catalogues." [doi:10.1051/aas:2000169](https://doi.org/10.1051/aas:2000169), arXiv:astro-ph/0002122
 - **Used:** VizieR as the source of every catalogue table in P27 (clusters, Kepler, Gaia DR3 variability) and T20.
 - **Used for:** P27, T20. The usual acknowledgement for VizieR use.
+- **Used for (P103):** Gaia DR3 variability tables (`I/358/*`, CfA mirror) and the Prša+2022 EB table, to choose probe stars and to measure the EB mix.
 - **Read:** not read.
 
 **Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., et al. 2011, JMLR, 12, 2825.** "Scikit-learn: Machine Learning in Python." arXiv:1201.0490. We use scikit-learn 1.9.1.
@@ -543,6 +544,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Prša, A., Kochoska, A., Conroy, K. E., Eisner, N., et al. 2022, ApJS, 258, 16.** "TESS Eclipsing Binary Stars. I. Short-cadence Observations of 4584 Eclipsing Binaries in Sectors 1–26." [doi:10.3847/1538-4365/ac324a](https://doi.org/10.3847/1538-4365/ac324a), arXiv:2110.13382
 - **Used:** 4,584 TESS eclipsing binaries with orbital periods.
 - **Used for:** P27 `tess_validation_v1`: the EB contaminant block (`truth_kind = orbital`, P_orb).
+- **Used for (P103):** `Morph` and polyfit eclipse depths (`Dp-pf`, `Ds-pf`) of the VizieR table `J/ApJS/258/16/tess-ebs` give the share of detached-unequal vs contact/ellipsoidal vs near-equal TESS EBs (Rae's label rule). Recommended as the main source of real training EBs for P99.
 - **Read:** abstract (2026-12-14 backfill), plus the catalogue.
 
 **Radick, R. R., Thompson, D. T., Lockwood, G. W., Duncan, D. K., et al. 1987, ApJ, 321, 459.** "The Activity, Variability, and Rotation of Lower Main-Sequence Hyades Stars." [doi:10.1086/165645](https://doi.org/10.1086/165645)
@@ -706,11 +708,13 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Pietrukowicz, P., Soszyński, I., Netzel, H., Wrona, M., et al. 2020, AcA, 70, 241.** "Over 10000 δ Scuti Stars toward the Galactic Bulge from OGLE-IV." [doi:10.32023/0001-5237/70.4.1](https://doi.org/10.32023/0001-5237/70.4.1), arXiv:2103.10436
 - **Used for:** P35: truth primary pulsation periods for WG6 δ Scuti templates (OCVS `dsct`).
+- **Used for (P103):** listed as the bulge δ Sct truth catalogue (most periods < 0.1 d, out of range).
 - **Read:** the catalogue file only.
 
 **Soszyński, I., Pawlak, M., Pietrukowicz, P., Udalski, A., et al. 2016, AcA, 66, 405.** "The OGLE Collection of Variable Stars. Over 450 000 Eclipsing and Ellipsoidal Binary Systems Toward the Galactic Bulge." arXiv:1701.03105
 - **Used:** orbital periods for eclipsing (`ecl`) and ellipsoidal (`ell`) binaries; ellipsoidal light curves show P/2.
 - **Used for:** P35: WG6 EB and ELL truth (`tools/audit/wg6_truth.py`).
+- **Used for (P103):** subtype (C / NC / ELL; `ident.dat`) and primary/secondary eclipse depths (`ecl.dat` bytes 61–71, README format table) for the share of the 444k OGLE bulge EBs at 0.1–100 d that fall under each side of the EB label rule.
 - **Read:** the catalogue file only.
 
 **Wrona, M., Kołaczek-Szymański, P. A., Ratajczak, M., & Kozłowski, S. 2022, ApJ, 928, 135.** "Photometric Analysis of the OGLE Heartbeat Stars." [doi:10.3847/1538-4357/ac56e6](https://doi.org/10.3847/1538-4357/ac56e6), arXiv:2109.14614
@@ -926,6 +930,59 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used for:** P102 catalogue flags.
 - **Read:** not read. Citation verified only.
 - **Used for (P102, 2026-12-16):** type and period of VSX entries 3–42″ from each drawn star, for the variable-neighbour leak test (`nb_variables.py`); VSX ΔG uses the catalogue maximum (mixed bands).
+
+## Other periodic variables (P103)
+
+**Barac, N., Bedding, T. R., Murphy, S. J., & Hey, D. R. 2022, MNRAS, 516, 2080.** "Revisiting bright δ Scuti stars and their period-luminosity relation with TESS and Gaia DR3." [doi:10.1093/mnras/stac2132](https://doi.org/10.1093/mnras/stac2132), arXiv:2207.00343
+- **Used for:** P103: candidate truth catalogue of TESS dominant periods for bright δ Sct stars (P99 pulsators). Not yet used for data.
+- **Read:** title and ADS record only.
+
+**Clementini, G., Ripepi, V., Garofalo, A., Molinaro, R., et al. 2023, A&A, 674, A18.** "Gaia Data Release 3. Specific processing and validation of all-sky RR Lyrae and Cepheid stars: The RR Lyrae sample." [doi:10.1051/0004-6361/202243964](https://doi.org/10.1051/0004-6361/202243964), arXiv:2206.06278
+- **Used:** fundamental-mode period `PF` from `vari_rrlyrae` (VizieR `I/358/vrrlyr`) as truth for the TESS RRab probe star.
+- **Used for:** P103 probe; recommended RR Lyrae truth catalogue for P99.
+- **Read:** title and ADS record only; the table itself.
+
+**Gaia Collaboration, De Ridder, J., Ripepi, V., Aerts, C., et al. 2023, A&A, 674, A36.** "Gaia Data Release 3. Pulsations in main sequence OBAF-type stars." [doi:10.1051/0004-6361/202243767](https://doi.org/10.1051/0004-6361/202243767), arXiv:2206.06075
+- **Used:** dominant frequency `Freq1` of `vari_ms_oscillator` (VizieR `I/358/vmsosc`) as truth for the γ Dor and δ Sct probe stars. The abstract stresses that these stars are multiperiodic, low-amplitude and sparsely sampled by Gaia, so periods need a TESS check.
+- **Used for:** P103 probe; candidate γ Dor / δ Sct truth for P99 (with a TESS periodogram check).
+- **Read:** abstract.
+
+**Gootkin, K., Hon, M., Huber, D., Hey, D. R., et al. 2024, ApJ, 972, 137.** "A New Catalog of 100,000 Variable TESS A-F Stars Reveals a Correlation between δ Scuti Pulsator Fraction and Stellar Rotation." [doi:10.3847/1538-4357/ad5282](https://doi.org/10.3847/1538-4357/ad5282), arXiv:2405.19388
+- **Used:** 103,810 TESS stars variable at 5–24 c/d from 30-min light curves of sectors 1–26, T ≤ 11.25 (abstract).
+- **Used for:** P103: recommended δ Sct truth catalogue for P99. The table hasn't been opened yet.
+- **Read:** abstract.
+
+**Lebzelter, T., Mowlavi, N., Lecoeur-Taibi, I., Trabucchi, M., et al. 2023, A&A, 674, A15.** "Gaia Data Release 3. The second Gaia catalogue of long-period variable candidates." [doi:10.1051/0004-6361/202244241](https://doi.org/10.1051/0004-6361/202244241), arXiv:2206.05745
+- **Used:** `Freq` of `vari_long_period_variable` (VizieR `I/358/vlpv`) as truth for the two red-giant semi-regular probe stars (36 d, 56 d; TESS northern CVZ).
+- **Used for:** P103: candidate truth for red-giant semi-regulars < 100 d in TESS (P99).
+- **Read:** title and ADS record only.
+
+**Matijevič, G., Prša, A., Orosz, J. A., Welsh, W. F., et al. 2012, AJ, 143, 123.** "Kepler Eclipsing Binary Stars. III. Classification of Kepler Eclipsing Binary Light Curves with Locally Linear Embedding." [doi:10.1088/0004-6256/143/5/123](https://doi.org/10.1088/0004-6256/143/5/123), arXiv:1204.2113
+- **Used:** the morphology parameter, one number measuring the "detachedness" of an EB light curve (abstract); Prša+2022's `Morph` column. The cut points we use (< 0.5 detached, 0.5–0.7 semi-detached, > 0.7 overcontact/ellipsoidal) are our convention, not checked in the text.
+- **Used for:** P103: splitting TESS EBs into the label rule's classes.
+- **Read:** abstract.
+
+**Maxted, P. F. L. 2016, A&A, 591, A111.** "ellc: A fast, flexible light curve model for detached eclipsing binary stars and transiting exoplanets." [doi:10.1051/0004-6361/201628579](https://doi.org/10.1051/0004-6361/201628579), arXiv:1603.08484
+- **Used for:** P103: considered as the simulator for P99's synthetic EBs and judged unnecessary (it needs a Fortran build; a two-Gaussian eclipse model suffices for an ACF method).
+- **Read:** title and ADS record only.
+
+**Mowlavi, N., Holl, B., Lecoeur-Taïbi, I., Barblan, F., et al. 2023, A&A, 674, A16.** "Gaia Data Release 3. The first Gaia catalogue of eclipsing-binary candidates." [doi:10.1051/0004-6361/202245330](https://doi.org/10.1051/0004-6361/202245330), arXiv:2211.00929
+- **Used for:** P103: recommended top-up source of long-period (> 10 d) training EBs for P99, and the two-Gaussian eclipse model family proposed for synthetic EBs. Not yet used for data.
+- **Read:** title and ADS record only.
+
+**Prša, A., Conroy, K. E., Horvat, M., Pablo, H., et al. 2016, ApJS, 227, 29.** "Physics Of Eclipsing Binaries. II. Toward the Increased Model Fidelity." [doi:10.3847/1538-4365/227/2/29](https://doi.org/10.3847/1538-4365/227/2/29), arXiv:1609.08135
+- **Used for:** P103: PHOEBE 2 considered as the EB simulator for P99 and judged too heavy for the need.
+- **Read:** abstract.
+
+**Ripepi, V., Clementini, G., Molinaro, R., Leccia, S., et al. 2023, A&A, 674, A17.** "Gaia Data Release 3. Specific processing and validation of all sky RR Lyrae and Cepheid stars: The Cepheid sample." [doi:10.1051/0004-6361/202243990](https://doi.org/10.1051/0004-6361/202243990), arXiv:2206.06212
+- **Used:** `PF` and `Class` (DCEP / T2CEP) of `vari_cepheid` (VizieR `I/358/vcep`) for choosing Cepheid probe stars.
+- **Used for:** P103; recommended Cepheid truth catalogue for P99.
+- **Read:** title and ADS record only; the table itself.
+
+**Soszyński, I., Udalski, A., Szymański, M. K., Kubiak, M., et al. 2013, AcA, 63, 21.** "The Optical Gravitational Lensing Experiment. The OGLE-III Catalog of Variable Stars. XV. Long-Period Variables in the Galactic Bulge." arXiv:1304.2787
+- **Used:** the README of `ogle3/OIII-CVS/blg/lpv/`: file list (`OSARGs.dat`, `SRVs.dat`, `Miras.dat`, `ident.dat`), formats (primary, secondary and tertiary periods) and sizes (HTTP headers).
+- **Used for:** P103: what fetching OSARG/SRV truth would take (the OGLE-IV `blg/lpv` that `tools/fetch_ogle_truth.py` reads holds only Miras).
+- **Read:** the catalogue README only.
 
 ## Not yet obtained or verified (don't cite until checked)
 - **Harvey, K. L. 1993**, PhD thesis (cited by Weber et al. 2023 for active-region rise times, Ch. 3, Table III). Full reference not checked; not read.

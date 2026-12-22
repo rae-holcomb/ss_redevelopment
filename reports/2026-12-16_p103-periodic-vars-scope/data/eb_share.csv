@@ -1,0 +1,57 @@
+catalog,ratio_threshold,p_range,cls,n,frac
+OGLE bulge (Soszynski+2016),0.8,0.1-100 d,"detached, unequal (label P_orb)",308388,0.6938627655242086
+OGLE bulge (Soszynski+2016),0.8,0.1-100 d,contact / ellipsoidal (label P_orb/2),107004,0.24075544885712935
+OGLE bulge (Soszynski+2016),0.8,0.1-100 d,"detached, near-equal (repeats at P_orb/2)",29059,0.06538178561866212
+OGLE bulge (Soszynski+2016),0.8,0.1-1 d,"detached, unequal (label P_orb)",190122,0.6210965446722878
+OGLE bulge (Soszynski+2016),0.8,0.1-1 d,contact / ellipsoidal (label P_orb/2),94320,0.30812755017036525
+OGLE bulge (Soszynski+2016),0.8,0.1-1 d,"detached, near-equal (repeats at P_orb/2)",21665,0.07077590515734694
+OGLE bulge (Soszynski+2016),0.8,1-10 d,"detached, unequal (label P_orb)",106792,0.9011907072514156
+OGLE bulge (Soszynski+2016),0.8,1-10 d,contact / ellipsoidal (label P_orb/2),6005,0.050674677850819826
+OGLE bulge (Soszynski+2016),0.8,1-10 d,"detached, near-equal (repeats at P_orb/2)",5704,0.04813461489776458
+OGLE bulge (Soszynski+2016),0.8,10-100 d,"detached, unequal (label P_orb)",11474,0.5782391775437182
+OGLE bulge (Soszynski+2016),0.8,10-100 d,contact / ellipsoidal (label P_orb/2),6679,0.3365922491558736
+OGLE bulge (Soszynski+2016),0.8,10-100 d,"detached, near-equal (repeats at P_orb/2)",1690,0.08516857330040821
+OGLE bulge (Soszynski+2016),0.9,0.1-100 d,"detached, unequal (label P_orb)",331283,0.7453757557076033
+OGLE bulge (Soszynski+2016),0.9,0.1-100 d,contact / ellipsoidal (label P_orb/2),107004,0.24075544885712935
+OGLE bulge (Soszynski+2016),0.9,0.1-100 d,"detached, near-equal (repeats at P_orb/2)",6164,0.01386879543526733
+OGLE bulge (Soszynski+2016),0.9,0.1-1 d,"detached, unequal (label P_orb)",208106,0.679847242957528
+OGLE bulge (Soszynski+2016),0.9,0.1-1 d,contact / ellipsoidal (label P_orb/2),94320,0.30812755017036525
+OGLE bulge (Soszynski+2016),0.9,0.1-1 d,"detached, near-equal (repeats at P_orb/2)",3681,0.012025206872106812
+OGLE bulge (Soszynski+2016),0.9,1-10 d,"detached, unequal (label P_orb)",110799,0.9350047678922541
+OGLE bulge (Soszynski+2016),0.9,1-10 d,contact / ellipsoidal (label P_orb/2),6005,0.050674677850819826
+OGLE bulge (Soszynski+2016),0.9,1-10 d,"detached, near-equal (repeats at P_orb/2)",1697,0.014320554256926101
+OGLE bulge (Soszynski+2016),0.9,10-100 d,"detached, unequal (label P_orb)",12378,0.6237968049186111
+OGLE bulge (Soszynski+2016),0.9,10-100 d,contact / ellipsoidal (label P_orb/2),6679,0.3365922491558736
+OGLE bulge (Soszynski+2016),0.9,10-100 d,"detached, near-equal (repeats at P_orb/2)",786,0.0396109459255153
+TESS (Prsa+2022),0.8,0.1-100 d,"detached, unequal (label P_orb)",2545,0.5566491688538933
+TESS (Prsa+2022),0.8,0.1-100 d,contact / ellipsoidal (label P_orb/2),978,0.21391076115485563
+TESS (Prsa+2022),0.8,0.1-100 d,"detached, near-equal (repeats at P_orb/2)",589,0.12882764654418197
+TESS (Prsa+2022),0.8,0.1-100 d,no depth info,460,0.10061242344706911
+TESS (Prsa+2022),0.8,0.1-1 d,contact / ellipsoidal (label P_orb/2),760,0.5709992486851991
+TESS (Prsa+2022),0.8,0.1-1 d,"detached, unequal (label P_orb)",433,0.3253193087903832
+TESS (Prsa+2022),0.8,0.1-1 d,no depth info,82,0.061607813673929375
+TESS (Prsa+2022),0.8,0.1-1 d,"detached, near-equal (repeats at P_orb/2)",56,0.042073628850488355
+TESS (Prsa+2022),0.8,1-10 d,"detached, unequal (label P_orb)",1788,0.6544655929721815
+TESS (Prsa+2022),0.8,1-10 d,"detached, near-equal (repeats at P_orb/2)",447,0.16361639824304539
+TESS (Prsa+2022),0.8,1-10 d,no depth info,283,0.10358711566617862
+TESS (Prsa+2022),0.8,1-10 d,contact / ellipsoidal (label P_orb/2),214,0.07833089311859444
+TESS (Prsa+2022),0.8,10-100 d,"detached, unequal (label P_orb)",324,0.6365422396856582
+TESS (Prsa+2022),0.8,10-100 d,no depth info,95,0.18664047151277013
+TESS (Prsa+2022),0.8,10-100 d,"detached, near-equal (repeats at P_orb/2)",86,0.16895874263261296
+TESS (Prsa+2022),0.8,10-100 d,contact / ellipsoidal (label P_orb/2),4,0.007858546168958742
+TESS (Prsa+2022),0.9,0.1-100 d,"detached, unequal (label P_orb)",2764,0.6045494313210849
+TESS (Prsa+2022),0.9,0.1-100 d,contact / ellipsoidal (label P_orb/2),978,0.21391076115485563
+TESS (Prsa+2022),0.9,0.1-100 d,no depth info,460,0.10061242344706911
+TESS (Prsa+2022),0.9,0.1-100 d,"detached, near-equal (repeats at P_orb/2)",370,0.08092738407699038
+TESS (Prsa+2022),0.9,0.1-1 d,contact / ellipsoidal (label P_orb/2),760,0.5709992486851991
+TESS (Prsa+2022),0.9,0.1-1 d,"detached, unequal (label P_orb)",448,0.33658903080390684
+TESS (Prsa+2022),0.9,0.1-1 d,no depth info,82,0.061607813673929375
+TESS (Prsa+2022),0.9,0.1-1 d,"detached, near-equal (repeats at P_orb/2)",41,0.030803906836964687
+TESS (Prsa+2022),0.9,1-10 d,"detached, unequal (label P_orb)",1957,0.7163250366032211
+TESS (Prsa+2022),0.9,1-10 d,no depth info,283,0.10358711566617862
+TESS (Prsa+2022),0.9,1-10 d,"detached, near-equal (repeats at P_orb/2)",278,0.10175695461200586
+TESS (Prsa+2022),0.9,1-10 d,contact / ellipsoidal (label P_orb/2),214,0.07833089311859444
+TESS (Prsa+2022),0.9,10-100 d,"detached, unequal (label P_orb)",359,0.7053045186640472
+TESS (Prsa+2022),0.9,10-100 d,no depth info,95,0.18664047151277013
+TESS (Prsa+2022),0.9,10-100 d,"detached, near-equal (repeats at P_orb/2)",51,0.10019646365422397
+TESS (Prsa+2022),0.9,10-100 d,contact / ellipsoidal (label P_orb/2),4,0.007858546168958742
