@@ -1,0 +1,17 @@
+run,relaxed,declined,wrong_now,wrong_added,right_added,half_double_added
+A full-year,mean_height_snr only,584,15,134,46,16
+A full-year,+ frac_positive_heights,584,15,153,55,21
+A full-year,+ half_lag_consistency,584,15,428,78,66
+A full-year,all four gates,584,15,470,49,65
+A assigned,mean_height_snr only,681,20,64,30,11
+A assigned,+ frac_positive_heights,681,20,90,41,14
+A assigned,+ half_lag_consistency,681,20,474,68,50
+A assigned,all four gates,681,20,578,51,52
+B full-year,mean_height_snr only,666,35,157,48,21
+B full-year,+ frac_positive_heights,666,35,184,60,26
+B full-year,+ half_lag_consistency,666,35,479,91,79
+B full-year,all four gates,666,35,543,69,54
+B assigned,mean_height_snr only,801,20,85,30,12
+B assigned,+ frac_positive_heights,801,20,105,44,17
+B assigned,+ half_lag_consistency,801,20,543,74,61
+B assigned,all four gates,801,20,679,58,64

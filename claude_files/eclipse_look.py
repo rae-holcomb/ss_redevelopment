@@ -103,28 +103,38 @@ def failed_tests(m, lim=Limits()):
     return [k for k, v in ok.items() if not v]
 
 
+def measure_all(t, f, periods, p_min, p_max, lim=Limits()):
+    """Measurements at every trial period: the given ones, their doubles and halves, inside [p_min, p_max], near-duplicates merged."""
+    ok = np.isfinite(f)
+    t, f = np.asarray(t)[ok], np.asarray(f)[ok]
+    trials = []
+    for p in sorted(x for c in periods for x in (c / 2, c, 2 * c)):
+        if p_min <= p <= p_max and not (trials and abs(p / trials[-1] - 1) < 0.02):
+            trials.append(p)
+    return [measure(t, f, p, lim) for p in trials]
+
+
+def decide(ms, p_max, lim=Limits()):
+    """(period or None, winning measurement or None). The most significant passing trial wins; its double is reported when odd and even eclipses
+    differ (depth ratio < near_equal)."""
+    good = [m for m in ms if not failed_tests(m, lim)]
+    if not good:
+        return None, None
+    best = max(good, key=lambda m: m["snr"])
+    P = best["period"]
+    if np.isfinite(best["odd_even_ratio"]) and best["odd_even_ratio"] < lim.near_equal and 2 * P <= p_max:
+        P = 2 * P
+    return P, best
+
+
 def second_look(t, f, result, lim=Limits()):
     """``dict(period, measurements, limits)`` for one star; ``period`` is None unless the pipeline declined and every test passes.
 
-    ``result`` is ``comb_fit.fit_rotation_period``'s EnsembleResult. Trial periods: its fitted candidates, their doubles and halves.
-    Passing trials are ranked by significance; the winner's double is preferred when odd and even eclipses differ (depth ratio < near_equal).
+    ``result`` is ``comb_fit.fit_rotation_period``'s EnsembleResult; the trials start from its fitted candidates only.
     """
     if result.success:
         return dict(period=None, measurements=[], limits=asdict(lim))
-    ok = np.isfinite(f)
-    t, f = np.asarray(t)[ok], np.asarray(f)[ok]
-    sr = result.searchable_range or dict(p_min=0.125, p_max=(t[-1] - t[0]) / 2)
-    trials = []
-    for p in sorted(x for c in result.candidates for x in (c.period / 2, c.period, 2 * c.period)):
-        if sr["p_min"] <= p <= sr["p_max"] and not (trials and abs(p / trials[-1] - 1) < 0.02):
-            trials.append(p)
-    ms = [measure(t, f, p, lim) for p in trials]
-    for m in ms:
-        m["failed"] = failed_tests(m, lim)
-    good = sorted((m for m in ms if not m["failed"]), key=lambda m: -m["snr"])
-    P = None
-    if good:
-        P, best = good[0]["period"], good[0]
-        if np.isfinite(best["odd_even_ratio"]) and best["odd_even_ratio"] < lim.near_equal and 2 * P <= sr["p_max"]:
-            P = 2 * P
-    return dict(period=P, measurements=ms, limits=asdict(lim))
+    tt = np.asarray(t)[np.isfinite(f)]
+    sr = result.searchable_range or dict(p_min=0.125, p_max=(tt[-1] - tt[0]) / 2)
+    ms = measure_all(t, f, [c.period for c in result.candidates], sr["p_min"], sr["p_max"], lim)
+    return dict(period=decide(ms, sr["p_max"], lim)[0], measurements=ms, limits=asdict(lim))
