@@ -1,0 +1,55 @@
+split,cell,n,flux,who,right,wrong,half,double,none
+period,<5,46,sap,hand,29,3,2,0,14
+period,<5,46,sap,own,38,3,3,0,5
+period,<5,46,sap,quiet,40,3,3,0,3
+period,<5,46,pdcsap,hand,44,1,1,0,1
+period,<5,46,pdcsap,own,43,2,2,0,1
+period,<5,46,pdcsap,quiet,43,3,2,0,0
+period,5-10,44,sap,hand,16,2,0,0,26
+period,5-10,44,sap,own,24,3,0,0,17
+period,5-10,44,sap,quiet,24,4,0,0,16
+period,5-10,44,pdcsap,hand,27,6,2,0,11
+period,5-10,44,pdcsap,own,29,4,0,0,11
+period,5-10,44,pdcsap,quiet,32,5,0,0,7
+period,10-24,35,sap,hand,8,1,0,0,26
+period,10-24,35,sap,own,10,1,0,0,24
+period,10-24,35,sap,quiet,10,3,0,0,22
+period,10-24,35,pdcsap,hand,5,2,0,0,28
+period,10-24,35,pdcsap,own,6,6,2,0,23
+period,10-24,35,pdcsap,quiet,8,11,5,0,16
+sectors,1-3,17,sap,hand,4,0,0,0,13
+sectors,1-3,17,sap,own,7,0,0,0,10
+sectors,1-3,17,sap,quiet,7,0,0,0,10
+sectors,1-3,17,pdcsap,hand,6,0,0,0,11
+sectors,1-3,17,pdcsap,own,6,1,0,0,10
+sectors,1-3,17,pdcsap,quiet,6,1,0,0,10
+sectors,4-6,67,sap,hand,29,5,2,0,33
+sectors,4-6,67,sap,own,40,6,3,0,21
+sectors,4-6,67,sap,quiet,41,6,3,0,20
+sectors,4-6,67,pdcsap,hand,44,6,3,0,17
+sectors,4-6,67,pdcsap,own,45,6,2,0,16
+sectors,4-6,67,pdcsap,quiet,50,11,4,0,6
+sectors,7+,41,sap,hand,20,1,0,0,20
+sectors,7+,41,sap,own,25,1,0,0,15
+sectors,7+,41,sap,quiet,26,4,0,0,11
+sectors,7+,41,pdcsap,hand,26,3,0,0,12
+sectors,7+,41,pdcsap,own,27,5,2,0,9
+sectors,7+,41,pdcsap,quiet,27,7,3,0,7
+all,searchable,125,sap,hand,53,6,2,0,66
+all,searchable,125,sap,own,72,7,3,0,46
+all,searchable,125,sap,quiet,74,10,3,0,41
+all,searchable,125,pdcsap,hand,76,9,3,0,40
+all,searchable,125,pdcsap,own,78,12,4,0,35
+all,searchable,125,pdcsap,quiet,83,19,7,0,23
+all,too short to test,70,sap,hand,1,0,0,0,69
+all,too short to test,70,sap,own,10,4,1,0,56
+all,too short to test,70,sap,quiet,13,9,1,0,48
+all,too short to test,70,pdcsap,hand,0,1,0,0,69
+all,too short to test,70,pdcsap,own,2,7,5,0,61
+all,too short to test,70,pdcsap,quiet,5,19,10,0,46
+all,all stars,195,sap,hand,54,6,2,0,135
+all,all stars,195,sap,own,82,11,4,0,102
+all,all stars,195,sap,quiet,87,19,4,0,89
+all,all stars,195,pdcsap,hand,76,10,3,0,109
+all,all stars,195,pdcsap,own,80,19,9,0,96
+all,all stars,195,pdcsap,quiet,88,38,17,0,69
