@@ -19,7 +19,7 @@ injected signals each, all 45 light curves from `unpopular` are bit-for-bit the 
   stars, its typical misfit is 0.68% of the star's light per pixel, against 1.65% for the pilot's 0.8-pixel Gaussian. It wins in 42 of 43.
 - **This hardly affects the pilot's conclusions.** On one star, the real PRF raised the injected signal by about 8% in a 1-pixel aperture and lowered it by 4-5% in 3x3. The fraction
   `unpopular` kept within sectors changed by less than 0.01 in every case.
-- **Injected signals are about 8% weaker than their nominal size** (corrected: I first said 12%). Real stars are about 9% brighter than the assumed 15,000 e-/s at magnitude 10. See the
+- **Signals injected with the real PRF are about 8% weaker than their nominal size** (corrected: I first said 12%). Real stars are about 9% brighter than the assumed 15,000 e-/s at magnitude 10. See the
   [brightness check](../2026-12-22_p131-injected-brightness/README.md). Fractions kept are ratios, so they are not affected.
 - **The pilot's between-sector fraction is unreliable.** On plain aperture sums, where nothing is removed, it is off by 9% typically and 90% at worst. I added a version that is off by
   0.7% and 4%. The pilot's report does not quote it.

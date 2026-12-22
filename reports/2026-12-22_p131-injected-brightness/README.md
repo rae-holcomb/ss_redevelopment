@@ -1,6 +1,6 @@
 # Are injected signals as bright as we say? (P131)
 
-**Date:** 2026-12-22 · **Author:** pixel-injection session · **Branch:** `claude/awesome-bohr-ba2494` · **Status:** draft
+**Date:** 2026-12-22 · **Author:** pixel-injection session · **Branch:** `claude/p131-injected-brightness` · **Status:** draft
 
 ## Key Question/Problem
 
@@ -9,17 +9,19 @@ When we add a known signal to TESS pixels, its size depends on how much light we
 
 ## TL;DR
 
-**Partly. Stars are about 9% brighter than we assume, not 14%, so injected signals are about 8% weaker than their nominal size.** This is the median of 176 stars (775 star-sectors), measured with the real TESS
-PRF, with neighbours and the local background modelled.
+**Stars are about 9% brighter than we assume, not 14%. The amplitudes in our earlier reports are still right, but injections with the new PRF default are about 8% weaker than labelled.** The 9% is the median
+of 176 stars (775 star-sectors), measured with the real TESS PRF, with neighbours and the local background modelled.
 
-- **My earlier 14% was too high because of a mistake in the background.** I had subtracted the level of the faintest pixels in each cutout, which is below the background at the star. Fitting the local
-  background on the same 43 star-sectors gives 6%.
-- **The method measures brightness correctly when the PRF is right.** I added 186 test stars of known brightness to the same images and got back 0.998 of their light.
-- **The excess appears everywhere we could look:** it is 5-10% at every magnitude from 7 to 14.5, 6-9% in cameras 2 to 4, and 8-9% in early, middle and late sectors.
-- **It is larger than the official uncertainty, but not wildly so.** The published zero point is 20.44 ± 0.05 mag, about 5% in brightness. Ours would be 20.53.
-- **Fractions kept are not affected,** because they are ratios. Limits on the weakest detectable signal are.
+- **Earlier reports (pilot, tuning, evolving spots): no change.** They used the blurrier Gaussian, which puts too much light in the 3x3 pixels. That cancels the low brightness: for the 8 quiet
+  stars I could check, the true amplitude is 1.00 times the label (range 0.94-1.09). Even a 12% error would move success by 1-3 points and change no ranking.
+- **New injections: 8% too weak,** because the real PRF removes that lucky cancellation. Fractions kept are not affected.
+- **My earlier 14% was too high because of a mistake in the background.** I had used the faintest pixels of each cutout. Fitting the local background on the same 43 star-sectors gives 6%.
+- **One number is enough for injections.** The excess is 5-10% at every magnitude from 7 to 14.5 and 4-11% across the CCDs. Typical scatter is 3% from star to star and 2% from sector to sector. Units
+  agree between the early and middle eras to 2%.
+- **The method itself is unbiased:** 186 test stars of known brightness came back at 0.998.
+- **Official value:** 15,000 e-/s at magnitude 10, from a zero point of 20.44 ± 0.05 mag (about 5%). Ours is 16,300, or 20.53 mag.
 
-**You decide:** whether to raise the assumed brightness to 16,300 e-/s for new injections. I recommend yes, and passing 15,000 when comparing with the pilot. Nothing has been changed yet.
+**You decide:** whether to raise the assumed brightness to 16,300 e-/s (± about 3% per star) for new injections. I recommend yes. Nothing has been changed yet.
 
 ## Task and goals
 
@@ -46,7 +48,32 @@ The top two points use the same 43 star-sectors. Only the background treatment d
 
 ![Dependence on magnitude, camera and sector](figures/dependence.png)
 
-Every group lies above 1. The brightest stars (5%) and camera 2 (6%) are lowest, so a single number is good to about 3%. There were no usable stars in camera 1.
+Every group lies above 1. The brightest stars (5%) and camera 2 (6%) are lowest. By CCD the medians run from 1.045 (camera 2, CCD 1; 24 stars) to 1.113 (camera 4, CCD 4; only 5 stars). There were no usable stars in camera 1.
+
+- **Saturation:** only six usable stars are brighter than magnitude 8.5 (the brightest is 7.6), and they give 1.03-1.08. I see no sign of lost light, but this says nothing about brighter stars. HEASARC expects the central pixel to
+  saturate at about I = 7.5.
+- **Background:** it is fitted for each star, so its level drops out. It is typically 113 e-/s per pixel (5-95%: 69-384).
+
+![Sectors, and what amplitude does to success](figures/effect.png)
+
+Left: the same stars compared with their own medians, so different star samples don't matter. Sectors agree within about 1-2%, except sector 35, which is 4% low; I don't know why. (Sector 28's error bar is large because a
+few of its 16 stars disagree strongly.) For 29 stars seen in both the 30-minute and the 10-minute era, the later flux is 1.6% lower. Only one star links the 200-second era to the others, but that era gives 1.078 on its own
+against 1.086 and 1.081, so there is no sign of a change in units.
+
+### Are earlier results affected?
+
+The pilot, the tuning and the evolving-spot test all injected with the 0.8-pixel Gaussian and 15,000 e-/s, and judged 3x3 pixels.
+
+| what was injected | true amplitude / label, median star (range) |
+|---|---|
+| earlier reports, 3x3 pixels | 1.00 (0.94-1.09) |
+| pilot's 1-pixel version | 0.78 (0.59-0.93) |
+| real PRF, current default, any aperture | 0.92 (0.91-0.96) |
+
+This covers 33 star-sectors of 8 quiet stars; the other quiet stars had no clean fit here. The pilot's 1-pixel signals labelled 2% were really about 1.6%, but it only quoted fractions kept for them, which don't change.
+
+**If the true amplitudes had been 12% lower,** success at a given true amplitude would be 2-3 points higher at 0.5% and 1-2 points higher at 1% in the evolving-spot test (right panel; tuning and judging stars together). All options move
+together, and the current version stays lowest. In the tuning, every option changes by at most 14 points between 0.5% and 1%, a factor of two in amplitude, so 12% would matter little there too. No conclusion changes.
 
 **The cuts don't drive the answer.** Misfit limits from 0.5% to 5% give 1.082-1.087, and neighbour limits from 1% to 30% give 1.085-1.088. With no misfit limit it is 1.079. Fitting 7x7 pixels instead of 5x5 gives 1.077
 instead of 1.083 (over star-sectors).
@@ -58,14 +85,17 @@ in the middle row). These are gaps in our list, not faint stars measured wrongly
 
 ## What didn't work
 
-- **The handbook itself.** I could not open the TESS Instrument Handbook (one link is dead, the PDF was too large for the reader). The 20.44 ± 0.05 comes from Fausnaugh et al. 2021, who cite it.
+- **The handbook itself.** I could not open the TESS Instrument Handbook (the PDF is too large for the reader). The official numbers come from NASA's HEASARC page (15,000 e-/s) and Fausnaugh et al. 2021, Sect. 3 (20.44 ± 0.05 mag,
+  average of four cameras, from bright isolated stars), who cite the handbook. Neither states an aperture.
 - **Finding the cause.** The catalogue's magnitudes, the zero point and the PRF's total light could each contribute, and this test can't separate them. The test stars use the same PRF, so they can't reveal an
   error in it. For injections the split doesn't matter much: what counts is the observed light of a star of a given catalogue magnitude.
 
 ## Open questions for Rae
 
-1. **Raise the assumed brightness to 16,300 e-/s (Tmag 10) for new injections?** I recommend yes: it removes an 8% bias, and stars scatter by only about 3% around the new value. The number is recorded with every injection.
+1. **Raise the assumed brightness to 16,300 e-/s (Tmag 10) for new injections?** I recommend yes: it removes an 8% bias that the switch to the real PRF exposed, and stars scatter by only about 3% around the new value. The number is recorded with every injection.
    The pilot's results stay as they are, and `zero_point=15000` with `GaussianPSF()` still reproduces them.
+
+2. **More stars?** Not needed for this decision. Missing are camera 1, stars brighter than 7.6, and the same stars seen in the 200-second era. The 100 new quiet-star cutouts could fill part of this later.
 
 ## Reproduce
 ```bash
@@ -74,5 +104,5 @@ A=~/micromamba/envs/ss_arm64/bin/python; R=reports/2026-12-22_p131-injected-brig
 mkdir -p runs/p131; $A $R/scripts/catalogue.py
 $A $R/scripts/brightness.py 0 & $A $R/scripts/brightness.py 1 & wait
 $A -c "import pandas as pd; pd.concat([pd.read_csv(f'runs/p131/part{k}.csv') for k in (0,1)]).round(5).to_csv('$R/data/stars.csv', index=False)"
-$A $R/scripts/figures.py
+$A $R/scripts/figures.py; $A $R/scripts/effect.py
 ```

@@ -893,7 +893,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-22: reports now open with a "Key Question/Problem" section (Rae)**, above the TL;DR, so the purpose of a session is easy to recall. `write-report` skill and `tools/new_report.py`; the old
   "Question / goal" section became "Task and goals" (IDs and scope only). Existing reports are unchanged.
 - **2026-12-22: brightness assumed for injections** (P131, draft, `reports/2026-12-22_p131-injected-brightness/`). 176 stars in the pilot cutouts are 9% brighter (median 1.086, 16-84% 1.05-1.11) than 15,000 e-/s
-  at Tmag 10, so injected signals are ~8% weak; fractions kept are not affected. The first estimate (14%) had used the faintest pixels as background: fit the local background instead. Default unchanged, Rae decides.
+  at Tmag 10, so signals injected with the real PRF are ~8% weak. P112/P122/P124 amplitudes are right in 3x3 (their Gaussian cancels it); fractions kept are not affected. The first estimate (14%) had used the faintest pixels as background: fit the local background instead. Default unchanged, Rae decides.
 - **2026-12-22: reusable pixel injection** (P126, draft, `reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py` + `tools/injection/`; bit-identical to the pilot through
   `unpopular`. The official TESS PRF (`TessPRF`, MAST files in `data/tess_prf/`, 184 MB) matches real stars far better than the 0.8-px Gaussian (misfit 0.68% against 1.65% per pixel, 43
   star-sectors); **default since 2026-12-22 (Rae)**, `GaussianPSF()` for comparisons with the pilot; it changes injected amplitudes by +8% (1 pixel) and -4 to -5% (3x3) but not

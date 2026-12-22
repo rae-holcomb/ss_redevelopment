@@ -1145,5 +1145,5 @@ collaborator's pipeline there too if available.
   period more than its harmonic. Idea: use the known loss with period (measured by injection) when choosing between P and P/2. Test on the P124 signals; judge on stars not used there.
 
 ### P131. Check the brightness assumed for injected signals (from P126, 2026-12-22)
-- **Done (2026-12-22, Rae's OK), draft:** `reports/2026-12-22_p131-injected-brightness/`. 176 stars are 9% brighter than 15,000 e-/s at Tmag 10 (not 14%: that had a background error), so injected
-  signals are ~8% weak. Fractions kept are not affected. **Waiting for Rae:** raise the default to 16,300 e-/s for new injections (recommended).
+- **Done (2026-12-22, Rae's OK), draft:** `reports/2026-12-22_p131-injected-brightness/`. 176 stars are 9% brighter than 15,000 e-/s at Tmag 10 (not 14%: that had a background error), so signals
+  injected with the real PRF are ~8% weak. Amplitudes in the P112, P122 and P124 reports are right in 3x3, because their Gaussian cancels the error. Fractions kept are not affected. **Waiting for Rae:** raise the default to 16,300 e-/s for new injections (recommended).
