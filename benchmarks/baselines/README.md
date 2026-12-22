@@ -1,5 +1,11 @@
 # Benchmark baselines
 
+**Roman baseline: `romrot_v2a_m{17,19,21}_v10.json` and `romrot_beyond_v2a_m{17,19,21}_v10.json`** + `_tables/` (Rae, 2026-12-22; P145,
+`reports/2026-12-22_p145-roman-scorecard/`). `_v10` pipeline with its hand-set checks, no ranker; `ss_arm64`, 6 workers, commit `daf3cd2`; dev stars only.
+Success / wrong of 2,317 stars (P up to 35.5 d): 0.440 / 0.009, 0.384 / 0.006, 0.259 / 0.005 at F146 17 / 19 / 21. Periods above 24.8 d can't be reported for one season,
+so quote the 2,177 stars below it separately (0.47 / 0.41 / 0.28). The `beyond` runs (683 stars, 35.5-200 d) measure false periods only: 18 / 18 / 12.
+The three magnitudes are the same stars.
+
 **Judge dev_medium on `dev_medium_clean_v2_{fullyear,assigned}_v9.json`** (P58, 2026-12-14): the `_v9` runs below restricted to
 the 852 stars of `datasets/dev_medium_clean_v2.csv`, with refreshed noise classes (`tools/rescore_subset.py --refresh-noise`; no
 rerun). Success / wrong: 0.272 / 0.018 full-year, 0.157 / 0.022 assigned. `dev_medium_b_clean_*_v9` is unchanged. The

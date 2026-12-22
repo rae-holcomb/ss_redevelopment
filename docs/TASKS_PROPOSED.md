@@ -939,9 +939,10 @@ collaborator's pipeline there too if available.
   by reported PDCSAP period: below 8 d 59 / 8, **8-10 d 14 / 11 (6 of them half periods)**, above 10 d 7 / 0. By agreement: both agree 65 / 6, PDCSAP only 14 / 11, SAP only 16 / 3. So the half-period flag should start at about 8 d, not 10 d (threshold not decided), and SAP-only periods look worth reporting.
 
 ### P145. First full Roman scorecard, then a ranker on Roman data (on the critical path; from the 2026-12-22 stock-take)
-- `romrot_v2a` has been ready since 2026-12-16 and has never had its full run. Commands, updated for this machine, are in `docs/HANDOFF.md`. Needs no drive and no download.
+- **First part done (2026-12-22, draft):** `reports/2026-12-22_p145-roman-scorecard/`. Right period for 47% / 41% / 28% of 2,177 stars up to 24.8 d at F146 17 / 19 / 21, 98-99% of reported periods right.
+  A perfect ranker on the same candidates would reach about 68-70% / 61-63% / 47-48% (luck removed). The ranker on Roman data is open.
 - Longest searchable period is 24.8 d for a 71-d season, so report the stars at 24.8-35.5 d (6%) separately: they can only be declined.
-- **2026-12-22 (Rae):** the scorecard runs in its own agent session (report `reports/2026-12-22_p145-roman-scorecard/`).
+- **Merged, and its six runs installed as the Roman baseline (Rae, 2026-12-22):** `benchmarks/baselines/romrot_{v2a,beyond_v2a}_m{17,19,21}_v10.json`. Next: settle lucky matches in the labels (P156), then the ranker.
 - **Rae (2026-12-22): the Roman ranker is preliminary.** Once real Roman light curves are in hand, the training set and ranker are rebuilt with real Roman noise. So keep the noise source replaceable and the build scripted end to end; don't over-tune to the simulated noise. Commissioning data: P146.
 - Then: no record of any ranker being scored on Roman data. Training for Roman follows the same rule: our own light curves, not SMARTS. `romrot_v2a` is self-made, but it is the test set; draw training stars separately.
 
@@ -962,3 +963,12 @@ collaborator's pipeline there too if available.
 - **Step 1, diagnosis (no new method):** for each real rotator we miss, find the stage: period absent from the light curve, never proposed, rejected by the comb checks, ranked too low, or declined. Compare with the fake signals. The size of each group says which of (a)-(d) can gain most. Related: P66, P67, P137, P128, P144.
 - **Step 2:** small trials of the best two or three ideas, one at a time.
 - **Test stars first:** the 130 real rotators and 195 Kepler rotators are nearly used up. Use them for diagnosis, and propose a fresh development set of real rotators and a separate judging set before any method is tuned. The locked 30% stays locked.
+
+### P155. False short periods on slow Roman rotators (from P145, 2026-12-22)
+- 84 of 100 false periods in the full Roman scorecard are below 0.35 d, 81 of them on stars slower than 1 d. The comb locks onto point-to-point noise that a slow signal lifts to high ACF values.
+- Suggested order: first see whether a Roman ranker removes them, with slow and beyond-reach stars in its training set. If not, test a check of the short-lag ACF after removing the slow trend. `romrot_v2a` has no star below 0.1 d, so a cut
+  there needs fast rotators and pulsators added.
+
+### P156. Lucky matches in ranker training labels (from P145, 2026-12-22; settle before training on Roman data)
+- In Roman stars with amplitude / noise below 0.1, 29-30% have a fitted candidate within the success window, the same as by chance (27-28%). Labelled "right", these teach a ranker to trust noise.
+- Compare: labels as now; stars below an amplitude / noise limit labelled as having no right candidate; and leaving those stars out. The same question may apply to the TESS sets.

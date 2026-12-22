@@ -14,11 +14,7 @@ better. I would rather move to our own self-created training LCs, even if they h
 - Unchanged: the SMARTS dev sets may still be used for development and diagnostics (Rae, 2026-12-15), and `_v10` stays the pipeline baseline.
 
 ## Do first
-1. **The first full Roman scorecard (P145).** Roman Season 1 is the critical path, and `romrot_v2a` has waited since 2026-12-16. No drive or download needed. It has been Rae's run: ask whether Rae or a session runs it. From the main checkout:
-   ```bash
-   for s in romrot_v2a romrot_beyond_v2a; do for m in 17 19 21; do nice -n 15 ~/micromamba/envs/ss_arm64/bin/python benchmarks/scorecard.py --manifest ${s}_m$m --outdir runs/${s}_m$m --n-workers 6 --resume; done; done
-   ```
-   Checked on 12 stars on 2026-12-22: it runs here at about 0.2 s per star, so all 9,000 light curves should take roughly 5-10 min. Report 24.8-35.5 d separately: the pipeline can't report above 24.8 d for a 71-d season.
+1. **Done (2026-12-22): the first full Roman scorecard (P145),** merged and installed as the Roman baseline (`benchmarks/baselines/romrot_*_v10.json`). Settle lucky matches in the training labels (P156) before item 3.
 2. **Our own TESS ranker as the working model (P141).** The tables exist (`runs/p139b_*`, `runs/p139c_pdcsap`). First train and save it, then find out why it does well on fake signals but not on real stars.
 3. **A ranker on Roman data (P145),** trained on our own light curves, with training stars drawn separately from `romrot_v2a`.
 4. **"Report only when SAP and PDCSAP agree" (P144),** on rotators not used before.

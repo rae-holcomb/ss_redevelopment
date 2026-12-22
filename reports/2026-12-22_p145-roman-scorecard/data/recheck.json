@@ -1,0 +1,140 @@
+{
+ "romrot_v2a_m17": {
+  "dataset": "romrot_v2a_m17",
+  "n": 2317,
+  "n_expected": 2317,
+  "same_stars": true,
+  "holdout_stars": 0,
+  "duplicates": 0,
+  "errors": 0,
+  "method_errors": 0,
+  "counts": {
+   "correct": 687,
+   "diffrot": 333,
+   "half": 2,
+   "double": 0,
+   "wrong": 21,
+   "none": 1274
+  },
+  "disagree_per_star": 0,
+  "max_diff_metrics": 0.0,
+  "truth_max_diff": 7.771561172376096e-16,
+  "commit": "daf3cd2",
+  "seconds": 370.57368311239395
+ },
+ "romrot_v2a_m19": {
+  "dataset": "romrot_v2a_m19",
+  "n": 2317,
+  "n_expected": 2317,
+  "same_stars": true,
+  "holdout_stars": 0,
+  "duplicates": 0,
+  "errors": 0,
+  "method_errors": 0,
+  "counts": {
+   "correct": 597,
+   "diffrot": 292,
+   "half": 3,
+   "double": 0,
+   "wrong": 13,
+   "none": 1412
+  },
+  "disagree_per_star": 0,
+  "max_diff_metrics": 0.0,
+  "truth_max_diff": 7.771561172376096e-16,
+  "commit": "daf3cd2",
+  "seconds": 371.8676730071455
+ },
+ "romrot_v2a_m21": {
+  "dataset": "romrot_v2a_m21",
+  "n": 2317,
+  "n_expected": 2317,
+  "same_stars": true,
+  "holdout_stars": 0,
+  "duplicates": 0,
+  "errors": 0,
+  "method_errors": 0,
+  "counts": {
+   "correct": 411,
+   "diffrot": 189,
+   "half": 1,
+   "double": 0,
+   "wrong": 12,
+   "none": 1704
+  },
+  "disagree_per_star": 0,
+  "max_diff_metrics": 0.0,
+  "truth_max_diff": 7.771561172376096e-16,
+  "commit": "daf3cd2",
+  "seconds": 367.28473113512143
+ },
+ "romrot_beyond_v2a_m17": {
+  "dataset": "romrot_beyond_v2a_m17",
+  "n": 683,
+  "n_expected": 683,
+  "same_stars": true,
+  "holdout_stars": 0,
+  "duplicates": 0,
+  "errors": 0,
+  "method_errors": 0,
+  "counts": {
+   "correct": 0,
+   "diffrot": 0,
+   "half": 0,
+   "double": 0,
+   "wrong": 18,
+   "none": 665
+  },
+  "disagree_per_star": 0,
+  "max_diff_metrics": 0.0,
+  "truth_max_diff": 2.220446049250313e-16,
+  "commit": "daf3cd2",
+  "seconds": 97.24123665704971
+ },
+ "romrot_beyond_v2a_m19": {
+  "dataset": "romrot_beyond_v2a_m19",
+  "n": 683,
+  "n_expected": 683,
+  "same_stars": true,
+  "holdout_stars": 0,
+  "duplicates": 0,
+  "errors": 0,
+  "method_errors": 0,
+  "counts": {
+   "correct": 0,
+   "diffrot": 0,
+   "half": 0,
+   "double": 0,
+   "wrong": 18,
+   "none": 665
+  },
+  "disagree_per_star": 0,
+  "max_diff_metrics": 0.0,
+  "truth_max_diff": 2.220446049250313e-16,
+  "commit": "daf3cd2",
+  "seconds": 95.66261216503332
+ },
+ "romrot_beyond_v2a_m21": {
+  "dataset": "romrot_beyond_v2a_m21",
+  "n": 683,
+  "n_expected": 683,
+  "same_stars": true,
+  "holdout_stars": 0,
+  "duplicates": 0,
+  "errors": 0,
+  "method_errors": 0,
+  "counts": {
+   "correct": 0,
+   "diffrot": 0,
+   "half": 0,
+   "double": 0,
+   "wrong": 12,
+   "none": 671
+  },
+  "disagree_per_star": 0,
+  "max_diff_metrics": 0.0,
+  "truth_max_diff": 2.220446049250313e-16,
+  "commit": "daf3cd2",
+  "seconds": 91.25637162418568
+ }
+}
