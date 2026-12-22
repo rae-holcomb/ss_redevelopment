@@ -74,7 +74,8 @@ DEV = {("dev_medium", "fullyear"): f"{MAIN}/runs/p31_l0x_dev_medium_fullyear",
        ("dev_medium", "assigned"): f"{MAIN}/runs/p31_l0x_dev_medium_assigned",
        ("dev_medium_b", "fullyear"): f"{MAIN}/runs/p31_l0x_dev_medium_b_fullyear",
        ("dev_medium_b", "assigned"): f"{MAIN}/runs/p31_l0x_dev_medium_b_assigned"}
-DEV_MEDIUM_MANIFEST = os.path.join(HERE, "..", "datasets", "dev_medium_clean_v2.csv")
+DEV_MANIFESTS = {"dev_medium": os.path.join(HERE, "..", "datasets", "dev_medium_clean_v3.csv"),
+                 "dev_medium_b": os.path.join(HERE, "..", "datasets", "dev_medium_b_clean_v2.csv")}
 RANK_PARAMS = dict(objective="rank:ndcg", max_depth=3, eta=0.1, min_child_weight=1.0)
 RANK_ROUNDS = 150
 PREC_GRID = [round(x, 2) for x in np.arange(0.80, 0.985, 0.01)]
@@ -326,8 +327,8 @@ def main(argv=None):
     nd_pers = negdev[1]["noise_tic"].isin(pers_tics).to_numpy()
     for (setname, mode), path in DEV.items():
         d = load(path)
-        if setname == "dev_medium":  # P58: the tables hold the 874 _clean stars; score only the _clean_v2 ones
-            d = subset(d, d[1]["star_id"].isin(set(pd.read_csv(DEV_MEDIUM_MANIFEST)["star_id"])))
+        # The tables may hold stars whose noise source was flagged later (P58, 2026-12-22): score only the current clean ones
+        d = subset(d, d[1]["star_id"].isin(set(pd.read_csv(DEV_MANIFESTS[setname])["star_id"])))
         if setname == "dev_medium":
             d = concat(d, subset(negdev, nd_full if mode == "fullyear" else ~nd_full))
         X = rm.feature_matrix(d[0], cols)[0]

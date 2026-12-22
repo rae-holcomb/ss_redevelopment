@@ -478,7 +478,7 @@ write-up here.*
   On clean dev stars it beats the hand gates; on real TESS SAP light curves it does not (48 right and 28 wrong of 190, against 47 and 18), so it is
   not part of the default pipeline (`reports/2026-12-14_p64-ranker-tess/`). The next one is meant to train on injected spots in real quiet
   stars (P99, P139). `FEATURE_DOCUMENTATION.txt` remains the feature reference.
-- **Recovery statistics on representative samples** 🟡. Dev sets A and B (`dev_medium_clean_v2`, 852 stars; `dev_medium_b_clean`, 1,000) and
+- **Recovery statistics on representative samples** 🟡. Dev sets A and B (`dev_medium_clean_v3`, 851 stars; `dev_medium_b_clean_v2`, 996) and
   `benchmarks/scorecard.py` give recovery per period bin, coverage class, noise class and detectability; the 3,000-star holdout is still unscored.
   A validation set of 480 real TESS stars exists since 2026-11-19 (P27), 30% of it locked. No corpus-scale (~1M) statistics exist.
 - **Completeness / reliability characterization** 🟡. Partly done: T26 defines a per-star detectability

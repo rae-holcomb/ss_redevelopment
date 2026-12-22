@@ -79,7 +79,7 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
 
 On hold: long-period detrending (P80; Rae expects real long-term trends, in TESS especially, to come mostly from sector offsets). Deprioritized: the finer
 LS grid (P78; no gain in P77), revisit if slow rotators we should get keep being missed.
-**Status (2026-12-22): refresh done (Rae)** (`reports/2026-12-22_v10-refresh/`; P83, P92, P98, P106). **Judge new work against `_v10`**; `_v9` is kept as history. The queue below is finished.
+**Status (2026-12-22): refresh done (Rae)** (`reports/2026-12-22_v10-refresh/`; P83, P92, P98, P106). **Judge new work against `_v10`** (since 2026-12-22 on `dev_medium_clean_v3` and `dev_medium_b_clean_v2`); `_v9` is kept as history. The queue below is finished.
 **Batched for the next baseline refresh (Rae, 2026-12-15):** baselines (`_v9` → `_v10`) are rerun only once enough method changes have built up to be
 worth it. Queue: (1) make `local_evo_l0x` the default comb variant (P83; updates the default-variant assertions in `tests/test_p44_lag0_out.py` and
 `tests/test_p59_lag0_gates.py`); (2) report answers at a systematic's period as their own outcome, `wrong_systematic` (P98, Rae

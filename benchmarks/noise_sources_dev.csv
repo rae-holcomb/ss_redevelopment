@@ -147,7 +147,7 @@ sim_id,tic,noise_class,noise_periodic,noise_exclude,noise_P_ref,noise_amp_ppm,no
 813339,10001543569,quiet,False,False,18.542493638676845,236.5387081208949,True,False,False,False,False,True
 813388,10001493118,quiet,False,False,25.20011066027297,225.2821184381695,True,False,False,False,False,True
 813404,10002480899,quiet,False,False,29.71375757740506,259.29141161760634,True,True,False,False,False,True
-813439,10002408980,quiet,False,False,24.52281599138512,373.4886997123113,True,True,False,False,False,True
+813439,10002408980,quiet,False,True,24.52281599138512,373.4886997123113,True,True,False,False,False,True
 813465,10001478655,quiet,False,False,17.14850491042013,440.0943431962551,True,False,False,False,True,False
 813512,10001514573,quiet,False,False,22.97883075111943,282.77754037389104,True,False,False,False,False,True
 813595,10001477917,quiet,False,False,28.32987766950031,109.36553876006258,False,False,False,False,True,False
@@ -973,7 +973,7 @@ sim_id,tic,noise_class,noise_periodic,noise_exclude,noise_P_ref,noise_amp_ppm,no
 895595,10002480963,quiet,False,False,30.71398465818089,322.730143577832,True,True,False,False,False,True
 895933,10001545527,quiet,False,False,27.47674827811573,97.4477140767038,True,False,False,False,False,True
 896004,10001543138,systematic_common_mode,False,False,15.410686592415058,112.09854379757591,True,False,False,False,False,True
-896106,10002408980,quiet,False,False,24.52281599138512,373.4886997123113,True,True,False,False,False,True
+896106,10002408980,quiet,False,True,24.52281599138512,373.4886997123113,True,True,False,False,False,True
 896129,10001514438,quiet,False,False,3.0191910375534468,101.19586262426724,True,False,False,False,True,False
 896153,10001477221,quiet,False,False,24.19764018329533,342.7034541102984,True,False,False,False,True,False
 896167,10001545289,quiet,False,False,4.913226985261399,199.40572571319265,True,False,False,False,True,False
@@ -1068,7 +1068,7 @@ sim_id,tic,noise_class,noise_periodic,noise_exclude,noise_P_ref,noise_amp_ppm,no
 904731,10001420998,systematic_common_mode,False,False,28.776622350928,305.6800782413861,True,False,False,True,False,False
 904744,10001658496,quiet,False,False,13.78133037470372,405.8197255723919,True,False,False,False,True,False
 904826,10001735914,systematic_common_mode,False,False,8.971069801797366,147.20393828361628,True,False,False,False,False,True
-904891,10002408980,quiet,False,False,24.52281599138512,373.4886997123113,True,True,False,True,False,False
+904891,10002408980,quiet,False,True,24.52281599138512,373.4886997123113,True,True,False,True,False,False
 904959,10001557651,systematic_common_mode,False,False,18.35597575106215,586.2367366696328,True,False,False,False,False,True
 904978,10002408820,quiet,False,False,20.18316776838141,354.50503904528586,True,False,False,False,False,True
 905146,10001567274,quiet,False,False,7.061696492021449,145.70609752072363,True,False,False,False,True,False
@@ -1095,7 +1095,7 @@ sim_id,tic,noise_class,noise_periodic,noise_exclude,noise_P_ref,noise_amp_ppm,no
 907182,10001543030,systematic_common_mode,False,False,26.28923254527525,208.9749960295048,True,False,False,False,False,True
 907205,10001695140,quiet,False,False,9.949301415373414,301.69771370594464,True,False,False,False,True,False
 907262,10001638802,quiet,False,False,23.88097526872324,288.9945374429281,True,True,False,False,False,True
-907694,10002408980,quiet,False,False,24.52281599138512,373.4886997123113,True,True,False,False,True,False
+907694,10002408980,quiet,False,True,24.52281599138512,373.4886997123113,True,True,False,False,True,False
 907742,10001673220,quiet,False,False,2.547188277732726,356.46070540752737,True,False,False,False,False,True
 907826,10001513822,quiet,False,False,21.61775176014556,286.98521564577965,True,False,False,True,False,False
 907831,10001545289,quiet,False,False,4.913226985261399,199.40572571319265,True,False,False,False,True,False
@@ -1673,7 +1673,7 @@ sim_id,tic,noise_class,noise_periodic,noise_exclude,noise_P_ref,noise_amp_ppm,no
 963952,10001658544,quiet,False,False,13.886199931399824,294.99508694735897,True,False,False,False,True,False
 964020,10001545507,source_specific_unexplained,True,True,2.7667882748340142,236.6658888827297,True,False,False,False,True,False
 964158,10001673421,quiet,False,False,9.949301415373414,149.79949278555145,True,False,False,False,False,True
-964159,10002408980,quiet,False,False,24.52281599138512,373.4886997123113,True,True,False,False,False,True
+964159,10002408980,quiet,False,True,24.52281599138512,373.4886997123113,True,True,False,False,False,True
 964280,10001513376,quiet,False,False,11.817847644171517,139.42840611926226,True,False,False,False,True,False
 964348,10001544441,systematic_common_mode,False,False,36.92962600087841,162.1157692187416,True,False,False,False,False,True
 964397,10001477662,quiet,False,False,24.19764018329533,262.67298376511707,True,False,False,False,True,False
@@ -1970,7 +1970,7 @@ sim_id,tic,noise_class,noise_periodic,noise_exclude,noise_P_ref,noise_amp_ppm,no
 992937,10001717142,quiet,False,False,3.798476550554613,183.6285762966812,True,False,False,False,True,False
 992999,10001514167,quiet,False,False,16.678313675826605,116.71655266276336,True,False,False,False,True,False
 993047,10001478616,systematic_common_mode,False,False,24.52281599138512,133.57306209015033,True,False,False,False,False,True
-993048,10002408980,quiet,False,False,24.52281599138512,373.4886997123113,True,True,False,False,False,True
+993048,10002408980,quiet,False,True,24.52281599138512,373.4886997123113,True,True,False,False,False,True
 993121,10001638866,contamination_known_variable,True,True,0.838050581915659,410.3863081839352,True,True,False,False,True,False
 993384,10001542760,systematic_common_mode,False,False,14.907127076344,75.34855328244083,True,False,False,False,True,False
 993449,10001638816,quiet,False,False,13.377227335030351,1026.6430769367862,True,True,False,False,False,True

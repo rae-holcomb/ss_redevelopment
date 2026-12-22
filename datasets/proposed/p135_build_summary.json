@@ -1,0 +1,430 @@
+{
+ "seed": 20261222,
+ "n": 295,
+ "by_split": {
+  "tune": 148,
+  "judge": 147
+ },
+ "strata": {
+  "prsa|EB_unequal|0.125-1": {
+   "quota": 15,
+   "got": 15,
+   "drawn": 28,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 22,
+    "factor2": 1,
+    "other": 0,
+    "single_source": 5
+   }
+  },
+  "prsa|EB_unequal|1-3": {
+   "quota": 22,
+   "got": 22,
+   "drawn": 40,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 20,
+    "factor2": 2,
+    "other": 1,
+    "single_source": 17
+   }
+  },
+  "prsa|EB_unequal|3-10": {
+   "quota": 26,
+   "got": 26,
+   "drawn": 46,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 23,
+    "factor2": 0,
+    "other": 4,
+    "single_source": 19
+   }
+  },
+  "prsa|EB_unequal|10-100": {
+   "quota": 22,
+   "got": 22,
+   "drawn": 40,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 13,
+    "factor2": 2,
+    "other": 3,
+    "single_source": 19
+   }
+  },
+  "prsa|EB_near_equal|0.25-1": {
+   "quota": 5,
+   "got": 5,
+   "drawn": 14,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 9,
+    "factor2": 2,
+    "other": 0,
+    "single_source": 3
+   }
+  },
+  "prsa|EB_near_equal|1-3": {
+   "quota": 9,
+   "got": 9,
+   "drawn": 22,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 14,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 8
+   }
+  },
+  "prsa|EB_near_equal|3-10": {
+   "quota": 10,
+   "got": 10,
+   "drawn": 24,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 15,
+    "factor2": 4,
+    "other": 1,
+    "single_source": 3
+   }
+  },
+  "prsa|EB_near_equal|10-100": {
+   "quota": 6,
+   "got": 6,
+   "drawn": 16,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 8,
+    "factor2": 2,
+    "other": 2,
+    "single_source": 4
+   }
+  },
+  "prsa|EB_contact|0.25-0.5": {
+   "quota": 12,
+   "got": 12,
+   "drawn": 26,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 23,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 3
+   }
+  },
+  "prsa|EB_contact|0.5-1": {
+   "quota": 10,
+   "got": 10,
+   "drawn": 22,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 20,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 1
+   }
+  },
+  "prsa|EB_contact|1-3": {
+   "quota": 8,
+   "got": 8,
+   "drawn": 19,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 7,
+    "factor2": 3,
+    "other": 0,
+    "single_source": 9
+   }
+  },
+  "prsa|EB_contact|3-100": {
+   "quota": 5,
+   "got": 5,
+   "drawn": 13,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 9,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 4
+   }
+  },
+  "gaia|EB_unequal|1-3": {
+   "quota": 10,
+   "got": 10,
+   "drawn": 44,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 17,
+    "factor2": 10,
+    "other": 3,
+    "single_source": 14
+   }
+  },
+  "gaia|EB_unequal|3-10": {
+   "quota": 13,
+   "got": 13,
+   "drawn": 82,
+   "no_light_curve": 1,
+   "period_checks": {
+    "agree": 19,
+    "factor2": 3,
+    "other": 10,
+    "single_source": 50
+   }
+  },
+  "gaia|EB_unequal|10-100": {
+   "quota": 12,
+   "got": 7,
+   "drawn": 196,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 7,
+    "factor2": 4,
+    "other": 46,
+    "single_source": 139
+   }
+  },
+  "gaia|EB_near_equal|1-3": {
+   "quota": 4,
+   "got": 4,
+   "drawn": 24,
+   "no_light_curve": 1,
+   "period_checks": {
+    "agree": 15,
+    "factor2": 2,
+    "other": 0,
+    "single_source": 7
+   }
+  },
+  "gaia|EB_near_equal|3-10": {
+   "quota": 6,
+   "got": 6,
+   "drawn": 34,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 14,
+    "factor2": 3,
+    "other": 3,
+    "single_source": 14
+   }
+  },
+  "gaia|EB_near_equal|10-100": {
+   "quota": 5,
+   "got": 5,
+   "drawn": 130,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 10,
+    "factor2": 12,
+    "other": 16,
+    "single_source": 92
+   }
+  },
+  "gaia|RRab|0.3-0.55": {
+   "quota": 7,
+   "got": 7,
+   "drawn": 25,
+   "no_light_curve": 9,
+   "period_checks": {
+    "agree": 25,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 0
+   }
+  },
+  "gaia|RRab|0.55-1": {
+   "quota": 7,
+   "got": 7,
+   "drawn": 25,
+   "no_light_curve": 14,
+   "period_checks": {
+    "agree": 24,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 1
+   }
+  },
+  "gaia|RRc|0.2-0.32": {
+   "quota": 3,
+   "got": 3,
+   "drawn": 16,
+   "no_light_curve": 10,
+   "period_checks": {
+    "agree": 14,
+    "factor2": 1,
+    "other": 0,
+    "single_source": 1
+   }
+  },
+  "gaia|RRc|0.32-0.5": {
+   "quota": 3,
+   "got": 3,
+   "drawn": 16,
+   "no_light_curve": 10,
+   "period_checks": {
+    "agree": 15,
+    "factor2": 0,
+    "other": 1,
+    "single_source": 0
+   }
+  },
+  "gaia|DCEP|1-4": {
+   "quota": 4,
+   "got": 4,
+   "drawn": 16,
+   "no_light_curve": 2,
+   "period_checks": {
+    "agree": 15,
+    "factor2": 1,
+    "other": 0,
+    "single_source": 0
+   }
+  },
+  "gaia|DCEP|4-10": {
+   "quota": 4,
+   "got": 4,
+   "drawn": 16,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 14,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 2
+   }
+  },
+  "gaia|DCEP|10-60": {
+   "quota": 4,
+   "got": 4,
+   "drawn": 16,
+   "no_light_curve": 2,
+   "period_checks": {
+    "agree": 12,
+    "factor2": 0,
+    "other": 1,
+    "single_source": 3
+   }
+  },
+  "gaia|T2CEP|1-5": {
+   "quota": 3,
+   "got": 3,
+   "drawn": 19,
+   "no_light_curve": 1,
+   "period_checks": {
+    "agree": 16,
+    "factor2": 2,
+    "other": 0,
+    "single_source": 1
+   }
+  },
+  "gaia|T2CEP|5-15": {
+   "quota": 3,
+   "got": 3,
+   "drawn": 19,
+   "no_light_curve": 1,
+   "period_checks": {
+    "agree": 13,
+    "factor2": 2,
+    "other": 1,
+    "single_source": 3
+   }
+  },
+  "gaia|T2CEP|15-60": {
+   "quota": 2,
+   "got": 2,
+   "drawn": 14,
+   "no_light_curve": 2,
+   "period_checks": {
+    "agree": 7,
+    "factor2": 5,
+    "other": 2,
+    "single_source": 0
+   }
+  },
+  "hey|GDOR|0.4-0.8": {
+   "quota": 6,
+   "got": 6,
+   "drawn": 14,
+   "no_light_curve": 4,
+   "period_checks": {
+    "agree": 14,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 0
+   }
+  },
+  "hey|GDOR|0.8-1.3": {
+   "quota": 7,
+   "got": 7,
+   "drawn": 16,
+   "no_light_curve": 4,
+   "period_checks": {
+    "agree": 16,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 0
+   }
+  },
+  "hey|GDOR|1.3-3": {
+   "quota": 7,
+   "got": 7,
+   "drawn": 16,
+   "no_light_curve": 2,
+   "period_checks": {
+    "agree": 16,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 0
+   }
+  },
+  "hey|DSCT|0.125-0.15": {
+   "quota": 10,
+   "got": 10,
+   "drawn": 20,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 20,
+    "factor2": 0,
+    "other": 0,
+    "single_source": 0
+   }
+  },
+  "hey|DSCT|0.15-0.2": {
+   "quota": 10,
+   "got": 10,
+   "drawn": 20,
+   "no_light_curve": 2,
+   "period_checks": {
+    "agree": 19,
+    "factor2": 0,
+    "other": 1,
+    "single_source": 0
+   }
+  },
+  "gaia|SR|30-60": {
+   "quota": 10,
+   "got": 10,
+   "drawn": 64,
+   "no_light_curve": 0,
+   "period_checks": {
+    "agree": 15,
+    "factor2": 2,
+    "other": 25,
+    "single_source": 22
+   }
+  },
+  "gaia|SR|60-100": {
+   "quota": 10,
+   "got": 10,
+   "drawn": 64,
+   "no_light_curve": 3,
+   "period_checks": {
+    "agree": 26,
+    "factor2": 3,
+    "other": 11,
+    "single_source": 24
+   }
+  }
+ }
+}

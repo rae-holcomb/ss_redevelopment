@@ -1,0 +1,30 @@
+Run: runs/p136/b_as/metrics.json  (dataset datasets/dev_medium_b_clean.csv,data_root=data/smarts_dev,sectors=manifest, commit 4c6e565)
+Baseline: benchmarks/baselines/dev_medium_b_clean_assigned_v10.json  (commit ea494f9)
+
+goal  status  result  value    target   base  metric
+
+Wrong answers (goals and guards judge on the total only):
+          total system  other   baseline: total system  other
+overall   0.032  0.006  0.026             0.020  0.004  0.016
+1-3d      0.052  0.023  0.029             0.023  0.012  0.012
+10-30d    0.012  0.000  0.012             0.012  0.000  0.012
+3-10d     0.047  0.006  0.041             0.023  0.006  0.018
+<1d       0.029  0.006  0.023             0.017  0.006  0.012
+>30d      0.025  0.000  0.025             0.022  0.000  0.022
+
+Regression guard (fail if a metric drops, or a '+' one rises, by more than its limit):
+   base     new   delta  limit  metric
+  0.177   0.177  +0.000  0.020  final.overall.success
+  0.020   0.032  +0.012 +0.000  final.overall.wrong  <-- REGRESSION (rose by 12 stars)
+  0.244   0.244  +0.000  0.060  final.by_bin.1-3d.success
+  0.246   0.246  +0.000  0.060  final.by_bin.10-30d.success
+  0.199   0.199  +0.000  0.060  final.by_bin.3-10d.success
+  0.273   0.273  +0.000  0.060  final.by_bin.<1d.success
+  0.038   0.038  +0.000  0.060  final.by_bin.>30d.success
+  0.907   0.907  +0.000  0.060  union_recall.by_bin.1-3d
+  0.836   0.836  +0.000  0.060  union_recall.by_bin.10-30d
+  0.924   0.924  +0.000  0.060  union_recall.by_bin.3-10d
+  0.820   0.820  +0.000  0.060  union_recall.by_bin.<1d
+  0.500   0.500  +0.000  0.060  union_recall.by_bin.>30d
+
+OVERALL: FAIL

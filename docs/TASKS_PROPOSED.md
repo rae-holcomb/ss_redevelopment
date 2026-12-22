@@ -1175,3 +1175,21 @@ collaborator's pipeline there too if available.
 - The current version finds 44% of 7-30 d spot signals and gave no false period on 100 quiet stars. The stronger-regularised (C) and polynomial versions find more, but their false periods sit near 0.5, 1 and 2 TESS orbits
   (13.7 d) at 0.03-1.5 ppt. Requiring two versions to agree removes them and the gain. Ideas: remove a shared orbit-locked signal (from neighbours on the same detector) before the period search; or an amplitude floor.
 - Develop on `data/p124/cutouts`; judge on fresh quiet stars and spots (a new download: ask Rae). Test signals below 0.5% too.
+
+### P135. Build the larger sample of non-rotating periodic variables (from P114, 2026-12-22)
+- **Status (2026-12-22): done, report in draft** (`reports/2026-12-22_p135-eb-sample/`). 295 stars in `datasets/proposed/p135_periodic_vars.csv`; both halves have now been used once.
+
+### P136. Eclipse second look on declined stars: design, prototype and test (from P115, 2026-12-22)
+- **Status (2026-12-22): done, NOT adopted, report in draft** (`reports/2026-12-22_p135-eb-sample/`). It recovers EBs (judging half: 10 right, 4 double, 0 wrong added) but fails both limits fixed in advance:
+  wrong answers rise in all four dev runs, and 0.63% of quiet stars gain a period (limit 0.1%). `claude_files/eclipse_look.py` stays off, called by nothing.
+
+### P137. Eclipse measurements as ranker features (from P136, 2026-12-22)
+- **Rae (2026-12-22): leave EBs to the ranker**; no stricter second look. Give the ranker depth, S/N, odd-even ratio and dip-against-bump from `eclipse_look.measure`, and train on EBs (P99).
+- Near-equal eclipses are labelled P_orb/2, the period the light curve repeats at, with P_orb stored beside it (Rae asked for whatever matches past work; P103 counted them that way).
+
+### P138. Eclipsing stars left in the quiet and noise lists (from P136, 2026-12-22)
+- **Rae (2026-12-22): TIC 233738966 leaves the quiet pool.** The SPOC training trial already drops it; `datasets/proposed/p113_spoc_quiet_stars.csv.gz` still has `passed` true and needs a rebuild
+  (its pool weights change too).
+- **Rae (2026-12-22): TIC 10002408980 flagged, done** through `benchmarks/noise_exclude_extra.csv`; new clean lists and rescored `_v10` baselines.
+- Left: the quiet screen's box search counts deep, narrow eclipses as one event: fix and rerun it. Search the other SMARTS noise sources for eclipses. Put the new flag in the drive's
+  `noise_source_flags.csv.gz`, which `build_train_sample.py`, `build_dev_medium_b.py` and `build_feature_tables.py` read directly.

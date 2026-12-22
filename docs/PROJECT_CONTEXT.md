@@ -921,3 +921,10 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   the four dev runs; wrong stars +3 / +1 on `dev_medium_b_clean`; **Rae (2026-12-22): adopt it anyway**. (2) Shortest period searched and reported = max(6 x cadence, 1 h), defined in
   `coverage.shortest_period` (P106). (3) `claude_files/mission.py` holds name, systematic periods and sector length (P92). (4) Wrong answers are split into systematic
   and other; goals judge the total (P98). Lesson: `guess_wavelet` measures its noise level over its whole trial grid, so changing the grid's range changes which peaks survive.
+- **2026-12-22: eclipse second look on declined stars, tested and not adopted** (P135/P136, draft, `reports/2026-12-22_p135-eb-sample/`). 295 EBs and pulsators, tuning and judging halves fixed first.
+  Unequal-eclipse EBs: right period proposed for 100 of 115, passes the checks for 42; the P83 default changes no answer. The second look adds 10 right, 4 double and 0 wrong EB periods on the judging
+  half, but wrong dev stars rise 15 to 26, 20 to 27, 35 to 50 and 20 to 32, and 18 of 2,841 quiet stars gain a period. Relaxing the comb gates is worse. `claude_files/eclipse_look.py` stays off.
+  One EB found in the quiet pool and one in a SMARTS noise source (P138). **Rae: leave EBs to the ranker**; near-equal eclipses keep the label P_orb/2; the quiet star leaves the pool.
+- **2026-12-22: noise source TIC 10002408980 flagged, and `check_goals.py` guards wrong answers (Rae).** It is an eclipsing binary (2.817 d). Judging sets are now `dev_medium_clean_v3` (851) and
+  `dev_medium_b_clean_v2` (996), `dev_small_clean_v3` (44) for quick checks; `_v10` baselines rescored, not rerun, wrong stars unchanged (15 / 20 / 35 / 20). The scorecard refuses the older lists.
+  Sources flagged after T20 go in `benchmarks/noise_exclude_extra.csv`. The regression guard fails if `final.overall.wrong` rises at all, so a change Rae accepts with more wrong answers needs a new baseline.
