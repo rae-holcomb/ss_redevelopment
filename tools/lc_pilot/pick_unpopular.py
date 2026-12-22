@@ -1,6 +1,6 @@
 """P122: the grids, the rules for combining versions and the selection rule. Written and committed before any tuning result existed.
 
-python tools/lc_pilot/pick_unpopular.py split | stage1 | stage2 | select        (files in reports/2026-12-22_p122-unpopular-tuning/data)
+python tools/lc_pilot/pick_unpopular.py split | stage1 | stage2 | select | judge       (files in reports/2026-12-22_p122-unpopular-tuning/data)
 """
 from __future__ import annotations
 
@@ -97,15 +97,20 @@ def score(a: pd.DataFrame) -> dict:
                 day_kept=round(float(day.kept.median()), 2), kept_10_30=float(slow[slow.period >= 10].kept.median()))
 
 
-def allowed(s: dict, b0: dict, b1: dict) -> bool:
-    """No more bad or false periods than the better of the two current versions, and nothing lost at 1 d against the current one without polynomial."""
+def allowed(s: dict, b0: dict, b1: dict, amended: bool = False) -> bool:
+    """No more bad or false periods than the better of the two current versions, and nothing lost at 1 d against the current one without polynomial.
+
+    ``amended`` (added after the tuning results, before the judging): that version keeps 103% at 1 d, so "not less" would refuse settings that are closer to
+    100%. The amended limit is "not further from 100%".
+    """
+    day = abs(s["day_kept"] - 1) <= abs(b0["day_kept"] - 1) + 1e-9 if amended else s["day_kept"] >= b0["day_kept"]
     return (s["bad"] <= min(b0["bad"], b1["bad"]) and s["false"] <= min(b0["false"], b1["false"]) and s["day_correct"] >= b0["day_correct"]
-            and s["day_bad"] <= b0["day_bad"] and s["day_kept"] >= b0["day_kept"])
+            and s["day_bad"] <= b0["day_bad"] and day)
 
 
-def best(t: pd.DataFrame):
+def best(t: pd.DataFrame, column: str = "allowed"):
     """Most correct among the allowed; within 1% of the trials of that, fewest bad, then most signal kept at 10-30 d."""
-    t = t[t.allowed]
+    t = t[t[column]]
     if t.empty:
         return None
     t = t[t.correct >= t.correct.max() - 0.01 * t.n.iloc[0]]
@@ -116,8 +121,10 @@ def table(a: pd.DataFrame, stars: pd.DataFrame) -> pd.DataFrame:
     t = pd.DataFrame({s: score(g) for s, g in a.groupby("setting")}).T.astype(float)
     t = t.join(stars.groupby("setting")[["noise_ppt", "jump_sector", "jump_orbit"]].median())
     t["allowed"] = [allowed(r, t.loc[NP], t.loc[PO]) for r in t.to_dict("records")]
-    t.loc["plain", "allowed"] = False
-    t["allowed"] &= t.noise_ppt <= 1.1 * t.noise_ppt[NP]
+    t["allowed_amended"] = [allowed(r, t.loc[NP], t.loc[PO], True) for r in t.to_dict("records")]
+    for c in ("allowed", "allowed_amended"):
+        t.loc["plain", c] = False
+        t[c] &= t.noise_ppt <= 1.1 * t.noise_ppt[NP]
     return t
 
 
@@ -161,16 +168,48 @@ def main(cmd: str) -> None:
                 for rule in RULES:
                     c = combined(pd.concat([by[x] for x in v]), v, rule)
                     s = score(c)
-                    rows[c.setting.iloc[0]] = {**s, "size": size, "rule": rule, "allowed": allowed(s, *ref)}
+                    rows[c.setting.iloc[0]] = {**s, "size": size, "rule": rule, "allowed": allowed(s, *ref), "allowed_amended": allowed(s, *ref, True)}
         c = pd.DataFrame(rows).T.infer_objects()
-        c["allowed"] = c.allowed.astype(bool)
+        c = c.astype({"allowed": bool, "allowed_amended": bool})
         c.to_csv(D / "combination_table.csv", float_format="%.5g")
         sets = dict(single=t.drop("plain"), pair=c[c["size"] == 2], triple=c[c["size"] == 3])
         pick = {k: best(x) for k, x in sets.items()}
         # shown beside the picks and labelled "outside the limits" if it is: most correct minus bad minus false, whatever the limits say
+        pick |= {f"{k}_amended": best(x, "allowed_amended") for k, x in sets.items()}
         pick |= {f"{k}_net": (x.correct - x.bad - x["false"]).astype(float).idxmax() for k, x in sets.items()}
         json.dump(pick, open(D / "picks.json", "w"), indent=1)
         print(json.dumps(pick, indent=1))
+    elif cmd == "judge_configs":
+        used = {v for p in json.load(open(D / "picks.json")).values() if p for v in p.split(" | ")[0].split(" + ")} | {NP, PO}
+        allc = stage1() + json.load(open(D / "stage2.json"))
+        json.dump([c for c in allc if name(c) in used], open(D / "judge.json", "w"), indent=0)
+    elif cmd == "judge":
+        a, st = read("judge")
+        pick = json.load(open(D / "picks.json"))
+        todo = {NP: "current, no polynomial", PO: "current, polynomial"}
+        for r in sorted({pick[k].split(" | ")[1] for k in ("pair", "pair_amended", "pair_net") if pick[k]}):
+            todo[f"{NP} + {PO} | {r}"] = "both current"
+        for k, p in pick.items():
+            todo[p] = (todo[p] + ", " if p in todo else "") + k
+        tics, rng = sorted(a.tic.unique()), np.random.default_rng(0)
+        draws = rng.integers(0, len(tics), (4000, len(tics)))
+        rows, net, long = [], {}, []
+        for p, label in todo.items():
+            v, _, rule = p.partition(" | ")
+            x = combined(a, tuple(v.split(" + ")), rule) if rule else a[a.setting == p]
+            long.append(x.assign(option=p)[["option", *KEY, "found", "kept", "outcome"]])
+            by = [score(x[x.tic == t]) for t in tics]
+            net[p] = {c: np.array([b[c] for b in by], float) for c in ("correct", "bad", "false")}
+            rows.append(dict(option=p, role=label, **score(x)))
+        for r in rows:
+            for ref, tag in ((NP, "vs_current"), (f"{NP} + {PO} | strongest", "vs_both")):
+                if ref in net:
+                    for c in ("correct", "bad"):
+                        d = (net[r["option"]][c] - net[ref][c])[draws].sum(1)
+                        r[f"{c}_{tag}"], r[f"{c}_{tag}_lo"], r[f"{c}_{tag}_hi"] = float((net[r["option"]][c] - net[ref][c]).sum()), *np.percentile(d, [2.5, 97.5])
+        pd.DataFrame(rows).to_csv(D / "judge_table.csv", index=False, float_format="%.5g")
+        pd.concat(long).to_csv(D / "judge_answers_by_option.csv", index=False, float_format="%.6g")
+        print(pd.DataFrame(rows).to_string())
 
 
 if __name__ == "__main__":

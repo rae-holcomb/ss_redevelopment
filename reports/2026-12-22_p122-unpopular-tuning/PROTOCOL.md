@@ -23,3 +23,9 @@ amplitude, but not for those. The `alias` rule below was suggested by that run.
 8. **Judging, once,** on the 7 held-out stars: the picks, the baselines, and the two baselines combined with the picked pair's rule. Differences get a 95% range from resampling stars. A larger combination is
    recommended only if its gain over the smaller one excludes zero there. Then the 10 cluster rotators (1.6-6.8 d) as they are.
 9. **Outcome:** a shortlist to test on evolving-spot signals, not an adopted setting.
+
+## Amendment, 2026-12-22, after the tuning results and before any held-out result
+
+The 1-d amplitude limit in point 5 is badly worded. The current version without the polynomial keeps 103% of a 1-d signal, so "not less signal kept" refuses settings that keep 100-102%, which are
+closer to the truth. The amended limit is "not further from 100%". The picks by the original wording stay, and are judged too (`picks.json`: `single`, `pair`, `triple`; amended: `*_amended`; ignoring the limits:
+`*_net`). Nothing else changes. The best values of some knobs lie at the edge of the grid (200 blocks; with the polynomial 5 blocks, 8 terms). I did not extend the grid.
