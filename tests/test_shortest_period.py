@@ -119,3 +119,18 @@ def test_mixed_cadences():
     points = C.fit_rotation_period(lags, acf, g, acf_counts=counts, max_period=searchable_range(t, mostly_30))
     assert grid.searchable_range["p_min"] == pytest.approx(HOUR) and len(grid.candidates) == 1
     assert points.searchable_range["p_min"] == pytest.approx(0.125) and points.candidates == []
+
+
+def test_wavelet_limit_keeps_every_longer_candidate():
+    """The limit must only remove short candidates: the noise level, and so every allowed peak, stays as with the 4-cadence grid."""
+    rng = np.random.default_rng(3)
+    dt = 30 / 1440
+    t = np.arange(0, 80, dt)
+    dt = np.median(np.diff(t))  # the spacing the method itself measures, so the two grids are bit-identical
+    for P in (0.1, 2.5, 12.0):
+        y = np.sin(2 * np.pi * t / P) + 0.5 * np.sin(2 * np.pi * t / 9.0) + rng.normal(0, 0.5, len(t))
+        full = G.guess_wavelet(t, y, None, None, min_period=4 * dt)
+        kept = [(g.P0, g.info["peak_height"]) for g in full if g.P0 >= 6 * dt]
+        got = [(g.P0, g.info["peak_height"]) for g in G.guess_wavelet(t, y, None, None)]
+        assert len(got) == len(kept) > 0 or P == 0.1
+        assert got == kept

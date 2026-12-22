@@ -1285,6 +1285,7 @@ def guess_wavelet(
     ----------
     min_period, max_period : period search range. Defaults to
         [coverage.shortest_period(median dt), (time[-1]-time[0])/2], matching guess_lombscargle.
+        By default the trial grid itself starts at 4 cadences (it sets the noise level); no candidate below min_period is returned.
     n_guesses : maximum number of candidate peaks to extract.
     n_periods : number of log-spaced trial periods spanning
         [min_period, max_period].
@@ -1328,8 +1329,13 @@ def guess_wavelet(
         )
 
     baseline = time[-1] - time[0]
+    grid_min = min_period
     if min_period is None:
+        # The noise level below is measured over the whole trial grid, and its short, quiet end sets it: starting the grid at
+        # the limit (6 cadences) raised it enough to lose peaks at long periods (19-37 stars per dev set,
+        # reports/2026-12-22_v10-refresh). So the grid still starts at 4 cadences; candidates below the limit are dropped.
         min_period = shortest_period(dt)
+        grid_min = min(4 * dt, min_period)
     if max_period is None:
         max_period = baseline / 2
     if not _valid_period_window(min_period, max_period):
@@ -1341,7 +1347,7 @@ def guess_wavelet(
         # same log-period width for the Gaussian fit window on the coarser grid
         fit_half_width_bins = max(int(round(15 * (cwt_spec["n_periods"] - 1) / (n_periods - 1))), 3)
         n_periods = cwt_spec["n_periods"]
-    periods = np.geomspace(min_period, max_period, n_periods)
+    periods = np.geomspace(grid_min, max_period, n_periods)
     scales = _period_to_morlet_scale(periods, dt, w0)
 
     y = flux - np.mean(flux)
@@ -1368,6 +1374,7 @@ def guess_wavelet(
             break
         peak_info, residual = out
         fitted.append(peak_info)
+    fitted = [p for p in fitted if not is_too_short(np.exp(p["center_log_period"]), min_period)]
 
     # No peak cleared min_peak_snr (or a constant light curve gave a flat,
     # zero GWPS). If you expected one, lower min_peak_snr or widen
