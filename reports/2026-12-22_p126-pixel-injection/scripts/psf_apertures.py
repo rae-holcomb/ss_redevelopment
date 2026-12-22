@@ -45,7 +45,7 @@ for r in csv.DictReader(open(ROOT / "datasets/proposed/p112_pilot_stars.csv")):
         g = pred["gaussian 0.8"]
         obs.append(dict(tic=r["tic"], sector=s, camera=r["camera_ccd"].split()[r["sectors"].split().index(str(s))], nb_frac=r["nb_frac"], d_row=d[0], d_col=d[1],
                         observed_ratio=f1 / f3, gaussian_ratio=g[0] / g[1], tglc_ratio=np.median(t[:, 0] / t[:, 1]),
-                        observed_3x3_share=f3 / P.star_flux(float(r["Tmag"])), observed_1px_share=f1 / P.star_flux(float(r["Tmag"])), gaussian_1px=g[0], gaussian_3x3=g[1],
+                        observed_3x3_share=f3 / P.star_flux(float(r["Tmag"]), P.PILOT_TMAG10_E_PER_S), observed_1px_share=f1 / P.star_flux(float(r["Tmag"]), P.PILOT_TMAG10_E_PER_S), gaussian_1px=g[0], gaussian_3x3=g[1],
                         tglc_1px=np.median(t[:, 0]), tglc_3x3=np.median(t[:, 1])))
 for name, R in (("psf_apertures.csv", rows), ("observed_ratio.csv", obs)):
     with open(OUT / name, "w", newline="") as f:

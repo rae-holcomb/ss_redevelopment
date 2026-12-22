@@ -869,7 +869,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   OpenBLAS); determinism tests pass; 12 exact-match tests now accept 1e-12 relative rounding between CPUs (`tools/table_match.py`). `guess_pairwise_histogram` left tied support counts to NumPy's
   CPU-dependent sort; ties now go longer period first (stable sort). Reproduces the `_v9` success and wrong rates except one star. `reports/2026-12-21_histogram-tie-order/`.
   `CLAUDE.md` and `LOCAL_SETUP.md` now describe this machine and env; the worker limit is now 6 (was 3): 1.5x faster, identical results at 3, 6, 9 and 12.
-  Other periodic variables enter as training negatives (P99), as flags (T29) and as catalog type flags.
+  Other periodic variables enter training with their true period, not as negatives (Rae, 2026-12-16; line corrected 2026-12-22), and as type flags (T29) in the catalog.
 - **2026-12-21: P102, P103 and P107 phase 1 merged; two decisions (Rae).** The shortest period searched will depend on cadence (P103 recommends 6 x cadence: 0.125 d
   on TESS's 30-min grid, 0.05 d on Roman's); not implemented yet (P106). `unpopular` and `tglc` may be installed, in their own env (P109). Still open: the
   phase-2 pipeline candidates (P107), gates vs ranker for detached EBs (P105), the near-equal EB label (P103 report, question 2).
@@ -880,6 +880,13 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: next steps agreed (Rae).** Order in `docs/TASKS.md` ("Next up"): own light-curve pilot with `unpopular` and TGLC, published CDIPS as a
   comparison (P109, P112), and a SPOC-only quiet-star list (P113); then `_v10` with the small mission config (P92) and cadence-dependent shortest period
   (P106); then an EB second look on declined stars only (P114, P115; rotators first); then the SPOC ranker and the variable classifier (T29).
+- **2026-12-21/22: SPOC-only quiet-star list (P113, P116, P117; merged 2026-12-22, Rae).** `datasets/proposed/p113_spoc_quiet_stars.csv.gz`: 2,808 of 3,785 stars with TESS-SPOC full-frame light
+  curves pass on their SPOC sectors only (944 with 4+ sectors, 373 with 13+). `bulk_checks.py --pipeline spoc --persist-min-frac 0.3 --topup`; the P102 default is unchanged. **Found:** the persistence
+  test's chance-rejection rate grows with the number of sectors (1% at 5, 26% at 16, 68% at 32), which P102's report had missed. **Rae (2026-12-21): a period must appear in 30% of the sectors;** stars whose
+  QLP period shows in their SPOC data are dropped (121, rows kept; Rae, 2026-12-22: including 17 that QLP called variable); 522 multi-sector stars were added, and the 384 passing
+  ones without QLP data to test are kept (Rae, 2026-12-22). Lesson: `excess_rms` fits its reference over the whole run, so adding stars moved the noise threshold
+  of the others (16 class changes); `fit_on` pins it to the original sample. In SAP flux 54% of the passing stars have a persistent signal, nearly all shared with neighbours, but above ~4 d sharing cannot
+  tell systematics from rotation. `reports/2026-12-21_p113-spoc-quiet-stars/`.
 - **2026-12-21: `unpopular` and TGLC timed (P109, draft).** `reports/2026-12-21_p109-lc-timings/`. One-pixel `unpopular` with TARS settings matches the published
   TARS light curve of one star to 0.005 ppt in three sectors, so TARS-like light curves can be made for stars TARS lacks. TGLC's cost is per field, not per star.
   `ss_lcpipe`'s OpenBLAS ignores `OPENBLAS_NUM_THREADS`: pin with `determinism.pin_blas_threads()`.
@@ -890,14 +897,26 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-22: light-curve pilot run** (P112, draft, `reports/2026-12-21_p112-lc-pilot-results/`). 40 stars, 2% sinusoids injected into the pixels. `unpopular` 3x3 without the polynomial
   term found all 10 cluster rotators and 15 d in 26/30 injections, but 30 d in 13/30 and keeps under 15% of 60-120 d signals; with it, 30-120 d keep 97-99% but 15 d is found in 1/30 (false
   trends, 2P). TGLC on three crowded rotators: noisier, ~290x the CPU per star-sector, truer amplitudes. Own apertures leave ~5% level steps between sectors (SPOC 1.8%). Follow-ups P122, P123.
+- **2026-12-22: large downloads are logged in `docs/DATA_LOG.md` (Rae).** Search it before downloading, run big downloads one at a time, and propose moving
+  the data to Data_Vault or deleting it when the task ends.
 - **2026-12-22: reports now open with a "Key Question/Problem" section (Rae)**, above the TL;DR, so the purpose of a session is easy to recall. `write-report` skill and `tools/new_report.py`; the old
   "Question / goal" section became "Task and goals" (IDs and scope only). Existing reports are unchanged.
+- **2026-12-22: brightness assumed for injections** (P131, draft, `reports/2026-12-22_p131-injected-brightness/`). 176 stars in the pilot cutouts are 9% brighter (median 1.086, 16-84% 1.05-1.11) than 15,000 e-/s
+  at Tmag 10, so signals injected with the real PRF were ~8% weak. P112/P122/P124 amplitudes are right in 3x3 (their Gaussian cancels it); fractions kept are not affected. The first estimate (14%) had used the faintest pixels as background: fit the local background instead. **Default raised to 16,300 e-/s (Rae)**; to match the pilot pass `GaussianPSF()` and `zero_point=15000` together.
 - **2026-12-22: reusable pixel injection** (P126, draft, `reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py` + `tools/injection/`; bit-identical to the pilot through
-  `unpopular`. The 0.8-px Gaussian star image puts too little light in the central pixel (observed/predicted 1.22 relative to 3x3); this matters for 1-pixel amplitudes (~12%), not for 3x3 (~1%) or
+  `unpopular`. The official TESS PRF (`TessPRF`, MAST files in `data/tess_prf/`, 184 MB) matches real stars far better than the 0.8-px Gaussian (misfit 0.68% against 1.65% per pixel, 43
+  star-sectors); **default since 2026-12-22 (Rae)**, `GaussianPSF()` with `zero_point=15000` for comparisons with the pilot; it changes injected amplitudes by +8% (1 pixel) and -4 to -5% (3x3) but not
   fractions kept within sectors (<0.01). The pilot's `between` (difference of sector medians) is unreliable; use `between_paired`.
 - **2026-12-22: `unpopular` tuned for 7-30 d** (P122, draft, `reports/2026-12-22_p122-unpopular-tuning/`). Protocol fixed first; 8 stars to tune, 7 held out. Regularisation 1 with 200 blocks beats the current setting
   (203 vs 194 of 252 injections); adding a polynomial version and taking the stronger answer gives 218. 1-d signals unharmed. False periods of the polynomial settings gather at the 13.7-d TESS orbit. A shortlist for an
   evolving-spot test (P124), not adopted. `tools/lc_pilot/fast_unpopular.py` solves all injected versions at once (the correction is linear in the target's flux). **Rae:** TGLC paused until Robby's pipeline can be compared.
+- **2026-12-22: outdated documents corrected (Rae).** Roman's longest searchable period is **24.8 d** for a 71-d season (`coverage.searchable_range`), not 35.5 d: the ACF's reach is 0.7 of the season. The Roman sets'
+  "P <= 35.5 d" groups therefore hold stars at 24.8-35.5 d that the pipeline can only decline; sets and past reports unchanged. `METHODOLOGY_NOTES.md` now describes the current period limits, solver and checks.
+- **2026-12-22: false periods on 100 quiet stars** (P124, merged, `reports/2026-12-22_p124-false-periods/`). Current `unpopular` version 0 of 100 (95% range 0-4%), triple 15 of 100, 13 of them within ~10% of 0.5, 1 or 2 TESS
+  orbits and all from a single one of its versions. By the rule fixed beforehand the triple is not worth it. **Rae: stay with the current version, drop the triple.** Lesson: look for orbit systematics at 7 and 27 d too, not only at 13.7 d. Slow rotators stay open (P128).
+- **2026-12-22: `unpopular` shortlist tested on evolving spots** (P124, draft, `reports/2026-12-22_p124-evolving-spots/`). Success at 7-30 d: current 44%, A + B 52%, A + D 55%, triple 57%, no pixels 71%. The rule fixed
+  beforehand keeps the current version (A + B, A + D lose 1-3 d rotators; the triple adds bad answers, though it is right as often when it answers). Lesson: steady sinusoids hid the fast-rotator loss; test settings on
+  evolving spots, with a no-pixel run as reference. Nothing adopted; Rae decides on the triple and on 200 more quiet stars (94 GB).
 - **2026-12-22: `_v10` baselines installed (Rae); `_v9` kept as history.** `reports/2026-12-22_v10-refresh/`. (1) `local_evo_l0x` is the default comb variant (P83): success +0.9 to +1.7 points in
   the four dev runs; wrong stars +3 / +1 on `dev_medium_b_clean`; **Rae (2026-12-22): adopt it anyway**. (2) Shortest period searched and reported = max(6 x cadence, 1 h), defined in
   `coverage.shortest_period` (P106). (3) `claude_files/mission.py` holds name, systematic periods and sector length (P92). (4) Wrong answers are split into systematic
@@ -905,4 +924,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-22: eclipse second look on declined stars, tested and not adopted** (P135/P136, draft, `reports/2026-12-22_p135-eb-sample/`). 295 EBs and pulsators, tuning and judging halves fixed first.
   Unequal-eclipse EBs: right period proposed for 100 of 115, passes the checks for 42; the P83 default changes no answer. The second look adds 10 right, 4 double and 0 wrong EB periods on the judging
   half, but wrong dev stars rise 15 to 26, 20 to 27, 35 to 50 and 20 to 32, and 18 of 2,841 quiet stars gain a period. Relaxing the comb gates is worse. `claude_files/eclipse_look.py` stays off.
-  `check_goals.py` does not guard against rising wrong answers. One EB found in the quiet pool and one in a SMARTS noise source (P138).
+  One EB found in the quiet pool and one in a SMARTS noise source (P138). **Rae: leave EBs to the ranker**; near-equal eclipses keep the label P_orb/2; the quiet star leaves the pool.
+- **2026-12-22: noise source TIC 10002408980 flagged, and `check_goals.py` guards wrong answers (Rae).** It is an eclipsing binary (2.817 d). Judging sets are now `dev_medium_clean_v3` (851) and
+  `dev_medium_b_clean_v2` (996), `dev_small_clean_v3` (44) for quick checks; `_v10` baselines rescored, not rerun, wrong stars unchanged (15 / 20 / 35 / 20). The scorecard refuses the older lists.
+  Sources flagged after T20 go in `benchmarks/noise_exclude_extra.csv`. The regression guard fails if `final.overall.wrong` rises at all, so a change Rae accepts with more wrong answers needs a new baseline.

@@ -60,3 +60,17 @@ def test_combination_rules():
     three = [(9.6, 0.9), (29.0, 0.3), (31.0, 0.4)]
     assert c(three, "vote") == 31.0 and c(three[::-1], "vote") == 31.0
     assert K.outcome(nan, 0) == "none" and K.outcome(5.0, 0) == "false" and K.outcome(30.0, 15.0) == "double"
+
+
+def test_spot_choice_needs_a_clear_gain():
+    """P124's rule: stay with A + B unless another option is clearly better; fall back to the current version if A + B is not."""
+    import pandas as pd
+    import spots_compare as C
+    rng = np.random.default_rng(0)
+
+    def frame(rates):
+        return pd.DataFrame([dict(option=o, tic=t, result="success" if rng.random() < p else "none") for o, p in rates.items() for t in range(15) for _ in range(200)])
+    fast = frame({"current": 0.9, "A + B": 0.9, "triple": 0.9, "A + D": 0.9})
+    assert C.choose(frame({"current": 0.4, "A + B": 0.6, "triple": 0.6, "A + D": 0.6}), fast)[0] == "A + B"
+    assert C.choose(frame({"current": 0.4, "A + B": 0.6, "triple": 0.6, "A + D": 0.8}), fast)[0] == "A + D"
+    assert C.choose(frame({"current": 0.6, "A + B": 0.6, "triple": 0.6, "A + D": 0.6}), fast)[0] == "current"

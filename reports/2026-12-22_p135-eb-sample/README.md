@@ -21,7 +21,7 @@ and nothing in the pipeline calls it.
 - **Relaxing the existing checks is worse:** 64 to 157 wrong periods added per dev run for 30 to 48 right ones, in its mildest form.
 - **Two by-products:** an obvious EB sits in the quiet-star pool (TIC 233738966), and one noise source used in the dev sets shows eclipses at 2.817 d.
 
-**Needs Rae:** agree to leave EBs to the ranker, choose the label for near-equal eclipses, and decide what to do with those two stars.
+**Rae decided (2026-12-22):** leave EBs to the ranker; keep P_orb/2 as the near-equal label; TIC 233738966 leaves the quiet pool; flag the noise source; guard wrong answers in `check_goals.py`.
 
 ## Task and goals
 P114 (sample; done as P135) and P115 (second look; done as P136). No goal in `benchmarks/goals.json` covers EBs. Limits and rules were committed before any result in
@@ -46,7 +46,7 @@ Look at the orange: every bit of it is a rule violation. Existing answers did no
 | B full-year | 35 to 50 | 10 to 10 | 25 to 40 | 16 | 0 | 1 |
 | B assigned | 20 to 32 | 4 to 6 | 16 to 26 | 14 | 0 | 2 |
 
-`check_goals.py --baseline` prints `OVERALL: PASS` for all four, because its guards watch success and recall, not wrong answers. For example, B full-year:
+`check_goals.py --baseline` first printed `OVERALL: PASS` for all four, because its guards watched only success and recall. With the guard Rae approved afterwards, all four FAIL. For example, B full-year:
 ```
           total system  other   baseline: total system  other
 overall   0.050  0.010  0.040             0.035  0.010  0.025
@@ -114,11 +114,16 @@ Bins are filled evenly, so use `stratum_weight` for totals. 150 EBs come from Pr
   By the S/N values above, S/N 30 alone would still have failed on the dev sets.
 
 ## Open questions for Rae
-1. **Leave EBs to the ranker?** I recommend yes. The measurements (depth, S/N, odd-even ratio, dip against bump) could serve as ranker features or for the later "EB-like" flag.
-2. **Near-equal eclipses:** label P_orb/2 (used here) or P_orb?
-3. **TIC 233738966:** remove it from the quiet pool? The screen needs to count events differently for deep, narrow eclipses (P138).
-4. **TIC 10002408980:** set `noise_exclude`? That would change the frozen dev manifests, so I only report it.
-5. **`check_goals.py`** passes runs in which wrong answers rise by half. Should it have a guard on them?
+All answered on 2026-12-22:
+1. **Leave EBs to the ranker?** Yes. The eclipse measurements are proposed as ranker features (P137).
+2. **Near-equal eclipses:** P_orb/2, as used here. Rae asked for whatever matches past work: the first EB study (P103) counted these systems as right at P_orb/2, and the rule is to label the period
+   the light curve repeats at. P_orb stays in `p_orb`.
+3. **TIC 233738966:** leaves the quiet pool. The SPOC training trial already drops it; the merged P113 list does not yet (P138).
+4. **TIC 10002408980:** flagged. The dev lists became `dev_small_clean_v3` (44), `dev_medium_clean_v3` (851) and `dev_medium_b_clean_v2` (996), and the `_v10` baselines were rescored on them. Wrong-star counts
+   are unchanged (15, 20, 35, 20). The numbers in this report are on the older lists.
+5. **`check_goals.py`:** now fails if the total wrong rate rises at all.
+
+Existing tests changed: names and baselines point at the new lists, and the two "no flagged star" checks of `test_dev_medium_b.py` look at the four-star-shorter copy.
 
 ## Data on disk
 `data/p114/lc` in the main checkout: 2,120 files, 1.29 GB, none missing. It can be moved to the drive or deleted once Rae has accepted this report; `files_plan.csv` allows a new download.

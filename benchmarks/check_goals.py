@@ -29,7 +29,9 @@ pattern (uses the global max_drop) or {"pattern": ..., "max_drop": ...}
 -- per-bin metrics need looser limits because each bin holds few stars
 (one star in a 50-star bin = 0.02). A guard also never trips on a drop of
 fewer than MIN_STARS_TO_TRIP (2) stars, counted from the group's ``n``
-(Rae, 2026-11-19), so one star cannot fail a whole bin. Only Rae changes goals.json --
+(Rae, 2026-11-19), so one star cannot fail a whole bin.
+An entry {"pattern": ..., "max_rise": ...} guards a rate that must not go UP (Rae, 2026-12-22): it trips when the rate rises by more
+than max_rise, with no star allowance. goals.json uses it with max_rise 0 on final.overall.wrong: one more wrong star fails. Only Rae changes goals.json --
 agents may propose changes in their report but must not edit it.
 
 Metric groups added in scorecard v4 (T22/T23) are addressable the same way:
@@ -289,17 +291,24 @@ def main(argv=None) -> int:
     if base and "cards" not in m:
         guard = goals.get("regression_guard", {})
         default_drop = guard.get("max_drop", 0.02)
-        print("\nRegression guard (fail if a metric drops by more than its limit):")
+        print("\nRegression guard (fail if a metric drops, or a '+' one rises, by more than its limit):")
         print(f"{'base':>7} {'new':>7} {'delta':>7} {'limit':>6}  metric")
         for entry in guard.get("metrics", []):
             pat = entry["pattern"] if isinstance(entry, dict) else entry
             max_drop = entry.get("max_drop", default_drop) if isinstance(entry, dict) else default_drop
+            max_rise = entry.get("max_rise") if isinstance(entry, dict) else None
             for path in expand(m, pat):
                 v, b = get_path(m, path), get_path(base, path)
                 if b is None or v is None or (isinstance(b, float) and math.isnan(b)):
                     continue
                 delta = v - b
                 flag = ""
+                if max_rise is not None:
+                    if delta > max_rise + 1e-12:
+                        lost = _stars_lost(m, base, path, v, b)
+                        flag, failed = f"  <-- REGRESSION (rose{'' if lost is None else f' by {-lost} stars'})", True
+                    print(f"{b:7.3f} {v:7.3f} {delta:+7.3f} {'+' + format(max_rise, '.3f'):>6}  {path}{flag}")
+                    continue
                 if delta < -max_drop:
                     lost = _stars_lost(m, base, path, v, b)
                     if lost is not None and lost < MIN_STARS_TO_TRIP:

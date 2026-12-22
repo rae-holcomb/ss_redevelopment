@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmarks"))
 
@@ -163,3 +165,19 @@ def test_guard_ignores_a_one_star_drop(tmp_path, capsys):
 def test_guard_trips_on_two_stars_or_without_n(tmp_path):
     assert _guard_run(tmp_path, {"n": 8, "success": 1.0}, {"n": 8, "success": 0.75}) == 1
     assert _guard_run(tmp_path, {"success": 1.0}, {"success": 0.875}) == 1  # no n: old rule
+
+
+@pytest.mark.parametrize("base_wrong,new_wrong,code", [(0.020, 0.020, 0), (0.020, 0.019, 0), (0.020, 0.021, 1)])
+def test_guard_trips_when_wrong_answers_rise(tmp_path, capsys, base_wrong, new_wrong, code):
+    """max_rise 0 (Rae, 2026-12-22): one more wrong star in 1,000 fails; equal or fewer passes."""
+    goals = {"goals": [], "regression_guard": {"metrics": [{"pattern": "final.overall.wrong", "max_rise": 0.0}]}}
+    (tmp_path / "g.json").write_text(json.dumps(goals))
+    for name, w in (("b", base_wrong), ("n", new_wrong)):
+        (tmp_path / f"{name}.json").write_text(json.dumps({"config": {}, "final": {"overall": {"n": 1000, "wrong": w, "success": 0.3}}}))
+    got = check_goals.main([str(tmp_path / "n.json"), "--baseline", str(tmp_path / "b.json"), "--goals", str(tmp_path / "g.json")])
+    assert got == code and ("rose by 1 stars" in capsys.readouterr().out) == bool(code)
+
+
+def test_committed_guard_covers_total_wrong():
+    goals = json.loads((Path(check_goals.__file__).parent / "goals.json").read_text())
+    assert {"pattern": "final.overall.wrong", "max_rise": 0.0} in goals["regression_guard"]["metrics"]

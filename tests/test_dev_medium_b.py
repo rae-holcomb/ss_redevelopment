@@ -28,6 +28,11 @@ MANIFEST = DATASETS / bdb.OUT_FILES["manifest"]
 NOISE = pd.read_csv(ROOT / "benchmarks" / "noise_sources_dev.csv")
 
 
+def _clean(b):
+    """The rows of dev_medium_b still in use: dev_medium_b_clean_v2.csv drops noise sources flagged after the build (2026-12-22)."""
+    return b[b.star_id.isin(pd.read_csv(DATASETS / "dev_medium_b_clean_v2.csv").star_id)]
+
+
 def _b():
     if not MANIFEST.exists():
         pytest.skip(f"{MANIFEST.name} not built")
@@ -92,7 +97,7 @@ def test_noise_clean_and_in_noise_table():
     b = _b()
     t = NOISE.set_index("sim_id")
     assert set(b.sim_id) <= set(t.index), "rebuild benchmarks/noise_sources_dev.csv (tools/build_noise_table.py)"
-    assert not t.loc[list(b.sim_id), "noise_exclude"].astype(bool).any()
+    assert not t.loc[list(_clean(b).sim_id), "noise_exclude"].astype(bool).any()
     assert t.loc[list(b.sim_id), "in_dev_medium_b"].astype(bool).all()
     assert int(t.in_dev_medium_b.sum()) == len(b)
 
@@ -101,7 +106,7 @@ def test_scorecard_accepts_without_allow_flag():
     import scorecard as sc
     b = _b()
     tab = {int(r.sim_id): r._asdict() for r in NOISE.itertuples(index=False)}
-    sc.check_no_noise_excluded(b, tab, MANIFEST)  # raises SystemExit if any star is noise_exclude
+    sc.check_no_noise_excluded(_clean(b), tab, MANIFEST)  # raises SystemExit if any star is noise_exclude
 
 
 # ---------------------------------------------------------------- drive

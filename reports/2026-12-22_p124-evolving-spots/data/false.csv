@@ -1,0 +1,9 @@
+option,false,none
+A,0,15
+A + B,0,15
+A + D,2,13
+both current,1,14
+current,0,15
+reference,0,15
+"reference, levels kept",0,15
+triple,1,14

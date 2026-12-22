@@ -31,6 +31,10 @@ P57 rebuild used `--keep-existing` (old rows unchanged, dev_medium_b rows added 
 P58 note (2026-12-14): rebuilt without `--keep-existing`, so every row carries the 2026-11-10 flags. 24 stars became
 `noise_exclude` and 236 moved `quiet` -> `systematic_common_mode`. Use the `_clean_v2` manifests with this table.
 
+2026-12-22 (Rae): sources found contaminated after the T20 flags are listed in `benchmarks/noise_exclude_extra.csv` (tic, date, reason,
+source) and become `noise_exclude` here. Add new ones there, then rebuild this table and version the clean manifests. The drive's flags
+file does not have them yet, so tools that read it directly (`build_train_sample.py`, `build_dev_medium_b.py`) don't either.
+
 Usage
 -----
     python tools/build_noise_table.py                      # drive root: $SMARTS_DATA_ROOT or /Volumes/Data_Vault/smarts_data
@@ -50,12 +54,13 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROOT = "/Volumes/Data_Vault/smarts_data"
 FLAGS_REL = "extracted/galaxy_ids/noise_source_flags.csv.gz"
+EXTRA_EXCLUDE = ROOT / "benchmarks" / "noise_exclude_extra.csv"
 MANIFESTS = {"in_dev_small": ROOT / "datasets" / "dev_small.csv",
              "in_dev_medium": ROOT / "datasets" / "dev_medium.csv",
              "in_dev_medium_b": ROOT / "datasets" / "dev_medium_b_clean.csv"}  # P57 (2026-11-20)
 
 
-def build(flags: pd.DataFrame, coherent_tics, manifests: dict) -> pd.DataFrame:
+def build(flags: pd.DataFrame, coherent_tics, manifests: dict, extra_exclude_tics=()) -> pd.DataFrame:
     """Return the per-sim_id noise table for the stars in `manifests`.
 
     Parameters
@@ -63,6 +68,7 @@ def build(flags: pd.DataFrame, coherent_tics, manifests: dict) -> pd.DataFrame:
     flags : DataFrame with T20's noise_source_flags columns (sim_id, tic, classification, ...).
     coherent_tics : iterable of TICs of the quiet-but-coherent sources.
     manifests : {flag column name: DataFrame with a `sim_id` column}.
+    extra_exclude_tics : TICs to mark noise_exclude on top of the flags file.
     """
     ids = pd.concat([m[["sim_id"]] for m in manifests.values()]).drop_duplicates()
     t = ids.merge(flags, on="sim_id", how="left")
@@ -75,6 +81,7 @@ def build(flags: pd.DataFrame, coherent_tics, manifests: dict) -> pd.DataFrame:
         "noise_amp_ppm": t["amp1_ppm_all"], "noise_persist": t["persist"],
         "noise_near_lmc": t["near_lmc"].astype(bool)})
     out["noise_quiet_coherent"] = out["tic"].isin(set(int(x) for x in coherent_tics))
+    out["noise_exclude"] |= out["tic"].isin(set(int(x) for x in extra_exclude_tics))
     for col, m in manifests.items():
         out[col] = out["sim_id"].isin(set(m["sim_id"]))
     return out.sort_values("sim_id").reset_index(drop=True)
@@ -95,7 +102,7 @@ def main(argv=None):
         sys.exit(f"{flags_path} not found: plug in the Data_Vault drive (or pass --root / set SMARTS_DATA_ROOT).")
     flags = pd.read_csv(flags_path)
     table = build(flags, pd.read_csv(a.coherent)["tic"],
-                  {k: pd.read_csv(v) for k, v in MANIFESTS.items()})
+                  {k: pd.read_csv(v) for k, v in MANIFESTS.items()}, pd.read_csv(EXTRA_EXCLUDE)["tic"])
     if a.keep_existing and a.out.exists():
         old = pd.read_csv(a.out)
         member = [c for c in MANIFESTS if c in table.columns]

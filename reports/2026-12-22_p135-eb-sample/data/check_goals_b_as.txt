@@ -12,9 +12,10 @@ overall   0.032  0.006  0.026             0.020  0.004  0.016
 <1d       0.029  0.006  0.023             0.017  0.006  0.012
 >30d      0.025  0.000  0.025             0.022  0.000  0.022
 
-Regression guard (fail if a metric drops by more than its limit):
+Regression guard (fail if a metric drops, or a '+' one rises, by more than its limit):
    base     new   delta  limit  metric
   0.177   0.177  +0.000  0.020  final.overall.success
+  0.020   0.032  +0.012 +0.000  final.overall.wrong  <-- REGRESSION (rose by 12 stars)
   0.244   0.244  +0.000  0.060  final.by_bin.1-3d.success
   0.246   0.246  +0.000  0.060  final.by_bin.10-30d.success
   0.199   0.199  +0.000  0.060  final.by_bin.3-10d.success
@@ -26,4 +27,4 @@ Regression guard (fail if a metric drops by more than its limit):
   0.820   0.820  +0.000  0.060  union_recall.by_bin.<1d
   0.500   0.500  +0.000  0.060  union_recall.by_bin.>30d
 
-OVERALL: PASS
+OVERALL: FAIL

@@ -30,7 +30,7 @@ Each number carries a bootstrap standard error (stars resampled with replacement
 
 Example
 -------
-    python tools/headline_card.py --mode assigned --manifest datasets/dev_medium_clean_v2.csv \\
+    python tools/headline_card.py --mode assigned --manifest datasets/dev_medium_clean_v3.csv \\
         --hand "hand (T5)=benchmarks/baselines/dev_medium_assigned_t5_tables/per_star.csv" \\
         --ranker "ranker v0=/path/to/runs/t27_ranker/v0_assigned_top1.csv" \\
         --negatives /path/to/runs/t27_ranker/v0_assigned_top1.csv --out runs/headline_assigned
@@ -405,7 +405,7 @@ def main(argv=None):
     """CLI: compute the card for each --hand / --ranker system and write headline.json + headline.md."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mode", required=True, choices=["assigned", "fullyear"])
-    ap.add_argument("--manifest", default=str(ROOT / "datasets" / "dev_medium_clean_v2.csv"),
+    ap.add_argument("--manifest", default=str(ROOT / "datasets" / "dev_medium_clean_v3.csv"),
                     help="manifest with star_id + coverage_weight (used in assigned mode); systems are restricted "
                          "to its stars. Default: the noise-clean dev_medium (Rae, 2026-11-16)")
     ap.add_argument("--hand", action="append", help="LABEL=per_star.csv (repeatable)")

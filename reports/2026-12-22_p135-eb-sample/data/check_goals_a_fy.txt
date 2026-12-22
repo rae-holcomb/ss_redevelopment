@@ -2,16 +2,6 @@ Run: runs/p136/a_fy/metrics.json  (dataset datasets/dev_medium_clean_v2.csv,data
 Baseline: benchmarks/baselines/dev_medium_clean_v2_fullyear_v10.json  (commit ea494f9)
 
 goal  status  result  value    target   base  metric
-G9    draft   FAIL    0.289 >= 0.35    0.289  final.overall.success
-                     Real-data overall success (baseline 0.248). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
-G10   draft   PASS    0.031 <= 0.04    0.018  final.overall.wrong
-                     Real-data confident-wrong rate (baseline 0.088; 0 on synthetic). Honest decline beats wrong. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
-G11   draft   FAIL    0.253 >= 0.3     0.253  final.by_bin.<1d.success
-                     Real-data success for P<1d (baseline 0.17). Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
-G12   draft   PASS    0.726 >= 0.6     0.726  union_recall.by_bin.<1d
-                     Real-data Stage-1 recall for P<1d (baseline 0.44; 0.88 on synthetic). Relates to P16. Baseline from benchmarks/baselines/dev_medium_fullyear.json (T2, 2026-10-15). Real SMARTS noise; the achievable ceiling is unknown until T3 / T20 explain how much signal is recoverable, so these are first guesses.
-RT1a  draft   FAIL    3.932 <= base*1.25  0.232  runtime.median_seconds
-                     Runtime, free on every scorecard: median s/star no more than 25% above the baseline's. Draft (reported only): parallel wall time moves with machine load.
 
 Wrong answers (goals and guards judge on the total only):
           total system  other   baseline: total system  other
@@ -22,9 +12,10 @@ overall   0.031  0.006  0.025             0.018  0.006  0.012
 <1d       0.014  0.000  0.014             0.000  0.000  0.000
 >30d      0.045  0.008  0.038             0.038  0.008  0.030
 
-Regression guard (fail if a metric drops by more than its limit):
+Regression guard (fail if a metric drops, or a '+' one rises, by more than its limit):
    base     new   delta  limit  metric
   0.289   0.289  +0.000  0.020  final.overall.success
+  0.018   0.031  +0.013 +0.000  final.overall.wrong  <-- REGRESSION (rose by 11 stars)
   0.317   0.317  +0.000  0.060  final.by_bin.1-3d.success
   0.362   0.362  +0.000  0.060  final.by_bin.10-30d.success
   0.361   0.361  +0.000  0.060  final.by_bin.3-10d.success
@@ -36,4 +27,4 @@ Regression guard (fail if a metric drops by more than its limit):
   0.726   0.726  +0.000  0.060  union_recall.by_bin.<1d
   0.917   0.917  +0.000  0.060  union_recall.by_bin.>30d
 
-OVERALL: PASS
+OVERALL: FAIL

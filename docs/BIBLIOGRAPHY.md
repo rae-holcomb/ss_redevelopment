@@ -365,7 +365,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Bell, K. J., & Higgins, M. E. 2022,** "TESS_PRF: Display the TESS pixel response function", Astrophysics Source Code Library, ascl:2207.008 (checked on ADS, 2022ascl.soft07008B).
 - **Used:** where the official TESS pixel response functions live (MAST, separate sets from sectors 1 and 4), and that they are sampled 9 times per pixel by camera, CCD and position.
-- **Used for (P126, 2026-12-22):** the alternative to TGLC's star images for pixel injection. Not used: it needs a download.
+- **Used for (P126, 2026-12-22):** an independent check of our PRF reader (`pixel_injection.TessPRF`): same images to 0.1% of the star's light at 60 random places. The models themselves come from MAST (SPOC, `prf_fitsfiles`, version UPDATED_2.0 for sector 4 on; the two `00README.txt` files read in full).
 - **Read:** the ADS record and the source code of version 0.1.3.
 
 **Brasseur, C. E., Phillip, C., Fleming, S. W., Mullally, S. E., & White, R. L. 2019,** "Astrocut: Tools for creating cutouts of TESS images", Astrophysics Source Code Library, ascl:1905.007 (checked on ADS, 2019ascl.soft05007B).
@@ -377,10 +377,20 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** TESS-SPOC FFI light curves. PDCSAP removes or distorts signals longer than ~10–13 d, so we use `SAP_FLUX`.
 - **Used for:** P27 `tess_validation_v1` light curves (`claude_files/tess_lc.py`).
 - **Used for (P102):** quiet-star candidates' SPOC FFI light curves (`SAP_FLUX` and `PDCSAP_FLUX`; S1-S86 at MAST on 2026-12-16).
+- **Used for (P113, 2026-12-21):** the SPOC-only quiet-star list: classes from `PDCSAP_FLUX`, with `SAP_FLUX` recorded, on every SPOC FFI sector of 3,263 stars.
 
 - **Used for (P107 phase 1, 2026-12-17):** TESS-SPOC coverage of the TARS population (23% of targets, 27% of catalog stars at >= 1 sector), file layout and sizes; the SPOC QUALITY bits matched against TARS cadences.
 - **Used for (P112 preparation, 2026-12-21):** `SAP_FLUX` corrected with the headers' CROWDSAP and FLFRCSAP is our source of levels between sectors (`tess_lc.load_tess_star(keep_levels=True)`); checked on files, not taken from this paper.
 - **Read:** not recorded (P27 scoping).
+
+**Fausnaugh, M. M., Vallely, P. J., Kochanek, C. S., Shappee, B. J., et al. 2021, ApJ, 908, 51.** "Early-time Light Curves of Type Ia Supernovae Observed with TESS." [doi:10.3847/1538-4357/abcd42](https://doi.org/10.3847/1538-4357/abcd42), arXiv:1904.02171
+- **Used:** the TESS zero point, 20.44 ± 0.05 mag for 1 e-/s, averaged over the four cameras and measured in commissioning from bright isolated stars. They cite the TESS Instrument Handbook (Vanderspek et al. 2018), which we have not read.
+- **Used for (P131, 2026-12-22):** judging our measured excess of 9% over 15,000 e-/s at Tmag 10.
+- **Read:** Sect. 3, the paragraph on converting flux to magnitudes (via a web read of the arXiv version on ar5iv; citation checked on ADS). Read the handbook before the paper cites this.
+
+**HEASARC, "TESS Telescope Information"** (NASA web page, https://heasarc.gsfc.nasa.gov/docs/tess/telescope_information.html, read 2026-12-22).
+- **Used:** 15,000 e-/s for a star of Tmag 10; central pixel expected to saturate at I_C = 7.5 mag ("Instrument Performance"). No aperture stated.
+- **Used for (P131, 2026-12-22):** the official value our brightness measurement is compared with. **Read:** that section.
 
 **Feinstein, A. D., Montet, B. T., Foreman-Mackey, D., Bedell, M. E., et al. 2019, PASP, 131, 094502.** "eleanor: An Open-source Tool for Extracting Light Curves from the TESS Full-frame Images." [doi:10.1088/1538-3873/ab291c](https://doi.org/10.1088/1538-3873/ab291c), arXiv:1903.09152
 - **Used for:** P27: compared as a light-curve source; not chosen.
@@ -411,6 +421,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** P27: a causal pixel model that can keep long signals, considered as a light-curve source; not chosen.
 - **Used for (P107 phase 1, 2026-12-17):** `unpopular` is TARS's extraction; our numpy CPM proxy reimplements the TARS settings (from the TARS HLSP readme, not from this paper) to time the reduction. Still not read.
 - **Used for (P109, 2026-12-21):** the package itself (github.com/soichiro-hattori/unpopular @ `5653498`), timed and compared with TARS, SPOC, QLP and TGLC on one star. Source code read; paper still not read.
+- **Used for (P124, 2026-12-22):** the tuned settings tested on evolving spots with our fast solver of the package's regression. Paper still not read.
 - **Used for (P112 preparation, 2026-12-21):** the package itself, run on one public cutout with injected slow signals, with and without its polynomial term.
 - **Used for (P112 pilot, 2026-12-22):** three settings run on 40 stars with injected 15-120 d signals; the polynomial term protects 30 d and longer but fails at 15 d (`reports/2026-12-21_p112-lc-pilot-results/`).
 - **Used for (P126, 2026-12-22):** the first adapter of the reusable pixel-injection module; the way the package opens a cutout (`cutout_data.py`) read in the source to serve pixels from memory.

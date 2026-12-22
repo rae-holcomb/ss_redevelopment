@@ -7,10 +7,14 @@ already carried a periodic or contaminating signal before injection (`exclude_fr
 `noise_exclude` column of `benchmarks/noise_sources_dev.csv`). Rae: never develop or judge the pipeline on
 those stars. This writes, for each frozen dev manifest,
 
-    datasets/<name>_clean_v2.csv = datasets/<name>.csv rows whose sim_id is NOT noise_exclude (same columns,
+    datasets/<name>_clean_v3.csv = datasets/<name>.csv rows whose sim_id is NOT noise_exclude (same columns,
                                   same order)
+    datasets/dev_medium_b_clean_v2.csv = the same for dev_medium_b_clean.csv, which has no unclean twin
 
-`_v2` (P58, 2026-12-14): the noise table now carries the 2026-11-10 flags, which also exclude the 24 coherent-quiet
+`_v3` (Rae, 2026-12-22): also without noise source TIC 10002408980, an eclipsing binary (`benchmarks/noise_exclude_extra.csv`): one star fewer in
+dev_small and dev_medium, four fewer in dev_medium_b. The `_v2` files and dev_medium_b_clean.csv stay frozen as history.
+
+`_v2` (P58, 2026-12-14): the noise table then carried the 2026-11-10 flags, which also exclude the 24 coherent-quiet
 stars (class `periodic_low_amplitude`). The first versions, dev_{small,medium}_clean.csv (47 / 874 stars, judged
 `_v7`-`_v9`), stay frozen as history and are no longer written or checked here.
 
@@ -21,7 +25,7 @@ The holdout has no sim_id column and no noise-table rows by design; filter it th
 
 Usage
 -----
-    python tools/build_clean_manifests.py            # rewrites datasets/dev_{small,medium}_clean_v2.csv
+    python tools/build_clean_manifests.py            # rewrites dev_{small,medium}_clean_v3.csv and dev_medium_b_clean_v2.csv
     python tools/build_clean_manifests.py --check    # exit 1 if the committed files are stale
 """
 from __future__ import annotations
@@ -38,7 +42,8 @@ from table_match import same_csv  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 NOISE_TABLE = ROOT / "benchmarks" / "noise_sources_dev.csv"
 MANIFESTS = ("dev_small", "dev_medium")
-SUFFIX = "_clean_v2"
+SUFFIX = "_clean_v3"
+PAIRS = [(n, n + SUFFIX) for n in MANIFESTS] + [("dev_medium_b_clean", "dev_medium_b_clean_v2")]
 
 
 def clean_manifest(man: pd.DataFrame, noise: pd.DataFrame) -> pd.DataFrame:
@@ -54,13 +59,13 @@ def clean_manifest(man: pd.DataFrame, noise: pd.DataFrame) -> pd.DataFrame:
 def main(argv=None) -> int:
     """CLI entry point."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--check", action="store_true", help="only verify the committed *_clean_v2.csv files")
+    p.add_argument("--check", action="store_true", help="only verify the committed clean files")
     args = p.parse_args(argv)
     noise = pd.read_csv(NOISE_TABLE)
     stale = False
-    for name in MANIFESTS:
+    for name, new in PAIRS:
         src = ROOT / "datasets" / f"{name}.csv"
-        out = ROOT / "datasets" / f"{name}{SUFFIX}.csv"
+        out = ROOT / "datasets" / f"{new}.csv"
         man = pd.read_csv(src)
         clean = clean_manifest(man, noise)
         text = clean.to_csv(index=False)

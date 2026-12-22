@@ -1,0 +1,7 @@
+cov_stratum,stars,passed,pass_rate,quiet,systematic_common_mode,contaminated_neighbour,periodic_low_amplitude,variable,in_pool
+cvz_multiyear,316,231,0.731,232,1,1,46,36,231
+multiyear,2132,1616,0.758,1628,53,3,314,134,1616
+single_sector,500,424,0.848,430,11,2,37,20,424
+single_sector_200s,462,294,0.636,293,16,2,95,56,294
+single_year_multi,112,79,0.705,82,5,1,17,7,79
+single_year_multi_200s,263,164,0.624,176,2,3,51,31,164
