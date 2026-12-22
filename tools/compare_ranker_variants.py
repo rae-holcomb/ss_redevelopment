@@ -60,10 +60,10 @@ SETS = [("dev_medium", "fullyear"), ("dev_medium", "assigned"), ("dev_medium_b",
 GRID = [round(x, 2) for x in np.arange(0.80, 0.985, 0.01)]
 FINE_EDGES = [0.0, 0.2, 1, 3, 10, 30, 60, 90, 120, 180.01]  # P91 bins, with the harmonic-edge octaves split out
 FINE_LABELS = ["0.1-0.2d", "0.2-1d", "1-3d", "3-10d", "10-30d", "30-60d", "60-90d", "90-120d", "120-180d"]
-BASELINES = {("dev_medium", "fullyear"): "dev_medium_clean_v2_fullyear_v9",
-             ("dev_medium", "assigned"): "dev_medium_clean_v2_assigned_v9",
-             ("dev_medium_b", "fullyear"): "dev_medium_b_clean_fullyear_v9",
-             ("dev_medium_b", "assigned"): "dev_medium_b_clean_assigned_v9"}
+BASELINES = {("dev_medium", "fullyear"): "dev_medium_clean_v2_fullyear_v10",
+             ("dev_medium", "assigned"): "dev_medium_clean_v2_assigned_v10",
+             ("dev_medium_b", "fullyear"): "dev_medium_b_clean_fullyear_v10",
+             ("dev_medium_b", "assigned"): "dev_medium_b_clean_assigned_v10"}
 
 
 def rule(p: float) -> str:

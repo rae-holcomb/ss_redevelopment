@@ -1,0 +1,4 @@
+case,what,tic,period,life,amp,reference,current,triple
+0,half the period,141609745,20,4,0.01,21.121,10.466,10.466
+1,no period,167795297,25,4,0.01,23.079,,
+2,wrong period,198212686,20,1,0.01,18.571,,17.974

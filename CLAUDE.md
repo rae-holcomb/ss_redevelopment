@@ -27,7 +27,7 @@ ultimately feeding a supervised ranking model. Codes primarily in Python.
 - `claude_files/` — the flat pipeline package (all `.py` modules plus
   `FEATURE_DOCUMENTATION.txt`). Superseded versions live only in git history.
 - `docs/`: `PROJECT_CONTEXT.md` (+ `CHANGELOG_ARCHIVE.md`), `METHODOLOGY_NOTES.md`,
-  `ROADMAP_LONG_TERM.md` (phases to the papers, catalogs and release), `SMARTS_REFERENCE.md`, `LOCAL_SETUP.md` (hardware, drive, debug set), `AGENT_WORKFLOW.md`,
+  `ROADMAP_LONG_TERM.md` (phases to the papers, catalogs and release), `SMARTS_REFERENCE.md`, `LOCAL_SETUP.md` (hardware, drive, debug set), `DATA_LOG.md` (every large download: what, where, until when), `AGENT_WORKFLOW.md`,
   `FEATURE_TABLE_SCHEMA.md`, `HANDOFF.md`, `BIBLIOGRAPHY.md` (annotated sources for the paper), `PUBLIC_PACKAGE_PLAN.md` (public package, API and user docs; read only
   when building those or changing something a user would see). Task board: `TASKS.md` (roadmap + active),
   `TASKS_PROPOSED.md` (P##), `TASKS_DISCUSSIONS.md` (D##), `TASKS_DONE.md`.
@@ -38,7 +38,7 @@ ultimately feeding a supervised ranking model. Codes primarily in Python.
 - `benchmarks/`: `scorecard.py` (standard benchmark → `metrics.json` +
   figures; also the batch runner for any manifest, with per-method Stage-1
   results in `per_method.csv`), `check_goals.py` (grades against `goals.json`
-  and a baseline), `baselines/` (committed reference metrics; use `dev_medium_clean_v2_*_v9` and `dev_medium_b_clean_*_v9`).
+  and a baseline), `baselines/` (committed reference metrics; use `dev_medium_clean_v2_*_v10` and `dev_medium_b_clean_*_v10`).
 - `datasets/`: frozen dev/holdout manifests (`dev_small`, `dev_medium`, `holdout`; see
   `datasets/README.md`). **Develop and judge only on the noise-clean copies `dev_small_clean_v2.csv` /
   `dev_medium_clean_v2.csv`** (Rae, 2026-11-16; `_v2` since the 2026-12-14 flag refresh, the v1 files are history): they drop stars whose real-TESS noise source is flagged
@@ -101,6 +101,9 @@ Other envs: `ss_openblas` (`environment.yml`, Intel build) still runs under Rose
   checkout and is gitignored. In a worktree, symlink it:
   `ln -s /Users/raeholcomb/Documents/GitHub/ss_redevelopment/data/smarts_dev data/smarts_dev`
   (same for `smarts_sample`). Never write new local data inside a worktree.
+- **Downloads (Rae, 2026-12-22):** search `docs/DATA_LOG.md` before downloading anything, in case we already have it. Ask Rae first with size, time and
+  destination; run large downloads one at a time. Log anything over ~100 MB there in the same commit, with when it can go. When the task ends, propose moving it to
+  Data_Vault or deleting it (Rae's OK for either).
 - **Run sizes:** ~5 files, run freely. The 29-file debug set or larger: ask Rae first.
   Hundreds to thousands of files: Rae runs them locally, not a session.
 
@@ -134,7 +137,7 @@ task from `docs/TASKS.md`:
   **dev_medium_clean_v2 full-year (852 stars) is the default judging set for method changes**
   (`--manifest datasets/dev_medium_clean_v2.csv --data-root data/smarts_dev --ignore-manifest-sectors`,
   ~40 s full-year at 6 workers on the M5 Pro, assigned is shorter; Rae's standing OK, 2026-10-21; baseline
-  `benchmarks/baselines/dev_medium_clean_v2_fullyear_v9.json`; `dev_medium_clean_v2_assigned_v9` for assigned). Use assigned coverage (no
+  `benchmarks/baselines/dev_medium_clean_v2_fullyear_v10.json`; `dev_medium_clean_v2_assigned_v10` for assigned). Use assigned coverage (no
   `--ignore-manifest-sectors`) for coverage-robustness work. Never run the holdout
   without Rae; anything larger than dev_medium is Rae's local job.
 - New follow-up ideas go at the end of `docs/TASKS_PROPOSED.md`.

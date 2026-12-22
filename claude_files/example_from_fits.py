@@ -54,7 +54,7 @@ if __name__ == "__main__":
     # --- 4. training-ready feature table (true_period known -> labeled) ---
     df = extract_candidate_features(
         result, guesses, pre.time, pre.flux, acf_lags, acf,
-        star_id=fits_path, true_period=pre.true_period,
+        star_id=fits_path, true_period=pre.true_period, mission=pre.mission,
     )
     print(f"\nfeature table: {df.shape[0]} candidates x {df.shape[1]} columns")
 

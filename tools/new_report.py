@@ -32,11 +32,15 @@ README_TEMPLATE = """# {title}
 
 **Date:** {date} · **Author:** <agent/session name or Rae> · **Branch:** <git branch> · **Status:** draft
 
+## Key Question/Problem
+<!-- One to three plain sentences: the question this work set out to answer, or the problem it set out to solve, and why it matters.
+     Write it for someone who has forgotten the task: no bare task IDs, no results. -->
+
 ## TL;DR
 <!-- About 300 words at most, full sentences. Lead with the answer and the headline number(s); say what each number measures and what Rae needs to decide. -->
 
-## Question / goal
-<!-- What was asked, and which goal(s) in benchmarks/goals.json or task in docs/TASKS.md this addresses. -->
+## Task and goals
+<!-- Task in docs/TASKS.md and goal(s) in benchmarks/goals.json this addresses, plus any scope or limits given. -->
 
 ## What I did
 <!-- Steps, in order. Datasets used (exact scorecard dataset string / manifest), commands run. -->

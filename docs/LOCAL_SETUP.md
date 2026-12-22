@@ -57,7 +57,8 @@ Rae is moving the project to a new, more powerful machine. Git holds the code an
 
 **Copy directly (gitignored, never commit):**
 - `data/tess_validation/` (1.9 GB; TESS validation data, must never reach the repo), `data/p107/` (1.1 GB), `data/smarts_dev/` (304 MB, the dev
-  light curves), `data/p102_cache/`, `data/p102/`, `data/p103/` (~400 MB together), `data/smarts_sample/` (7 MB).
+  light curves), `data/p102_cache/`, `data/p102/`, `data/p103/` (~400 MB together), `data/smarts_sample/` (7 MB),
+  `data/tess_prf/` (339 MB with the archives: official TESS PRF models from MAST, used by `pixel_injection.TessPRF`; can be downloaded again).
 - `runs/` (1.1 GB) only if old scorecard outputs are wanted; it is regenerable.
 - Rae's untracked `tools/build_status_flowchart.py`.
 - Claude's project memory: `~/.claude/projects/<repo path with / -> ->/memory/` (40 KB). The folder name follows the repo's path, so copy it into
@@ -157,6 +158,8 @@ mid-session.** Consequences:
   `ln -s /Users/raeholcomb/Documents/GitHub/ss_redevelopment/data/smarts_dev data/smarts_dev`
   (and the same for `smarts_sample`). Never write new local data inside a worktree:
   it's deleted with the worktree (T2's dev files nearly were, 2026-10-21).
+
+Everything downloaded from MAST and other archives, with sizes, coverage and what may be moved or deleted, is in `DATA_LOG.md`.
 
 ## Debug workflow
 

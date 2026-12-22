@@ -1,86 +1,69 @@
 # P113: a SPOC-only quiet-star list
 
-**Date:** 2026-12-21 · **Author:** SPOC quiet-star session (started by the coordinator) · **Branch:** `claude/p113-spoc-quiet-stars-35b3f9` · **Status:** draft
+**Date:** 2026-12-21, updated 2026-12-22 · **Author:** SPOC quiet-star session (started by the coordinator) · **Branch:** `claude/p113-spoc-quiet-stars-35b3f9` · **Status:** draft
+
+## Key Question/Problem
+Which stars have SPOC light curves quiet enough to serve as real TESS noise when we train a ranker for a SPOC catalog? The quiet-star pool we already had kept only 622 stars on SPOC, and very few of them were observed in many sectors.
 
 ## TL;DR
-- **2,460 of 3,263 stars pass (75.4%)**, up from 622 SPOC stars in the current pool. We expected about 2,700, from the 85% pass rate of the stars the quiet-star pool already had on SPOC. The list is `datasets/proposed/p113_spoc_quiet_stars.csv.gz`. The checks and thresholds are those of pool v3.1, on SPOC sectors only.
-- **The pass rate depends on brightness and on the number of sectors.** It is 53% at Tmag 8-10 and 98% at 13-14; it is about 80% for stars with 1-3 sectors and 26% for stars with 26 or more.
-- **Much of the multi-sector loss is a flaw in the periodicity test.** The test rejects a star when any two sectors agree on a period, so more sectors give more chance matches. "Stars" built from sectors of unrelated stars are rejected 1% of the time with 5 sectors, 26% with 16 and 68% with 32. Requiring the period in at least 30% of the sectors removes these chance matches and would return 87 stars, taking those with 13+ sectors from 45 to 102. I did not apply it, because the brief asked for unchanged thresholds.
-- **Multi-sector top-up:** 522 more stars with 4+ SPOC sectors are already in our catalogue sample and passed the catalogue checks. Downloading their SPOC files would take about 6.4 GB and 1.1 hours, plus up to an hour to check them. Nothing was downloaded.
-- **For Rae to decide:** the 30% rule, the top-up, what to do with 199 stars that pass on SPOC but look periodic in QLP, which SPOC flux the training noise should use, and whether "SPOC" means the full-frame light curves (assumed here).
+- **The list now has 2,825 quiet stars, out of 3,785 checked (75%).** 948 of them have 4 or more SPOC sectors and 373 have 13 or more. The first version, on 2026-12-21, had 499 and 45. File: `datasets/proposed/p113_spoc_quiet_stars.csv.gz`.
+- **Three changes Rae approved are in:**
+  - A period now counts only if it appears in at least 30% of a star's sectors. The old rule rejected many-sector stars by chance: 68% of "stars" built from 32 unrelated sectors, now none. This returned 81 stars.
+  - 104 stars were dropped because the period seen in their QLP data also shows in their SPOC data: the 96 Rae approved, 7 that the 30% rule had returned, and 1 new star.
+  - 522 more stars with 4+ sectors were downloaded (6.46 GB) and checked; 391 pass.
+- **384 of those 391 new stars could not have the QLP-period test,** because we have no QLP data for them. I expect about 20 of them would have failed it, because 4-7% of the comparable original stars did.
+- **SAP flux is not quiet for 54% of the passing stars (1,520).** Neighbouring stars share the signal in 1,362 of them, which fits TESS systematics; 158 are not explained that way. Above about 4 d this cannot separate systematics from rotation, because real rotators look "shared" in SAP too.
+- **For Rae to decide:** SAP or PDCSAP for the ranker's training noise, and whether to drop 17 more stars with a QLP period in their SPOC data.
 
-## Question / goal
-The SPOC quiet-star task (**P113**, `docs/TASKS_PROPOSED.md`): real noise for a SPOC training set and SPOC ranker. The quiet-star pool (P102, v3.1) gave a star to SPOC only if SPOC covered every one of its sectors. A SPOC-only catalogue does not need that rule. No goal in `benchmarks/goals.json` applies: there is no pipeline change and no scorecard.
+## Task and goals
+SPOC quiet stars (**P113**), the 30% rule (**P116**) and the multi-sector top-up (**P117**), `docs/TASKS_PROPOSED.md`. "SPOC" means the full-frame light curves (Rae, 2026-12-22). No goal in `benchmarks/goals.json` applies: there is no change to the period-finding pipeline and no scorecard.
 
 ## What I did
-1. **SPOC-only option** (`tools/quiet_stars/bulk_checks.py --pipeline spoc`). It uses every SPOC sector of a star and never its QLP data. Thresholds, neighbour-leak test and catalogue classes are pool v3.1's, including the 82 neighbour pairs added when 14 cones were re-vetted.
-   - **Common mode** compares a star with SPOC neighbours only when at least 3 of them share a sector. Otherwise it falls back to the v3.1 rule, SPOC and QLP neighbours together. `cm_nb_source` records which.
-   - **Default mode is unchanged:** on one cone (9 stars, 50 rows) the old and new code give exactly equal tables.
-2. **Timing:** 120 stars took 2 minutes, which predicted about 45 minutes. The full run took **58 minutes**, almost all of it one process reading the drive.
-3. **Check of the run:** all 23,006 star-sector-flux rows are present, and their noise, box-dip and flare measurements match P102's to rounding.
-4. **Chance-match control** (`chance_persistence.py`): 150 mixed "stars" for each of 6 sector counts, each sector from a different star, cone and sector number.
-5. **QLP periods in SPOC data** (`qlp_period_in_spoc.py`), for stars that are periodic in QLP and pass on SPOC.
-6. **List and top-up** (`tools/quiet_stars/spoc_list.py`). Both outputs are checked against `tess_validation_v1`; no star of it is in either.
+1. **SPOC-only checks** (`tools/quiet_stars/bulk_checks.py --pipeline spoc`): every SPOC sector of a star, never its QLP data. Thresholds, neighbour-leak test and catalogue classes are pool v3.1's. The default mode is unchanged.
+   - **Common mode** compares a star with SPOC neighbours when at least 3 share a sector. Otherwise it uses SPOC and QLP neighbours together (`cm_nb_source`).
+2. **30% rule** (`--persist-min-frac 0.3`). It needed a second reading of all light curves: the saved results hold only the best two-sector period, so a weaker period present in 30% of the sectors would have been missed.
+3. **Top-up** (`tools/quiet_stars/spoc_topup.py`): 11,037 files with no failures, in `/Volumes/Data_Vault/p113_spoc_topup`. Download 2.5 h, checks of all 3,785 stars 1.4 h.
+4. **QLP-period test** (`spoc_list.py qlptest`): a period counts as found when it reaches S/N 8 in 30% of the SPOC sectors, in PDCSAP or SAP.
+5. **Chance-match control** (`chance_persistence.py`): 150 "stars" for each of 6 sector counts, each sector from a different star, cone and sector number.
+6. **Check against the first run:** 2,669 stars should not have changed (6 or fewer sectors, same neighbours). Their classes and measurements are identical.
 
 ## Results
 
 ### How many pass
 ![pass rate](figures/fig_pass_rate.png)
-Fraction passing (a) by Tmag, (b) by number of SPOC sectors, (c) by coverage class of the SPOC sectors. Black: this recheck. Orange: P102's result for the 776 stars it had on SPOC. Grey numbers are stars per bin; bars are 95% intervals; the dotted line is P102's 85%.
+Fraction passing (a) by Tmag, (b) by number of SPOC sectors, (c) by coverage class. Black: this list. Orange: the pool v3.1 result for the 776 stars it had on SPOC. Grey numbers are stars per bin; bars are 95% intervals. The steep fall with sector number in the first version is gone.
 
-| | stars | share |
-|---|---|---|
-| `quiet` | 2,369 | 72.6% |
-| `systematic_common_mode` | 91 | 2.8% |
-| **pass** | **2,460** | **75.4%** (72.6% with sky weights) |
-| `periodic_low_amplitude` | 552 | 16.9% |
-| `variable` | 240 | 7.4% |
-| `contaminated_neighbour` | 11 | 0.3% |
+| | original stars | top-up stars | all |
+|---|---|---|---|
+| checked | 3,263 | 522 | 3,785 |
+| `quiet` | 2,453 | 388 | 2,841 |
+| `systematic_common_mode` | 84 | 4 | 88 |
+| dropped: QLP period in SPOC | -103 | -1 | -104 |
+| **pass** | **2,434** | **391** | **2,825** (74.6%; 71.4% with sky weights) |
+| `periodic_low_amplitude` | 475 | 85 | 560 |
+| `variable` | 240 | 44 | 284 |
+| `contaminated_neighbour` | 11 | 1 | 12 |
 
 | Tmag | stars | pass | rate | | SPOC sectors | stars | pass | rate |
 |---|---|---|---|---|---|---|---|---|
-| 8-10 | 444 | 235 | 53% | | 1 | 962 | 749 | 78% |
-| 10-11 | 611 | 393 | 64% | | 2 | 962 | 788 | 82% |
-| 11-12 | 973 | 733 | 75% | | 3 | 538 | 424 | 79% |
-| 12-13 | 965 | 835 | 87% | | 4-6 | 497 | 361 | 73% |
-| 13-14 | 239 | 235 | 98% | | 7-12 | 175 | 93 | 53% |
-| 14-15 | 31 | 29 | 94% | | 13-25 | 83 | 33 | 40% |
-| | | | | | 26+ | 46 | 12 | 26% |
+| 8-10 | 507 | 268 | 53% | | 1 | 962 | 722 | 75% |
+| 10-11 | 711 | 446 | 63% | | 2 | 962 | 749 | 78% |
+| 11-12 | 1,140 | 854 | 75% | | 3 | 538 | 406 | 75% |
+| 12-13 | 1,148 | 992 | 86% | | 4-6 | 561 | 393 | 70% |
+| 13-14 | 246 | 234 | 95% | | 7-12 | 267 | 182 | 68% |
+| 14-15 | 33 | 31 | 94% | | 13-25 | 261 | 202 | 77% |
+| | | | | | 26+ | 234 | 171 | 73% |
 
-| coverage class (SPOC sectors) | stars | pass | rate |
-|---|---|---|---|
-| single sector | 500 | 440 | 88% |
-| single sector, 200 s only | 462 | 309 | 67% |
-| single year, several sectors | 111 | 86 | 77% |
-| single year, several sectors, 200 s only | 197 | 131 | 66% |
-| multi-year | 1,929 | 1,475 | 76% |
-| CVZ multi-year | 64 | 19 | 30% |
+- **Bright stars fail more often,** because weaker signals become detectable in them.
+- **The list is short of faint stars:** 265 pass at Tmag 13-15. TESS-SPOC targets bright stars.
+- **The common-mode cap removes nobody,** so `in_pool` equals `passed`.
+- **Weights:** `sky_weight` says how many eligible stars on the sky a row stands for; `pool_weight` is the same, scaled to mean 1. Every eligible star with 4+ SPOC sectors in our sky cones is now in the list, so the top-up stars have weights too. Stars with 13+ sectors are 13% of the list but 3.6% of the sky it stands for.
 
-- **The common-mode cap removes nobody.** P102 limits common-mode stars to a third (or half) of each coverage class. They are only 3.7% of the stars that pass here, so `in_pool` equals `passed`.
-- **The list is short of faint stars:** 264 pass at Tmag 13-15, against 2,196 brighter than 13. TESS-SPOC targets bright stars.
-
-**Why 75% and not 85%.** The 85% came from the 776 stars SPOC covered completely, and they are not typical. In this recheck they pass at 83.8%, and the other 2,487 at 72.8%. Matching the two groups in Tmag and sector count closes little of the gap (74.7% against 83.8%). The gap is largest for stars with only 200 s data (67% against 88% for stars with one or two sectors). Those stars are also brighter (median Tmag 10.6, against about 12), and bright stars fail more often because weaker signals become detectable. I did not find the full cause.
-
-### Which stars changed class
-![transitions](figures/fig_transitions.png)
-Class in pool v3.1 (rows) against class on SPOC sectors only (columns). The orange lines separate passing classes (top and left) from rejected ones.
-
-**The 2,487 stars that were on QLP:** 418 rejected stars now pass, and 298 passing stars are now rejected.
-- **Common mode to quiet (1,078 stars):** SPOC's PDCSAP flux has most of the orbit systematics removed; QLP's flux keeps them.
-- **Variable to passing (218):** the QLP reasons were mostly box dips (144) and flares (52), and SPOC does not show them.
-- **Periodic to passing (199):** the QLP period is found in the SPOC data of 96 of them (S/N 8 in 30% of sectors, in PDCSAP or SAP), too weakly for the S/N 12 rule. P102 measured about 15% for unrelated periods with this test, so many of the 96 are probably real. The other 103 show it only in QLP.
-- **Passing to rejected (298):** 220 become periodic and 74 variable. Only 22 of the 220 have the period QLP found; the rest are weaker signals that QLP's systematics had hidden or excused. 67 of the 220 have 7 or more SPOC sectors, where chance matches matter (next section).
-
-**The 776 stars that were already on SPOC:** 35 change class with the same light curves, only because their neighbours are now SPOC stars. 29 of the 43 common-mode stars lose that label: 20 become quiet and 9 periodic. QLP neighbours share orbit systematics that SPOC stars do not have, so they had been excusing signals too easily.
-
-![QLP periodic](figures/fig_qlp_periodic.png)
-Two stars that pass on SPOC and are periodic on QLP (left: SPOC light curve; right: median S/N against period, SPOC blue, QLP orange). The lower one has S/N above 100 near 0.25 d in QLP over 20 sectors and nothing in its single SPOC sector. Light from another star in QLP's aperture would explain it, but I did not check.
-
-### The periodicity test gets less reliable with many sectors
+### The 30% rule
 ![chance](figures/fig_chance.png)
-(a) Fraction rejected as periodic. Purple: this recheck. Black: "stars" made of unrelated sectors, so every detection is chance. Blue: the recheck if 30% of sectors had to show the period. (b) For rejected stars with 7+ sectors, the share of sectors showing the period; the dashed line is 30%. (c) Period and amplitude of all rejected stars.
+(a) Original stars rejected as periodic (dots), and the chance rate from sectors of unrelated stars (dashed). Red: any two sectors, the old rule. Blue: 30% of sectors. (b) Fraction whose class passes under each rule. (c) Period and amplitude of all stars rejected now.
 
-| sectors | chance rejection, current rule | with the 30% rule |
+| sectors | chance rejection, any two sectors | with the 30% rule |
 |---|---|---|
 | 2, 3 | 0% | 0% |
 | 5 | 1.3% | 1.3% |
@@ -88,76 +71,102 @@ Two stars that pass on SPOC and are periodic on QLP (left: SPOC light curve; rig
 | 16 | 26% | 0% |
 | 32 | 68% | 0% |
 
-- **The current rule** asks for S/N 12 at one period in any two sectors, however many there are.
-- **With 13 or more sectors, 57 of the 69 periodic rejections show the period in fewer than 30% of sectors.** Half of those have periods of 1-5 d, and their typical amplitude is 90 ppm.
-- **Chance does not explain everything.** At 13-25 sectors 51% of stars are rejected, against 26% by chance. Slow or intermittent real signals, and systematics shared between sectors, may make up the rest.
-- **The 30% rule** is the one P102 already uses for common mode and neighbour leaks. It would return 87 stars: 2,547 pass in total, and 102 with 13+ sectors instead of 45.
-- **Its cost:** a real rotator whose spots come and go could show its period in under 30% of sectors and be let in.
-- **This corrects P102's report,** which said the test holds up with many segments. The current pool has the same problem on the QLP side: 172 of its 712 periodic rejections with 7+ segments fall below 30%.
+- **81 periodic stars now pass the class rules,** 79 of them with 7 or more sectors. I had estimated 87. 14 of the 81 have a QLP period of their own; it was found in SPOC for 7, which are dropped.
+- **4 stars went the other way:** with more SPOC neighbours, their signal no longer counts as shared.
+- **Known cost:** a rotator whose spots show in under 30% of its sectors would be let in.
+- **The P102 pool still uses the old rule.** 172 of its 712 periodic rejections with 7+ segments fall below 30%.
+
+### The top-up
+![top-up](figures/fig_topup.png)
+(a) Passing stars by number of sectors: first list (grey), now (blue: original stars, orange: top-up). (b) Pass rates of the two groups for the same number of sectors. (c) Tmag of passing stars with 4+ sectors.
+
+- **Stars with 13+ sectors went from 45 to 373.** I had expected about 400 new passing stars with the 30% rule; 391 pass.
+- **The top-up behaves like the original stars** at the same number of sectors (b).
+- **It also improves the other checks:** 473 original stars gained SPOC neighbours, and every star with 13+ sectors now has at least 3.
+- **Most top-up stars are near the ecliptic poles** (458 of 522), so all-sky numbers need the weights.
+
+### Stars whose QLP period shows in SPOC
+![QLP drops](figures/fig_qlp_drops.png)
+(a) For stars that pass on SPOC and have their own period in QLP: the share of SPOC sectors that show it. The dashed line is the 30% cut. (b) Period and strength in QLP.
+
+- **Periodic in QLP: 214 tested, 104 found and dropped.** Their rows stay in the list with `drop_reason`. The other 110 are kept; most show the period in no SPOC sector.
+- **"Variable" in QLP: 25 tested, 17 found.** They were outside the group Rae approved dropping, so they are kept and flagged (`qlp_test` = `found`, `passed` true).
+- **How often this happens by chance:** P102 measured about 15% for unrelated periods, so some of the 104 are probably quiet stars. Dropping them is the cautious choice.
+- **Top-up:** 384 of the 391 passing stars have no QLP data on disk (`qlp_test` = `no_qlp_on_disk`). Of the original many-sector stars that QLP had covered, 4% (4+ sectors) to 7% (13+ sectors) were dropped by this test, which would be about 16 to 28 of the 384.
+
+![QLP examples](figures/fig_qlp_periodic.png)
+A kept star (top) and a dropped one (bottom): SPOC light curve, and median S/N against period (SPOC blue, QLP orange). The kept star has QLP peaks above S/N 100 near 0.25 d and none in its single SPOC sector. Light from another star in QLP's aperture would explain it; I did not check.
+
+### SAP or PDCSAP: how quiet is the SAP flux?
+The checks judge PDCSAP. Our pipeline reads SAP for real stars, because PDCSAP distorts signals longer than about 10-13 d. This figure is for Rae's choice between them.
+
+![SAP](figures/fig_sap.png)
+(a) SAP period of the 1,520 passing stars with a persistent SAP signal, coloured by explanation. (b) Fraction of passing stars with such a signal, by number of sectors. (c) How often a signal is called "shared": passing stars (green) against stars with the same period in PDCSAP (black), whose signal is probably their own.
+
+| passing stars with a persistent SAP signal | stars | share |
+|---|---|---|
+| shared with neighbours | 1,362 | 90% |
+| not shared, within 5% of 13.7 d / 2, 3 or 4 | 43 | 3% |
+| not tested, fewer than 2 neighbours | 21 | 1% |
+| not explained | 94 | 6% |
+
+- **Most SAP signals look like TESS systematics.** Neighbours share them, and they pile up around 13.7 d / 2: 515 of the 1,520 are within 5% of 13.7 d / 2, 3 or 4, against 154 in control windows placed between those fractions (13.7 d / 2.5, 3.5 and 4.5). The median semi-amplitude is about 1,040 ppm.
+- **Being near a fraction of 13.7 d proves nothing for a single unshared star.** 43 of the 158 unshared signals are near one, but the control windows hold 53.
+- **75 of the 94 unexplained stars have a single sector,** and 65 of the 94 have periods of 3-4.6 d. For one sector the test compares its two halves, which allows periods up to about 4.4 d. Slow trends in each half would pile up there, so many of these are probably trends too. I did not confirm that.
+- **"Shared" does not prove "not rotation".** Among stars with the same period in PDCSAP, 0 of 121 are called shared below 2 d, but 8 of 13 at 4-5 d and 37 of 38 above 5 d. SAP systematics are so common at those periods that a real rotator's neighbours show them as well.
+- **13.7 d itself could not be tested.** The test needs three cycles in a sector, so it stops near 9 d.
+- **What it means for the choice:** 31% of passing stars with 1-2 sectors have a persistent SAP signal, and 95% of those with 7 or more. SAP training noise would therefore contain strong 4-9 d systematics in nearly every many-sector star. That is right if the catalog runs on SAP, and wrong if it runs on PDCSAP.
+
+### Which stars changed class
+![transitions](figures/fig_transitions.png)
+Class in pool v3.1 (rows) against class on SPOC sectors only (columns), before the QLP-period drops. Orange lines separate passing classes (top and left) from rejected ones.
+
+- **The 2,487 stars that were on QLP:** 439 rejected stars now have a passing class, and 251 passing stars are now rejected. Common mode to quiet is the largest group (1,127 stars): SPOC's PDCSAP flux has most of the orbit systematics removed, and QLP's keeps them.
+- **The 776 stars that were already on SPOC:** 48 change class with the same light curves, because of the new neighbours and the 30% rule. 32 of the 43 common-mode stars lose that label: 22 become quiet and 10 periodic.
+- **Why 75% and not 85%.** We expected the 85% that the 776 SPOC stars had in the pool. They still pass at 85%, but the 2,487 others at 71% (76% before the drops). In the first version, matching the groups in Tmag and sector count closed little of the gap. I did not find the full cause.
 
 ### Common-mode neighbours
 ![neighbours](figures/fig_neighbours.png)
 (a) SPOC neighbours per star. (b) Fraction needing the fallback, by number of sectors. (c) Common-mode and pass fractions for the two kinds of comparison.
 
-- **2,942 stars (90%) have at least 3 SPOC neighbours.** 320 use the fallback, and one star has no neighbour at all.
-- **The fallback is most common where it matters most:** 57 of the 129 stars with 13+ sectors need it.
-- **23 stars pass only because of the fallback.** They have a persistent period that is excused by a comparison including QLP neighbours. Filter: `cm_nb_source` = `mixed`, `persistent` and `common_mode` true, `passed` true.
-- **Shared excess noise** also needs 3 SPOC neighbours. 37 of the 179 stars rejected for excess noise have fewer, so a noisy sector could not be excused for them.
+- **3,551 stars (94%) have at least 3 SPOC neighbours.** 234 use the fallback.
+- **14 stars pass only because of the fallback:** they have a persistent period excused by a comparison that includes QLP neighbours. Filter: `cm_nb_source` = `mixed`, `persistent`, `common_mode` and `passed` true.
+- **31 of the 196 stars rejected for excess noise have fewer than 3 SPOC neighbours,** so a noisy sector could not be excused for them.
 
 ### Rejected and borderline stars
 ![rejected](figures/fig_rejected.png)
-A typical star for each rejection reason (30-min averages of one SPOC sector; right: S/N against period, dashed line at 12). The box-dip star shows no obvious eclipse, and the "flares" of the fourth star include a jump at the start of an orbit, which looks instrumental. Both flags reject some stars that are probably quiet.
+A typical star for each rejection reason (30-min averages of one SPOC sector; right: median S/N against period, dashed line at 12). The box-dip star shows no obvious eclipse, and the "flares" of the fourth star include jumps at the start of an orbit, which look instrumental. Both flags reject some stars that are probably quiet.
 
 ![borderline](figures/fig_borderline.png)
-Stars at the edge. The first two sit on either side of S/N 12 and look alike. The third is clearly periodic as well as noisy. The fourth is a likely chance match: no peak at its 4.26 d period stands out in the median of its 16 sectors.
+Stars at the edge. The first two sit on either side of S/N 12 and look alike. The third varies clearly, but only the noise threshold catches it, because no period reaches S/N 12. The fourth was returned by the 30% rule: nothing stands out at its former period of about 3 d over 25 sectors.
 
 ![thresholds](figures/fig_thresholds.png)
-Where the stars sit against each threshold. The periodicity cut has the most stars near it: 480 within 25% of S/N 12. A box-dip rejection also needs S/N 12 and two events, so blue stars to the right of that line are expected.
-
-### The multi-sector gap
-![top-up](figures/fig_topup.png)
-(a) Stars that pass now (blue), and those expected from downloading all 522 candidates at today's pass rates (orange). (b) Download size and time for each cut. (c) Tmag of the candidates and of the 4+ sector stars that pass now.
-
-- **The gap:** 499 passing stars have 4 or more SPOC sectors, and 45 have 13 or more.
-- **Where to get more:** 522 stars in our catalogue sample have 4+ SPOC sectors and were never downloaded. 505 are catalogue-quiet and 17 have a variable neighbour, to be tested on the light curve as before. They are in cones we already use. List: `datasets/proposed/p113_spoc_topup_candidates.csv`.
-
-| cut | stars | files | GB | hours |
-|---|---|---|---|---|
-| 4+ sectors | 522 | 11,039 | 6.4 | 1.1 |
-| 7+ sectors | 458 | 10,729 | 6.3 | 1.0 |
-| 13+ sectors | 366 | 9,938 | 5.6 | 0.9 |
-| 26+ sectors | 188 | 6,392 | 3.5 | 0.6 |
-
-- **I suggest all 522.** The 13+ stars are most of the download, so the rest cost only 0.9 GB more.
-- **Expected yield:** about 215 new passing stars at today's pass rates, 120 of them with 13+ sectors. With the 30% rule it would be about 400, with 287 at 13+.
-- **They also help the stars we have:** all 57 stars with 13+ sectors that lack SPOC neighbours would then have at least 3.
-- **Not representative of the sky:** 458 of the 522 are near the ecliptic poles. Stars with 13+ sectors are only 3.4% of the SPOC stars our sample stands for, so all-sky numbers need the weights, and the top-up stars have none yet.
-- **More than 522** would need new sky cones near the poles, at about 10 stars with 13+ sectors per cone.
-- **How the time was estimated:** file sizes are means of the 11,507 SPOC files on the drive, and the speed is from P102's pilot (1.7 MB/s, 0.27 s per file).
+Where the stars sit against each threshold. 444 stars are within 25% of the S/N 12 periodicity cut. Blue stars beyond it are common mode. A box-dip rejection also needs S/N 12 and two events, so blue stars to the right of that line are expected.
 
 ## What didn't work
-- **Expecting 85%:** that rate came from an easier group of stars (above).
-- **Reading was the slow part.** Six workers were mostly idle, because one process must read the drive. The full run took 58 minutes, not the 45 I predicted from the small batch.
-- **Four stars have the wrong file for Sector 56.** P102 downloaded a multi-sector data-validation file instead of the light curve. They were checked without that sector.
-- **The recorded top-peak S/N per sector (`top_snr`) differs from P102's in 3,029 of 23,006 rows,** by up to 17%, with the same period. This run used the new computer and environment. No class uses that column.
+- **Adding stars moved the noise threshold for the others.** "Too noisy" means 3 times the noise expected at that Tmag, and the expected noise was fitted to all stars in the run. The top-up doubled the sectors in that fit, and 16 unrelated stars changed class. The fit now uses the original stars only, and those 16 are back to their first class.
+- **Reclassifying from the saved results** would have missed periods (above), so the light curves were read again.
+- **Reading is the slow part.** One process must read the drive, so six workers were mostly idle.
+- **Four stars have the wrong file for Sector 69.** P102 downloaded a multi-sector data-validation file (Sectors 56-69) instead of the light curve. They were checked without that sector. The first version of this report said Sector 56, which was wrong.
 
 ## Open questions for Rae
-1. **Should a period have to appear in at least 30% of a star's sectors before it counts?** I recommend yes, before the top-up is checked. It returns 87 stars all of them with 7+ sectors (figure: chance matches).
-2. **Download the 522 top-up stars?** About 6.4 GB and 1.1 hours. I recommend all of them (figure: top-up).
-3. **Keep the 199 stars that pass on SPOC but are periodic on QLP?** At least 96 show some trace of the period in SPOC data. For a training set that must hold no hidden signal, I would drop those 96, listed in `data/qlp_period_in_spoc.csv`.
-4. **Which SPOC flux will the ranker train on?** The classes come from PDCSAP. Our pipeline reads SAP for real stars, because PDCSAP distorts signals longer than about 10-13 d. In SAP, 1,144 of the 2,460 passing stars (47%) have a persistent signal, with a median period of 7.1 d, about half of TESS's 13.7 d orbit. That is realistic noise if the catalogue uses SAP, but these stars are only "quiet" in PDCSAP.
-5. **Is "SPOC" the full-frame light curves?** I assumed TESS-SPOC full-frame products, not the 2-minute SPOC targets. The 2-minute set would be a different star list and a new download.
+1. **Should the training noise be SAP or PDCSAP?** It should match the flux the catalog will use, which is Rae's choice. The list is quiet in PDCSAP. With SAP, nearly every many-sector star brings 4-9 d systematics (SAP figure).
+2. **Drop the 17 stars that QLP called "variable" and whose QLP period shows in SPOC?** I recommend yes, for the same reason as the 104 (QLP-period figure). It would leave 2,808 stars.
+3. **Accept the 384 top-up stars without a QLP-period test?** I recommend yes: they have many SPOC sectors, where the SPOC test itself is strongest. About 20 may still hide a QLP period. Testing them would need a QLP download, which I have not sized.
 
 ## Reproduce
-The first command, `chance_persistence.py`, `qlp_period_in_spoc.py` and the `export` step need the Data_Vault drive.
+The download, `bulk_checks.py`, `qlptest` and `export` need the Data_Vault drive.
 ```bash
 PY="nice -n 15 /Users/raeholcomb/micromamba/envs/ss_arm64/bin/python"
 R=reports/2026-12-21_p113-spoc-quiet-stars
-$PY tools/quiet_stars/bulk_checks.py --all --pipeline spoc --n-workers 6   # 1 h, resumable; writes data/p113/
-$PY tools/quiet_stars/spoc_list.py list
 $PY tools/quiet_stars/spoc_list.py topup --sizes $R/data/topup_sizes.csv
+$PY tools/quiet_stars/spoc_topup.py pairs
+$PY tools/quiet_stars/spoc_topup.py download          # 6.5 GB, resumable
+$PY tools/quiet_stars/bulk_checks.py --all --pipeline spoc --n-workers 6   # first version, for the before/after columns
+$PY tools/quiet_stars/bulk_checks.py --all --pipeline spoc --persist-min-frac 0.3 --topup --n-workers 6   # 1.4 h, resumable
+$PY tools/quiet_stars/spoc_list.py qlptest
+$PY tools/quiet_stars/spoc_list.py list
 $PY $R/chance_persistence.py
-$PY $R/qlp_period_in_spoc.py
 $PY $R/make_figures.py export
 $PY tools/run_notebook.py $R/notebook.ipynb --kernel ss_arm64
 ```

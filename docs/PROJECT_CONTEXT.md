@@ -67,7 +67,8 @@ All files live in a single flat package (`claude_files/` in the
 | `guesses.py` | **Stage 1**: candidate-period generation. Every `guess_*` function. Never touches fitting or computes a phase. |
 | `comb_fit.py` | **Stage 2**: joint comb-of-parabolae fitting and multi-candidate arbitration. `fit_rotation_period` is the main entry point. Imports `InitialGuess` from `guesses.py`. |
 | `preprocessing.py` | Raw SMARTS FITS → pipeline-ready `(time, flux)`. Re-detects the original per-orbit gaps (SMARTS ships gap-*interpolated*), lets you drop bad orbits and/or degrade to a sparser TESS-like sector pattern, regrids to even cadence. `load_smarts_fits()` is the one-call entry point. |
-| `tess_lc.py` | Real-TESS loader (P27): per-sector TESS-SPOC / QLP FITS → `PreprocessedLightCurve` (zero-centred relative flux, 30-min grid with NaN slots). `load_tess_star(paths, flux_column="SAP_FLUX"\|"PDCSAP_FLUX", quality=...)`; refuses short-window-detrended columns (`KSPSAP_FLUX`, TGLC `cal_*`). |
+| `tess_lc.py` | Real-TESS loader (P27): per-sector TESS-SPOC / QLP FITS → `PreprocessedLightCurve` (zero-centred relative flux, 30-min grid with NaN slots). `load_tess_star(paths, flux_column="SAP_FLUX"\|"PDCSAP_FLUX", quality=...)`; refuses short-window-detrended columns (`KSPSAP_FLUX`, TGLC `cal_*`). `keep_levels=True` (P112) uses one constant per star, so real level changes between sectors survive: TESS-SPOC only (SAP is aperture-corrected with CROWDSAP/FLFRCSAP); QLP and TARS files are refused because they no longer carry the level. |
+| `pixel_injection.py` | Known signals into TESS cutouts before extraction (P126): `inject` / `with_injection`, signals (`Sinusoid`, `EvolvingSpots`, `Tabulated`), star images, injection records, FITS copies, `survival` (how much is left). Pipelines sit behind `Extractor`; adapters and usage in `tools/injection/`. |
 | `plotting.py` | Diagnostic plots mirroring every pipeline stage. |
 | `alias_metrics.py` | Shared ACF-window / phase-fold alias metrics (T9 features; moved out of `ml_features.py` in T18 so `comb_fit` can use them without a circular import). `half_lag_contrast_terms` drives the half-lag consistency gate. |
 | `ml_features.py` | Flattens a fitted `EnsembleResult` into a ~120-column-per-candidate feature table for ranking-model training. `extract_candidate_features()` is the entry point. Includes coverage-context features (T16e, Section H of FEATURE_DOCUMENTATION) computed from the light curve's own finite-flux sampling. |
@@ -879,7 +880,39 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: next steps agreed (Rae).** Order in `docs/TASKS.md` ("Next up"): own light-curve pilot with `unpopular` and TGLC, published CDIPS as a
   comparison (P109, P112), and a SPOC-only quiet-star list (P113); then `_v10` with the small mission config (P92) and cadence-dependent shortest period
   (P106); then an EB second look on declined stars only (P114, P115; rotators first); then the SPOC ranker and the variable classifier (T29).
-- **2026-12-21: SPOC-only quiet-star list (P113; not merged, waiting for Rae).** `bulk_checks.py --pipeline spoc` rechecks the 3,263 stars with TESS-SPOC full-frame light
-  curves on their SPOC sectors only: 2,460 pass (75.4%). The default mode is unchanged. **Found:** the persistence test's chance-rejection rate grows with the number of
-  sectors (1% at 5, 26% at 16, 68% at 32), which P102's report had missed; a 30%-of-sectors rule would fix it (P116, Rae's decision). A 522-star multi-sector top-up is
-  proposed (P117). `reports/2026-12-21_p113-spoc-quiet-stars/`.
+- **2026-12-21/22: SPOC-only quiet-star list (P113, P116, P117; not merged, waiting for Rae).** `datasets/proposed/p113_spoc_quiet_stars.csv.gz`: 2,825 of 3,785 stars with TESS-SPOC full-frame light
+  curves pass on their SPOC sectors only (948 with 4+ sectors, 373 with 13+). `bulk_checks.py --pipeline spoc --persist-min-frac 0.3 --topup`; the P102 default is unchanged. **Found:** the persistence
+  test's chance-rejection rate grows with the number of sectors (1% at 5, 26% at 16, 68% at 32), which P102's report had missed. **Rae (2026-12-21): a period must appear in 30% of the sectors;** stars whose
+  QLP period shows in their SPOC data are dropped (104, rows kept); 522 multi-sector stars were added. Lesson: `excess_rms` fits its reference over the whole run, so adding stars moved the noise threshold
+  of the others (16 class changes); `fit_on` pins it to the original sample. In SAP flux 54% of the passing stars have a persistent signal, nearly all shared with neighbours, but above ~4 d sharing cannot
+  tell systematics from rotation. `reports/2026-12-21_p113-spoc-quiet-stars/`.
+- **2026-12-21: `unpopular` and TGLC timed (P109, draft).** `reports/2026-12-21_p109-lc-timings/`. One-pixel `unpopular` with TARS settings matches the published
+  TARS light curve of one star to 0.005 ppt in three sectors, so TARS-like light curves can be made for stars TARS lacks. TGLC's cost is per field, not per star.
+  `ss_lcpipe`'s OpenBLAS ignores `OPENBLAS_NUM_THREADS`: pin with `determinism.pin_blas_threads()`.
+- **2026-12-21: light-curve pilot prepared, not run** (P112, `reports/2026-12-21_p112-lc-pilot-prep/`). `tess_lc.load_tess_star(keep_levels=True)` keeps level changes
+  between sectors (TESS-SPOC only; default unchanged): published QLP, TARS, TGLC and CDIPS files have lost the level. 40 stars in `datasets/proposed/p112_pilot_stars.csv`,
+  measurements in `tools/lc_pilot/`. On one star `unpopular` with TARS settings removed half or more of 60-120 d signals; its polynomial term keeps them.
+  **Rae: TGLC only on the three most crowded rotators** (no cleaner than `unpopular` on P109's star, at 70-210x the CPU). Run the next night (next entry).
+- **2026-12-22: light-curve pilot run** (P112, draft, `reports/2026-12-21_p112-lc-pilot-results/`). 40 stars, 2% sinusoids injected into the pixels. `unpopular` 3x3 without the polynomial
+  term found all 10 cluster rotators and 15 d in 26/30 injections, but 30 d in 13/30 and keeps under 15% of 60-120 d signals; with it, 30-120 d keep 97-99% but 15 d is found in 1/30 (false
+  trends, 2P). TGLC on three crowded rotators: noisier, ~290x the CPU per star-sector, truer amplitudes. Own apertures leave ~5% level steps between sectors (SPOC 1.8%). Follow-ups P122, P123.
+- **2026-12-22: large downloads are logged in `docs/DATA_LOG.md` (Rae).** Search it before downloading, run big downloads one at a time, and propose moving
+  the data to Data_Vault or deleting it when the task ends.
+- **2026-12-22: reports now open with a "Key Question/Problem" section (Rae)**, above the TL;DR, so the purpose of a session is easy to recall. `write-report` skill and `tools/new_report.py`; the old
+  "Question / goal" section became "Task and goals" (IDs and scope only). Existing reports are unchanged.
+- **2026-12-22: brightness assumed for injections** (P131, draft, `reports/2026-12-22_p131-injected-brightness/`). 176 stars in the pilot cutouts are 9% brighter (median 1.086, 16-84% 1.05-1.11) than 15,000 e-/s
+  at Tmag 10, so signals injected with the real PRF were ~8% weak. P112/P122/P124 amplitudes are right in 3x3 (their Gaussian cancels it); fractions kept are not affected. The first estimate (14%) had used the faintest pixels as background: fit the local background instead. **Default raised to 16,300 e-/s (Rae)**; to match the pilot pass `GaussianPSF()` and `zero_point=15000` together.
+- **2026-12-22: reusable pixel injection** (P126, draft, `reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py` + `tools/injection/`; bit-identical to the pilot through
+  `unpopular`. The official TESS PRF (`TessPRF`, MAST files in `data/tess_prf/`, 184 MB) matches real stars far better than the 0.8-px Gaussian (misfit 0.68% against 1.65% per pixel, 43
+  star-sectors); **default since 2026-12-22 (Rae)**, `GaussianPSF()` with `zero_point=15000` for comparisons with the pilot; it changes injected amplitudes by +8% (1 pixel) and -4 to -5% (3x3) but not
+  fractions kept within sectors (<0.01). The pilot's `between` (difference of sector medians) is unreliable; use `between_paired`.
+- **2026-12-22: `unpopular` tuned for 7-30 d** (P122, draft, `reports/2026-12-22_p122-unpopular-tuning/`). Protocol fixed first; 8 stars to tune, 7 held out. Regularisation 1 with 200 blocks beats the current setting
+  (203 vs 194 of 252 injections); adding a polynomial version and taking the stronger answer gives 218. 1-d signals unharmed. False periods of the polynomial settings gather at the 13.7-d TESS orbit. A shortlist for an
+  evolving-spot test (P124), not adopted. `tools/lc_pilot/fast_unpopular.py` solves all injected versions at once (the correction is linear in the target's flux). **Rae:** TGLC paused until Robby's pipeline can be compared.
+- **2026-12-22: `unpopular` shortlist tested on evolving spots** (P124, draft, `reports/2026-12-22_p124-evolving-spots/`). Success at 7-30 d: current 44%, A + B 52%, A + D 55%, triple 57%, no pixels 71%. The rule fixed
+  beforehand keeps the current version (A + B, A + D lose 1-3 d rotators; the triple adds bad answers, though it is right as often when it answers). Lesson: steady sinusoids hid the fast-rotator loss; test settings on
+  evolving spots, with a no-pixel run as reference. Nothing adopted; Rae decides on the triple and on 200 more quiet stars (94 GB).
+- **2026-12-22: `_v10` baselines installed (Rae); `_v9` kept as history.** `reports/2026-12-22_v10-refresh/`. (1) `local_evo_l0x` is the default comb variant (P83): success +0.9 to +1.7 points in
+  the four dev runs; wrong stars +3 / +1 on `dev_medium_b_clean`; **Rae (2026-12-22): adopt it anyway**. (2) Shortest period searched and reported = max(6 x cadence, 1 h), defined in
+  `coverage.shortest_period` (P106). (3) `claude_files/mission.py` holds name, systematic periods and sector length (P92). (4) Wrong answers are split into systematic
+  and other; goals judge the total (P98). Lesson: `guess_wavelet` measures its noise level over its whole trial grid, so changing the grid's range changes which peaks survive.

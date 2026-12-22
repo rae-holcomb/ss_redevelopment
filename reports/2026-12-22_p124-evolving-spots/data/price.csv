@@ -1,0 +1,6 @@
+plan,stars,gb,hours
+"100 stars, eras equal",100,104,2.36
+"200 stars, eras equal",200,208,4.71
+"300 stars, eras equal",300,312,7.07
+"200 stars, 30-min and 10-min eras only",200,93.5,2.23
+"200 stars, 30-min era only",200,45.6,1.11

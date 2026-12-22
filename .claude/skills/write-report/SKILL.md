@@ -20,6 +20,10 @@ This creates `reports/YYYY-MM-DD_<slug>/` with `README.md`, `notebook.ipynb`,
 
 ## 2. Fill the README (every section, in order)
 
+- **Key Question/Problem** (Rae, 2026-12-22): the first section, above the TL;DR. One to three plain sentences
+  saying which question this work set out to answer, or which problem it set out to solve, and why it matters. Rae
+  reads it weeks later to remember what the session was for, so write it for someone who has forgotten the task:
+  no task IDs on their own, no results, no method. If the question changed along the way, say so here.
 - **TL;DR**: the answer first, with the headline number. "acf_fft_highpass
   recall below 1 d went 0.62 → 0.81 on synthetic n=200 seed 0; no
   regressions." Not "I investigated...". **About 300 words at most** (Rae,
@@ -29,8 +33,8 @@ This creates `reports/YYYY-MM-DD_<slug>/` with `README.md`, `notebook.ipynb`,
   sentences, say what each number measures, and name tasks by what they do,
   not only by ID. Everything else (per-bin tables, caveats, secondary
   findings, method detail) goes under Results, which can be as long as it needs.
-- **Question / goal**: name the task in `docs/TASKS.md` and the goal IDs from
-  `benchmarks/goals.json`.
+- **Task and goals**: name the task in `docs/TASKS.md` and the goal IDs from
+  `benchmarks/goals.json`, plus any scope or limits you were given. Don't repeat the Key Question/Problem.
 - **What I did**: datasets by their exact scorecard dataset string, and the
   commands you ran.
 - **Results**:

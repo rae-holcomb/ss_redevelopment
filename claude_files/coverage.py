@@ -501,13 +501,31 @@ REACH_MIN_VALID_FRAC = 0.3
 REACH_MAX_LAG_FRAC = 0.7
 # P_max = REACH_PERIOD_FRAC * R (D4: success is flat to P/R = 0.5, ~0 beyond).
 REACH_PERIOD_FRAC = 0.5
-# P_min = PMIN_CADENCES * cadence: the floor the periodogram/wavelet guesses
-# actually search (min_period = 4 * dt in guesses.py). Rae, 2026-11-09: use
-# this instead of the 2-cadence Nyquist limit, which overstated the range.
-# ACF peak-finding starts slightly lower (min_lag = 3 * dt), and the comb fit's
-# own sanity filter (P0 > 2 * dt) is separate. p_min is recorded only; no
-# candidate is filtered on it, so results don't depend on this value.
-PMIN_CADENCES = 4.0
+# P_min = max(PMIN_CADENCES x cadence, PMIN_DAYS): the shortest period the pipeline searches or reports (Rae, 2026-12-22,
+# P106; it was 4 x cadence for Stage 1 and not enforced on the fit). These two numbers are defined here only; everything
+# else calls shortest_period().
+# 6 cadences: the comb fit needs at least 4 ACF points in its +/- 0.25 P window, and has them from about 6 cadences up
+# (reports/2026-12-16_p103-periodic-vars-scope/).
+# 1 hour: faster rotation is probably not physical, and without it 200-s or 2-min data would be searched far below that.
+# 30-min data therefore start at 0.125 d, Roman's 12.1-min data at 0.0504 d, and 10-min or faster data at 1 h.
+# The limit is on periods, not lags: ACF peak finding still starts at 3 cadences, because peaks at short lags also measure
+# the spacing of allowed periods.
+PMIN_CADENCES = 6.0
+PMIN_DAYS = 1.0 / 24.0
+# Relative slack when comparing a period with the limit. Time stamps carry rounding errors, and at a 10-min cadence the two
+# limits coincide, so an exact comparison there would depend on the last digits.
+PMIN_REL_SLACK = 1e-6
+
+
+def shortest_period(cadence: float) -> float:
+    """Shortest period searched and reported (days) for a cadence in days: max(6 x cadence, 1 hour). NaN in, NaN out."""
+    cadence = float(cadence)
+    return max(PMIN_CADENCES * cadence, PMIN_DAYS) if np.isfinite(cadence) else float("nan")
+
+
+def is_too_short(period: float, p_min: float) -> bool:
+    """True if `period` is below the limit `p_min` by more than rounding error."""
+    return bool(period < p_min * (1.0 - PMIN_REL_SLACK))
 
 
 def reach_from_pair_counts(lags: np.ndarray, counts: np.ndarray,
@@ -605,7 +623,7 @@ def searchable_range(time: np.ndarray, flux: np.ndarray,
     Returns
     -------
     dict with
-        p_min   : PMIN_CADENCES x cadence (days), the shortest period searched;
+        p_min   : shortest_period(cadence) (days), the shortest period searched;
         reach   : R (days);
         p_max   : reach_period_frac x R (days);
         cadence : median spacing of finite cadences (days);
@@ -621,6 +639,6 @@ def searchable_range(time: np.ndarray, flux: np.ndarray,
         t_all = np.asarray(time, dtype=float)
         cap = REACH_MAX_LAG_FRAC * (t_all.size - 1) * np.median(np.diff(t_all))
         reach = min(reach, np.floor(cap / cadence + 1e-9) * cadence)
-    return dict(p_min=PMIN_CADENCES * cadence, reach=reach, p_max=reach_period_frac * reach,
+    return dict(p_min=shortest_period(cadence), reach=reach, p_max=reach_period_frac * reach,
                 cadence=cadence, min_valid_frac=float(min_valid_frac),
                 reach_period_frac=float(reach_period_frac))
