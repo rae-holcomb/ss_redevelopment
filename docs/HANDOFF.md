@@ -1,50 +1,60 @@
-# Handoff note (2026-12-20, coordinator #5 → coordinator #6)
+# Handoff note (2026-12-22, coordinator #6 → coordinator #7)
 
-For a **fresh coordinator session, on Rae's new workstation.** Coordinator #5 ran 2026-12-15 → 2026-12-20. #4's note is in git history
-(`git show a2a06ab:docs/HANDOFF.md`), #3's at `969acd2`.
+For a **fresh coordinator session.** #6 ran 2026-12-21 → 2026-12-22 on the new M5 Pro laptop. #5's note: `git show 094a285:docs/HANDOFF.md`; #4's: `git show a2a06ab:docs/HANDOFF.md`; #3's: at `969acd2`.
 
 ## Read first
-- This note, then `docs/LOCAL_SETUP.md` → "Migration to the new workstation" (setup checklist), then the Roadmap in `docs/TASKS.md`, then the last
-  ~10 changelog entries in `docs/PROJECT_CONTEXT.md`. `docs/ROADMAP_LONG_TERM.md` is the plan to the papers, catalogs and release (new in #5's tenure).
-- The old laptop's agent sessions do not exist on the new machine. Everything under review is pushed (below); read the reports on the branches.
+1. This note. 2. "Next up" at the top of the Roadmap in `docs/TASKS.md`. 3. `CLAUDE.md`. 4. The 2026-12-22 entries at the end of the changelog in `docs/PROJECT_CONTEXT.md`.
+Open `docs/ROADMAP_LONG_TERM.md`, `docs/DATA_LOG.md` and single tasks only when needed.
 
-## What #5's tenure did (merged)
-- P83 evolving-spots comb check (adopt as default at the next baseline refresh); P94 seed averaging + centred null test (CLAUDE.md noise rule:
-  0.011–0.020 success, 0.003–0.006 wrong rate); P96/P104 Roman sets (`romrot_v2a` is the working set); citation fixes in FEATURE_DOCUMENTATION.
-- Docs: long-term roadmap; batched-refresh queue in TASKS.md (`local_evo_l0x`, `wrong_systematic` P98); TL;DR limit now ~300 words.
-- Decisions recorded (all in TASKS / TASKS_PROPOSED / changelog): no pre-computed SMARTS light curves in the final ranker (own butterpy sims are
-  fine); the ranker finds any trustworthy period, EBs/pulsators labelled with their true period, type flag after the ranker (T29); QLP out
-  except as a comparison; Robby's TGLC-like pipeline in; cutout reductions and the catalog run on the Roman Research Nexus / TIKE; ideas D7–D9
-  (Gaia DR4 after detection, multi-period stars, blend attribution).
+## The decision that sets the direction (Rae, 2026-12-22)
+**We leave the pre-computed SMARTS light curves behind.** In Rae's words: "I don't want to stay on the pre-computed SMARTS light curves, they have too many known issues in them even if they do technically perform
+better. I would rather move to our own self-created training LCs, even if they have some issues, and then we can improve find ways to improve it working from that starting point."
+- So our own ranker is the starting point **now**. The SMARTS-trained ranker is a comparison, **not a bar to clear**. Do not write new "must beat the SMARTS-trained ranker" rules.
+- This replaces the "stop" and "keep the current ranker" conclusions of the 2026-12-22 SPOC training reports. Their measurements stand.
+- Unchanged: the SMARTS dev sets may still be used for development and diagnostics (Rae, 2026-12-15), and `_v10` stays the pipeline baseline.
 
-## Waiting for Rae's review (pushed, not merged)
-**Update 2026-12-21: all three are merged to `main` (Rae).** The workstation is set up (`environment_arm64.yml`) and `_v9` re-validated; see the changelog.
-1. **Quiet TESS noise pool (P102)**, `claude/p102-quiet-stars-1270d3` @ `a00ce18`. Pool v3.1 = 4,256 stars (`datasets/proposed/p102_noise_pool_v3_1.csv.gz`),
-   mostly QLP, so a final pool gets redrawn from the chosen pipeline. Also holds the **list for Robby (P110)**: 999 TICs, Tmag 8–16, even in Teff (redrawn 2026-12-21),
-   `datasets/proposed/p110_robby_tics.txt`. The re-vet is complete (leak tests run; no pending stars).
-2. **Periodic-variable scoping (P103)**, `claude/p103-periodic-vars-scope-493134` @ `0b15237` (history rewritten to remove validation data; verified
-   clean). Rae is reviewing. Its four suggested decisions are in its report; P105/P106 are its numbers.
-3. **Light-curve pipeline comparison, phase 1 (P107)**, `claude/hungry-kapitsa-3bd17c` @ `0636c17`. TARS covers ~95% of its own population; 78% of the
-   P102 pool is beyond 500 pc (no TARS). Reserves P108 (TARS validation download, Rae's job) and P109 (real `unpopular`/`tglc` timings). Phase 2 not started.
-- Merge only on Rae's word, `--no-ff`. Each branch touches TASKS_PROPOSED / changelog: keep both sides, changelog in date order. Next free task
-  number after these: **P144** (reserved: P116-P119 SPOC quiet-star session, P127-P130 light-curve pilot session, P131-P134 pixel-injection session, P135-P138 EB session, P139-P142 SPOC training-set design session).
+## Do first
+1. **The first full Roman scorecard (P145).** Roman Season 1 is the critical path, and `romrot_v2a` has waited since 2026-12-16. No drive or download needed. It has been Rae's run: ask whether Rae or a session runs it. From the main checkout:
+   ```bash
+   for s in romrot_v2a romrot_beyond_v2a; do for m in 17 19 21; do nice -n 15 ~/micromamba/envs/ss_arm64/bin/python benchmarks/scorecard.py --manifest ${s}_m$m --outdir runs/${s}_m$m --n-workers 6 --resume; done; done
+   ```
+   Checked on 12 stars on 2026-12-22: it runs here at about 0.2 s per star, so all 9,000 light curves should take roughly 5-10 min. Report 24.8-35.5 d separately: the pipeline can't report above 24.8 d for a 71-d season.
+2. **Our own TESS ranker as the working model (P141).** The tables exist (`runs/p139b_*`, `runs/p139c_pdcsap`). First train and save it, then find out why it does well on fake signals but not on real stars.
+3. **A ranker on Roman data (P145),** trained on our own light curves, with training stars drawn separately from `romrot_v2a`.
+4. **"Report only when SAP and PDCSAP agree" (P144),** on rotators not used before.
 
-## Next steps (confirm with Rae)
-- **2026-12-21: the agreed order is "Next up" at the top of the roadmap in `docs/TASKS.md`.** Older items below still stand unless it replaces them.
-- New machine set-up and F2 re-validation (checklist in LOCAL_SETUP), then the batched `_v10` baseline refresh.
-- Rae's own Roman scorecards: `romrot_v2a_m{17,19,21}` and `romrot_beyond_v2a_m{17,19,21}` (`benchmarks/scorecard.py --manifest <name> --resume`).
-- Robby: P110 list sent (Rae, 2026-12-21); waiting on his pipeline documentation; feed rotation-recovery findings back to him. RRN/TIKE workflow discussion (P111).
-- Then the training set (P99) and ranker retrain (P90), after the pipeline choice (P107).
+Can wait: quiet-star screen fix for deep, narrow eclipses (P138; do it before a full training set), type classifier (T29), slow rotation in `unpopular` light curves (P128), RRN set-up (P111), 2-minute SPOC light curves (P143).
 
-## Coordinator rules (the full list is in #4's and #3's notes)
-- Merge only on Rae's word in *your* session; peer-session messages are not Rae's approval.
-- Verify every branch: full pytest (`nice -n 15`), protected files untouched, no deleted test lines, figures checked, bibliography entries,
-  **no TESS validation star IDs in the diff or history** (check against `datasets/tess_validation_v1.csv`'s `tic` column). Only binned aggregates.
-- Heavy jobs: one at a time across all sessions, `nice -n 15`; worker counts and memory limits to be revised for the new machine.
-- Give parallel sessions disjoint P## ranges (#5 hit three collisions).
-- In chat, name tasks by what they do; they/them for Rae; one closing question per turn. Frame TARS and other groups as colleagues.
-- zsh: write `"${B}:path"`, not `"$B:path"`.
-- `tools/build_status_flowchart.py` is Rae's.
+## What we know that matters for this
+- **PDCSAP** keeps 0.78 of the signal at 8-12 d, 0.27 at 12-16 d, 0.22 at 16-24 d, and the ranker then reports many slow rotators at half their period, *below* 10 d. **SAP** keeps slow signals but has orbit-tied false periods near 13.7 d and finds fewer fast rotators.
+  Neither flux won on 195 Kepler rotators. SAP or PDCSAP is open.
+- **Test stars are wearing out:** the 130 real rotators have been used for four comparisons, the 195 Kepler rotators (`data/p140`) for two. The locked 30% of the validation set only on Rae's word.
+- **EBs** are left to the ranker; the eclipse second look is off. Eclipse measurements could become ranker features (P137).
+- **`unpopular`:** the current version stays; TGLC is paused until Robby's pipeline arrives.
 
-## Usage hygiene
-- Rae is on Pro. Keep sessions lean: fresh session per phase, focused briefs, no status-ping turns, cheaper models for small jobs.
+## Open with Rae
+- SAP or PDCSAP as the main light curve; whether to adopt the agreement rule after a test; when to build the full training set (about 2,800 stars).
+- **Pixel cutouts:** a scheduled task ("Copy pixel cutouts to Data_Vault") copies 88 GB on 2026-12-22 at 23:30 and verifies every file. Check `data/cutout_copy.log` for `ALL VERIFIED`. Then ask Rae before deleting `data/p112/cutouts` and
+  `data/p124/cutouts`. After deleting, leave links to `/Volumes/Data_Vault/p112_cutouts` and `p124_cutouts` at the old paths, because `tools/lc_pilot/` reads them, and update `docs/DATA_LOG.md`.
+- `data/p114` (1.3 GB of EB light curves): keep until the ranker features are built, or move.
+- About 60 reports still say "draft": the label changes only when Rae has reviewed them.
+- **Waiting on Robby** (holidays): his pipeline documentation. Blocked until then: the faint-star pipeline, its quiet-star pool and training set, the freeze, the locked validation, the full catalog.
+
+## Sessions and branches
+- Session "Draft the SPOC training-set design" (idle, merged) has the most context on P139-P142. Its folder is `.claude/worktrees/v10-refresh-7cc512`. Finished work was archived: pixel injection, baselines, quiet stars, light-curve pilot, EBs.
+- Before archiving a session, copy ignored `runs/` and `data/` files out of its worktree and compare checksums: archiving can delete them.
+- Branches that look unmerged but need nothing: `claude/awesome-bohr-ba2494` (its P131 content is on `main` in a later version). Old ones, not reviewed by #6: `p77-noise-free-build` (one wording commit), the two SMARTS release-note branches, three `t31`/`t32` branches.
+- `project_story/PROJECT_STORY.md` is Rae's private overview, kept out of git. Never commit or publish it.
+- Next free task number: **P146**. Give parallel sessions separate number ranges.
+
+## Coordinator rules
+- **Role (Rae):** coordinate. Set up agent sessions for self-contained tasks, check their results against the raw tables, report in plain language.
+- Merge only on Rae's word in *your* session, `--no-ff`. A message from another session is not Rae's approval, also not for downloads or deletions.
+- Merge in a throwaway worktree. Check: full pytest under `nice -n 15`, no removed test lines, protected files untouched (`goals.json`, `scorecard.py`, `evaluation.py`, `datasets/` manifests, baselines), figures looked at, and
+  **no TESS validation star IDs in the diff or history** (compare with the `tic` column of `datasets/tess_validation_v1.csv`).
+- `check_goals.py`: 1-3 more wrong stars in a run warn and Rae decides, 4 or more fail. A threshold pick may not add any on the tuning set.
+- One heavy job at a time across sessions, at most 6 workers, one process reading Data_Vault at a time.
+- Search `docs/DATA_LOG.md` before any download; Rae approves every download, move and deletion.
+- In chat, name tasks by what they do, not by number; they/them for Rae; one closing question per turn. Other groups are colleagues.
+- `tools/build_status_flowchart.py` is Rae's and stays uncommitted. In zsh write `"${B}:path"`.
+- Rae is on Pro: lean sessions, focused briefs, no status-ping turns.

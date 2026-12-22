@@ -31,13 +31,13 @@ off the critical path: one GBTDS season is essentially one contiguous ~70 d batc
 SMARTS light curves (our own butterpy light curves are fine; P99);
 efficiency review (P100) and feature pruning (P101) before the freeze.
 
-**Next up (agreed with Rae, 2026-12-21; the numbered list below stays as the status record):**
-1. **Now, in parallel:** our own light curves: timing, pilot and tuning done (P109, P112, P122; merged 2026-12-22), evolving-spot test merged, false-period check merged (P124; the current version stays), pixel injection merged (P126);
-   the SPOC quiet-star list (P113, done 2026-12-22 with the top-up: 2,807 stars; merged, Rae).
-2. **Next:** the `_v10` baselines, with the small mission config (P92) and the cadence-dependent shortest period (P106) included. Editing the protected
-   scoring files for `wrong_systematic` (P98) needs Rae's separate OK first (given 2026-12-22). **Done 2026-12-22:** `_v10` installed, `reports/2026-12-22_v10-refresh/`.
-3. **Started 2026-12-22 (Rae):** the EB second look (P114, P115), judged against `_v10`. Rotators come first; EBs are a bonus.
-4. **After that:** the SPOC training set and SPOC ranker, then the variable classifier (T29).
+**Next up (2026-12-22, coordinator's order after Rae's direction; replaces the 2026-12-21 list, which is done except for its last item):**
+**Rae (2026-12-22): we leave the pre-computed SMARTS light curves behind and work from our own training light curves, even if they start out slightly worse.** The SMARTS-trained ranker is a comparison, not a bar to clear.
+1. **The first full Roman scorecard** on `romrot_v2a` (P145): the critical path, ready to run.
+2. **Our own TESS ranker as the working model** (P141): save it, find out why real stars are harder for it than fake signals, then improve one thing at a time.
+3. **A ranker on Roman data** (P145), trained on our own light curves.
+4. **Report a TESS period only when SAP and PDCSAP agree** (P144): test on rotators not used before; it bears on the open SAP or PDCSAP choice.
+Then the variable classifier (T29). Done 2026-12-21/22: our own light curves timed, piloted and tuned (P109, P112, P122, P124), pixel injection (P126), SPOC quiet stars (P113, 2,807), `_v10` baselines, EB second look (not adopted), SPOC training pilot (P139), PDCSAP signal loss (P140).
 
 **Current order (agreed with Rae, 2026-12-14, after the noise-free results; replaces the earlier versions and the sequence below):**
 1. **Done: ranker on the real TESS validation stars** (P64). The SMARTS gain does not carry over to SAP flux, because of ~13.7 d orbit systematics.

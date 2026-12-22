@@ -7,6 +7,7 @@ task details in `docs/TASKS_PROPOSED.md`. Update this file when a phase finishes
 paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by the end of Roman GBTDS Season 1.
 
 ## Standing decisions that shape the plan (Rae, 2026-12-15)
+- **Our own training light curves are the starting point now (Rae, 2026-12-22),** even though the SMARTS-trained ranker still scores slightly better. We improve from there; the SMARTS-trained ranker is a comparison, not a bar to clear (P141).
 - **No pre-computed SMARTS light curves in the final ranker's training set** (Rae, 2026-12-15; clarified the same day). What is excluded is only the **pre-computed SMARTS light curves** downloaded to the Data_Vault drive. Allowed: generating our own light
   curves with butterpy in a SMARTS-like way (Claytor's recipe, multiplicative combination, SMARTS's parameter tables as a reference), injecting them
   into fresh quiet-star light curves, and using the SMARTS dev sets for development, diagnostics and comparison.

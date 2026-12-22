@@ -735,3 +735,306 @@ board phase they were filed under, in board order. Statuses for T1, T16e, T21, T
 - Neither pilot setting is reliable there: without the polynomial term a 15-d signal keeps ~40% of its amplitude and 30 d is found in 13 of 30 tries; with it, 15 d is found in 1 of 30.
 - Vary the regularisation, number of predictor pixels, block size (k) and polynomial order on P112's cutouts (local, no download); inject 7-30 d at several amplitudes. Tune on
   half the quiet stars, judge on the other half. If no setting covers the range, design how the pipeline combines the two versions.
+
+## Archived from the proposed board at the 2026-12-22 handoff (merged work; text unchanged)
+
+### P44. Lag-0 tooth in the comb fit's mean-height SNR gate and outlier rejection (from P43 clean rerun, 2026-11-16)
+- **Proposed by:** P43 clean-rerun report (`reports/2026-11-16_p43-clean-rerun/`).
+- **Idea:** under the `local` solvers the lag-0 tooth has no free vertex, so it is pinned at the vertex line's intercept,
+  fits 2-5x worse than under `lsq`, and MAD outlier rejection drops it (13 of 26 lost star-modes vs `_v7`). Its height is
+  ~ACF(0) and says nothing about P, yet under `lsq` it props up `mean_height_snr`. Try excluding the lag-0 tooth from
+  rejection and from the SNR mean (as the vertex statistics already do), for every variant; needs Rae's OK since it
+  changes the gate's meaning. Rescore dev_medium_clean both modes.
+- **Done, merged and adopted as default (Rae, 2026-11-20):** `local_tol_trim_l0x`, cutoff 1.02 (full-year rule kept;
+  Rae fine with full-year). `_v9` baselines. Report `reports/2026-11-20_p44-lag0-out/`. Follow-up P59 approved.
+- **Rae (2026-11-19): yes, leave the lag-0 tooth out** of both the window rejection and the `mean_height_snr` mean.
+  The gate's 1.0 cutoff was calibrated with the tooth inside, so set the new cutoff on a **fresh dev set drawn from the
+  drive** (noise-clean stars, disjoint from dev_small/dev_medium/holdout/train_v0), not on dev_medium; then judge on
+  dev_medium_clean vs `_v8`. Queued for the next drive session.
+- **Status (2026-11-20): done, report draft** (`reports/2026-11-20_p44-lag0-out/`, branch `claude/p44-lag0-out-f25a41`):
+  variant `local_tol_trim_l0x` (spec key `lag0_tooth="exclude"`, cutoff 1.02 set on dev_medium_b_clean full-year).
+  dev_medium_clean full-year 0.265/0.024 -> 0.270/0.019, assigned 0.153/0.030 -> 0.154/0.030; B flat; all check_goals PASS.
+  Only 1 more of P43's 13 lag-0 star-modes returns (their real teeth are < 1 sigma). Rae to decide default + `_v9`.
+- **First P43 attempt's version (2026-11-15, `reports/2026-11-15_p43-decayed-tail/`):** under the local solver the MAD residual-RMS rejection drops the tallest teeth of a decaying ACF (RMS scales
+  with peak height), and separately keeps the SNR gate honest by dropping noise combs' lag-0 tooth (ACF(0) = 1 props
+  up mean SNR). Replace both with explicit rules: a height-relative (scale-free) rejection or a decayed-tail cut on the
+  vertex/height evidence, and a `mean_height_snr` over teeth n >= 1. The SNR threshold was calibrated with the lag-0
+  tooth inside, so this needs a fresh dev set from the drive (not dev_medium) to set it honestly.
+
+### P50. Evaluate Toeplitz-LS fast periodogram (Rae, 2026-11-19)
+- **Proposed by:** Rae. Could Toeplitz-LS (Rutkowski & Poleski, arXiv 2611.20300; github.com/kkrutkowski/Toeplitz-LS)
+  replace or speed up `guess_lombscargle`'s astropy periodogram?
+- **Rae (2026-11-19): not adopted; parked.** Keep it in mind if the pipeline is ever adapted to **sparser surveys**
+  (heavily gapped / irregular sampling, where a denser frequency grid with Nf ≫ N or multiharmonic periodograms
+  would make `tls` pay off). Report merged to main.
+- **Status: evaluated** — [`reports/2026-11-19_toeplitz-ls-eval/`](../reports/2026-11-19_toeplitz-ls-eval/README.md).
+  Verdict: don't adopt for speed. LS is 1.0–1.6% of production per-star time; float64 `tls` is 0.84–0.92× astropy
+  on the main grid (production −0.1 to −0.3%). It is exact (≤4e-14 vs astropy's direct sum), whereas today's astropy
+  `fast` path errs up to 1e-4 (1/20 top-10 lists differ, 10th slot). Revisit if a grid with Nf ≫ N is ever needed (3.7–7×
+  at Nf = 100k–200k), or for cheap multiharmonic (nterms = 2–3) periodograms as a possible P vs P/2 ranker feature (idea only).
+  No pipeline code changed; nothing installed in `ss_openblas`.
+
+### P57. Second ~1,000-star noise-clean dev set, `dev_medium_b` (coordinator, 2026-11-19)
+- **Why:** dev_medium_clean has judged every method change since mid-October (comb default ×3, gate cutoffs, rejection
+  window, `_v8` baselines), so the pipeline has adapted to those 874 stars by an unknown amount, and the holdout must
+  stay locked. A second, independent set measures and limits that.
+- **Build (dev-set-builder, drive plugged in):** ~1,000 stars, noise-clean (no `noise_exclude`), same stratification as
+  dev_medium, disjoint from dev_small, dev_medium and holdout; frozen manifest `datasets/dev_medium_b_clean.csv`, files
+  to `data/smarts_dev/` (~170 MB). Fresh `_v8` baselines on it, full-year and assigned, with the default `local_tol_trim`.
+- **Use:** tune thresholds on one set, judge on the other; adopt a method change only if it does not regress on either;
+  alternate the tuning set between tasks. First use: P44's lag-0-free cutoff is set on `dev_medium_b`, judged on
+  dev_medium_clean vs `_v8` (this replaces P44's "fresh drive dev set"). Report `_v8` on B vs dev_medium (0.265 / 0.024
+  full-year) as the overfit check.
+- **Rae (2026-11-19): yes, queue it** for the drive session, before P44.
+- **Status (2026-11-20): built, report draft** (`reports/2026-11-20_p57-dev-medium-b/`, branch `claude/p57-dev-medium-b-16ebac`):
+  `datasets/dev_medium_b_clean.csv` (1,000 stars), baselines `dev_medium_b_clean_{fullyear,assigned}_v8` (0.274 / 0.034
+  full-year, 0.167 / 0.020 assigned; consistent with dev_medium_clean, no overtuning sign). Noise TICs are shared with the
+  other sets (pool has too few) and the < 1 d bin is all solar shear (anti/none cells exhausted); see the report's open questions.
+- **Merged 2026-11-20 (Rae).** Decisions on the report's questions: (1) leave the 24 coherent-quiet stars in the `_clean`
+  sets for now; fold the cleanup into the next baseline change (P58); (2) shared noise TICs accepted; (3) all-solar < 1 d
+  bin accepted; (4) no detectability split for B (P44 doesn't need it). Done; move to `TASKS_DONE.md` at the next tidy.
+
+### P59. Lag-0 tooth out of `n_peaks` and `frac_positive_heights` too (from P44, 2026-11-20)
+- **Proposed by:** P44 report. With `lag0_tooth="exclude"` the rejection now keeps the lag-0 tooth, so it is an
+  always-positive tooth in `frac_positive_heights` (blocks 10-33 fewer stars) and counts toward `n_peaks`. Leaving it
+  out of every gate statistic would make the comb gates consistent; it needs a joint re-set of `frac_positive_heights`
+  0.8 / `min_peaks_required` 4 on dev_medium_b_clean (sweep harness `reports/2026-11-20_p44-lag0-out/p44lib.py`),
+  judged on dev_medium_clean. Needs Rae's OK (changes gate meanings).
+- **Rae (2026-11-20): approved.** Leave the lag-0 tooth out of `n_peaks`, `frac_positive_heights` (and
+  `frac_vertex_in_window` where a variant uses it). Re-set the affected thresholds on dev_medium_b_clean (full-year rule,
+  as in P44), judge on dev_medium_clean vs `_v9`.
+- **Status (2026-11-20): done, report draft** (`reports/2026-11-20_p59-lag0-gates/`, branch `claude/p59-lag0-gates`):
+  spec key `lag0_gates`, variants `local_tol_trim_l0x2` (B full-year rule: min_peaks 2, frac_pos 0.6, SNR 1.06) and
+  `l0x2b` (3, 0.6, 1.06). The definition alone is neutral; the rule's pick gains success but raises dev_medium wrong
+  0.019 -> 0.027 fy / 0.030 -> 0.049 as (and min_peaks 2 disables the few-peaks guard). Recommendation: keep `_v9`.
+- **Merged 2026-11-21 (Rae)** as opt-in variants; default stays `local_tol_trim_l0x`, `_v9` stands (no `_v10`). P60
+  queued; few-peaks trigger noted in `comb_fit.py`; tuning rule now requires both modes (CLAUDE.md). Done.
+
+### P63. Make `half_snr_min` a built-in feature-table column (from ranker v1, 2026-11-21)
+- **Proposed by:** ranker v1 report.
+- **Why:** it is a side table today (`tools/build_half_coherence_table.py`) because the P31 tables predate it.
+- **Idea:** at the next table rebuild, compute `half_coherence_features` inside `tools/build_feature_tables.py`. It costs ~0.13 s per star on full-year light curves with astropy `fast`. Then drop the side-table step.
+- **Status: dropped (Rae, 2026-11-21).** The ablation found no gain. A split in time conflates baseline with spot lifetime, so the feature means different things in full-year and assigned coverage. Don't add time-split candidate features without normalizing for the baseline.
+
+### P65. Noise-source periods behind wrong answers: second signals and the P58 refresh (from ranker v1 loss audit, 2026-11-21)
+- **Proposed by:** ranker v1 loss audit (`reports/2026-11-21_ranker-v1/loss_categories.py` → `data/loss_categories.csv`). Rae asked for it, 2026-11-21.
+- **Why:** at the v1 pick, 31% of the 64 answered-wrong star-tables report the noise source's own period (`P_ref`, or ½× or 2× it), against 3% by chance. 14 of the 64 come from the 22 `periodic_low_amplitude` stars that `dev_medium_clean` still keeps under its old flags; the P58 refresh would remove them.
+  - Several "quiet" sources give the same wrong period on several stars while their `P_ref` (the stack's top LS peak) is something else: TIC 10001742265 gives ~0.97 d on 3 stars (`P_ref` 25.9 d); TIC 10001638867 gives 1.40 d on 3 stars (`P_ref` 9.39 d); TIC 10001514155 gives ~0.96 d.
+- **Do:** (a) look for secondary periodic signals in the noise stacks: the top N LS peaks, or the time-split S/N at each peak. Report how many "quiet" sources carry one and whether they explain the repeat offenders. Plot the offenders' stacks and periodograms. (b) Report hand's and v1's wrong rates on dev_medium_clean with and without the 22 stars. That gives Rae what she needs to decide on P58, which changes the judging set and so needs her OK.
+- **Agent:** `data-auditor`.
+- **Status (2026-11-22): done, report draft** (`reports/2026-11-22_p65-noise-periods/`, branch `claude/p65-noise-periods-c39360`). 34 of 64 v1 wrong answers sit on a coherent noise-stack signal (S/N >= 5; null 1.8): 13 at `P_ref`, 21 at a *secondary* signal (all three repeat offenders). 69 kept-class sources carry one at S/N >= 20. Without the 22 stars, dev_medium_clean wrong: v1 0.016 -> 0.011 fy / 0.025 -> 0.015 as; hand 0.019 -> 0.018 / 0.030 -> 0.022. Recommends P58 at the next baseline change; proposes P71-P73.
+- **Merged; Rae's answers (2026-12-14):** keep the second-signal sources in training and give the ranker a feature for them (P72); run the 1.4 d neighbour
+  check (P73, done); keep watching these real-signal wrong answers (P76).
+
+### P68. Recoverable periods that no method proposes (from ranker v1 loss audit, 2026-11-21)
+- **Proposed by:** ranker v1 loss audit. Rae asked for it, 2026-11-21.
+- **Why:** 430 star-tables are `searchable` but have no correct or alias candidate at all. No ranker can fix them. They concentrate at < 1 d (149) and > 30 d full-year (58), with ~40 per bin between.
+- **Do:** first check how many < 1 d cases remain after P31 and P32 (the rescued sub-day candidates are already in these tables). Then sample per bin and plot the light curves and method spectra with the true period marked. Classify why each method missed it (amplitude, harmonic structure, filtering, search range) and hand the top cause to a method task.
+- **Agent:** `method-improver`.
+- **Status (2026-11-22): diagnosed, report draft** (`reports/2026-11-22_p68-missing-candidates/`, branch `claude/p68-missing-candidates-1dd386`). 343 of 430 (80%) have no detectable signal at P, P/2, 2P or near P against a per-star null; a comb fit seeded at the true P passes for 0 of 430 (controls 55%); the pool is the low-amplitude tail. The remaining classes are at chance rates except 10 beyond reach. 149 < 1 d remain. No method task for the top cause: P74 (label) and P75 (small method task) below.
+- **Merged; Rae's answers (2026-12-14):** keep a `detectable` flag but leave the stars in the scoring denominators (P74); near-miss fix (P75) waits for P66 and P67.
+
+### P73. FFI check of the P65 offender sources (from P65, 2026-11-22)
+- **Proposed by:** P65 report. TIC 10001742265 (0.975 d line), 10001638867 (1.37-1.41 d hump, evolving), 10002408980 (1.409 d), 10001514155 (0.95 d hump): run T20's `ffi_lc_compare.py` to see whether a neighbour star produces each signal. Cheap (4 sources, small drive read; not during another drive job).
+- **Agent:** `data-auditor`.
+- **Status: done (2026-12-14)** → `reports/2026-12-14_p73-pixel-check/` (TESS pixel cutouts instead of FFI light curves). The 1.4 d hump of 10001638867 is **not** a
+  blended neighbour: the pixels recover none of it and nothing in 16' carries enough signal, so it most likely entered in the SMARTS processing (not shown how).
+  10001742265 (0.975 d) and 10002408980 (1.409 d) are real sources within ~10" of the target. 10001514155 (0.95 d) not recovered.
+
+### P77. Noise-free simulation experiment: what can the method recover when there is no noise? (Rae, 2026-12-14)
+- **Owner: the side session that wrote the plan (Rae, 2026-12-14), not the coordinator.** Follow-up task numbers P80-P89 are reserved for it.
+- **Status: full run done (2026-12-14), results waiting for Rae's review** (`reports/2026-12-14_noise-free-results/`; build in `reports/2026-12-14_noise-free-build/`, branch `claude/p77-noise-free-build`). 3,525 stars, 7,780 runs, 0 errors. Without noise the pipeline is rarely wrong (1.7% outside stage B) but declines 32%; 99% of declines had the true period proposed and failed the comb checks. Spot lifetime in rotations sets success; the error's spread falls with lifetime and with the number of rotations observed. Follow-ups: P80 (detrending, confirmed), P83, P84.
+- **Why:** separate failures caused by the star (spot pattern, evolution, differential rotation), by the coverage, and by our method.
+- **Rae's decisions (2026-12-14):** use fleck; adopt the design changes (small noise ladder, two truths per star, paired one-knob tests, stage-by-stage scoring); butterpy install approved
+  (1.1.0 is in `ss_openblas`, see `environment.yml`); fleck 1.1.3 installed; periods 0.3, 1, 5, 15, 40 d. starry is not used.
+- **Pilot (corrected):** ACF peaks drift in single stars with no noise and no shear, but there is no overall bias. The first pilot's 4% short bias (8 stars) vanished with 40 stars, under both spot growth rules.
+  Scatter is ~3% at a decay time of 5 rotations and ~1.5% at 10, the same as no-shear SMARTS stars.
+- **Diagnosis only:** no threshold tuning or training on these stars.
+- **Agent:** build + rehearsal, then Rae's local run, then analysis. Can run beside the Roman track.
+
+### P81. SMARTS spot counts grow with the rotation period: does the ranker rely on it? (from P77, 2026-12-14; for the coordinator)
+- **Status (2026-12-15): done, merged; Rae: keep the features** (`reports/2026-12-15_p81-spot-count-features/`). The ranker barely uses the
+  amplitude features for the alias choice (~1% of the SHAP push); dropping (3 or 7) or decorrelating them fails the two-set rule (−0.03 success, decline
+  model). Unlocked TESS rotators: log r_var vs log P slope +0.04 (SAP) / −0.12 (PDCSAP) vs SMARTS +0.078. Recommendation: keep.
+- **Finding:** SMARTS emerges spots at a fixed daily rate but sets lifetimes in rotations, so spots pile up on slow rotators. Estimated median spots at once on `dev_medium_clean_v2`: 3 below 1 d, 64 at 10-30 d, 346 at 90-180 d.
+  About 15% of stars beyond 30 d come out over 100% covered (contrast 0.5, overlaps counted twice, cycle ignored). The light curves agree: at activity > 2 the median amplitude triples from < 1 d to 30-90 d.
+  Evidence: `reports/2026-12-14_noise-free-build/` (`spot_population_check.py`).
+- **Risk (untested):** the ranker may learn "large amplitude or smooth many-spot shape = long period", which real stars need not follow.
+- **Do:** (a) check which ranker features correlate with period at fixed activity in SMARTS and how much the ranker uses them; (b) compare amplitude against period with real TESS rotators; (c) if it matters, reweight or drop those
+  features, and keep spot counts independent of period in our own butterpy training stars (D3).
+- **Agent:** `data-auditor`.
+
+### P83. Comb checks that tolerate evolving spots (from P77, 2026-12-14)
+- **Status (2026-12-22):** default since the `_v10` baselines. +54 successes over the four dev runs, but +3 / +1 wrong stars on set B (full-year / assigned). **Rae (2026-12-22): adopt it**: `reports/2026-12-22_v10-refresh/`.
+- **Status (2026-12-15): merged** (`reports/2026-12-15_p83-evolving-spots/`, variant `local_evo_l0x`). **Rae (2026-12-15): adopt it as the default, but
+  at the next baseline refresh, batched with other changes** (queue in `TASKS.md`, under the roadmap). Not the default until then.
+  Judging set +1.6 points success in both modes with wrong unchanged; tuning set full-year +1 wrong star (noise-source period). Noise-free gain is small (P97).
+- **Rae (2026-12-14): approved, worth doing.** Order to be set with the coordinator.
+- **Why:** in the noise-free run, 99% of the 787 declined stars (stages A, D, G) had the true period proposed. All failed `half_lag_consistency` and 93% also failed `frac_vertex_tol`, because ACF peaks drift when spots live a few rotations (`reports/2026-12-14_noise-free-results/`, fig_declines, fig_drift).
+- **Idea:** allow more peak-position tolerance for later peaks, scaled by how fast the ACF peaks decay. Or judge half-lag consistency on the first few peaks only.
+- **Rule:** tune on one dev set and judge on the other, in both coverage modes. The wrong rate must not rise. Noise-free stars are for diagnosis only.
+- **Agent:** `method-improver`.
+
+### P91. Keep the SMARTS period distribution out of the ranker (Rae, 2026-12-15; from the multi-mission design discussion, D6)
+- **Status (2026-12-15): done, merged** (`reports/2026-12-15_p91-period-prior/`). Period group = ~3.5% main effect
+  + ~3.5% interactions of the push. Dropping columns does not remove the prior (period rebuilt from other features, R² 0.998; the training-side tilt
+  test moves per-bin success equally with and without them). None of A/B/C passes the two-set rule; log-flat (B) costs 0.008–0.020 at the operating
+  point. P/cadence = log P on 30-min data (add with P92). **Rae (2026-12-15): adopt log-flat weights (B) at the P90 retrain.**
+- **Rae (2026-12-15): approved; lands before the real-TESS-noise retrain (P90)**, so the ranker is retrained once with it.
+- **Why:** the ranker sees absolute period (`period` and `log_period`, `PROVENANCE` in `ranking_model.py`), and its training stars have a
+  non-flat period distribution. The training sample is stratified by period bin (<1, 1-3, 3-10, 10-30, 30-60, 60-120, 120-180 d) with all query weights
+  1 (`labels_and_weights`, variant `base`). Those bins are 1 dex wide at the short end and 0.18 dex at the long end, so if quotas per bin are similar, long
+  periods get several times more stars per dex. (The SMARTS corpus itself is uniform in linear P: 1.6% of stars below 3 d.) The ranker can then learn
+  "longer candidates are more often right", which biases exactly the P vs P/2 vs 2P choice. This is a population prior, and it differs between surveys
+  (TESS, Roman bulge, Kepler), so the general ranker should not carry it.
+- **Rae's concern, to respect:** fast and slow rotators may really show different feature patterns, so period may be needed as *context*. Period does two
+  jobs: context (interactions with other features, wanted) and prior (its main effect, unwanted). Removing the feature removes both. Reweighting the
+  training stars to log-flat in true period removes the prior and keeps the context. Log-flat is the right coordinate because harmonics are fixed offsets
+  in log P: with log-uniform true periods, a candidate pair (x, 2x) is equally likely to be (true, double) or (half, true).
+- **Do:**
+  1. Count the actual training stars per period bin and plot them per dex.
+  2. Split `log_period`'s SHAP contribution into main effect and interactions (XGBoost `pred_interactions=True`). Mostly main effect means it acts as a
+     prior; mostly interactions means it is context.
+  3. Train three variants on the existing feature tables (training only, no pipeline runs): period with current weights; period with log-flat query
+     weights; no period. Drop the redundant raw `period` in all three (trees are invariant to monotonic transforms, so `log_period` carries the same
+     information).
+  4. Log-flat weights should cover a range wider than the recoverable one, so the broken harmonic symmetry at the edges (near 0.1 d, near P_max) falls
+     where we don't score. Say how the edges are handled.
+  5. Try adding a P / cadence feature (with the existing unitless `P_over_longest_segment`, `n_cycles_observed_total`, `P_over_reach`).
+  6. Prior-shift test: reweight the test set to a very different period distribution. A ranker without a prior keeps the same per-bin success and alias
+     rates; only the overall average moves.
+- **Judge:** per-bin success, wrong and declined, and the P/2-vs-2P error asymmetry, under the threshold tuning rule (tune on one dev_medium set, judge
+  on the other, both coverage modes, no regression on either). `check_goals.py --baseline` before/after on the same dataset strings. Noise-clean
+  manifests only (`*_clean_v2`).
+- **Expected outcome (not assumed):** keep `log_period`, train log-flat, add P / cadence. If the SHAP split shows period does little beyond the prior,
+  dropping it is the right call instead.
+- **Figures:** training distribution per dex (before/after weighting); SHAP main vs interaction for `log_period`; P/2-vs-2P asymmetry by period bin for
+  the three variants; prior-shift test per bin.
+- **Related:** P81 (SMARTS spot counts grow with period). SMARTS sets spot lifetime in units of P, so period interactions learned from it are SMARTS
+  physics, not necessarily real stars'. Bibliography: TreeSHAP and a source for the log-uniform convention, checked against ADS.
+- **Agent:** `ranking-model-builder`.
+
+### P85. Calibrate spot decay time against ACF lifetime for `romrot_v1` (from P34 v1, 2026-12-14)
+- **Why:** Giles+2017's lifetimes (behind v0's and v1's per-type priors) are ACF e-folding times; v1 uses the same numbers as each spot's area decay
+  time. At the same nominal lifetime, v1's stars lose ACF coherence faster than v0's: 16 rehearsal successes were lost (mostly giants and M dwarfs).
+- **Idea:** on the spot simulator, measure the ACF envelope e-folding time (Giles Eq. 1 fit) of noise-free stars against their spot decay time and
+  period; invert it so the priors mean what Giles measured; rebuild `romrot_v1` (18 min). Read Giles Figs. 5, 8 and Basri+2022 for per-type values.
+- **Size:** small (a few hundred noise-free stars, no pipeline runs). Rae's call (report's open question 1).
+- **Status (2026-12-15): done, merged** ( `reports/2026-12-15_p85-romrot-lifetimes/`). Mapping on 837
+  noise-free stars: τ_ACF depends on decay/P, growth/P and shear only, crossing τ_ACF = decay near 3 rotations; a semi-analytic prediction
+  (`spot_sim.predicted_tau_acf`) matches to 0.03 dex and is inverted per star. v1's realised τ_ACF was 0.15 dex *longer* than nominal (only F and giants short).
+  Built `datasets/romrot_v1b.csv` (`tools/make_romrot_v1b.py`, strings `romrot[_quick|_beyond]_v1b_m<k>`); realised/target +0.02–0.05 dex. Rehearsal 15/13/5 of 50.
+- **Rae's decision (2026-12-15, relayed by the coordinator):** spots present at once vary per star, log-uniform 3–100, independent of period; built into v1b.
+  The report recommends against it (few-spot stars succeed 2/17 when bright; giants' coverage reaches 70% at p90, max 333%). Open: priors in days vs rotations.
+- **Rae (2026-12-15, after the report): keep 3–100.** Slow rotators get two lifetime modes (P96).
+
+### P94. Average ranker two-set judgements over 2–3 seeds (from P81/P91, 2026-12-15)
+- **Addendum (2026-12-16):** null test centred, noise tolerance in the tool, null table committed, on `claude/p94-null-tolerance`, awaiting review.
+- **Status (2026-12-15):** done on `claude/p94-ranker-seed-avg-003108`, awaiting review. `compare_ranker_variants.py --train`, rule on the seed mean. Through the full rule 3 seeds resolve
+  0.013–0.022 in success; "no regression" rejects an unchanged model ~98% of the time (open question for Rae). Report: `reports/2026-12-15_p94-ranker-seed-averaging/`.
+- **Why:** a seed-1 retrain of the unchanged default model already fails "no regression" in one direction; B vs its seed-1 rerun differs by 0.014
+  success at the operating point (the 0.01 precision-target grid adds noise). Single-seed comparisons can't resolve changes below ~0.01.
+- **Idea:** `tools/compare_ranker_variants.py` takes several runs per variant and reports the mean and spread; the two-set rule uses the mean. Training
+  runs take ~1.5 min each, so 3 seeds per variant is cheap. Evidence: `reports/2026-12-15_p91-period-prior/` (operating-points figure).
+
+### P96. `romrot_v1c`: giant coverage cap and two lifetime modes for slow rotators (Rae, 2026-12-15; from P85)
+- **Rae (2026-12-15):** keep the 3–100 spot range. Include two modes for slow rotators: lifetimes in days (Giles/Basri suggest roughly constant lifetimes in
+  days, which would make v1b's slow-rotator spots ~2× too long-lived) and the current lifetimes in rotations. If we detect periods only with long-lived spots,
+  that measures a detection limit.
+- **Do:** (1) cap giants' coverage (e.g. at least ~20 spots for giants, or lower their amplitude; P85 found 18% of giants above 50% coverage, max 333%);
+  (2) a per-star lifetime-mode column (`rotations` / `days`) for slow rotators, both modes on the same seeds so results pair up; (3) rebuild as a new
+  versioned table (v1b stays); (4) rehearsal per mode; success vs period by mode is the headline figure.
+- **Size:** small build (~20 min) plus a ~150-star rehearsal; the full scorecard is Rae's run. Bibliography: Giles+2017 and Basri+2022 lifetime-vs-period evidence.
+- **Status (2026-12-15):** built on branch `claude/p96-romrot-v1c-031278`, report `reports/2026-12-15_p96-romrot-v1c/` (draft, awaiting review). Open: cap level, slow threshold, resumable builder.
+
+### P104. Type-free Roman rotator set, `romrot_v2` (Rae, 2026-12-15; from P96)
+
+Drop the six stellar types (partly invented priors and correlations). Draw period, amplitude, lifetime, shear, latitudes and spot count
+independently from broad ranges that cover and exceed the literature; apply populations afterwards by reweighting. Draft ranges and the
+McQuillan+2014 comparison: `reports/2026-12-15_p96-romrot-v1c/README.md` Results 8-9. Before building: check shear and latitude ranges
+against measurements, and get Rae's OK on the ranges. Enforce the 50% coverage limit in the amplitude draw (truncate, never clip), and
+cap spot decay time (P96 Results 7). Make the builder resumable (v1c's took ~2 h).
+
+**Status (2026-12-16): merged; `romrot_v2a` is the working Roman set (Rae), v1c is kept as history.** Rae accepted the two build choices (lifetimes
+in days, 3–300 d, below P = 10 d and 0.3–30 rotations above; spot decay time drawn directly instead of solved from a target ACF lifetime) and the
+shear and latitude ranges as stated assumptions (unchecked against measurements; say so in the paper's methods; calibration is a follow-up).
+Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Rae's run. Report: `reports/2026-12-15_p104-romrot-v2a/`.
+
+### P113. SPOC quiet-star list (Rae, 2026-12-21; for the SPOC training set and SPOC ranker)
+**Status (2026-12-22): done and merged (Rae)** (`reports/2026-12-21_p113-spoc-quiet-stars/`). 2,807 of 3,785 stars pass on their SPOC sectors, 372 of them with
+13+ sectors: `datasets/proposed/p113_spoc_quiet_stars.csv.gz`. Includes the 30% rule (P116), the QLP-period drops and the top-up (P117). **Rae (2026-12-22): drop the 17 stars QLP called variable whose QLP period shows in SPOC (done), and keep the 384 top-up stars that have no QLP data to test.** Open: SAP or PDCSAP for the ranker.
+- **Rae (2026-12-22): SPOC means the full-frame light curves for now;** the 2-minute ones are a separate later job (P143).
+- **Why:** Rae wants a full SPOC catalog in the TESS paper, so the SPOC noise pool and ranker can go ahead before the fainter-star pipeline is chosen.
+- **Start from what is on the drive:** 3,263 of the 14,147 downloaded P102 stars have TESS-SPOC light curves, but 2,510 of them were assigned to QLP because
+  SPOC lacked a sector. A SPOC-only pool doesn't need that rule. Recheck them on SPOC sectors only; at P102's 85% pass rate that is roughly 2,700 stars (now 622).
+- **Gap:** half have two or fewer SPOC sectors; 801 have 4 or more, 129 have 13 or more. Top up with multi-sector stars (a new download: ask Rae).
+- **Assumed:** TESS-SPOC full-frame light curves, not the 2-minute SPOC targets. Rae to confirm.
+
+### P114. Larger sample of known non-rotating periodic variables (Rae, 2026-12-21; extends P103)
+- About 300 stars outside `tess_validation_v1`: ~200 EBs (detached, near-equal, contact; across period) and ~100 pulsators, split into tuning and judging
+  halves. Truth catalogs: P103's table.
+- **Why:** 8 of 33 EBs passing the gates leaves the true rate anywhere from about 10% to 40%; 200 EBs narrow it to about +/-6 points.
+- **Proposed label:** near-equal eclipses get P_orb/2, which is what the light curve shows, with P_orb stored beside it.
+
+### P115. EB second look on declined stars (Rae, 2026-12-21; from P105; needs P114, judged against `_v10`)
+- Leave the existing gates alone. Only for stars the pipeline declines, look again for clear, narrow, repeating eclipses. No existing answer can change, so
+  the only risk is new wrong answers.
+- **Priority (Rae):** rotators first. Take the easy EBs; don't chase the hard ones or any that cost rotator recovery.
+- **Judge on** both dev sets in both coverage modes, and on the quiet stars. **Stop rule:** if wrong answers rise, drop it and leave EBs to the ranker.
+- Its eclipse measurements can seed the "EB-like" flag of the variable classifier (T29), a separate step after the ranker that never changes the period.
+
+### P116. Periodicity test for quiet stars: ask for the period in 30% of sectors (from P113; Rae approved 2026-12-21)
+- **Done for the SPOC list (2026-12-22):** `persistent_periodicity(min_frac=0.3)`. The any-two-sectors rule rejected unrelated sectors by chance 1% of the time at 5 sectors, 26% at 16, 68% at 32; now 0% at 9+.
+  81 stars returned. The saved results were not enough (they keep only the best two-sector period), so the light curves were reread.
+- **Not done: the P102 pool**, whose default is unchanged. 172 of its 712 periodic QLP rejections with 7+ segments are below 30%. Rae to decide if the pool is still needed on QLP.
+- Known cost: a rotator whose spots show in under 30% of its sectors would be let in.
+
+### P117. Download and check the multi-sector SPOC top-up (from P113; Rae approved 2026-12-21)
+- **Done (2026-12-22):** 11,037 files, 6.46 GB, in `/Volumes/Data_Vault/p113_spoc_topup` (`docs/DATA_LOG.md`). 391 of 522 stars pass. All eligible SPOC stars with 4+ sectors in our sky cones are now in the list,
+  so they have sky weights. 384 of the 391 could not have the QLP-period test (no QLP files on disk); kept (Rae, 2026-12-22).
+
+### P126. Reusable signal injection into TESS pixels (Rae, 2026-12-21; from P112)
+- **Status (2026-12-22): built, report in draft** (`reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py`, adapter and usage in `tools/injection/`. Reproduces the pilot's
+  `unpopular` light curves bit for bit.
+- **Real TESS PRF added (Rae, 2026-12-22):** `TessPRF`, files from MAST in `data/tess_prf/`. Best match to real stars: 0.68% misfit per pixel against 1.65% for the Gaussian.
+- **Rae (2026-12-22): the TESS PRF is the default** in `with_injection`; `GaussianPSF()` with `zero_point=15000` only for comparisons with the pilot. The assumed brightness was then raised (P131).
+- **Later:** move `tools/lc_pilot/` onto it once P122's tuning is done, and recompute the pilot's between-sector fractions with `between_paired`. An adapter for Robby's pipeline when its
+  documentation arrives (questions for Robby are in `tools/injection/README.md`).
+
+### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
+- **Status (2026-12-22): evolving-spot part done, report in draft** (`reports/2026-12-22_p124-evolving-spots/`). The rule fixed beforehand keeps the current version: A + B and A + D lose 1-3 d rotators, the triple finds
+  the most periods but gives clearly more bad ones. **Rae (2026-12-22):** the current version and the triple go on to the false-period check; A + B and A + D are dropped.
+  Start with 100 quiet stars (30-min and 10-min eras, ~47 GB), keep the cutouts for testing Robby's pipeline, and add stars only if the answer is unclear.
+- **False-period check done, merged 2026-12-22 (Rae)** (`reports/2026-12-22_p124-false-periods/`): current version 0 of 100 quiet stars, triple 15 of 100, mostly near half, one and two TESS orbits. By the rule fixed beforehand the
+  triple is not worth it; no more stars needed. **Rae (2026-12-22): stay with the current version (no polynomial), drop the triple as it is.** Slow rotators continue in P128.
+- P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
+- Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.
+- Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?
+
+### P131. Check the brightness assumed for injected signals (from P126, 2026-12-22)
+- **Done (2026-12-22, Rae's OK), draft:** `reports/2026-12-22_p131-injected-brightness/`. 176 stars are 9% brighter than 15,000 e-/s at Tmag 10 (not 14%: that had a background error), so signals
+  injected with the real PRF were ~8% weak. Amplitudes in the P112, P122 and P124 reports are right in 3x3, because their Gaussian cancels the error. Fractions kept are not affected. **Rae (2026-12-22): default raised to 16,300 e-/s.** To match the pilot, pass both `GaussianPSF()` and `zero_point=15000`.
+
+### P135. Build the larger sample of non-rotating periodic variables (from P114, 2026-12-22)
+- **Status (2026-12-22): done, report in draft** (`reports/2026-12-22_p135-eb-sample/`). 295 stars in `datasets/proposed/p135_periodic_vars.csv`; both halves have now been used once.
+
+### P136. Eclipse second look on declined stars: design, prototype and test (from P115, 2026-12-22)
+- **Status (2026-12-22): done, NOT adopted, report in draft** (`reports/2026-12-22_p135-eb-sample/`). It recovers EBs (judging half: 10 right, 4 double, 0 wrong added) but fails both limits fixed in advance:
+  wrong answers rise in all four dev runs, and 0.63% of quiet stars gain a period (limit 0.1%). `claude_files/eclipse_look.py` stays off, called by nothing.
+
+### P139. Pilot of the SPOC training set (from P99's SPOC design; done 2026-12-22, waiting for Rae's decision)
+- **Decided (Rae, 2026-12-22), after the results below: the training set is not closed.** Our own training light curves replace SMARTS as the starting point; the SMARTS-trained ranker is only a comparison. Continues as P141.
+- 300 quiet stars (100 with many sectors), SAP and PDCSAP, 2 signals each. Score the hand rules and the current ranker on them, then train a first small ranker. Under 1 h in a session, no download.
+- **Result** (`reports/2026-12-22_p139-spoc-pilot/`): stop rule 3 fired in PDCSAP (24 wrong against 15 on 130 real rotators, 68 right against 64). Cause: declines too rarely; its first choices are as good as the
+  current ranker's. Rules 1 and 2 did not fire. All 300 stars pass in the final quiet-star list. Rae decides whether to go on; recommended next: about 1,500 stars, decline limit set from quiet stars.
+- **Step 2 done 2026-12-22** (approved by Rae; `reports/2026-12-22_p139-spoc-step2/`, 1,493 stars): **no full build by the committed rules.** Same quiet-star limit, 130 real rotators, right / wrong: PDCSAP 63 / 21 against the current ranker's
+  67 / 16; SAP 58 / 18 against 47 / 14 (stop rule 1 fires for both). Waiting for Rae: flux (recommended: PDCSAP with the current ranker), no full build now, and one more small test with weakened PDCSAP signals.
+- **Two last tests done 2026-12-22** (approved by Rae; `reports/2026-12-22_p139-last-tests/`). (1) Current ranker on 195 Kepler rotators: no clear preference between SAP and PDCSAP; PDCSAP is better below 10 d but reports many slow rotators at half
+  their period, below 10 d. (2) Training with weakened signals fails its fixed rule (passes on the Kepler stars, not on the 130), so **this line of work stops**. Waiting for Rae: flux (recommended: PDCSAP checked against SAP, to be tested on fresh stars), closing the training set.
+- Protocol and stop rules: `tools/spoc_training/PROTOCOL.md`, committed before scoring.
+
+### P140. Measure how much slow rotation PDCSAP removes (from P99's SPOC design, 2026-12-22; part b approved, part a needs a price and Rae's OK)
+- Upper bound so far (sinusoids, medians, 15 CCD-sectors): 9% lost at 5 d, 28% at 10 d, 59% at 13.7 d.
+- (a) SPOC's published trend vectors, to apply a loss to injected signals: price the download first. (b) About 200 Kepler stars with known periods of 1-40 d, outside `tess_validation_v1`: compare SAP and
+  PDCSAP amplitude at the known period. **Done 2026-12-22** (`reports/2026-12-22_p140-pdc-loss/`, 195 stars): PDCSAP keeps 0.78 at 8-12 d, 0.27 at 12-16 d, 0.22 at 16-24 d, less than the supposed worst case. **Decided (Rae,
+  2026-12-22): if PDCSAP is chosen, training signals are weakened by this measured loss**, so (a) is not needed. Plan: `tools/spoc_training/KEPLER_PLAN.md`, committed before any light curve was read.
