@@ -82,6 +82,7 @@ def kept(d: pd.DataFrame, ref=(REF,), n_boot=4000, seed=0) -> pd.DataFrame:
         for b in range(7):
             v = g[b]
             bb = np.median(v[rng.integers(0, len(v), (n_boot, len(v)))], 1) / (rb if (b,) != tuple(ref) else 1)
+            bb = bb[np.isfinite(bb)]  # SAP: the reference median can be zero in a resample
             lo, hi = np.percentile(bb, [2.5, 97.5]) / (np.median(r) if (b,) == tuple(ref) else 1)
             rows.append(dict(flux=fl, pbin=b, label=BINS[b], n=len(v), kept=np.median(v) / np.median(r), lo=lo, hi=hi, n_floored=int((v == 0).sum()), median_ratio=np.median(v)))
     k = pd.DataFrame(rows)
@@ -91,19 +92,20 @@ def kept(d: pd.DataFrame, ref=(REF,), n_boot=4000, seed=0) -> pd.DataFrame:
     return k
 
 
-def star(row) -> dict:
+def star(job) -> dict:
     """A^2 per flux of one Kepler star (cached sectors from data/p140)."""
-    f = OUT / "lc" / f"{row.tic}.pkl"
+    tic, P = int(job[0]), float(job[1])
+    f = OUT / "lc" / f"{tic}.pkl"
     if not f.exists():
         import kepler_stars  # noqa: F401
         i = pd.read_csv(OUT / "files_index.csv")
         save, pl.LC = pl.LC, OUT / "lc"
-        pl.read_star(int(row.tic), [str(OUT / p) for p in i[(i.tic == row.tic) & i.status.isin(["done", "skipped"])].relpath])
+        pl.read_star(tic, [str(OUT / p) for p in i[(i.tic == tic) & i.status.isin(["done", "skipped"])].relpath])
         pl.LC = save
     d = pickle.load(open(f, "rb"))
-    r = dict(tic=row.tic)
+    r = dict(tic=tic)
     for fl in pl.FLUXES:
-        a = [amp(t, y, [row.Prot])[0] for t, y in sectors(d, fl)]
+        a = [amp(t, y, [P])[0] for t, y in sectors(d, fl)]
         r[f"A2_{fl}"], r[f"n_{fl}"] = (np.mean(np.square(a)) if a else np.nan), len(a)
     return r
 
@@ -111,7 +113,7 @@ def star(row) -> dict:
 def run(out: Path) -> None:
     s = pd.read_csv(HERE / "kepler_stars.csv").reset_index(drop=True)
     with ProcessPoolExecutor(N_WORK, initializer=determinism.init_worker) as ex:
-        d = s.merge(pd.DataFrame(list(ex.map(star, list(s.itertuples()), chunksize=5))), on="tic", validate="1:1")
+        d = s.merge(pd.DataFrame(list(ex.map(star, list(zip(s.tic, s.Prot)), chunksize=5))), on="tic", validate="1:1")
     b = background(d)
     for fl in pl.FLUXES:
         d[f"A02_{fl}"] = b[fl]

@@ -36,7 +36,7 @@ The quiet-star list is still being rechecked, so counts are provisional. The rec
 | Spots at once; inclination | log-uniform 3-100, independent of period; isotropic | the Roman set's ranges |
 | Latitudes; shear | band edges 0-80 deg; -0.3 to +0.6 | assumptions |
 | Label | the period of the visible spots | decided |
-| PDC loss (PDCSAP only) | random per star, between none and the maximum | decided; needs the trend vectors |
+| PDC loss (PDCSAP only) | random per star, between none and the maximum | decided, but the Kepler test shows a larger loss than this maximum: back with Rae |
 | Declines | every quiet star once without a signal; systematics stay in | decided |
 | EBs and pulsators | stage 3: about 300 + 200 real stars with checked periods | decided that they are positives |
 | Weights | log-flat in period; quiet stars total 1 per rotator | log-flat decided |
@@ -50,6 +50,8 @@ Kepler test argues against one, it comes back to you. **Still open: SAP or PDCSA
 
 1. **Run the 300-star pilot (P139)?** **Decided: yes** (Rae, 2026-12-22). No download, under an hour in a session. It stops the project if any test in "Stages" fails.
 2. **PDC loss: a random loss per star, between none and the maximum?** **Decided: yes** (Rae, 2026-12-22), if PDCSAP is chosen. It needs SPOC's published trend vectors: that download still has to be priced and approved.
+   **Update, same day: the Kepler-star test argues against this maximum.** PDCSAP kept only 0.27 at 12-16 d and 0.22 at 16-24 d, less than the "worst case" of 0.41 (`reports/2026-12-22_p140-pdc-loss/`). Proposed instead: weaken
+   signals by the measured loss, which needs no trend vectors. Back with Rae.
    Alternative: accept the bias and trust PDCSAP periods only below about 8 d.
 3. **Measure the real loss on about 200 Kepler stars with known periods (P140)?** **Decided: yes** (Rae, 2026-12-22; plan in `tools/spoc_training/KEPLER_PLAN.md`). About 0.7 GB of TESS-SPOC files, none of them validation stars.
 4. **Slow rotators beyond a star's range: keep their true period, as 15% of injections?** **Decided: yes** (Rae, 2026-12-22). The ranker then learns to decline because no candidate is right.

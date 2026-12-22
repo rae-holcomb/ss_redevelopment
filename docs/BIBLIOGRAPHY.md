@@ -121,6 +121,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:**
   - ACF periods of 0.2–70 d for 34,030 of 133,030 Kepler main-sequence targets below 6500 K (abstract), and the 99,000 non-periodic stars.
   - The full-sample version of the ACF peak-height and half-period logic (with McQuillan et al. 2013).
+  - Periods and amplitudes (`Rper`, VizieR table 1) of 195 stars as the independent reference for how much signal PDCSAP removes (P140b, 2026-12-22).
   - Periods and amplitudes versus Teff (P34); 14% of 5800–6000 K dwarfs have a detected period (`datasets/external/README.md`).
 - **Used for:**
   - T9 ACF features (as above).
@@ -253,11 +254,13 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Santos, A. R. G., García, R. A., Mathur, S., Bugnet, L., et al. 2019, ApJS, 244, 21.** "Surface Rotation and Photometric Activity for Kepler Targets. I. M and K Main-sequence Stars." [doi:10.3847/1538-4365/ab3b56](https://doi.org/10.3847/1538-4365/ab3b56), arXiv:1908.05222
 - **Used:** periods for 26,521 Kepler M and K dwarfs from combined wavelet and ACF analysis, with S_ph (abstract); the ROOSTER G_ACF/H_ACF conventions.
+- **Used for (P140b, 2026-12-22):** second source for the periods of the Kepler stars in the PDC-loss test, and the `Fl1` column (possible close binary or pulsator) of VizieR table 3.
 - **Used for:** T9 features (G_ACF, S_ph); P27: removing stars with a Santos period from McQuillan's non-periodic pool (with Santos et al. 2021, 3,158 of 61,793 removed).
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR table (P27).
 
 **Santos, A. R. G., Breton, S. N., Mathur, S., & García, R. A. 2021, ApJS, 255, 17.** "Surface Rotation and Photometric Activity for Kepler Targets. II. G and F Main-sequence Stars and Cool Subgiant Stars." [doi:10.3847/1538-4365/ac033f](https://doi.org/10.3847/1538-4365/ac033f), arXiv:2107.02217
 - **Used:** Kepler F and G rotation periods and photometric activity.
+- **Used for (P140b, 2026-12-22):** as Santos et al. 2019, with `flag1` of VizieR table 1.
 - **Used for:** P27: cleaning the non-periodic pool (as above); P34: amplitudes of slow F/G rotators for `romrot_v0`.
 - **Read:** not read beyond the VizieR table (P27). Citation verified only.
 
@@ -380,6 +383,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P102):** quiet-star candidates' SPOC FFI light curves (`SAP_FLUX` and `PDCSAP_FLUX`; S1-S86 at MAST on 2026-12-16).
 
 - **Used for (P107 phase 1, 2026-12-17):** TESS-SPOC coverage of the TARS population (23% of targets, 27% of catalog stars at >= 1 sector), file layout and sizes; the SPOC QUALITY bits matched against TARS cadences.
+- **Used for (P140b, 2026-12-22):** SAP and PDCSAP of 195 Kepler rotators; PDCSAP keeps 0.27 of the signal at 12-16 d and 0.22 at 16-24 d (our measurement).
 - **Used for (P99 SPOC design, 2026-12-22):** the target list includes all 2-minute targets, at most 10,000 per CCD, and trend vectors made from the full-frame targets are delivered (abstract); the MAST page (archive.stsci.edu/hlsp/tess-spoc, read by a web read) adds the limits H <= 10, within 100 pc, or Tmag <= 13.5.
 - **Used for (P112 preparation, 2026-12-21):** `SAP_FLUX` corrected with the headers' CROWDSAP and FLFRCSAP is our source of levels between sectors (`tess_lc.load_tess_star(keep_levels=True)`); checked on files, not taken from this paper.
 - **Read:** not recorded (P27 scoping).
