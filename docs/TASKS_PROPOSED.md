@@ -1160,8 +1160,8 @@ collaborator's pipeline there too if available.
 ### P140. Measure how much slow rotation PDCSAP removes (from P99's SPOC design, 2026-12-22; part b approved, part a needs a price and Rae's OK)
 - Upper bound so far (sinusoids, medians, 15 CCD-sectors): 9% lost at 5 d, 28% at 10 d, 59% at 13.7 d.
 - (a) SPOC's published trend vectors, to apply a loss to injected signals: price the download first. (b) About 200 Kepler stars with known periods of 1-40 d, outside `tess_validation_v1`: compare SAP and
-  PDCSAP amplitude at the known period. **Done 2026-12-22** (`reports/2026-12-22_p140-pdc-loss/`, 195 stars): PDCSAP keeps 0.78 at 8-12 d, 0.27 at 12-16 d, 0.22 at 16-24 d, less than the supposed worst case. Rae to decide
-  whether training signals use this measured loss; then (a) is not needed. Plan: `tools/spoc_training/KEPLER_PLAN.md`, committed before any light curve was read.
+  PDCSAP amplitude at the known period. **Done 2026-12-22** (`reports/2026-12-22_p140-pdc-loss/`, 195 stars): PDCSAP keeps 0.78 at 8-12 d, 0.27 at 12-16 d, 0.22 at 16-24 d, less than the supposed worst case. **Decided (Rae,
+  2026-12-22): if PDCSAP is chosen, training signals are weakened by this measured loss**, so (a) is not needed. Plan: `tools/spoc_training/KEPLER_PLAN.md`, committed before any light curve was read.
 
 ### P141. Full SPOC build, learning curve and SPOC ranker (from P99's SPOC design, 2026-12-22; after P139)
 - About 2,860 quiet stars and 8,900 signals; 250 to 2,000 training stars, and 1, 2 or 4 signals per star, 3 seeds each. About 20 min of computing per flux after 1-1.5 h of reading. Rae's local run.

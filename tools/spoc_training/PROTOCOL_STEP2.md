@@ -26,6 +26,7 @@ TIC 233738966 (33 sectors, many-sector group) is an eclipsing binary: 6% eclipse
 ## Reading PDCSAP above about 10 d, noted 2026-12-22 before scoring
 Signals are injected into PDCSAP at full strength, with no weakening. The Kepler test measured that real PDCSAP keeps about 0.78 of the signal at 8-12 d, 0.27 at 12-16 d and 0.22 at 16-24 d (`reports/2026-12-22_p140-pdc-loss/`).
 So above about 10 d the injected PDCSAP signals are too strong: scores on them are too good there, and the ranker learns from slow signals that are easier than real ones. The real rotators are not affected by this as a test.
+Rae decided the same day that the full training set, if PDCSAP is chosen, weakens signals by the measured loss. This test is not changed: its rules were already committed and its tables are being built.
 
 ## Stop rules, for SAP and PDCSAP separately
 1. **Clearly worse on real rotators** (same numbers as the pilot): on the mean of 3 seeds, more than 8 fewer right or more than 5 more wrong than the current ranker on the 130 real rotators.

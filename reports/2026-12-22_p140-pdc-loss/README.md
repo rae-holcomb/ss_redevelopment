@@ -15,7 +15,7 @@ SPOC's correction (PDCSAP) cleans TESS light curves, but it can also remove slow
 
 **What it means:** PDCSAP rotators slower than about 12 d will mostly be missed or declined unless they are strong. SAP keeps them, but buries them in systematics. Neither is good for slow rotation.
 
-**You need to decide** how to weaken the training signals if you choose PDCSAP. I recommend using this measured loss. That would also make the download of SPOC's trend vectors unnecessary.
+**Decided (Rae, 2026-12-22):** if PDCSAP is chosen, training signals are weakened by this measured loss. That also makes the download of SPOC's trend vectors unnecessary.
 
 ## Task and goals
 Part b of P140 in `docs/TASKS_PROPOSED.md`. Plan: `tools/spoc_training/KEPLER_PLAN.md`, committed with the star list and code before any of these light curves was measured. No pipeline code changed.
@@ -54,7 +54,7 @@ One typical star in each of four period ranges: grey is SAP, red is PDCSAP. At 6
 - **Two code fixes after the first run,** neither changing the method: passing rows between processes, and skipping resamples where the SAP reference is zero. The PDCSAP numbers did not change.
 
 ## Open questions for Rae
-1. **If you choose PDCSAP, weaken the training signals by this measured loss?** *Recommend yes:* each star keeps a random fraction around the measured median (about 1 below 5 d, 0.8 at 10 d, 0.25 at 12-24 d, and lower beyond). You had approved "between
+1. **If you choose PDCSAP, weaken the training signals by this measured loss?** **Decided: yes** (Rae, 2026-12-22), for the full training set. The 1,493-star trial already under way keeps its committed rules (no weakening). *As recommended:* each star keeps a random fraction around the measured median (about 1 below 5 d, 0.8 at 10 d, 0.25 at 12-24 d, and lower beyond). You had approved "between
    none and the maximum"; the maximum I gave you was too small. Alternative: download SPOC's trend vectors and simulate the correction, which follows each CCD better but would first have to reproduce this result.
 2. **SAP or PDCSAP?** Still yours. PDCSAP is much better below about 10 d; above 12 d it has lost most of the signal. A mix (PDCSAP for short periods, SAP or our own extraction for long ones) is worth considering.
 
