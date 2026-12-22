@@ -19,12 +19,12 @@ injected signals each, all 45 light curves from `unpopular` are bit-for-bit the 
   stars, its typical misfit is 0.68% of the star's light per pixel, against 1.65% for the pilot's 0.8-pixel Gaussian. It wins in 42 of 43.
 - **This hardly affects the pilot's conclusions.** On one star, the real PRF raised the injected signal by about 8% in a 1-pixel aperture and lowered it by 4-5% in 3x3. The fraction
   `unpopular` kept within sectors changed by less than 0.01 in every case.
-- **Injected signals are probably about 12% weaker than their nominal size.** With the real PRF, these stars are 14% brighter than the assumed 15,000 e-/s at magnitude 10 predicts. Up to 5 points of
-  that can be neighbours' light. Fractions kept are ratios, so they are not affected.
+- **The assumed brightness was 8% too low for the real PRF, and has been raised** to 16,300 e-/s at magnitude 10 (Rae, 2026-12-22; [brightness check](../2026-12-22_p131-injected-brightness/README.md)). This report's
+  numbers used 15,000. Fractions kept are ratios, so they are not affected.
 - **The pilot's between-sector fraction is unreliable.** On plain aperture sums, where nothing is removed, it is off by 9% typically and 90% at worst. I added a version that is off by
   0.7% and 4%. The pilot's report does not quote it.
 
-**Decided (Rae, 2026-12-22):** the real PRF is now the default. Pass `psf=GaussianPSF()` to compare with the pilot. **You decide:** whether to check the assumed brightness (P131).
+**Decided (Rae, 2026-12-22):** the real PRF is now the default. To compare with the pilot, pass both `psf=GaussianPSF()` and `zero_point=15000`.
 
 ## Task and goals
 
@@ -62,6 +62,11 @@ level, so small offsets there are expected. The top right panel shows exactly wh
 
 I fitted each model to the central 5x5 pixels of 43 median star images, with the brightness and a constant background free and the position fixed at the catalogue's.
 
+![The Gaussian and the real PRF on one typical star](figures/prf_example.png)
+
+Compare the top row: the real PRF is narrower than the Gaussian and not round. This star (TIC 255686276, sector 5) has 27% of its light in the central pixel; the real PRF predicts 27% and the Gaussian 21%. In the
+bottom row, look inside the dashed box, the pixels used for the fit. The red outside it is light from other stars.
+
 ![Misfit for three stars](figures/prf_residuals.png)
 
 Look along each row: what is left after subtracting the TESS PRF is nearly blank for the best star and small for the typical one. The bottom star is the PRF's worst case. A neighbour of similar
@@ -81,8 +86,8 @@ the CCD. The Gaussian is 22% off in the median and scatters widely.
 
 The TGLC row uses one average for all fields. A TGLC fit to the star's own field would do better, but costs a TGLC run each time.
 
-**The last column is about brightness, not shape.** It assumes 15,000 e-/s at magnitude 10. The TESS PRF's 1.14 is consistent from star to star (16th to 84th percentile 1.11 to 1.19), which suggests the assumed
-brightness is too low. The Gaussian's value looks better only because it puts too much light in the 3x3 pixels, which partly cancels that.
+**The last column is about brightness, not shape, and it is too high.** It used the faintest pixels as background, which raises every value. With the local background fitted, the TESS PRF's 1.14 becomes
+1.06 for these stars, and 1.09 for a larger sample ([brightness check](../2026-12-22_p131-injected-brightness/README.md)). The misfits in the second column had their own background fitted and are not affected.
 
 **Is the PRF read correctly?** Our reader agrees with the independent `TESS_PRF` package to 0.1% of the star's light at 60 random places. Flipping or transposing the PRF makes the median misfit
 1.13-1.25%. MAST's notes mention a 44-column offset between numbering systems, but the PRF files' own headers use the same columns as our cutouts (45-2092), so I apply none. The stars can't tell the
@@ -128,8 +133,7 @@ number takes the median of the point-by-point difference. `transfer` still retur
 
 1. ~~Make the TESS PRF the default for new work?~~ **Yes (Rae, 2026-12-22).** Done in `with_injection`. A machine without the PRF files stops with an error rather than quietly using the Gaussian. `inject`, which takes
    bare arrays, now needs a PRF named, because arrays don't say which CCD they came from.
-2. **Raise the assumed brightness?** Injected signals look about 12% weaker than their nominal size. I would check this on more stars, with neighbours' light subtracted, before changing it (proposed as P131). It matters for
-   "what is the weakest signal we can find", not for fractions kept.
+2. ~~Raise the assumed brightness?~~ **Yes, to 16,300 e-/s (Rae, 2026-12-22).** See P131.
 3. **Move the pilot onto this module?** I recommend it once the `unpopular` tuning has finished. Its saved between-sector fractions should be recomputed then.
 
 ## Reproduce
@@ -144,6 +148,7 @@ nice -n 15 $A $R/scripts/psf_apertures.py
 nice -n 15 $A $R/scripts/between_check.py
 # TESS PRF files: tess_prf_camera_{1..4}.tgz from https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0001/ and start_s0004/, unpacked in data/tess_prf/<same folder name>/
 nice -n 15 $A $R/scripts/star_images.py && nice -n 15 $A $R/scripts/prf_vs_stars.py
+$A $R/scripts/prf_example.py $R/figures/prf_example.png
 nice -n 15 $L $R/scripts/prf_package_check.py PATH_TO/PRF/prf.py      # source file of the TESS_PRF package
 $A tools/run_notebook.py $R/notebook.ipynb --kernel ss_arm64
 ```

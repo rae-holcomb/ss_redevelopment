@@ -38,7 +38,7 @@ def test_injected_flux_is_right_and_input_unchanged():
     cube, t = _cube(), 2000 + np.arange(50) / 48
     before = cube.copy()
     sig = P.Sinusoid(5.0, 0.03, 0.1)
-    out, rec = P.inject(t, cube, [P.Star(sig, 10.2, 9.7, tmag=11.0)], G08)
+    out, rec = P.inject(t, cube, [P.Star(sig, 10.2, 9.7, tmag=11.0)], G08, zero_point=P.PILOT_TMAG10_E_PER_S)
     np.testing.assert_array_equal(cube, before)
     assert out.dtype == np.float32
     added = (out.astype(float) - cube).sum(axis=(1, 2))
@@ -105,7 +105,7 @@ def test_same_signal_in_every_sector_and_cadence(spots):
         both = sig(np.concatenate([t1, t2]))
         got = []
         for t in (t1, t2):
-            out, _ = P.inject(t, np.zeros((t.size, 11, 11)), [P.Star(sig, 5, 5, 10.0)], G08)
+            out, _ = P.inject(t, np.zeros((t.size, 11, 11)), [P.Star(sig, 5, 5, 10.0)], G08, zero_point=P.PILOT_TMAG10_E_PER_S)
             got.append(out.sum(axis=(1, 2)) / 15000)
         np.testing.assert_allclose(np.concatenate(got), both, atol=1e-6)
         gap = sig(np.linspace(t1[-1], t2[0], 400))
@@ -339,12 +339,18 @@ def test_same_numbers_as_the_pilot():
     M = _load(TOOLS / "lc_pilot" / "measure.py")
     cube, t = _cube(), 2000 + np.arange(50) / 48
     t[7] = np.nan
-    new, _ = P.inject(t, cube, [P.Star(P.Sinusoid(30.0, 0.02, 0.25), 10.21, 9.68, 12.4)], G08)
+    new, _ = P.inject(t, cube, [P.Star(P.Sinusoid(30.0, 0.02, 0.25), 10.21, 9.68, 12.4)], G08, zero_point=P.PILOT_TMAG10_E_PER_S)
     np.testing.assert_array_equal(new, M.inject_cube(cube, t, M.slow_signal(t, 30.0, 0.02, 0.25), 12.4, 10.21, 9.68))
     sig = P.Sinusoid(60.0, 0.02)
     a, b = _reduce(sig, lambda f: f / 5000), _reduce(None, lambda f: f / 5000)
     x, y = P.transfer(a, b, sig), M.transfer(a, b, sig)
     assert {k: x[k] for k in y} == y
+
+
+def test_default_brightness_is_the_measured_one():
+    t = np.arange(4.0)
+    _, rec = P.inject(t, np.zeros((4, 9, 9)), [P.Star(P.Sinusoid(5.0, 0.02), 4, 4, 10.0)], G08)
+    assert rec["zero_point_tmag10"] == rec["stars"][0]["flux_e_per_s"] == P.star_flux(10.0) == 16300
 
 
 # --- the unpopular adapter, with a stand-in package ---

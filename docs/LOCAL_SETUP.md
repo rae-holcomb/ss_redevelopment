@@ -159,6 +159,8 @@ mid-session.** Consequences:
   (and the same for `smarts_sample`). Never write new local data inside a worktree:
   it's deleted with the worktree (T2's dev files nearly were, 2026-10-21).
 
+Everything downloaded from MAST and other archives, with sizes, coverage and what may be moved or deleted, is in `DATA_LOG.md`.
+
 ## Debug workflow
 
 A curated 29-file debug set (periods 0.224–37.4 days, skewed toward short

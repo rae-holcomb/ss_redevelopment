@@ -27,7 +27,7 @@ ultimately feeding a supervised ranking model. Codes primarily in Python.
 - `claude_files/` — the flat pipeline package (all `.py` modules plus
   `FEATURE_DOCUMENTATION.txt`). Superseded versions live only in git history.
 - `docs/`: `PROJECT_CONTEXT.md` (+ `CHANGELOG_ARCHIVE.md`), `METHODOLOGY_NOTES.md`,
-  `ROADMAP_LONG_TERM.md` (phases to the papers, catalogs and release), `SMARTS_REFERENCE.md`, `LOCAL_SETUP.md` (hardware, drive, debug set), `AGENT_WORKFLOW.md`,
+  `ROADMAP_LONG_TERM.md` (phases to the papers, catalogs and release), `SMARTS_REFERENCE.md`, `LOCAL_SETUP.md` (hardware, drive, debug set), `DATA_LOG.md` (every large download: what, where, until when), `AGENT_WORKFLOW.md`,
   `FEATURE_TABLE_SCHEMA.md`, `HANDOFF.md`, `BIBLIOGRAPHY.md` (annotated sources for the paper), `PUBLIC_PACKAGE_PLAN.md` (public package, API and user docs; read only
   when building those or changing something a user would see). Task board: `TASKS.md` (roadmap + active),
   `TASKS_PROPOSED.md` (P##), `TASKS_DISCUSSIONS.md` (D##), `TASKS_DONE.md`.
@@ -101,6 +101,9 @@ Other envs: `ss_openblas` (`environment.yml`, Intel build) still runs under Rose
   checkout and is gitignored. In a worktree, symlink it:
   `ln -s /Users/raeholcomb/Documents/GitHub/ss_redevelopment/data/smarts_dev data/smarts_dev`
   (same for `smarts_sample`). Never write new local data inside a worktree.
+- **Downloads (Rae, 2026-12-22):** search `docs/DATA_LOG.md` before downloading anything, in case we already have it. Ask Rae first with size, time and
+  destination; run large downloads one at a time. Log anything over ~100 MB there in the same commit, with when it can go. When the task ends, propose moving it to
+  Data_Vault or deleting it (Rae's OK for either).
 - **Run sizes:** ~5 files, run freely. The 29-file debug set or larger: ask Rae first.
   Hundreds to thousands of files: Rae runs them locally, not a session.
 

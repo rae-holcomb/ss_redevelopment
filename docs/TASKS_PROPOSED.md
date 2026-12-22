@@ -934,6 +934,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `method-improver`.
 
 ### P99. Our own ranker training set on real TESS noise, without the pre-computed SMARTS light curves (Rae, 2026-12-15)
+- **Status (2026-12-22): SPOC version being designed (Rae)**, for Rae's review; nothing is built before that. The set for fainter stars waits for the choice of light-curve pipeline (P107).
 - **Rae (2026-12-15):** the downloaded SMARTS light curves don't go into the final ranker's training set; too many issues found (contaminated
   noise sources, period prior, spot-count trend). What is excluded is only the **pre-computed SMARTS light curves** downloaded to the Data_Vault drive. Allowed: generating our own light
   curves with butterpy in a SMARTS-like way (Claytor's recipe, multiplicative combination, SMARTS's parameter tables as a reference), injecting them
@@ -1093,6 +1094,7 @@ the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scr
 collaborator's pipeline there too if available.
 
 ### P113. SPOC quiet-star list (Rae, 2026-12-21; for the SPOC training set and SPOC ranker)
+- **Rae (2026-12-22): SPOC means the full-frame light curves for now;** the 2-minute ones are a separate later job (P143).
 - **Why:** Rae wants a full SPOC catalog in the TESS paper, so the SPOC noise pool and ranker can go ahead before the fainter-star pipeline is chosen.
 - **Start from what is on the drive:** 3,263 of the 14,147 downloaded P102 stars have TESS-SPOC light curves, but 2,510 of them were assigned to QLP because
   SPOC lacked a sector. A SPOC-only pool doesn't need that rule. Recheck them on SPOC sectors only; at P102's 85% pass rate that is roughly 2,700 stars (now 622).
@@ -1130,7 +1132,7 @@ collaborator's pipeline there too if available.
 - **Status (2026-12-22): built, report in draft** (`reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py`, adapter and usage in `tools/injection/`. Reproduces the pilot's
   `unpopular` light curves bit for bit.
 - **Real TESS PRF added (Rae, 2026-12-22):** `TessPRF`, files from MAST in `data/tess_prf/`. Best match to real stars: 0.68% misfit per pixel against 1.65% for the Gaussian.
-- **Rae (2026-12-22): the TESS PRF is the default** in `with_injection`; `GaussianPSF()` only for comparisons with the pilot. The brightness check (P131) is approved.
+- **Rae (2026-12-22): the TESS PRF is the default** in `with_injection`; `GaussianPSF()` with `zero_point=15000` only for comparisons with the pilot. The assumed brightness was then raised (P131).
 - **Later:** move `tools/lc_pilot/` onto it once P122's tuning is done, and recompute the pilot's between-sector fractions with `between_paired`. An adapter for Robby's pipeline when its
   documentation arrives (questions for Robby are in `tools/injection/README.md`).
 ### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
@@ -1145,7 +1147,10 @@ collaborator's pipeline there too if available.
   period more than its harmonic. Idea: use the known loss with period (measured by injection) when choosing between P and P/2. Test on the P124 signals; judge on stars not used there.
 
 ### P131. Check the brightness assumed for injected signals (from P126, 2026-12-22)
-- **Status (2026-12-22): approved by Rae, in progress.** Existing cutouts only.
-- We assume 15,000 e-/s for a magnitude-10 star. With the real TESS PRF, 43 star-sectors of uncrowded quiet stars are 14% brighter than that predicts, so injected signals are probably ~12% weaker than
-  their nominal size. Up to 5 points may be neighbours' light. Fractions kept are not affected; limits on the weakest signal we can find are.
-- Measure it on more stars, across cameras and magnitudes, with neighbours subtracted; then set `zero_point`. Existing cutouts may be enough. Small.
+- **Done (2026-12-22, Rae's OK), draft:** `reports/2026-12-22_p131-injected-brightness/`. 176 stars are 9% brighter than 15,000 e-/s at Tmag 10 (not 14%: that had a background error), so signals
+  injected with the real PRF were ~8% weak. Amplitudes in the P112, P122 and P124 reports are right in 3x3, because their Gaussian cancels the error. Fractions kept are not affected. **Rae (2026-12-22): default raised to 16,300 e-/s.** To match the pilot, pass both `GaussianPSF()` and `zero_point=15000`.
+
+### P143. SPOC 2-minute light curves: quiet stars, training set and catalog (Rae, 2026-12-22; later, separate job)
+- **Rae (2026-12-22):** wants both the full-frame (FFI) and the 2-minute SPOC light curves eventually; the FFI ones come first (P99, P113).
+- Different from the FFI job: its own star list and download, brighter and hand-picked targets, different trend vectors in SPOC's correction, 2-minute cadence (the 1-hour shortest period applies).
+- Reuse from the FFI job: signal draws, labels, splits, judging table. To decide then: whether one ranker can serve both, or each needs its own. Start after the FFI ranker is judged.
