@@ -363,6 +363,11 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P112 preparation, 2026-12-21):** the raw (IRM1) and PCA-corrected magnitudes for the pilot's 10 cluster rotators; both are scaled to a reference per sector, so sector levels are not kept (checked on downloaded files).
 - **Read:** not recorded (P27 scoping); the pipeline's README, sections 0-1.5 (2026-12-21).
 
+**Bell, K. J., & Higgins, M. E. 2022,** "TESS_PRF: Display the TESS pixel response function", Astrophysics Source Code Library, ascl:2207.008 (checked on ADS, 2022ascl.soft07008B).
+- **Used:** where the official TESS pixel response functions live (MAST, separate sets from sectors 1 and 4), and that they are sampled 9 times per pixel by camera, CCD and position.
+- **Used for (P126, 2026-12-22):** the alternative to TGLC's star images for pixel injection. Not used: it needs a download.
+- **Read:** the ADS record and the source code of version 0.1.3.
+
 **Brasseur, C. E., Phillip, C., Fleming, S. W., Mullally, S. E., & White, R. L. 2019,** "Astrocut: Tools for creating cutouts of TESS images", Astrophysics Source Code Library, ascl:1905.007 (checked on ADS, 2019ascl.soft05007B).
 - **Used:** the MAST TESScut service built on astrocut: 50x50 FFI cutouts, limits of 10,000 pixels per cutout and 5 requests per second (MAST TESScut docs, read via a web read).
 - **Used for:** P107 phase 1 (2026-12-17): the cutout download benchmark (7.5 / 13.4 / 27 s and 61 / 197 / 541 MB per 30-min / 10-min / 200-s sector) and the extrapolation of our own reductions.
@@ -388,6 +393,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P109, 2026-12-21):** the `tglc` 0.8.1 package, timed on 50x50 cutouts; `aperture_flux` and `psf_flux` (not detrended) compared on one star. Source code read.
 - **Used for (P112 preparation, 2026-12-21):** TGLC shifts each sector's median to the catalogue Tmag; confirmed on published files, whose sector levels cannot be recovered. Files from tglc >= 0.8 keep the raw flux.
 - **Used for (P112 pilot, 2026-12-22):** the package run on three crowded rotators and compared with `unpopular`; recommended to stop there.
+- **Used for (P126, 2026-12-22):** 15 effective PSFs the package had fitted to our cutouts, as measured TESS star images for signal injection. Grid layout and interpolation from `effective_psf.py` (0.8.1), source code read.
 - **Read:** not recorded (P27 scoping; checked against the paper or product documentation).
 
 **Handberg, R., Lund, M. N., White, T. R., Hall, O. J., et al. 2021, AJ, 162, 170.** "TESS Data for Asteroseismology: Photometry." [doi:10.3847/1538-3881/ac09f1](https://doi.org/10.3847/1538-3881/ac09f1), arXiv:2106.08341
@@ -407,6 +413,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P109, 2026-12-21):** the package itself (github.com/soichiro-hattori/unpopular @ `5653498`), timed and compared with TARS, SPOC, QLP and TGLC on one star. Source code read; paper still not read.
 - **Used for (P112 preparation, 2026-12-21):** the package itself, run on one public cutout with injected slow signals, with and without its polynomial term.
 - **Used for (P112 pilot, 2026-12-22):** three settings run on 40 stars with injected 15-120 d signals; the polynomial term protects 30 d and longer but fails at 15 d (`reports/2026-12-21_p112-lc-pilot-results/`).
+- **Used for (P126, 2026-12-22):** the first adapter of the reusable pixel-injection module; the way the package opens a cutout (`cutout_data.py`) read in the source to serve pixels from memory.
 - **Read:** paper not read; the package's source code, as installed (2026-12-21).
 
 **Huang, C. X., Vanderburg, A., Pál, A., Sha, L., et al. 2020, RNAAS, 4, 204.** "Photometry of 10 Million Stars from the First Two Years of TESS Full Frame Images: Part I." [doi:10.3847/2515-5172/abca2e](https://doi.org/10.3847/2515-5172/abca2e), arXiv:2011.06459
