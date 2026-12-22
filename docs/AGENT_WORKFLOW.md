@@ -21,8 +21,8 @@ for running and supervising agent sessions.
 | Reports | `reports/YYYY-MM-DD_<slug>/` | README, figures, executed notebook, data. |
 | Run outputs | `runs/` (gitignored) | Raw scorecard outputs. Regenerable. |
 
-Python environment: `/opt/anaconda3/envs/ss_openblas/bin/python`. The Jupyter
-kernel is registered as **"Python (ss_openblas)"**.
+Python environment: `~/micromamba/envs/ss_arm64/bin/python`. The Jupyter
+kernel is registered as **"Python (ss_arm64)"**.
 
 ## Starting an agent on a task
 
@@ -112,14 +112,14 @@ Metric paths you can target are printed by
 ## Common commands
 
 ```bash
-/opt/anaconda3/envs/ss_openblas/bin/python -m pytest -q
+~/micromamba/envs/ss_arm64/bin/python -m pytest -q
 ```
 ```bash
-/opt/anaconda3/envs/ss_openblas/bin/python benchmarks/scorecard.py --synthetic 200 --seed 0 --outdir runs/my_run
+~/micromamba/envs/ss_arm64/bin/python benchmarks/scorecard.py --synthetic 200 --seed 0 --n-workers 3 --outdir runs/my_run
 ```
 ```bash
-/opt/anaconda3/envs/ss_openblas/bin/python benchmarks/check_goals.py runs/my_run/metrics.json --baseline benchmarks/baselines/synth200_s0.json
+~/micromamba/envs/ss_arm64/bin/python benchmarks/check_goals.py runs/my_run/metrics.json --baseline benchmarks/baselines/synth200_s0.json
 ```
 ```bash
-/opt/anaconda3/envs/ss_openblas/bin/python tools/new_report.py my-investigation --title "My investigation"
+~/micromamba/envs/ss_arm64/bin/python tools/new_report.py my-investigation --title "My investigation"
 ```

@@ -33,7 +33,7 @@ ultimately feeding a supervised ranking model. Codes primarily in Python.
   `TASKS_PROPOSED.md` (P##), `TASKS_DISCUSSIONS.md` (D##), `TASKS_DONE.md`.
   **Read only the section you need** (e.g. your own task); open the archives
   (`TASKS_DONE.md`, `CHANGELOG_ARCHIVE.md`) and old `reports/` only for history or ambiguity.
-- `tests/`: pytest suite (`python -m pytest -q`, ~5 s, no data needed;
+- `tests/`: pytest suite (`python -m pytest -q`, ~1 min, no data needed;
   `-m "not slow"` skips end-to-end tests). Must pass before any commit.
 - `benchmarks/`: `scorecard.py` (standard benchmark → `metrics.json` +
   figures; also the batch runner for any manifest, with per-method Stage-1
@@ -63,11 +63,12 @@ ultimately feeding a supervised ranking model. Codes primarily in Python.
 
 ## Environment
 
-Use `/opt/anaconda3/envs/ss_openblas/bin/python` (env `ss_openblas`,
-Python 3.12, numpy 1.26.4 + scipy 1.16.0 **linked against OpenBLAS**;
-recipe and pins in `environment.yml`). The Jupyter kernel is registered as
-"Python (ss_openblas)" (kernel name `ss_openblas`). Ask Rae before
-installing packages.
+Use `/Users/raeholcomb/micromamba/envs/ss_arm64/bin/python` (env `ss_arm64`, native Apple Silicon since 2026-12-21;
+Python 3.12, numpy 1.26.4 + scipy 1.16.0 **linked against OpenBLAS**; recipe and pins in `environment_arm64.yml`).
+The Jupyter kernel is "Python (ss_arm64)" (kernel name `ss_arm64`). Ask Rae before installing packages.
+
+Some scripts, skills and older docs still name `/opt/anaconda3/envs/ss_openblas/bin/python`: use the `ss_arm64` path
+instead, and pass `--kernel ss_arm64` to `tools/run_notebook.py` (its default is still the old kernel).
 
 Why OpenBLAS (T14): with Apple Accelerate, `np.dot`/`np.linalg.norm` results
 depend on memory alignment, so the comb fit wasn't bit-reproducible. Scripts
@@ -77,23 +78,23 @@ importing numpy and pass `initializer=determinism.init_worker` to
 `ProcessPoolExecutor`. `tests/test_determinism.py` XFAILs (rather than
 passes) in a non-OpenBLAS env; if you see that XFAIL, you're in the wrong env.
 
-The old env `ss_local` (Python 3.13, numpy/scipy on Accelerate) still exists
-and runs everything, but results are not bit-reproducible there. Base
-anaconda Python is 3.8 and lacks lmfit, so don't use it.
+Other envs: `ss_openblas` (`environment.yml`, Intel build) still runs under Rosetta as a fallback, but it is slower and two
+`test_t32_local_drift.py` tests fail there on this machine (a rounding tie). `ss_lcpipe` holds `unpopular` and `tglc` only
+(they need an older astropy; P109). Don't use `ss_local` (Accelerate, not bit-reproducible) or base anaconda (Python 3.8, no lmfit).
 
 ## Hardware, data drive, debug set (rules; detail in `docs/LOCAL_SETUP.md`)
 
-- **Machine:** 4-core Intel i5 MacBook (since 2026-10-14). Default workers =
-  `determinism.default_n_workers()`; pin BLAS to 1 thread per worker. Batch runners
+- **Machine:** M5 Pro MacBook, 6 fast + 12 secondary cores, 24 GB (since 2026-12-20). `determinism.default_n_workers()`
+  returns 6 here, so pass `--n-workers 3` explicitly (next rule); pin BLAS to 1 thread per worker. Batch runners
   use `ProcessPoolExecutor` with a `--n-workers` override (`1` for debugging).
 - **Machine safety (2026-11-13):** heavy jobs have logged Rae out by starving the UI.
   Run every heavy job (scorecards, profiling, pytest, repro loops) under `nice -n 15`
-  (not `taskpolicy -b`), use 3 workers, never two heavy jobs at once, check
+  (not `taskpolicy -b`), use 3 workers (kept from the old laptop until higher counts are timed here), never two heavy jobs at once, check
   `memory_pressure -Q` / `pmset -g therm` before long runs, checkpoint after each scored step.
 - **SMARTS corpus** is on an often-unplugged external drive
   (`/Volumes/Data_Vault/smarts_data/tess_retry/`, 89 GB; root from `SMARTS_DATA_ROOT`).
   Check the mount first and stop with "plug in the Data_Vault drive"; never extract in bulk
-  to the laptop (~120 GB free); anything reading the drive is resumable and writes atomically;
+  to the laptop; anything reading the drive is resumable and writes atomically;
   manifests store paths relative to `SMARTS_DATA_ROOT`; tests never require the drive; tell Rae
   how long a drive job will take before starting it.
 - **Local working set** (`data/smarts_dev/`, `data/smarts_sample/`) lives only in the main
@@ -132,7 +133,7 @@ task from `docs/TASKS.md`:
 - Synthetic scorecards (≤ ~200 stars) and `dev_small_clean_v2` are "quick checks".
   **dev_medium_clean_v2 full-year (852 stars) is the default judging set for method changes**
   (`--manifest datasets/dev_medium_clean_v2.csv --data-root data/smarts_dev --ignore-manifest-sectors`,
-  ~7.5 min full-year / ~5.5 min assigned at 3 workers since T31; Rae's standing OK, 2026-10-21; baseline
+  ~1 min full-year / ~40 s assigned at 3 workers on the M5 Pro; Rae's standing OK, 2026-10-21; baseline
   `benchmarks/baselines/dev_medium_clean_v2_fullyear_v9.json`; `dev_medium_clean_v2_assigned_v9` for assigned). Use assigned coverage (no
   `--ignore-manifest-sectors`) for coverage-robustness work. Never run the holdout
   without Rae; anything larger than dev_medium is Rae's local job.

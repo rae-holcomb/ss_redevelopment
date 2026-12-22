@@ -332,12 +332,12 @@ Roughly in priority order as of this writing — re-prioritize freely.
    over-declines correct long-period answers. A perfect decline would add at most +0.106 of all stars full-year and
    +0.059 assigned (midway review, Fig. 1). Next step: ranker v1's star-level, period-aware decline model (P24).
    Hand-gate tuning (P1, P7, T16d) is paused.
-13. **Bit-reproducibility is verified only on the Intel i5 (T14, T31).** Under
-   `ss_openblas`, runs are bit-identical. The wavelet residue (P4) is fixed on the T31 branch. `guess_acf_fft`
+13. **Bit-reproducibility holds within a machine, not across chips.** Verified on the Intel i5 (T14, T31), and on the M5 Pro
+   by the determinism tests in `ss_arm64` (2026-12-21); between chips, floats differ in the last digits. Under
+   `ss_openblas` on the i5, runs are bit-identical. The wavelet residue (P4) is fixed on the T31 branch. `guess_acf_fft`
    still uses the complex `np.abs` that flipped in T31 (P39). numpy's and scipy's macOS arm64 wheels use Accelerate,
-   whose `ddot` was alignment-dependent here (on x86_64, so arm64 is untested).
-   On Apple Silicon, build the env from conda-forge with `libblas=*=*openblas` and
-   re-verify (TASKS.md P5).
+   whose `ddot` was alignment-dependent here (on x86_64; not tested on arm64),
+   so `ss_arm64` takes them from conda-forge with OpenBLAS (`environment_arm64.yml`).
 14. **Long periods on short baselines: addressed 2026-10-13, edges remain.** The comb
    fit used to need >= 4 ACF peaks within B/3 (P <~ B/12), so most 1-2 sector TESS stars
    could never get a period above ~2-5 d. It now reaches P ~ 0.3 B (see changelog).
@@ -867,6 +867,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: new workstation (M5 Pro) checked; histogram tie order fixed (Rae: keep longer first).** Native env `ss_arm64` (`environment_arm64.yml`, conda-forge
   OpenBLAS); determinism tests pass; 12 exact-match tests now accept 1e-12 relative rounding between CPUs (`tools/table_match.py`). `guess_pairwise_histogram` left tied support counts to NumPy's
   CPU-dependent sort; ties now go longer period first (stable sort). Reproduces the `_v9` success and wrong rates except one star. `reports/2026-12-21_histogram-tie-order/`.
+  `CLAUDE.md` and `LOCAL_SETUP.md` now describe this machine and env; the 3-worker limit stays until higher counts are timed.
   Other periodic variables enter as training negatives (P99), as flags (T29) and as catalog type flags.
 - **2026-12-21: P102, P103 and P107 phase 1 merged; two decisions (Rae).** The shortest period searched will depend on cadence (P103 recommends 6 x cadence: 0.125 d
   on TESS's 30-min grid, 0.05 d on Roman's); not implemented yet (P106). `unpopular` and `tglc` may be installed, in their own env (P109). Still open: the
