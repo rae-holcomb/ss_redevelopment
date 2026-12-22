@@ -29,6 +29,7 @@ D = ROOT / "reports" / "2026-12-22_p124-false-periods" / "data"
 BASE = S.K.OUT.parents[1] / "p124"
 PUBLISHED = Path("/Volumes/Data_Vault/p102_quiet_noise")
 SEED, CAP_GB, LEN = 124, 55.0, 4
+TMAG10 = 16300.0                                                         # e-/s at Tmag 10 with the real TESS PRF (P131, 176 stars); fixed here, whatever the module's default
 ERAS = {"30min": (1, 26), "10min": (27, 55)}
 BINS = {(10.0, 11.5): 12, (11.5, 12.5): 19, (12.5, 13.5): 19}            # stars per era
 PER_CONE = 3                                                             # per era: neighbours on the sky share systematics
@@ -134,7 +135,7 @@ def star(row: dict) -> tuple:
         try:                                                             # share of a star's light in the 3x3 aperture, from the real TESS PRF
             psf = PI.TessPRF.for_cutout(cut, root=S.K.OUT.parents[1] / "tess_prf")((50, 50), r, c)
             i, j = int(round(r)), int(round(c))
-            own = float(psf[i - 1:i + 2, j - 1:j + 2].sum()) * PI.star_flux(s.Tmag)
+            own = float(psf[i - 1:i + 2, j - 1:j + 2].sum()) * PI.star_flux(s.Tmag, TMAG10)
         except Exception as e:  # noqa: BLE001  (a missing PRF must not cost the star its answers)
             print("no PRF", s.tic, k, e, flush=True)
             own = np.nan
