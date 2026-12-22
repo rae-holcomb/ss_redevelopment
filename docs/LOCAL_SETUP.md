@@ -4,23 +4,31 @@ Moved verbatim from `CLAUDE.md` on 2026-11-13 to shrink the file every session a
 
 ## Hardware
 
-**Current main workstation (as of 2026-10-14): Intel Core i5-1038NG7 MacBook,
-4 physical cores / 8 threads, x86_64.** Everything is developed and timed
-here for now. Rae plans to move back to a 14-core Apple Silicon machine
-(10 P-cores + 4 E-cores) later. When that happens, re-time the pipeline and
-re-verify scorecard determinism there (task T14 found that Accelerate-BLAS
-results depend on memory alignment).
+**Current main workstation (since 2026-12-20): Apple M5 Pro MacBook, 18 cores (6 fast, 12 secondary), 24 GB memory, arm64,
+about 1.5 TB free.** Use the native env `ss_arm64` (`environment_arm64.yml`). `ss_openblas` is an Intel build that runs under Rosetta; keep it
+only as a fallback.
 
-Use parallel processing for batch scripts when reasonable
-(`ProcessPoolExecutor`, `--n-workers` CLI override, `--n-workers 1` as a
-debugging fallback). Default worker count is `determinism.default_n_workers()`
-(one per physical core, 4 on the i5; T14, re-checked by T12: 6–8 workers add
-no throughput beyond noise). `benchmarks/pb_scan.py` still hardcodes 10. Pin BLAS threads to
-1 per worker, or OpenBLAS × many workers can run ~50× slower. Batch jobs at
-real scale (hundreds to thousands of files) are always run locally by Rae,
-not inside a Claude Code session. Timings in reports dated 2026-10-13
-(e.g. "1.16 s/star", "322 CPU-hours per 1M stars") were measured on the i5
-with 10 workers.
+Measured 2026-12-21 with 3 workers in `ss_arm64`:
+
+| Job | Full year | Assigned |
+|---|---|---|
+| dev_medium_clean_v2 (852 stars), whole scorecard | 60-67 s | 35-39 s |
+| same, median per star | 0.205 s (old laptop 0.930 s) | 0.106 s (old laptop 0.479 s) |
+| dev_medium_b_clean (1,000 stars), whole scorecard | 72-79 s | 45-48 s |
+
+On 48 synthetic stars the native env took about 25% less time per star than `ss_openblas` under Rosetta. The full pytest suite takes about 25 s
+split into three parallel processes.
+
+**Workers:** `determinism.default_n_workers()` returns 6 here (the fast cores). Higher counts than 3 have not been timed on this machine, so the 3-worker
+rule below still holds: pass `--n-workers 3`. `benchmarks/pb_scan.py` still hardcodes 10. Pin BLAS threads to 1 per worker, or OpenBLAS x many workers can
+run ~50x slower. Use `ProcessPoolExecutor` for batch scripts when reasonable, with a `--n-workers` override (`1` for debugging). Batch jobs at real
+scale (hundreds to thousands of files) are run locally by Rae, not inside a Claude Code session.
+
+**Results across machines:** floats can differ in the last digits between chips (tests accept 1e-12). A larger difference came from tied histogram
+candidates and is fixed (`reports/2026-12-21_histogram-tie-order/`).
+
+**Old workstation (2026-10-14 to 2026-12-20):** Intel Core i5-1038NG7 MacBook, 4 cores / 8 threads. Timings in reports up to 2026-12-20 were measured
+there (those dated 2026-10-13, e.g. "1.16 s/star", "322 CPU-hours per 1M stars", with 10 workers). On it, 6-8 workers added no throughput over 4 (T12, T14).
 
 **Machine safety (2026-11-13):** heavy jobs have starved the macOS UI and Rae has been logged out
 (WindowServer watchdog) several times. In Claude sessions run every heavy job (scorecards, profiling,
@@ -29,6 +37,10 @@ never run two heavy jobs at once, check `memory_pressure -Q` / `pmset -g therm` 
 commit/checkpoint after each scored step.
 
 ## Migration to the new workstation (Rae, 2026-12-20)
+
+**Status 2026-12-21: done, except timing higher worker counts.** All data folders, `runs/`, the ADS token, project memory and the old worktrees arrived.
+`ss_arm64` replaces `ss_openblas`; the determinism tests and full suite pass; the `_v9` baselines were rescored on both dev sets and match except for one
+star (125098, assigned). The `_v10` refresh is still to do. The checklist below is kept for the next move.
 
 Rae is moving the project to a new, more powerful machine. Git holds the code and docs; everything below does not travel through git.
 
@@ -43,7 +55,8 @@ Rae is moving the project to a new, more powerful machine. Git holds the code an
 
 **Set up again:**
 - `ADS_API_TOKEN` in the shell profile (was in `~/.zshrc`).
-- The `ss_openblas` env from `environment.yml`; register the Jupyter kernel `ss_openblas`. Ask before adding packages.
+- The `ss_arm64` env from `environment_arm64.yml` (Apple Silicon) or `ss_openblas` from `environment.yml` (Intel); register its Jupyter
+  kernel. Ask before adding packages.
 - Run the full pytest suite. `tests/test_determinism.py` must pass, not XFAIL (an XFAIL means numpy/scipy are not on OpenBLAS).
 
 **Then (re-validation, task F2):**
@@ -113,8 +126,8 @@ mid-session.** Consequences:
   deep inside a loop. Never assume the mount point is fixed (macOS may mount it
   as `Data_Vault 1`); take the root from a `SMARTS_DATA_ROOT` env var or CLI
   option, defaulting to the path above.
-- **Never write extracted data to the laptop's disk in bulk:** the laptop has about
-  120 GB free. Extract to the external drive. The exception is a small,
+- **Never write extracted data to the laptop's disk in bulk** (the rule dates from the old
+  laptop's ~120 GB free). Extract to the external drive. The exception is a small,
   deliberately chosen **local working set** (e.g. dev_small, a few hundred MB at
   most) kept on the laptop, so development and tests still work when the drive
   is unplugged.
