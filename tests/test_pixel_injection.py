@@ -11,6 +11,7 @@ from astropy.io import fits
 
 import pixel_injection as P
 
+G08 = P.GaussianPSF()
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 
 
@@ -37,7 +38,7 @@ def test_injected_flux_is_right_and_input_unchanged():
     cube, t = _cube(), 2000 + np.arange(50) / 48
     before = cube.copy()
     sig = P.Sinusoid(5.0, 0.03, 0.1)
-    out, rec = P.inject(t, cube, [P.Star(sig, 10.2, 9.7, tmag=11.0)])
+    out, rec = P.inject(t, cube, [P.Star(sig, 10.2, 9.7, tmag=11.0)], G08)
     np.testing.assert_array_equal(cube, before)
     assert out.dtype == np.float32
     added = (out.astype(float) - cube).sum(axis=(1, 2))
@@ -47,7 +48,7 @@ def test_injected_flux_is_right_and_input_unchanged():
 
 def test_neighbours_unchanged():
     cube, t = _cube(), np.arange(50.0)
-    out, _ = P.inject(t, cube, [P.Star(P.Sinusoid(5.0, 0.03), 10, 10, 11.0)])
+    out, _ = P.inject(t, cube, [P.Star(P.Sinusoid(5.0, 0.03), 10, 10, 11.0)], G08)
     r, c = np.indices(cube.shape[1:])
     far = np.hypot(r - 10, c - 10) > 7  # beyond 8 sigma nothing survives float32 rounding
     np.testing.assert_array_equal(out[:, far], cube[:, far])
@@ -57,21 +58,21 @@ def test_neighbours_unchanged():
 def test_several_stars_add_up_and_edge_light_is_lost():
     cube, t = np.full((5, 15, 15), 50.0), np.arange(5.0)
     a, b = P.Star(lambda x: 0.01 + 0 * x, 7, 7, 10.0, "a"), P.Star(P.Sinusoid(3.0, 0.02), 0, 5, 11.0, "b")
-    both, rec = P.inject(t, cube, [a, b])
-    one, two = (P.inject(t, cube, [s])[0] for s in (a, b))
+    both, rec = P.inject(t, cube, [a, b], G08)
+    one, two = (P.inject(t, cube, [s], G08)[0] for s in (a, b))
     np.testing.assert_allclose(both - cube, (one - cube) + (two - cube), atol=1e-9)
     assert rec["stars"][1]["light_on_cutout"] == pytest.approx(0.734, abs=0.001)  # Phi(0.5 / 0.8): the rest falls off the edge
     assert [s["label"] for s in rec["stars"]] == ["a", "b"]
-    P.inject(t, cube, [P.Star(P.Sinusoid(3.0, 0.02), -1.0, 5, 11.0)])  # just outside: its wing still counts
+    P.inject(t, cube, [P.Star(P.Sinusoid(3.0, 0.02), -1.0, 5, 11.0)], G08)  # just outside: its wing still counts
     with pytest.raises(ValueError, match="no light"):
-        P.inject(t, cube, [P.Star(P.Sinusoid(3.0, 0.02), 40, 5, 11.0)])
+        P.inject(t, cube, [P.Star(P.Sinusoid(3.0, 0.02), 40, 5, 11.0)], G08)
 
 
 def test_nan_times_and_pixels():
     cube, t = _cube(6), np.array([1, 2, np.nan, 4, 5, np.nan])
     cube[1, 10, 10] = np.nan
     for sig in (P.Sinusoid(5.0, 0.03), P.Tabulated([0, 10], [0, 0.1], "ramp")):
-        out, rec = P.inject(t, cube, [P.Star(sig, 10, 10, 10.0)])
+        out, rec = P.inject(t, cube, [P.Star(sig, 10, 10, 10.0)], G08)
         np.testing.assert_array_equal(out[[2, 5]], cube[[2, 5]])
         assert np.isnan(out[1, 10, 10]) and np.isfinite(out).sum() == cube.size - 1
         assert (rec["n_cadences"], rec["n_injected"]) == (6, 4)
@@ -80,19 +81,19 @@ def test_nan_times_and_pixels():
 def test_long_cutouts_are_not_split_visibly(monkeypatch):
     cube, t = _cube(25), np.arange(25.0)
     s = [P.Star(P.Sinusoid(5.0, 0.03), 10, 10, 10.0)]
-    whole = P.inject(t, cube, s)[0]
+    whole = P.inject(t, cube, s, G08)[0]
     monkeypatch.setattr(P, "_CHUNK", 7)
-    np.testing.assert_array_equal(P.inject(t, cube, s)[0], whole)
+    np.testing.assert_array_equal(P.inject(t, cube, s, G08)[0], whole)
 
 
 def test_bad_input_is_refused():
     t, s = np.arange(5.0), [P.Star(P.Sinusoid(5.0, 0.03), 10, 10, 10.0)]
     with pytest.raises(ValueError, match="floating"):
-        P.inject(t, np.ones((5, 21, 21), int), s)
+        P.inject(t, np.ones((5, 21, 21), int), s, G08)
     with pytest.raises(ValueError, match="need time"):
-        P.inject(t, np.ones((4, 21, 21)), s)
+        P.inject(t, np.ones((4, 21, 21)), s, G08)
     with pytest.raises(ValueError, match="finite value per time"):
-        P.inject(t, np.ones((5, 21, 21)), [P.Star(lambda x: x * np.nan, 10, 10, 10.0)])
+        P.inject(t, np.ones((5, 21, 21)), [P.Star(lambda x: x * np.nan, 10, 10, 10.0)], G08)
 
 
 # --- signals ---
@@ -104,7 +105,7 @@ def test_same_signal_in_every_sector_and_cadence(spots):
         both = sig(np.concatenate([t1, t2]))
         got = []
         for t in (t1, t2):
-            out, _ = P.inject(t, np.zeros((t.size, 11, 11)), [P.Star(sig, 5, 5, 10.0)])
+            out, _ = P.inject(t, np.zeros((t.size, 11, 11)), [P.Star(sig, 5, 5, 10.0)], G08)
             got.append(out.sum(axis=(1, 2)) / 15000)
         np.testing.assert_allclose(np.concatenate(got), both, atol=1e-6)
         gap = sig(np.linspace(t1[-1], t2[0], 400))
@@ -155,6 +156,58 @@ def test_tglc_epsf_reader(tmp_path):
     assert im[4, 5] == 1 and im.sum() == 1
 
 
+def _prf_files(root, place):
+    """MAST's layout, 25 places; ``place(row, col)`` gives the (row, col) shift in pixels of a sharp PRF."""
+    d = root / "start_s0004" / "cam4_ccd2"
+    d.mkdir(parents=True)
+    x = (np.arange(117) - 58) / 9
+    for r in (1, 513, 1025, 1536, 2048):
+        for c in (45, 557, 1069, 1580, 2092):
+            dr, dc = place(r, c)
+            h = fits.PrimaryHDU(np.exp(-((x[:, None] - dr) ** 2 + (x[None] - dc) ** 2) / 2 / 0.6 ** 2))
+            h.header.update(CCD_RREF=float(r), CCD_CREF=float(c), NSAMP=9.0)
+            h.writeto(d / f"tess2019-prf-4-2-row{r:04d}-col{c:04d}.fits")
+    fits.PrimaryHDU(np.zeros((3, 3))).writeto(d / "tess2019-prf-phot-4-2-row0001-col0045.fits")  # MAST has strays like this one
+
+
+def _centroid(im):
+    return tuple((im * i).sum() / im.sum() for i in np.indices(im.shape))
+
+
+def test_tess_prf_orientation_and_place_on_the_ccd(tmp_path, monkeypatch):
+    _prf_files(tmp_path, lambda r, c: (r / 2048, -c / 2092))  # light leans up with CCD row and left with CCD column
+    psf = P.TessPRF(27, 4, 2, (1000.0, 1500.0), tmp_path)
+    for row, col in ((20.0, 20.0), (21.3, 18.6)):
+        im = psf((41, 41), row, col)
+        assert im.sum() == pytest.approx(1)
+        assert _centroid(im) == pytest.approx((row + (1000 + row) / 2048, col - (1500 + col) / 2092), abs=0.01)
+    edge = P.TessPRF(27, 4, 2, (-500.0, 2200.0), tmp_path)((41, 41), 20, 20)  # off the grid: nearest place, no extrapolation
+    assert _centroid(edge) == pytest.approx((20 + 1 / 2048, 19), abs=0.01)
+    _, rec = P.inject([1.0], np.zeros((1, 41, 41)), [P.Star(P.Sinusoid(3.0, 0.1), 20, 20, 10.0)], psf)
+    assert rec["psf"]["kind"] == "tess_prf" and rec["psf"]["corner_row"] == 1000
+    with pytest.raises(FileNotFoundError):  # sectors 1-3 have their own set
+        P.TessPRF(3, 4, 2, (1000.0, 1500.0), tmp_path)
+    src = _tesscut(tmp_path / "tess-s0027-4-2_100.0_-30.0_9x9_astrocut.fits")
+    with pytest.raises(ValueError, match="which CCD"):
+        P.TessPRF.for_cutout(P.read_cutout(src))
+    with fits.open(src, mode="update") as h:
+        h[0].header.update(CAMERA=4, CCD=2)
+        h[1].header.update({"1CRV4P": 600, "2CRV4P": 300})
+    monkeypatch.setenv("TESS_PRF_ROOT", str(tmp_path))
+    got = P.TessPRF.for_cutout(P.read_cutout(src, crop=5))
+    assert (got.camera, got.ccd, got.corner) == (4, 2, (302.0, 602.0))
+    star = [P.Star(P.Sinusoid(5.0, 0.02), 4, 4, 11.0)]
+    cut = P.read_cutout(src)
+    default, named = P.with_injection(cut, star), P.with_injection(cut, star, P.TessPRF.for_cutout(cut))
+    np.testing.assert_array_equal(default.flux, named.flux)  # the default is the real PRF
+    assert default.record["psf"]["kind"] == "tess_prf" and default.record == named.record
+    monkeypatch.setenv("TESS_PRF_ROOT", str(tmp_path / "nowhere"))
+    with pytest.raises(FileNotFoundError, match="GaussianPSF"):  # never a silent fallback
+        P.with_injection(cut, star)
+    with pytest.raises(ValueError, match="give a PRF"):
+        P.inject(cut.time, cut.flux, star)
+
+
 # --- records and files ---
 
 def _tesscut(path, n_t=12, n=9):
@@ -180,7 +233,7 @@ def test_fits_round_trip(tmp_path):
     raw = src.read_bytes()
     cut = P.read_cutout(src)
     assert cut.sector == 27 and cut.pixel_of(100.0, -30.0) == pytest.approx((4, 4), abs=1e-6)
-    inj = P.with_injection(cut, [P.Star(P.Sinusoid(5.0, 0.02), 4, 4, 11.0, "target")])
+    inj = P.with_injection(cut, [P.Star(P.Sinusoid(5.0, 0.02), 4, 4, 11.0, "target")], G08)
     assert cut.record is None
     dst = P.write_injected_fits(src, tmp_path / "out", inj)
     assert dst.name == src.name and src.read_bytes() == raw and [p.name for p in dst.parent.iterdir()] == [src.name]
@@ -199,11 +252,11 @@ def test_fits_round_trip(tmp_path):
     assert P.read_fits_record(dst) == inj.record and P.read_fits_record(src) is None
     with pytest.raises(ValueError, match="overwrite"):
         P.write_injected_fits(src, tmp_path, inj)
-    small = P.with_injection(P.read_cutout(src, crop=5), [P.Star(P.Sinusoid(5.0, 0.02), 2, 2, 11.0)])
+    small = P.with_injection(P.read_cutout(src, crop=5), [P.Star(P.Sinusoid(5.0, 0.02), 2, 2, 11.0)], G08)
     with pytest.raises(ValueError, match="cropped"):
         P.write_injected_fits(src, tmp_path / "out", small)
     with pytest.raises(ValueError, match="already holds"):
-        P.with_injection(inj, [P.Star(P.Sinusoid(5.0, 0.02), 4, 4, 11.0)])
+        P.with_injection(inj, [P.Star(P.Sinusoid(5.0, 0.02), 4, 4, 11.0)], G08)
 
 
 def test_signal_can_be_rebuilt_from_the_record(tmp_path, spots):
@@ -211,7 +264,7 @@ def test_signal_can_be_rebuilt_from_the_record(tmp_path, spots):
     hand = P.EvolvingSpots(8.0, 0.01, None, 2000.0, 60.0, spots=SpotSet([0.2], [1.0], [30.0], [0.01], [20.0], [30.0]))
     t = np.linspace(2001, 2059, 300)
     for sig in (P.Sinusoid(30.0, 0.02, 0.25), spots, hand):
-        _, rec = P.inject(t, np.zeros((300, 9, 9)), [P.Star(sig, 4, 4, 12.0)])
+        _, rec = P.inject(t, np.zeros((300, 9, 9)), [P.Star(sig, 4, 4, 12.0)], G08)
         lc = P.LightCurves(27, t, dict(x=np.arange(300)), dict(pipeline="none"), rec)
         lc.save(tmp_path / "lc.npz")
         back = P.LightCurves.load(tmp_path / "lc.npz")
@@ -219,7 +272,7 @@ def test_signal_can_be_rebuilt_from_the_record(tmp_path, spots):
         np.testing.assert_allclose(P.signal_from_record(back.record["stars"][0]["signal"])(t), sig(t), atol=1e-12)
     P.LightCurves(27, t, {}, {}).save(tmp_path / "none.npz")
     assert P.LightCurves.load(tmp_path / "none.npz").record is None
-    _, rec = P.inject(t, np.zeros((300, 9, 9)), [P.Star(np.sin, 4, 4, 12.0)])
+    _, rec = P.inject(t, np.zeros((300, 9, 9)), [P.Star(np.sin, 4, 4, 12.0)], G08)
     with pytest.raises(ValueError, match="can't be rebuilt"):
         P.signal_from_record(rec["stars"][0]["signal"])
     changed = spots.describe() | dict(spots_sha="0")
@@ -236,7 +289,7 @@ def _reduce(signal, correct, n_sec=5):
         t = 2000 + 27.4 * k + np.arange(0, 25, 1 / 48)
         cube = 100 + 6000 * P.GaussianPSF()((15, 15), 7, 7)[None] + rng.normal(0, 1, (t.size, 15, 15))
         if signal is not None:
-            cube, _ = P.inject(t, cube, [P.Star(signal, 7, 7, 11.0)])
+            cube, _ = P.inject(t, cube, [P.Star(signal, 7, 7, 11.0)], G08)
         f = cube[:, 6:9, 6:9].sum(axis=(1, 2)) - 900
         out.append(dict(sector=k, time=t, flux=correct(f)))
     return out
@@ -286,7 +339,7 @@ def test_same_numbers_as_the_pilot():
     M = _load(TOOLS / "lc_pilot" / "measure.py")
     cube, t = _cube(), 2000 + np.arange(50) / 48
     t[7] = np.nan
-    new, _ = P.inject(t, cube, [P.Star(P.Sinusoid(30.0, 0.02, 0.25), 10.21, 9.68, 12.4)])
+    new, _ = P.inject(t, cube, [P.Star(P.Sinusoid(30.0, 0.02, 0.25), 10.21, 9.68, 12.4)], G08)
     np.testing.assert_array_equal(new, M.inject_cube(cube, t, M.slow_signal(t, 30.0, 0.02, 0.25), 12.4, 10.21, 9.68))
     sig = P.Sinusoid(60.0, 0.02)
     a, b = _reduce(sig, lambda f: f / 5000), _reduce(None, lambda f: f / 5000)
@@ -325,7 +378,7 @@ def test_unpopular_adapter_serves_injected_pixels(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "unpopular.cutout_data", cd)
     cut = P.read_cutout(_tesscut(tmp_path / "tess-s0027-4-1_100.0_-30.0_9x9_astrocut.fits"))
     keep = cut.flux.copy()
-    inj = P.with_injection(cut, [P.Star(P.Sinusoid(5.0, 0.02), 4, 4, 11.0)])
+    inj = P.with_injection(cut, [P.Star(P.Sinusoid(5.0, 0.02), 4, 4, 11.0)], G08)
     got = A.Unpopular().extract(inj, 4.2, 3.9)
     ok = cut.quality == 0
     np.testing.assert_allclose(got.flux["raw3"], inj.flux[ok, 3:6, 3:6].sum(axis=(1, 2)), rtol=1e-6)

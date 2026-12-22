@@ -1,7 +1,7 @@
 """Usage example (P126): one star, several sectors, a sinusoid or an evolving-spot star, through ``unpopular`` with and without the signal. Env ``ss_lcpipe``.
 
 Usage: nice -n 15 python -I tools/injection/example_unpopular.py OUTDIR CUTOUT.fits [CUTOUT.fits ...] --ra 236.7357 --dec 61.5972 --tmag 12.899
-           [--signal spots|sine] [--period 20] [--amp 0.01] [--seed 1] [--epsf TGLC_EPSF.npz] [--crop 50]
+           [--signal spots|sine] [--period 20] [--amp 0.01] [--seed 1] [--psf tess|gaussian | --epsf TGLC_EPSF.npz] [--crop 50]
 Writes sNNNN_none.npz and sNNNN_<signal>.npz (each carries its injection record) and prints how much of the signal survived.
 """
 import os
@@ -27,6 +27,7 @@ def main(argv=None) -> int:
     ap.add_argument("--period", type=float, default=20.0)
     ap.add_argument("--amp", type=float, default=0.01)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--psf", choices=("gaussian", "tess"), default="tess")
     ap.add_argument("--epsf")
     ap.add_argument("--crop", type=int, default=50)
     a = ap.parse_args(argv)
@@ -35,10 +36,10 @@ def main(argv=None) -> int:
     span = max(float(c.time[c.time > 0].max()) for c in cuts) + 1 - start
     # one signal object for all sectors: that is what makes it run on across the gaps
     signal = P.Sinusoid(a.period, a.amp) if a.signal == "sine" else P.EvolvingSpots(a.period, a.amp, a.seed, t_start=start, duration=span)
-    psf = P.GridPSF.from_tglc(a.epsf) if a.epsf else P.GaussianPSF()
     pipe, before, after = Unpopular(), [], []
     for c in cuts:
         row, col = c.pixel_of(a.ra, a.dec)
+        psf = P.GridPSF.from_tglc(a.epsf) if a.epsf else P.GaussianPSF() if a.psf == "gaussian" else None  # None: the real TESS PRF for this sector and CCD
         injected = P.with_injection(c, [P.Star(signal, row, col, a.tmag, "target")], psf)
         for tag, cut, keep in (("none", c, before), (a.signal, injected, after)):
             keep.append(pipe.extract(cut, row, col))

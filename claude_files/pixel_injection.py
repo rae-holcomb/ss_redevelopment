@@ -16,10 +16,10 @@ Conventions
   across the gaps.
 - Signals are relative flux changes (0.01 = 1 per cent of the star's own light). ``amplitude`` is always the semi-amplitude.
 - Rows and columns are 0-based and an integer is a pixel centre. Fluxes are e-/s.
-- What is added is ``star flux (from Tmag) x signal x star image``. Neighbours, background, noise and systematics stay as observed. Not modelled:
+- What is added is ``star flux (from Tmag) x signal x PRF``. Neighbours, background, noise and systematics stay as observed. Not modelled:
   pointing jitter of the added light, photon noise of the added light, saturation.
 
-A plain sinusoid with the default star image reproduces the P112 pilot (``tools/lc_pilot/measure.inject_cube``) bit for bit; ``transfer`` and
+A plain sinusoid with ``psf=GaussianPSF()`` reproduces the P112 pilot (``tools/lc_pilot/measure.inject_cube``) bit for bit; ``transfer`` and
 ``kept_fraction`` are the pilot's. Moving the pilot onto this module is a later step.
 """
 from __future__ import annotations
@@ -30,6 +30,7 @@ import json
 import os
 import sys
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
 from math import erf
 from pathlib import Path
 from typing import Callable, Optional, Protocol, Sequence
@@ -179,13 +180,13 @@ def signal_from_record(d: dict) -> Callable:
     raise ValueError(f"a '{kind}' signal can't be rebuilt from its record")
 
 
-# --- star images -------------------------------------------------------------------------------------------------------
-# A star image ("psf") is any callable (shape, row, col) -> 2-D array: the share of the star's light in each pixel. It sums to 1 over an unlimited
+# --- PRFs --------------------------------------------------------------------------------------------------------------
+# A PRF (argument ``psf``) is any callable (shape, row, col) -> 2-D array: the share of the star's light in each pixel. It sums to 1 over an unlimited
 # image, so light that falls off the cutout is lost, not squeezed back in.
 
 @dataclass(frozen=True)
 class GaussianPSF:
-    """Round Gaussian integrated over pixels. The pilot's stand-in for the TESS PSF, and the default."""
+    """Round Gaussian integrated over pixels: the pilot's stand-in for the TESS PRF. For comparing with the pilot; ``TessPRF`` matches real stars better."""
     sigma: float = 0.8
 
     def __call__(self, shape: tuple, row: float, col: float) -> np.ndarray:
@@ -201,8 +202,7 @@ class GridPSF:
     """An effective PSF (already integrated over a pixel) tabulated on a fine grid, read off by bilinear interpolation.
 
     ``grid[i, j]`` is the light in a pixel whose centre lies ``(i - ni // 2) / oversample`` rows and ``(j - nj // 2) / oversample`` columns from the star.
-    Odd sizes only, so that the star sits on a node. The image is normalised over the whole grid at each position. The official SPOC response functions
-    (9 samples per pixel, by camera, CCD and position) could be passed in this way, but need a download; nothing here has been tried on them.
+    Odd sizes only, so that the star sits on a node. The image is normalised over the whole grid at each position.
     """
 
     def __init__(self, grid, oversample: float, name: str = "", **notes):
@@ -240,6 +240,65 @@ class GridPSF:
         return cls(np.nanmedian(e[:, :n * n], axis=0).reshape(n, n), meta["factor"], name=f"tglc:{Path(path).name}")
 
 
+@lru_cache(maxsize=32)
+def _prf_grids(folder: str) -> tuple:
+    """(rows, columns, grids, samples per pixel) of one CCD's PRF files. Kept in memory (2.7 MB each): the same CCD is asked for once per injection."""
+    from astropy.io import fits
+    grids, over = {}, 0.0
+    for p in sorted(Path(folder).glob("*-prf-[0-9]*.fits")):  # not the stray "-prf-phot-" files of camera 4
+        with fits.open(p, memmap=False) as h:
+            grids[int(h[0].header["CCD_RREF"]), int(h[0].header["CCD_CREF"])] = np.array(h[0].data, float)
+            over = float(h[0].header["NSAMP"])
+    rows, cols = (np.array(sorted({k[i] for k in grids})) for i in (0, 1))
+    if not grids or len(grids) != rows.size * cols.size:
+        raise FileNotFoundError(f"no complete set of TESS PRF files in {folder}. Link or download them (tools/injection/README.md), set TESS_PRF_ROOT, "
+                                "or pass another PRF, e.g. psf=GaussianPSF()")
+    return rows, cols, np.array([[grids[r, c] for c in cols] for r in rows]), over
+
+
+class TessPRF:
+    """The official TESS pixel response function (SPOC models at MAST), interpolated to each star's place on the CCD.
+
+    MAST gives it at 5 x 5 places per CCD, 9 samples per pixel over 13 x 13 pixels, with one set for sectors 1-3 and one for sector 4 on. Between places it is
+    interpolated bilinearly (good to 1-5 per cent, MAST's README); beyond the outermost places the edge values are used. It includes the pointing jitter of a
+    2-minute exposure and doesn't change with time within a set.
+
+    ``corner`` : 1-based CCD (row, column) of the cutout's pixel [0, 0], in the numbering of FFIs and TESScut, where science columns are 45-2092. The PRF files
+    use the same numbering, so no 44-column shift is applied. Use ``for_cutout`` to fill everything in.
+    ``root`` : folder with ``start_s0001/`` and ``start_s0004/`` (from https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/, unpacked). Default:
+    ``$TESS_PRF_ROOT``, else ``data/tess_prf`` in the repo.
+    """
+
+    def __init__(self, sector: int, camera: int, ccd: int, corner: tuple, root=None):
+        self.set, self.camera, self.ccd = "start_s0001" if sector < 4 else "start_s0004", int(camera), int(ccd)
+        self.corner = float(corner[0]), float(corner[1])
+        root = Path(root or os.environ.get("TESS_PRF_ROOT") or Path(__file__).resolve().parents[1] / "data" / "tess_prf")
+        folder = root / self.set / f"cam{self.camera}_ccd{self.ccd}"
+        self.rows, self.cols, self.grids, self.oversample = _prf_grids(str(folder))
+
+    @classmethod
+    def for_cutout(cls, cutout: "Cutout", root=None) -> "TessPRF":
+        if cutout.corner is None or cutout.camera is None or cutout.ccd is None:
+            raise ValueError("this cutout doesn't say where on which CCD it is, so its TESS PRF is unknown; pass psf= yourself")
+        return cls(cutout.sector, cutout.camera, cutout.ccd, cutout.corner, root)
+
+    def at(self, row: float, col: float) -> GridPSF:
+        """The PRF for a star at (row, col) of the cutout."""
+        def place(x, nodes):
+            x = float(np.clip(x, nodes[0], nodes[-1]))
+            i = min(int(np.searchsorted(nodes, x, side="right")) - 1, nodes.size - 2)
+            return i, (x - nodes[i]) / (nodes[i + 1] - nodes[i])
+        (i, u), (j, v) = place(self.corner[0] + row, self.rows), place(self.corner[1] + col, self.cols)
+        g = self.grids
+        return GridPSF((1 - u) * ((1 - v) * g[i, j] + v * g[i, j + 1]) + u * ((1 - v) * g[i + 1, j] + v * g[i + 1, j + 1]), self.oversample, "tess_prf")
+
+    def __call__(self, shape: tuple, row: float, col: float) -> np.ndarray:
+        return self.at(row, col)(shape, row, col)
+
+    def describe(self) -> dict:
+        return dict(kind="tess_prf", set=self.set, camera=self.camera, ccd=self.ccd, corner_row=self.corner[0], corner_col=self.corner[1], sha=_hash(self.grids))
+
+
 # --- injection ---------------------------------------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -272,7 +331,7 @@ def _sample(signal, time, exposure_days) -> np.ndarray:
     return out
 
 
-def inject(time, flux, stars: Sequence[Star], psf: Callable = GaussianPSF(), exposure_days: Optional[float] = None,
+def inject(time, flux, stars: Sequence[Star], psf: Optional[Callable] = None, exposure_days: Optional[float] = None,
            zero_point: float = TMAG10_E_PER_S) -> tuple:
     """``(injected copy of flux, record)``. The inputs are not changed.
 
@@ -281,13 +340,15 @@ def inject(time, flux, stars: Sequence[Star], psf: Callable = GaussianPSF(), exp
     time : BTJD at mid-exposure, one per cadence. Cadences with a NaN time get no signal.
     flux : (time, row, col), e-/s, floating point. NaN pixels stay NaN. The copy has the same dtype.
     stars : every star to change in this cutout, in one call.
-    psf : star image shared by all of them.
+    psf : PRF, required here because bare arrays don't say where on which CCD they are. ``with_injection`` uses the real TESS PRF unless told otherwise.
     exposure_days : average the signal over an exposure this long. None takes it at mid-exposure, as the pilot did; a 30-min exposure weakens a
         0.5-d sinusoid by 0.3 per cent and a 0.1-d one by 7 per cent.
 
     The record is a plain dict that ``json`` can write: every star's signal, magnitude, position and share of light on the cutout, the PSF, zero point,
     exposure and module version.
     """
+    if psf is None:
+        raise ValueError("give a PRF: arrays alone don't say where on which CCD they are (with_injection on a Cutout works it out)")
     time, flux = np.asarray(time, float), np.asarray(flux)
     if flux.ndim != 3 or time.shape != flux.shape[:1]:
         raise ValueError(f"need time (n,) and flux (n, rows, cols), got {time.shape} and {flux.shape}")
@@ -326,6 +387,7 @@ def record_json(record: dict) -> str:
 @dataclass
 class Cutout:
     """A cutout in memory. Only ``time`` and ``flux`` are always there. ``offset``: rows and columns cropped off each side of the original.
+    ``corner``: 1-based CCD (row, column) of pixel [0, 0] of ``flux``, cropping included.
     ``record`` is None for observed pixels and the injection record otherwise; extractors copy it to their output."""
     time: np.ndarray
     flux: np.ndarray
@@ -335,6 +397,9 @@ class Cutout:
     wcs_header: object = None
     offset: int = 0
     record: Optional[dict] = field(default=None)
+    camera: Optional[int] = None
+    ccd: Optional[int] = None
+    corner: Optional[tuple] = None
 
     @property
     def sector(self) -> int:
@@ -358,15 +423,25 @@ def read_cutout(path, crop: Optional[int] = None) -> Cutout:
         if off < 0:
             raise ValueError(f"can't crop {n} pixels to {crop}")
         sl = slice(off, off + (crop or n))
+        k = h[1].columns.names.index("FLUX") + 1  # its physical coordinates: axis 1 is the CCD column, axis 2 the row, at reference pixel 1
+        where = h[1].header.get(f"2CRV{k}P"), h[1].header.get(f"1CRV{k}P")
+        corner = None if None in where else (where[0] + off, where[1] + off)
         return Cutout(np.array(d["TIME"], float), np.array(d["FLUX"][:, sl, sl], np.float32), np.array(d["FLUX_ERR"][:, sl, sl], np.float32),
-                      np.array(d["QUALITY"]), Path(path).name, h[2].header.copy(), off)
+                      np.array(d["QUALITY"]), Path(path).name, h[2].header.copy(), off,
+                      camera=h[0].header.get("CAMERA"), ccd=h[0].header.get("CCD"), corner=corner)
 
 
-def with_injection(cutout: Cutout, stars: Sequence[Star], psf: Callable = GaussianPSF(), exposure_days: Optional[float] = None,
+def with_injection(cutout: Cutout, stars: Sequence[Star], psf: Optional[Callable] = None, exposure_days: Optional[float] = None,
                    zero_point: float = TMAG10_E_PER_S) -> Cutout:
-    """``inject`` on a ``Cutout``: a new one with changed pixels and the record attached."""
+    """``inject`` on a ``Cutout``: a new one with changed pixels and the record attached.
+
+    ``psf`` : None (default) is the real TESS PRF for this cutout's sector, camera and CCD (Rae, 2026-12-22). If its files or the cutout's place on the CCD are
+    missing, that is an error: it never falls back to the Gaussian. ``GaussianPSF()`` gives the P112 pilot's injections.
+    """
     if cutout.record is not None:
         raise ValueError("this cutout already holds an injection; give all stars in one call so that one record describes it")
+    if psf is None:
+        psf = TessPRF.for_cutout(cutout)
     flux, record = inject(cutout.time, cutout.flux, stars, psf, exposure_days, zero_point)
     return replace(cutout, flux=flux, record=record | dict(cutout=cutout.name, offset=cutout.offset))
 

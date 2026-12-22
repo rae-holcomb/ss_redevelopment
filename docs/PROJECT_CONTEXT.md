@@ -893,7 +893,8 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-22: reports now open with a "Key Question/Problem" section (Rae)**, above the TL;DR, so the purpose of a session is easy to recall. `write-report` skill and `tools/new_report.py`; the old
   "Question / goal" section became "Task and goals" (IDs and scope only). Existing reports are unchanged.
 - **2026-12-22: reusable pixel injection** (P126, draft, `reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py` + `tools/injection/`; bit-identical to the pilot through
-  `unpopular`. The 0.8-px Gaussian star image puts too little light in the central pixel (observed/predicted 1.22 relative to 3x3); this matters for 1-pixel amplitudes (~12%), not for 3x3 (~1%) or
+  `unpopular`. The official TESS PRF (`TessPRF`, MAST files in `data/tess_prf/`, 184 MB) matches real stars far better than the 0.8-px Gaussian (misfit 0.68% against 1.65% per pixel, 43
+  star-sectors); **default since 2026-12-22 (Rae)**, `GaussianPSF()` for comparisons with the pilot; it changes injected amplitudes by +8% (1 pixel) and -4 to -5% (3x3) but not
   fractions kept within sectors (<0.01). The pilot's `between` (difference of sector medians) is unreliable; use `between_paired`.
 - **2026-12-22: `unpopular` tuned for 7-30 d** (P122, draft, `reports/2026-12-22_p122-unpopular-tuning/`). Protocol fixed first; 8 stars to tune, 7 held out. Regularisation 1 with 200 blocks beats the current setting
   (203 vs 194 of 252 injections); adding a polynomial version and taking the stronger answer gives 218. 1-d signals unharmed. False periods of the polynomial settings gather at the 13.7-d TESS orbit. A shortlist for an
