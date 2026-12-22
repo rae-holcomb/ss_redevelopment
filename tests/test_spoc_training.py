@@ -47,3 +47,12 @@ def test_split_by_block_only():
     share = b.map(a).value_counts(normalize=True)
     assert all(abs(share[k] - v) < 0.06 for k, v in sp.SHARES.items())
     assert list(sp.block([10, 10, 370], [85, -85, 85])) == ["Ncap0", "Scap0", "Ncap0"]
+
+
+def test_quiet_limit_allows_no_more_than_asked():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "claude_files"))
+    import judge2 as j2
+    conf = np.array([0.9, 0.2, np.nan, 0.7, 0.7, 0.1])
+    for n in range(7):
+        assert (conf > j2.limit(conf, n)).sum() <= n
+    assert (conf > j2.limit(conf, 1)).sum() == 1

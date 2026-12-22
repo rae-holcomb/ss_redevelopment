@@ -108,7 +108,7 @@ def _load(task):
 
 def one(job) -> list:
     """All versions of one star in one flux: k = 0 untouched, k = 1.. injected with the same signals in both fluxes."""
-    tic, group, flux = job
+    tic, group, flux, n_signals, run = job
     import build_feature_tables as bft
     import coverage as cov
     import evaluation as ev
@@ -124,8 +124,8 @@ def one(job) -> list:
     tobs = np.unique(np.concatenate([s["t"] for k in FLUXES for s in d[k]]))
     p_max = float(cov.searchable_range(*inj.light_curve(d["sap"]))["p_max"])
     out = []
-    shards = MAIN / "runs" / f"p139_{flux}" / "shards"
-    for k in range(N_SIGNALS + 1):
+    shards = MAIN / "runs" / f"{run}_{flux}" / "shards"
+    for k in range(n_signals + 1):
         sid = f"q{tic}_s{k}"
         if (shards / f"{sid}.pkl").exists():
             continue
@@ -150,7 +150,7 @@ def build(n_workers: int) -> None:
         (out / "shards").mkdir(parents=True, exist_ok=True)
         errs, n = [], 0
         with ProcessPoolExecutor(n_workers, initializer=determinism.init_worker) as ex:
-            for r in ex.map(one, [(int(a), b, flux) for a, b in zip(s.tic, s.group)], chunksize=4):
+            for r in ex.map(one, [(int(a), b, flux, N_SIGNALS, "p139") for a, b in zip(s.tic, s.group)], chunksize=4):
                 n += len(r)
                 errs += [x["error"] for x in r if x["error"]]
         print(flux, "built", n, "errors", len(errs), set(errs), "combined (stars, rows)", bft.combine(out), flush=True)
