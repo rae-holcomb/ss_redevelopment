@@ -1,6 +1,7 @@
 """Score step 2 of the SPOC pilot by PROTOCOL_STEP2.md. Usage: python tools/spoc_training/judge2.py <output folder> [flux ...]
 
-Writes per_star_<flux>.csv.gz (1,500-star rankers), curve_<flux>.csv (learning curve and trade-off) and rules_<flux>.json.
+Writes per_star_<flux>.csv.gz (1,500-star rankers), curve_<flux>.csv (learning curve and trade-off) and rules_<flux>.json; the same again in without_<TIC>/ with the eclipsing binary
+of PROTOCOL_STEP2.md removed (quiet version and injected signals) and everything retrained.
 """
 import json
 import sys
@@ -15,6 +16,7 @@ import ranking_model as rm
 
 SIZES = (300, 750, 1500)
 RUN = "p139b"
+EB = 233738966  # eclipsing binary in the quiet-star list; Rae decides whether it stays
 
 
 def limit(conf, n_allowed: int) -> float:
@@ -80,6 +82,12 @@ def current_conf(c, s) -> pd.DataFrame:
             b.load_model(str(j.CURRENT / "models" / f"{kind}_fold{k}.json"))
             m[kind].append(b)
     return tops(c, s, rm.predict(m["ranker"], rm.feature_matrix(c, j.COLS)[0]), lambda H: rm.predict_head(m["head"], H))
+
+
+def without(c, s, tic: int) -> tuple:
+    """The table without one star: its quiet version and its injected signals."""
+    s = s[s.noise_tic.ne(tic)].reset_index(drop=True)
+    return c[c.star_id.isin(set(s.star_id))].reset_index(drop=True), s
 
 
 def count(o, good: bool) -> int:
@@ -149,4 +157,10 @@ if __name__ == "__main__":
         s["block"], s["size"] = s.noise_tic.map(info.block), s.noise_tic.map(info["size"])
         cA, sA = rm.load_table(str(j.RUNS / f"p139_seta_{flux}"))
         sA = sA[sA["product"].eq("spoc")].reset_index(drop=True)
-        print(json.dumps(run(c, s, cA[cA.star_id.isin(set(sA.star_id))].reset_index(drop=True), sA, flux, Path(sys.argv[1]))))
+        cA, out = cA[cA.star_id.isin(set(sA.star_id))].reset_index(drop=True), Path(sys.argv[1])
+        assert s.noise_tic.eq(EB).any()
+        r = {"with": run(c, s, cA, sA, flux, out), "without": run(*without(c, s, EB), cA, sA, flux, out / f"without_{EB}")}
+        for k, v in r.items():
+            print(k, json.dumps(v))
+        for k in ("rule1", "rule2", "recommend_full_build"):
+            print(flux, k, "SAME" if r["with"][k] == r["without"][k] else "DIFFERENT", r["with"][k], r["without"][k])

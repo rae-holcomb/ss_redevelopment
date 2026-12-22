@@ -56,3 +56,11 @@ def test_quiet_limit_allows_no_more_than_asked():
     for n in range(7):
         assert (conf > j2.limit(conf, n)).sum() <= n
     assert (conf > j2.limit(conf, 1)).sum() == 1
+
+
+def test_without_removes_every_version_of_one_star():
+    import judge2
+    s = pd.DataFrame(dict(star_id=["a", "a1", "b"], noise_tic=[1, 1, 2]))
+    c = pd.DataFrame(dict(star_id=["a", "a1", "a1", "b", "b"], x=range(5)))
+    c2, s2 = judge2.without(c, s, 1)
+    assert s2.star_id.tolist() == ["b"] and c2.x.tolist() == [3, 4]

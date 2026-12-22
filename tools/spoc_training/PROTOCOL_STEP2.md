@@ -14,6 +14,16 @@ Rae decided to drop the 17 quiet stars whose QLP "variable" period was found in 
 training stars, the quiet-star counts and the decline limit, and are not replaced: 420 many-sector stars and 1,074 others. The nested sizes are 300, 749 and 1,494 (labelled 750 and 1500). The rest of the draw is unchanged.
 Checked the same day, before scoring, against the final list on `main` (`datasets/proposed/p113_spoc_quiet_stars.csv.gz`, commit 3d69169, 2,808 passing stars): all 1,494 are in it with `passed` true.
 
+## An eclipsing binary among the quiet stars, noted 2026-12-22 before any new star was scored
+TIC 233738966 (33 sectors, many-sector group) is an eclipsing binary: 6% eclipses every 9.27 d, found by the eclipsing-binary session and missed by the quiet-star screen. Rae has not decided whether it leaves the list, so it stays in for now.
+- **Everything is given with and without it:** every quiet-star count, the counts that set the decline limits (both rankers), both stop rules and the full-build verdict.
+- **"Without"** removes its quiet version and its injected signals and retrains, which is what dropping it would mean. So small differences can also come from retraining.
+- **If a verdict differs between the two, the report says so plainly.** "With" is the main result unless Rae drops the star before scoring; then it is "without".
+
+## Reading PDCSAP above about 10 d, noted 2026-12-22 before scoring
+Signals are injected into PDCSAP at full strength, with no weakening. The Kepler test measured that real PDCSAP keeps about 0.78 of the signal at 8-12 d, 0.27 at 12-16 d and 0.22 at 16-24 d (`reports/2026-12-22_p140-pdc-loss/`).
+So above about 10 d the injected PDCSAP signals are too strong: scores on them are too good there, and the ranker learns from slow signals that are easier than real ones. The real rotators are not affected by this as a test.
+
 ## Stop rules, for SAP and PDCSAP separately
 1. **Clearly worse on real rotators** (same numbers as the pilot): on the mean of 3 seeds, more than 8 fewer right or more than 5 more wrong than the current ranker on the 130 real rotators.
 2. **Too many false periods:** on quiet stars whose own sky blocks set neither the model nor the limit (limit from the other four folds), more than 1.5 times as many false periods as the hand rules, mean of 3 seeds.
