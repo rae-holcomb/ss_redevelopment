@@ -65,7 +65,7 @@ def test_days_lifetimes_are_shorter_and_constant_in_days():
 
 
 def test_check_rebuilds_rows():
-    """A fast star's rotations row, and a slow star's rotations and days rows, rebuild exactly."""
+    """A fast star's rotations row, and a slow star's rotations and days rows, rebuild up to last-digit rounding."""
     args = v1c.row_args(1, 1)
     slow = next(a for a in args if a[-1] == "days")
     for a in (args[0], slow, slow[:-1] + ("rotations",)):
@@ -79,7 +79,7 @@ def test_check_rebuilds_rows():
             elif isinstance(v, str):
                 assert old[k] == v, k
             else:
-                assert float(old[k]) == float(v), k
+                assert float(old[k]) == pytest.approx(float(v), rel=1e-12, abs=0), k
 
 
 def test_days_mode_refused_for_fast_stars():

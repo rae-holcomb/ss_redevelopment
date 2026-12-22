@@ -371,20 +371,21 @@ def test_default_suite_bit_identical_to_pre_t16a():
 
 
 def test_default_suite_matches_baseline_population():
-    """The default suite reproduces the baseline per_star.csv star parameters exactly."""
+    """The default suite reproduces the baseline per_star.csv star parameters, up to
+    last-digit rounding between CPUs (Rae, 2026-12-21)."""
     base = pd.read_csv(ROOT / "benchmarks/baselines/synth200_s0_v9_tables/per_star.csv",
                        float_precision="round_trip").set_index("star_id")
     for lc in make_suite(10, seed=0):
         row = base.loc[lc.star_id]
-        assert row["true_period"] == lc.true_period
+        assert lc.true_period == pytest.approx(row["true_period"], rel=1e-12, abs=0)
         for k in ("amplitude", "shear", "minlat_deg", "maxlat_deg", "inclination_deg"):
-            assert row[f"meta_{k}"] == lc.params[k]
+            assert lc.params[k] == pytest.approx(row[f"meta_{k}"], rel=1e-12, abs=0)
 
 
 @pytest.mark.slow
 def test_default_scorecard_rows_bit_identical_to_baseline():
     """score_one_star on default (full) synthetic stars reproduces the committed
-    baseline's final periods and outcomes exactly (3 stars; the full 200-star
+    baseline's outcomes exactly and final periods to 1e-12 (3 stars; the full 200-star
     check is in the T16a report via tools/compare_runs.py). Baseline: the _v9
     synth200 tables (default comb fit local_tol_trim, Rae 2026-11-19); until
     then this read the v2/v3 synth200_s0_tables, which only local_screen2 matched."""
@@ -404,7 +405,7 @@ def test_default_scorecard_rows_bit_identical_to_baseline():
         if pd.isna(row["final_period"]):
             assert rec["final_period"] is None
         else:
-            assert rec["final_period"] == row["final_period"]
+            assert rec["final_period"] == pytest.approx(row["final_period"], rel=1e-12, abs=0)
         assert rec["coverage_class"] == "full" and rec["n_sectors"] == 13
 
 

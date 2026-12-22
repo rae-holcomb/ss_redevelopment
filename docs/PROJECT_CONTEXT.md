@@ -821,3 +821,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-16 (P94 addendum):** multi-seed ranker verdicts use the noise tolerance: both sides pick their target against one fixed cap, and rise / regress / resolved mean
   beyond the null 95% range in `benchmarks/baselines/ranker_seed_null_p94.csv` (rebuild with `--make-null` when the default model or its tables change). The first null test
   was off centre because only the variant re-picked. 3-seed ranges: 0.011-0.020 success, 0.003-0.006 wrong; an unchanged model passes no-regression ~92% per direction.
+- **2026-12-21: new workstation (M5 Pro) checked; histogram tie order fixed (Rae: keep longer first).** Native env `ss_arm64` (`environment_arm64.yml`, conda-forge
+  OpenBLAS); determinism tests pass; 12 exact-match tests now accept 1e-12 relative rounding between CPUs (`tools/table_match.py`). `guess_pairwise_histogram` left tied support counts to NumPy's
+  CPU-dependent sort; ties now go longer period first (stable sort). Reproduces the `_v9` success and wrong rates except one star. `reports/2026-12-21_histogram-tie-order/`.

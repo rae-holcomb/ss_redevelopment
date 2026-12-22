@@ -38,11 +38,11 @@ def double_dip_lc():
 
 @pytest.mark.parametrize("P", sorted(EXPECTED))
 def test_ml_alias_features_bit_identical_after_move(double_dip_lc, P):
-    """ml_features' alias features are unchanged, bit for bit."""
+    """ml_features' alias features are unchanged, up to last-digit rounding between CPUs (Rae, 2026-12-21)."""
     from ml_features import _alias_discrimination_features
     t, f, lags, acf = double_dip_lc
     got = _alias_discrimination_features(t, f, lags, acf, P)
-    assert got == EXPECTED[P]
+    assert got == pytest.approx(EXPECTED[P], rel=1e-12, abs=0)
 
 
 def test_ml_features_uses_shared_helpers():

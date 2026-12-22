@@ -80,7 +80,7 @@ def test_committed_table():
     r = v2.full_row(("dev", 2100))
     old = m.set_index("star_id").loc[r["star_id"]]
     for k in ("P_eq", "decay_days", "shear", "area_scale", "rvar_f146_mmag", "covering_peak"):
-        assert float(old[k]) == float(r[k]), k
+        assert float(old[k]) == pytest.approx(float(r[k]), rel=1e-12, abs=0), k
 
 
 @needs_table

@@ -32,6 +32,9 @@ from pathlib import Path
 
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from table_match import same_csv  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 NOISE_TABLE = ROOT / "benchmarks" / "noise_sources_dev.csv"
 MANIFESTS = ("dev_small", "dev_medium")
@@ -62,7 +65,7 @@ def main(argv=None) -> int:
         clean = clean_manifest(man, noise)
         text = clean.to_csv(index=False)
         if args.check:
-            ok = out.exists() and out.read_text() == text
+            ok = out.exists() and same_csv(out.read_text(), text)  # up to last-digit rounding
             stale |= not ok
             print(f"{out.name}: {'ok' if ok else 'STALE'}")
             continue
