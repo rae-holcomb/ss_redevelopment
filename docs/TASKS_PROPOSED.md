@@ -934,6 +934,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `method-improver`.
 
 ### P99. Our own ranker training set on real TESS noise, without the pre-computed SMARTS light curves (Rae, 2026-12-15)
+- **SPOC version (2026-12-22): design drafted, waiting for Rae's review; nothing built** (`reports/2026-12-22_p99-spoc-training-design/`, eight decisions listed there). Follow-ups P139-P142.
 - **Rae (2026-12-15):** the downloaded SMARTS light curves don't go into the final ranker's training set; too many issues found (contaminated
   noise sources, period prior, spot-count trend). What is excluded is only the **pre-computed SMARTS light curves** downloaded to the Data_Vault drive. Allowed: generating our own light
   curves with butterpy in a SMARTS-like way (Claytor's recipe, multiplicative combination, SMARTS's parameter tables as a reference), injecting them
@@ -1147,3 +1148,18 @@ collaborator's pipeline there too if available.
 ### P131. Check the brightness assumed for injected signals (from P126, 2026-12-22)
 - **Done (2026-12-22, Rae's OK), draft:** `reports/2026-12-22_p131-injected-brightness/`. 176 stars are 9% brighter than 15,000 e-/s at Tmag 10 (not 14%: that had a background error), so signals
   injected with the real PRF were ~8% weak. Amplitudes in the P112, P122 and P124 reports are right in 3x3, because their Gaussian cancels the error. Fractions kept are not affected. **Rae (2026-12-22): default raised to 16,300 e-/s.** To match the pilot, pass both `GaussianPSF()` and `zero_point=15000`.
+
+### P139. Pilot of the SPOC training set (from P99's SPOC design, 2026-12-22; needs Rae's OK)
+- 300 quiet stars (100 with many sectors), SAP and PDCSAP, 2 signals each. Score the hand rules and the current ranker on them, then train a first small ranker. Under 1 h in a session, no download.
+- **Before it:** Rae fixes the pass and reject limits; the final quiet-star list and the split by sky region are frozen. Stop rules are in the design report, section 8.
+
+### P140. Measure how much slow rotation PDCSAP removes (from P99's SPOC design, 2026-12-22; needs Rae's OK for two downloads)
+- Upper bound so far (sinusoids, medians, 15 CCD-sectors): 9% lost at 5 d, 28% at 10 d, 59% at 13.7 d.
+- (a) SPOC's published trend vectors, to apply a loss to injected signals: price the download first. (b) About 200 Kepler stars with known periods of 1-40 d, outside `tess_validation_v1`: compare SAP and
+  PDCSAP amplitude at the known period. About 0.7 GB.
+
+### P141. Full SPOC build, learning curve and SPOC ranker (from P99's SPOC design, 2026-12-22; after P139)
+- About 2,860 quiet stars and 8,900 signals; 250 to 2,000 training stars, and 1, 2 or 4 signals per star, 3 seeds each. About 20 min of computing per flux after 1-1.5 h of reading. Rae's local run.
+
+### P142. Real EBs and pulsators for the SPOC training set (from P99's SPOC design, 2026-12-22; after P141, needs Rae's OK for about 2 GB)
+- About 300 EBs and 200 pulsators with periods checked against a second source, labelled by P103's rules. Exclude all of `p135_periodic_vars.csv`, P103's test stars and the validation set.

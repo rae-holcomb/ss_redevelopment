@@ -910,3 +910,5 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
   the four dev runs; wrong stars +3 / +1 on `dev_medium_b_clean`; **Rae (2026-12-22): adopt it anyway**. (2) Shortest period searched and reported = max(6 x cadence, 1 h), defined in
   `coverage.shortest_period` (P106). (3) `claude_files/mission.py` holds name, systematic periods and sector length (P92). (4) Wrong answers are split into systematic
   and other; goals judge the total (P98). Lesson: `guess_wavelet` measures its noise level over its whole trial grid, so changing the grid's range changes which peaks survive.
+- **2026-12-22: SPOC training set designed, not built** (P99, draft, `reports/2026-12-22_p99-spoc-training-design/`). Only 22% of SPOC stars can be searched to 13.7 d (4% to 30 d), so slow signals go mainly on many-sector stars.
+  PDCSAP could remove up to 28% of a 10-d signal and 59% at 13.7 d (upper bound from trends recovered from stars on the same CCD), so injecting into finished PDCSAP is too kind to slow rotators. Rae decides on the pilot (P139) and the pass and reject limits.

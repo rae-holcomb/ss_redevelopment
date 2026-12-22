@@ -18,6 +18,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P102, 2026-12-16):** the known-rotator flag (`known_rotator`) on quiet-star candidates, from **Table 2 only** (the default catalogue, `tars_table_2.csv.zip`, 136 MB; Rae's OK 2026-12-16), with its adopted period and quality flags recorded per star. Table 4 (the looser per-sector layer, 8.4 GB) was not used, so the brief's "any quality layer" is only partly met; the light-curve persistence check is the backstop for rotators only Table 4 would list. 445 more candidates (2.3%) became `variable`. Read: Zenodo `HOW_TO_USE.md` (table roles, quality columns) and the Table 2 column header.
 
 - **Used for (P107 phase 1, 2026-12-17):** the TARS selection (T < 16, Gaia DR2 parallax > 2 mas; 7,481,412 targets, 39,061,674 star-sectors, S1-96) as the reference population of the light-curve coverage census; table 2 (Zenodo v2: TICs, parallaxes, `n_secs`/`n_sec_ratio`) for the random 20k catalog sample; `HOW_TO_USE.md` (Zenodo) for the 0.1-20 d grid and the harmonic handling. Read: Zenodo record description and `HOW_TO_USE.md`; paper body still not read.
+- **Used for (P99 SPOC design, 2026-12-22):** Table 2 periods and `median_amplitude` (percent; Sec. IV.4 of arXiv:2603.05586v2) of 538,137 stars with Tmag < 13.5, to check that the proposed ranges are wide enough. We read the amplitude as a sinusoid's (Appendix A defines the sector fit so; Table 2 does not say it) and multiply by 1.975 for a 5-95% range.
 - **Used for (P112 preparation, 2026-12-21):** the published light curves are stored near a median of 1 in every sector (checked on files), so sector levels cannot be recovered from them.
 - **Read:** abstract (2026-12-14 backfill). P79's first step is to read the validation section and the column definitions.
 
@@ -379,6 +380,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P102):** quiet-star candidates' SPOC FFI light curves (`SAP_FLUX` and `PDCSAP_FLUX`; S1-S86 at MAST on 2026-12-16).
 
 - **Used for (P107 phase 1, 2026-12-17):** TESS-SPOC coverage of the TARS population (23% of targets, 27% of catalog stars at >= 1 sector), file layout and sizes; the SPOC QUALITY bits matched against TARS cadences.
+- **Used for (P99 SPOC design, 2026-12-22):** the target list includes all 2-minute targets, at most 10,000 per CCD, and trend vectors made from the full-frame targets are delivered (abstract); the MAST page (archive.stsci.edu/hlsp/tess-spoc, read by a web read) adds the limits H <= 10, within 100 pc, or Tmag <= 13.5.
 - **Used for (P112 preparation, 2026-12-21):** `SAP_FLUX` corrected with the headers' CROWDSAP and FLFRCSAP is our source of levels between sectors (`tess_lc.load_tess_star(keep_levels=True)`); checked on files, not taken from this paper.
 - **Read:** not recorded (P27 scoping).
 
@@ -467,10 +469,20 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** the 2026-09-01 window-function figures (`docs/CHANGELOG_ARCHIVE.md`): per-sector duty cycle rose from 0.919 (Cycle 1) to 0.967 (Cycles 5–8).
 - **Read:** Fig. 4 at least (the figure was recreated); the rest not recorded.
 
+**Smith, J. C., Stumpe, M. C., Van Cleve, J. E., Jenkins, J. M., et al. 2012, PASP, 124, 1000.** "Kepler Presearch Data Conditioning II - A Bayesian Approach to Systematic Error Correction." [doi:10.1086/667697](https://doi.org/10.1086/667697), arXiv:1203.1383 (checked on ADS)
+- **Used:** PDC fits each star with trend (co-trending basis) vectors built from correlated, quiet stars; a Bayesian prior reduces the signal distortion of plain least squares (abstract).
+- **Used for:** P99 SPOC design (2026-12-22): why a plain least-squares fit of the trends is an upper bound on the slow signal PDCSAP loses.
+- **Read:** abstract only.
+
 **Stassun, K. G., Oelkers, R. J., Paegert, M., Torres, G., et al. 2019, AJ, 158, 138.** "The Revised TESS Input Catalog and Candidate Target List." [doi:10.3847/1538-3881/ab3467](https://doi.org/10.3847/1538-3881/ab3467), arXiv:1905.10694
 - **Used:** Eq. 1 (T from Gaia G and BP-RP); Sec. 3.1 and Fig. 10 (the Teff-dependent radius cut that separates red giants from the target list).
 - **Used for:** the TIC reference, with Paegert et al. 2021 (as above); P102/P110: checking that a Gaia match has the right brightness, and dropping the TIC giant label (2026-12-21).
 - **Read:** Eq. 1 and the giant passages of Sec. 3.1 in the arXiv HTML version (2026-12-21); the rest not read.
+
+**Stumpe, M. C., Smith, J. C., Catanzarite, J. H., Van Cleve, J. E., et al. 2014, PASP, 126, 100.** "Multiscale Systematic Error Correction via Wavelet-Based Bandsplitting in Kepler Data." [doi:10.1086/674989](https://doi.org/10.1086/674989) (checked on ADS)
+- **Used:** later PDC versions correct several timescales separately (title). The number of trend vectors we assume (8) is ours, not from this paper.
+- **Used for:** P99 SPOC design (2026-12-22): context for the PDC-loss bound.
+- **Read:** ADS record only (it has no abstract). Read before quoting any setting.
 
 **Sullivan, P. W., Winn, J. N., Berta-Thompson, Z. K., Charbonneau, D., et al. 2015, ApJ, 809, 77.** "The Transiting Exoplanet Survey Satellite: Simulations of Planet Detections and Astrophysical False Positives." [doi:10.1088/0004-637X/809/1/77](https://doi.org/10.1088/0004-637X/809/1/77), arXiv:1506.03845
 - **Used:** stars brighter than about T = 6.8 saturate the innermost pixels in a 2-s exposure (Sec. 6.4.3).
