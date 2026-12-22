@@ -85,11 +85,11 @@ Other envs: `ss_openblas` (`environment.yml`, Intel build) still runs under Rose
 ## Hardware, data drive, debug set (rules; detail in `docs/LOCAL_SETUP.md`)
 
 - **Machine:** M5 Pro MacBook, 6 fast + 12 secondary cores, 24 GB (since 2026-12-20). `determinism.default_n_workers()`
-  returns 6 here, so pass `--n-workers 3` explicitly (next rule); pin BLAS to 1 thread per worker. Batch runners
+  returns 6 here, which is also the limit (next rule); pin BLAS to 1 thread per worker. Batch runners
   use `ProcessPoolExecutor` with a `--n-workers` override (`1` for debugging).
 - **Machine safety (2026-11-13):** heavy jobs have logged Rae out by starving the UI.
   Run every heavy job (scorecards, profiling, pytest, repro loops) under `nice -n 15`
-  (not `taskpolicy -b`), use 3 workers (kept from the old laptop until higher counts are timed here), never two heavy jobs at once, check
+  (not `taskpolicy -b`), use at most 6 workers (timed 2026-12-21; was 3 on the old laptop), never two heavy jobs at once, check
   `memory_pressure -Q` / `pmset -g therm` before long runs, checkpoint after each scored step.
 - **SMARTS corpus** is on an often-unplugged external drive
   (`/Volumes/Data_Vault/smarts_data/tess_retry/`, 89 GB; root from `SMARTS_DATA_ROOT`).
@@ -133,7 +133,7 @@ task from `docs/TASKS.md`:
 - Synthetic scorecards (≤ ~200 stars) and `dev_small_clean_v2` are "quick checks".
   **dev_medium_clean_v2 full-year (852 stars) is the default judging set for method changes**
   (`--manifest datasets/dev_medium_clean_v2.csv --data-root data/smarts_dev --ignore-manifest-sectors`,
-  ~1 min full-year / ~40 s assigned at 3 workers on the M5 Pro; Rae's standing OK, 2026-10-21; baseline
+  ~40 s full-year at 6 workers on the M5 Pro, assigned is shorter; Rae's standing OK, 2026-10-21; baseline
   `benchmarks/baselines/dev_medium_clean_v2_fullyear_v9.json`; `dev_medium_clean_v2_assigned_v9` for assigned). Use assigned coverage (no
   `--ignore-manifest-sectors`) for coverage-robustness work. Never run the holdout
   without Rae; anything larger than dev_medium is Rae's local job.

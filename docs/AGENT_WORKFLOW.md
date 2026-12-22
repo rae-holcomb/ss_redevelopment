@@ -115,7 +115,7 @@ Metric paths you can target are printed by
 ~/micromamba/envs/ss_arm64/bin/python -m pytest -q
 ```
 ```bash
-~/micromamba/envs/ss_arm64/bin/python benchmarks/scorecard.py --synthetic 200 --seed 0 --n-workers 3 --outdir runs/my_run
+~/micromamba/envs/ss_arm64/bin/python benchmarks/scorecard.py --synthetic 200 --seed 0 --n-workers 6 --outdir runs/my_run
 ```
 ```bash
 ~/micromamba/envs/ss_arm64/bin/python benchmarks/check_goals.py runs/my_run/metrics.json --baseline benchmarks/baselines/synth200_s0.json

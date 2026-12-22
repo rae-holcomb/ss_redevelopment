@@ -19,8 +19,19 @@ Measured 2026-12-21 with 3 workers in `ss_arm64`:
 On 48 synthetic stars the native env took about 25% less time per star than `ss_openblas` under Rosetta. The full pytest suite takes about 25 s
 split into three parallel processes.
 
-**Workers:** `determinism.default_n_workers()` returns 6 here (the fast cores). Higher counts than 3 have not been timed on this machine, so the 3-worker
-rule below still holds: pass `--n-workers 3`. `benchmarks/pb_scan.py` still hardcodes 10. Pin BLAS threads to 1 per worker, or OpenBLAS x many workers can
+**Workers: at most 6 (Rae, 2026-12-21)**, which is also what `determinism.default_n_workers()` returns here (the fast cores). Timed on dev_medium_clean_v2
+full year, `nice -n 15`, on battery, one run at a time:
+
+| Workers | Wall time | Speed-up vs 3 | Median per star |
+|---|---|---|---|
+| 3 | 60.9 s | 1.0x | 0.205 s |
+| 6 | 40.5 s, repeat 40.7 s | 1.5x | 0.263 s |
+| 9 | 30.3 s | 2.0x | 0.282 s |
+| 12 | 25.6 s | 2.4x | 0.307 s |
+
+Every star's result was identical at all counts (timing fields aside). Free memory never fell below 69% (a worker peaks at ~0.33 GB), there was no thermal warning, and a
+normal-priority task was never held up by more than ~6 ms. These runs last under a minute, so they say nothing about hours of load: watch the first long
+job at 6, and only then consider 9 or 12. `benchmarks/pb_scan.py` still hardcodes 10. Pin BLAS threads to 1 per worker, or OpenBLAS x many workers can
 run ~50x slower. Use `ProcessPoolExecutor` for batch scripts when reasonable, with a `--n-workers` override (`1` for debugging). Batch jobs at real
 scale (hundreds to thousands of files) are run locally by Rae, not inside a Claude Code session.
 
@@ -32,13 +43,13 @@ there (those dated 2026-10-13, e.g. "1.16 s/star", "322 CPU-hours per 1M stars",
 
 **Machine safety (2026-11-13):** heavy jobs have starved the macOS UI and Rae has been logged out
 (WindowServer watchdog) several times. In Claude sessions run every heavy job (scorecards, profiling,
-pytest, repro loops) under `nice -n 15` (not `taskpolicy -b`, which throttles to ~half a core), use 3 workers,
+pytest, repro loops) under `nice -n 15` (not `taskpolicy -b`, which throttles to ~half a core), use at most 6 workers (3 on the old laptop),
 never run two heavy jobs at once, check `memory_pressure -Q` / `pmset -g therm` before long runs, and
 commit/checkpoint after each scored step.
 
 ## Migration to the new workstation (Rae, 2026-12-20)
 
-**Status 2026-12-21: done, except timing higher worker counts.** All data folders, `runs/`, the ADS token, project memory and the old worktrees arrived.
+**Status 2026-12-21: done.** All data folders, `runs/`, the ADS token, project memory and the old worktrees arrived.
 `ss_arm64` replaces `ss_openblas`; the determinism tests and full suite pass; the `_v9` baselines were rescored on both dev sets and match except for one
 star (125098, assigned). The `_v10` refresh is still to do. The checklist below is kept for the next move.
 

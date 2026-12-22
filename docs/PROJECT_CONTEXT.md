@@ -867,7 +867,7 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-21: new workstation (M5 Pro) checked; histogram tie order fixed (Rae: keep longer first).** Native env `ss_arm64` (`environment_arm64.yml`, conda-forge
   OpenBLAS); determinism tests pass; 12 exact-match tests now accept 1e-12 relative rounding between CPUs (`tools/table_match.py`). `guess_pairwise_histogram` left tied support counts to NumPy's
   CPU-dependent sort; ties now go longer period first (stable sort). Reproduces the `_v9` success and wrong rates except one star. `reports/2026-12-21_histogram-tie-order/`.
-  `CLAUDE.md` and `LOCAL_SETUP.md` now describe this machine and env; the 3-worker limit stays until higher counts are timed.
+  `CLAUDE.md` and `LOCAL_SETUP.md` now describe this machine and env; the worker limit is now 6 (was 3): 1.5x faster, identical results at 3, 6, 9 and 12.
   Other periodic variables enter as training negatives (P99), as flags (T29) and as catalog type flags.
 - **2026-12-21: P102, P103 and P107 phase 1 merged; two decisions (Rae).** The shortest period searched will depend on cadence (P103 recommends 6 x cadence: 0.125 d
   on TESS's 30-min grid, 0.05 d on Roman's); not implemented yet (P106). `unpopular` and `tglc` may be installed, in their own env (P109). Still open: the

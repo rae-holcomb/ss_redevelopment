@@ -571,8 +571,7 @@ for confirmation (ask Rae first).
   outcome already tags stars where we measured a non-equatorial spot period.
 
 ### F2. Re-validate on the Apple Silicon workstation (when Rae switches)
-- **Status (2026-12-21): mostly done** on the M5 Pro (`docs/LOCAL_SETUP.md`): env, tests, determinism, `_v9` rescored, docs updated. Left: time more than
-  3 workers and choose the new limit.
+- **Status: done (2026-12-21)** on the M5 Pro (`docs/LOCAL_SETUP.md`): env, tests, determinism, `_v9` rescored, worker counts timed (limit now 6), docs updated.
 - **Trigger:** Rae moves back to the 14-core Apple Silicon machine.
 - **Do:** build the env from `environment.yml`, run `pytest`, re-check scorecard
   determinism (T14), re-time the pipeline (T12 profiler) and choose `--n-workers`
