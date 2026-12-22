@@ -1193,6 +1193,12 @@ collaborator's pipeline there too if available.
 - Three of P112's ten rotators have 5-12x their own light in a 3x3 aperture although the 42-arcsec check gave 11-48%. Weight each neighbour by the light it spills into the aperture, out to
   a radius that grows with its brightness. The quiet-star vetting uses the same kind of check: count how many of its stars this touches.
 
+### P126. Reusable signal injection into TESS pixels (Rae, 2026-12-21; from P112)
+- **Status (2026-12-22): built, report in draft** (`reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py`, adapter and usage in `tools/injection/`. Reproduces the pilot's
+  `unpopular` light curves bit for bit.
+- **Waiting for Rae:** the default star image (0.8-pixel Gaussian kept; too blurred for 1-pixel amplitudes), and whether to download the official TESS response functions.
+- **Later:** move `tools/lc_pilot/` onto it once P122's tuning is done, and recompute the pilot's between-sector fractions with `between_paired`. An adapter for Robby's pipeline when its
+  documentation arrives (questions for Robby are in `tools/injection/README.md`).
 ### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
 - P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
 - Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.

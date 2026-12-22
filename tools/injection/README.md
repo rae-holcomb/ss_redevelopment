@@ -1,0 +1,56 @@
+# Injecting known signals into TESS pixels
+
+Put a known signal into a star's pixels, extract the light curve with and without it, and measure what is left. The pixels, record and measurements are in
+`claude_files/pixel_injection.py`. Each extraction pipeline has a thin adapter here.
+
+## Example
+
+```bash
+nice -n 15 ~/micromamba/envs/ss_lcpipe/bin/python -I tools/injection/example_unpopular.py OUTDIR CUTOUTS/*.fits --ra 236.7357 --dec 61.5972 --tmag 12.899 --period 20 --amp 0.015
+```
+
+Or in your own script, after setting the thread variables as `example_unpopular.py` does:
+
+```python
+from unpopular_adapter import P, Unpopular           # P is pixel_injection
+
+signal = P.EvolvingSpots(period=20, amplitude=0.015, seed=1, t_start=1869, duration=115)   # window covers every sector
+# or P.Sinusoid(30, 0.02, phase=0.25), P.Tabulated(time, flux, "my model"), or any function of BTJD
+pipe, before, after = Unpopular(), [], []
+for path in cutouts:                                 # the same signal object each time: it runs on across the gaps
+    cut = P.read_cutout(path, crop=50)
+    row, col = cut.pixel_of(ra, dec)
+    injected = P.with_injection(cut, [P.Star(signal, row, col, tmag)])     # several stars: list them all here
+    before.append(pipe.extract(cut, row, col))
+    after.append(pipe.extract(injected, row, col))
+    after[-1].save(outdir / f"s{cut.sector:04d}.npz")                      # the injection record is saved inside
+
+name, plain = "cpm3", (P.sectors_of(after, "raw3"), P.sectors_of(before, "raw3"))
+P.survival(P.sectors_of(after, name), P.sectors_of(before, name), signal, plain)   # kept_within, kept_between, shape_residual, ...
+```
+
+`P.LightCurves.load(path).record` gives back what was injected, and `P.signal_from_record(record["stars"][0]["signal"])` rebuilds the signal (sinusoids and spots; a table or
+bare function is stored only by name or hash).
+
+**Star image.** The default is the pilot's round Gaussian of 0.8 pixel. Pass `psf=P.GaussianPSF(0.65)`, `psf=P.GridPSF.from_tglc(epsf_file)`, or any function
+`(shape, row, col) -> image`. What the choice changes: `reports/2026-12-22_p126-pixel-injection/`.
+
+**Pipelines that read files.** `P.write_injected_fits(original, out_dir, injected)` writes a TESScut file with the same name and layout and only FLUX changed, plus the record in a last extension.
+Read the cutout without `crop` for this. FLUX_BKG and RAW_CNTS stay as observed.
+
+## Adding a pipeline (Robby's, for example)
+
+Write a class with one method, `extract(cutout, row, col) -> LightCurves` (`pixel_injection.Extractor`):
+
+1. It uses the pixels it is given and never fetches or caches its own by star or sector.
+2. It chooses apertures, reference pixels and flags without being told whether a signal was injected.
+3. It returns absolute flux. If the pipeline normalises each sector, say so in `settings`; levels between sectors can't be judged then.
+4. It copies `cutout.record` to its output.
+
+Nothing is written for Robby's pipeline yet, because we have no documentation. To write its adapter we need to know:
+
+- Does it read TESScut files, full-frame images, or arrays? What cutout size and which HDUs or columns?
+- Does it subtract the background itself, or use FLUX_BKG?
+- Does it build anything from many stars or many sectors (reference stars, trend vectors, a PSF)? Then the injected star must be in there as it would be in real use.
+- Does it query catalogues or MAST while running, and does it cache results by TIC or sector? A cache would hand back the light curve without the signal.
+- What does it return: which apertures, absolute or normalised flux, and which cadences does it drop?
