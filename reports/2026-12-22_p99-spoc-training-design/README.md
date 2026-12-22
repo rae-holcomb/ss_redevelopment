@@ -52,8 +52,9 @@ trustworthy periods with stated detection limits, useful for fast rotators and f
 1. **Run the 300-star pilot (P139)?** **Decided: yes** (Rae, 2026-12-22). No download, under an hour in a session. It stops the project if any test in "Stages" fails.
 2. **PDC loss: a random loss per star, between none and the maximum?** **Decided: yes** (Rae, 2026-12-22), if PDCSAP is chosen. It needs SPOC's published trend vectors: that download still has to be priced and approved.
    **Update, same day: the Kepler-star test argues against this maximum.** PDCSAP kept only 0.27 at 12-16 d and 0.22 at 16-24 d, less than the "worst case" of 0.41 (`reports/2026-12-22_p140-pdc-loss/`). **Decided instead (Rae, 2026-12-22): if PDCSAP is
-   chosen, weaken signals by the measured loss.** This replaces the maximum above and needs no trend vectors. Beyond 24 d the loss was not measured, so the value used there is an assumption to state in the build.
+   chosen, weaken signals by the measured loss.** This replaces the maximum above and needs no trend vectors. Beyond 24 d the loss was not measured, so the value used there is an assumption (next section).
    Alternative: accept the bias and trust PDCSAP periods only below about 8 d.
+   The draw is spelled out under "How each star's PDC loss is drawn".
 3. **Measure the real loss on about 200 Kepler stars with known periods (P140)?** **Decided: yes** (Rae, 2026-12-22; plan in `tools/spoc_training/KEPLER_PLAN.md`). About 0.7 GB of TESS-SPOC files, none of them validation stars.
 4. **Slow rotators beyond a star's range: keep their true period, as 15% of injections?** **Decided: yes** (Rae, 2026-12-22). The ranker then learns to decline because no candidate is right.
    Alternative: mark them "decline" outright, which would punish a correct answer.
@@ -109,6 +110,29 @@ Fraction of a sinusoid that survives. The black line is what injecting after the
 
 - **How I got this:** each star's correction (SAP minus PDCSAP) is a mix of the same trends, so I recovered the trends from 13-16 stars per CCD. As a check, the trends from the other stars explain a median 99% of a star's correction.
 - **Limits:** eight trends is my assumption for SPOC's setting, and PDC limits its fit with a prior meant to reduce such distortion, so real losses should be smaller. It is a bound for sinusoids, not a measurement.
+### How each star's PDC loss is drawn (PDCSAP only)
+That signals are weakened by the measured loss is decided. **The details below are recommendations for Rae, not decided.** Numbers: `reports/2026-12-22_p140-pdc-loss/` (`kept.csv`, `scatter.csv`).
+
+| Period | Typical fraction kept | Star-to-star scatter, factor (1 sigma) | Basis |
+|---|---|---|---|
+| up to 5 d | 1 | none | reference |
+| 6.5 d | 0.9 | 1.4 | measured |
+| 10 d | 0.77 | 1.4 | measured |
+| 14-20 d | 0.25 | 1.8 | median measured; scatter partly assumed |
+| 29 d and longer | 0.12 | 1.8 | **assumption** |
+
+Straight lines in log period between these points. Each star draws one random deviation, used in all its sectors; the kept fraction never exceeds 1.
+
+- **Not all the scatter is SPOC's.** Kepler observed years earlier, so spots have changed. Stars below 5 d lose almost nothing to PDCSAP, yet scatter by a factor of 1.3: that is spot changes plus measurement error. I subtract it (in quadrature)
+  from the scatter at longer periods. That leaves a factor of about 1.4 at 5-12 d and 2.4 at 12-24 d (95% interval 1.7-3.6).
+- **At 12-24 d I use 1.8, near the low end,** because the leftover is an upper limit: signals there are weaker and so noisier, and slow rotators may have changed more. This is a judgement, not a measurement.
+- **Beyond 24 d the loss was not measured,** because the SAP check failed. PDCSAP itself read 0.12 at 24-40 d, so I use that and hold it for longer periods. If it is too low, the ranker declines more slow rotators; if I held 0.22 instead and
+  the truth were lower, it would trust slow signals too much. The first error is the safer one.
+- **Weaken each part of the signal by its own period.** A 16-d rotator often also varies at 8 d. PDCSAP removes most of the 16-d part and little of the 8-d part, which can make half the period look right. Scaling the whole curve by one number
+  would hide that. The injected curve is therefore split into periods, and each part gets the fraction for its period.
+- **Not modelled:** the loss also depends on the sector, the CCD and the phase of the signal.
+- *Main alternative:* no scatter, only the typical fraction. Simpler, but every slow signal would then lose the same share, which the Kepler stars contradict.
+
 - **What to do for PDCSAP** *(replaced 2026-12-22 by the loss measured on Kepler stars, decision 2)***:** for each star, remove a random fraction (0 to 1) of the part the trends could absorb. The ranker then sees both extremes. SPOC publishes the trend vectors for these light curves.
 - **How to measure it:** take Kepler stars with periods of 1-40 d and compare their amplitude at the known period in SAP and PDCSAP, by period and brightness. Kepler's periods owe nothing to TESS.
 - *Main alternative:* a fixed loss with period. Simpler, but the scatter from phase to phase is as large as the trend.

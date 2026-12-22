@@ -54,7 +54,8 @@ One typical star in each of four period ranges: grey is SAP, red is PDCSAP. At 6
 - **Two code fixes after the first run,** neither changing the method: passing rows between processes, and skipping resamples where the SAP reference is zero. The PDCSAP numbers did not change.
 
 ## Open questions for Rae
-1. **If you choose PDCSAP, weaken the training signals by this measured loss?** **Decided: yes** (Rae, 2026-12-22), for the full training set. The 1,493-star trial already under way keeps its committed rules (no weakening). *As recommended:* each star keeps a random fraction around the measured median (about 1 below 5 d, 0.8 at 10 d, 0.25 at 12-24 d, and lower beyond). You had approved "between
+1. **If you choose PDCSAP, weaken the training signals by this measured loss?** **Decided: yes** (Rae, 2026-12-22), for the full training set. The 1,493-star trial already under way keeps its committed rules (no weakening). The draw for each star, how spot changes are kept out of it, and
+   the assumption beyond 24 d are recommendations in the design ("How each star's PDC loss is drawn"). You had approved "between
    none and the maximum"; the maximum I gave you was too small. Alternative: download SPOC's trend vectors and simulate the correction, which follows each CCD better but would first have to reproduce this result.
 2. **SAP or PDCSAP?** Still yours. PDCSAP is much better below about 10 d; above 12 d it has lost most of the signal. A mix (PDCSAP for short periods, SAP or our own extraction for long ones) is worth considering.
 
@@ -64,6 +65,7 @@ PY=/Users/raeholcomb/micromamba/envs/ss_arm64/bin/python
 $PY tools/spoc_training/kepler_measure.py test
 $PY tools/spoc_training/kepler_measure.py run reports/2026-12-22_p140-pdc-loss/data
 $PY reports/2026-12-22_p140-pdc-loss/make_figures.py
+$PY reports/2026-12-22_p140-pdc-loss/scatter.py
 ```
 
 ## Citations
