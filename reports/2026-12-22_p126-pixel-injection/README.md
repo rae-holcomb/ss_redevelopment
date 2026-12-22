@@ -19,12 +19,12 @@ injected signals each, all 45 light curves from `unpopular` are bit-for-bit the 
   stars, its typical misfit is 0.68% of the star's light per pixel, against 1.65% for the pilot's 0.8-pixel Gaussian. It wins in 42 of 43.
 - **This hardly affects the pilot's conclusions.** On one star, the real PRF raised the injected signal by about 8% in a 1-pixel aperture and lowered it by 4-5% in 3x3. The fraction
   `unpopular` kept within sectors changed by less than 0.01 in every case.
-- **Signals injected with the real PRF are about 8% weaker than their nominal size** (corrected: I first said 12%). Real stars are about 9% brighter than the assumed 15,000 e-/s at magnitude 10. See the
-  [brightness check](../2026-12-22_p131-injected-brightness/README.md). Fractions kept are ratios, so they are not affected.
+- **The assumed brightness was 8% too low for the real PRF, and has been raised** to 16,300 e-/s at magnitude 10 (Rae, 2026-12-22; [brightness check](../2026-12-22_p131-injected-brightness/README.md)). This report's
+  numbers used 15,000. Fractions kept are ratios, so they are not affected.
 - **The pilot's between-sector fraction is unreliable.** On plain aperture sums, where nothing is removed, it is off by 9% typically and 90% at worst. I added a version that is off by
   0.7% and 4%. The pilot's report does not quote it.
 
-**Decided (Rae, 2026-12-22):** the real PRF is now the default. Pass `psf=GaussianPSF()` to compare with the pilot. **You decide:** whether to raise the assumed brightness (P131).
+**Decided (Rae, 2026-12-22):** the real PRF is now the default. To compare with the pilot, pass both `psf=GaussianPSF()` and `zero_point=15000`.
 
 ## Task and goals
 
@@ -128,7 +128,7 @@ number takes the median of the point-by-point difference. `transfer` still retur
 
 1. ~~Make the TESS PRF the default for new work?~~ **Yes (Rae, 2026-12-22).** Done in `with_injection`. A machine without the PRF files stops with an error rather than quietly using the Gaussian. `inject`, which takes
    bare arrays, now needs a PRF named, because arrays don't say which CCD they came from.
-2. **Raise the assumed brightness?** Checked in P131: injected signals are about 8% weaker than their nominal size. I recommend 16,300 e-/s for new work.
+2. ~~Raise the assumed brightness?~~ **Yes, to 16,300 e-/s (Rae, 2026-12-22).** See P131.
 3. **Move the pilot onto this module?** I recommend it once the `unpopular` tuning has finished. Its saved between-sector fractions should be recomputed then.
 
 ## Reproduce

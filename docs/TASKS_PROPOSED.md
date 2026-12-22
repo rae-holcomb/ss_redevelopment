@@ -1130,7 +1130,7 @@ collaborator's pipeline there too if available.
 - **Status (2026-12-22): built, report in draft** (`reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py`, adapter and usage in `tools/injection/`. Reproduces the pilot's
   `unpopular` light curves bit for bit.
 - **Real TESS PRF added (Rae, 2026-12-22):** `TessPRF`, files from MAST in `data/tess_prf/`. Best match to real stars: 0.68% misfit per pixel against 1.65% for the Gaussian.
-- **Rae (2026-12-22): the TESS PRF is the default** in `with_injection`; `GaussianPSF()` only for comparisons with the pilot. **Waiting for Rae:** the assumed brightness (P131).
+- **Rae (2026-12-22): the TESS PRF is the default** in `with_injection`; `GaussianPSF()` with `zero_point=15000` only for comparisons with the pilot. The assumed brightness was then raised (P131).
 - **Later:** move `tools/lc_pilot/` onto it once P122's tuning is done, and recompute the pilot's between-sector fractions with `between_paired`. An adapter for Robby's pipeline when its
   documentation arrives (questions for Robby are in `tools/injection/README.md`).
 ### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
@@ -1146,4 +1146,4 @@ collaborator's pipeline there too if available.
 
 ### P131. Check the brightness assumed for injected signals (from P126, 2026-12-22)
 - **Done (2026-12-22, Rae's OK), draft:** `reports/2026-12-22_p131-injected-brightness/`. 176 stars are 9% brighter than 15,000 e-/s at Tmag 10 (not 14%: that had a background error), so signals
-  injected with the real PRF are ~8% weak. Amplitudes in the P112, P122 and P124 reports are right in 3x3, because their Gaussian cancels the error. Fractions kept are not affected. **Waiting for Rae:** raise the default to 16,300 e-/s for new injections (recommended).
+  injected with the real PRF were ~8% weak. Amplitudes in the P112, P122 and P124 reports are right in 3x3, because their Gaussian cancels the error. Fractions kept are not affected. **Rae (2026-12-22): default raised to 16,300 e-/s.** To match the pilot, pass both `GaussianPSF()` and `zero_point=15000`.

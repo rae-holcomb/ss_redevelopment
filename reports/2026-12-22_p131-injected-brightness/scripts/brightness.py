@@ -35,7 +35,7 @@ for nfile,p in enumerate(sorted(glob.glob(M+'p112/cutouts/*/*.fits'))):
     im=np.nanmedian(cube,0); ny,nx=im.shape; cen=w.all_pix2world(nx/2,ny/2,0)
     near=C[(np.abs(C.dec-cen[1])<.35)&(np.abs((C.ra-cen[0]+180)%360-180)*np.cos(np.radians(cen[1]))<.35)]
     x,y=w.all_world2pix(near.ra.values,near.dec.values,0); ok=(x>-6)&(x<nx+6)&(y>-6)&(y<ny+6)
-    q=near[ok]; st=[(b,a,P.star_flux(t)) for a,b,t in zip(x[ok],y[ok],q.Tmag)]
+    q=near[ok]; st=[(b,a,P.star_flux(t, P.PILOT_TMAG10_E_PER_S)) for a,b,t in zip(x[ok],y[ok],q.Tmag)]
     full=int((q.src!='tars').sum())
     m=re.search(r's(\d{4})-(\d)-(\d)',os.path.basename(p)); sec,cam,ccd=map(int,m.groups())
     hd=fits.getheader(p,1); k=[n for n in range(1,30) if hd.get(f'TTYPE{n}')=='FLUX'][0]
@@ -50,7 +50,7 @@ for nfile,p in enumerate(sorted(glob.glob(M+'p112/cutouts/*/*.fits'))):
             if im[s].shape==(9,9): keep[SHOW[ids[n]]]=np.stack([im[s]-a[3],mod[s],np.full((9,9),f)])
         rows.append((ids[n],sec,cam,ccd,T[n],full,len(st),*a,b[0],b[1],d[0],'real'))
     for _ in range(4):                                   # stars of known brightness added to the same images
-        r,c,t=rng.uniform(6,ny-7),rng.uniform(6,nx-7),rng.uniform(10,14); f=P.star_flux(t)
+        r,c,t=rng.uniform(6,ny-7),rng.uniform(6,nx-7),rng.uniform(10,14); f=P.star_flux(t, P.PILOT_TMAG10_E_PER_S)
         if any(np.hypot(a-r,b-c)<4 and g>.3*f for a,b,g in st): continue
         im2=im+f*prf(im.shape,r,c); s2=st+[(r,c,f)]; a=solve(im2,prf,s2,len(st)); b=solve(im2,prf,s2,len(st),shift=True); d=solve(im2,prf,s2,len(st),h=3)
         rows.append((-1,sec,cam,ccd,t,full,len(st),*a,b[0],b[1],d[0],'added'))

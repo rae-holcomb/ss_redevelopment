@@ -9,23 +9,24 @@ When we add a known signal to TESS pixels, its size depends on how much light we
 
 ## TL;DR
 
-**Stars are about 9% brighter than we assume, not 14%. The amplitudes in our earlier reports are still right, but injections with the new PRF default are about 8% weaker than labelled.** The 9% is the median
+**Stars are about 9% brighter than we assume, not 14%. The amplitudes in our earlier reports are still right, but injections with the new PRF default were about 8% weaker than labelled until this was fixed.** The 9% is the median
 of 176 stars (775 star-sectors), measured with the real TESS PRF, with neighbours and the local background modelled.
 
 - **Earlier reports (pilot, tuning, evolving spots): no change.** They used the blurrier Gaussian, which puts too much light in the 3x3 pixels. That cancels the low brightness: for the 8 quiet
   stars I could check, the true amplitude is 1.00 times the label (range 0.94-1.09). Even a 12% error would move success by 1-3 points and change no ranking.
-- **New injections: 8% too weak,** because the real PRF removes that lucky cancellation. Fractions kept are not affected.
+- **New injections were 8% too weak,** because the real PRF removed that lucky cancellation. Fractions kept are not affected.
 - **My earlier 14% was too high because of a mistake in the background.** I had used the faintest pixels of each cutout. Fitting the local background on the same 43 star-sectors gives 6%.
 - **One number is enough for injections.** The excess is 5-10% at every magnitude from 7 to 14.5 and 4-11% across the CCDs. Typical scatter is 3% from star to star and 2% from sector to sector. Units
   agree between the early and middle eras to 2%.
 - **The method itself is unbiased:** 186 test stars of known brightness came back at 0.998.
 - **Official value:** 15,000 e-/s at magnitude 10, from a zero point of 20.44 ± 0.05 mag (about 5%). Ours is 16,300, or 20.53 mag.
 
-**You decide:** whether to raise the assumed brightness to 16,300 e-/s (± about 3% per star) for new injections. I recommend yes. Nothing has been changed yet.
+**Decided (Rae, 2026-12-22):** the default is now 16,300 e-/s (± about 3% per star). With it, the injected signal in 3x3 pixels is within 1% of its label for the median star. To reproduce the pilot, pass both `GaussianPSF()` and
+`zero_point=15000`.
 
 ## Task and goals
 
-Task P131 in `docs/TASKS_PROPOSED.md` (Rae's OK, 2026-12-22). No goal in `benchmarks/goals.json` is involved and no pipeline code changed. Limits: cutouts and catalogues already on disk, no downloads, no
+Task P131 in `docs/TASKS_PROPOSED.md` (Rae's OK, 2026-12-22). No goal in `benchmarks/goals.json` is involved and the period-finding pipeline did not change. Limits: cutouts and catalogues already on disk, no downloads, no
 validation or holdout stars (559 TIC numbers excluded).
 
 ## What I did
@@ -68,7 +69,8 @@ The pilot, the tuning and the evolving-spot test all injected with the 0.8-pixel
 |---|---|
 | earlier reports, 3x3 pixels | 1.00 (0.94-1.09) |
 | pilot's 1-pixel version | 0.78 (0.59-0.93) |
-| real PRF, current default, any aperture | 0.92 (0.91-0.96) |
+| real PRF with 15,000 e-/s, any aperture (default for part of 2026-12-22) | 0.92 (0.91-0.96) |
+| **real PRF with 16,300 e-/s, the default now** | **1.00 (0.99-1.05)** |
 
 This covers 33 star-sectors of 8 quiet stars; the other quiet stars had no clean fit here. The pilot's 1-pixel signals labelled 2% were really about 1.6%, but it only quoted fractions kept for them, which don't change.
 
@@ -92,9 +94,8 @@ in the middle row). These are gaps in our list, not faint stars measured wrongly
 
 ## Open questions for Rae
 
-1. **Raise the assumed brightness to 16,300 e-/s (Tmag 10) for new injections?** I recommend yes: it removes an 8% bias that the switch to the real PRF exposed, and stars scatter by only about 3% around the new value. The number is recorded with every injection.
-   The pilot's results stay as they are, and `zero_point=15000` with `GaussianPSF()` still reproduces them.
-
+1. ~~Raise the assumed brightness to 16,300 e-/s (Tmag 10) for new injections?~~ **Yes (Rae, 2026-12-22).** Done. The value is recorded with every injection. In this report, "assumed" always means the old 15,000, and the scripts say so
+   explicitly. The pilot's own code keeps 15,000.
 2. **More stars?** Not needed for this decision. Missing are camera 1, stars brighter than 7.6, and the same stars seen in the 200-second era. The 100 new quiet-star cutouts could fill part of this later.
 
 ## Reproduce

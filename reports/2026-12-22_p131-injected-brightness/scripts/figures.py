@@ -20,7 +20,7 @@ ax.axvline(1,color="k",lw=1); ax.axvline(m,color="C0",ls="--"); ax.set(xlabel="m
 z=np.load("reports/2026-12-22_p126-pixel-injection/data/star_images.npz"); o=[]
 for im,q in zip(z["images"].astype(float),z["meta"]):
     r,c=q[6],q[7]; k=P.TessPRF(int(q[1]),int(q[2]),int(q[3]),(q[4],q[5]))((11,11),r,c); i,j=int(round(r)),int(round(c)); s,w=np.s_[i-1:i+2,j-1:j+2],np.s_[i-2:i+3,j-2:j+3]
-    x=np.linalg.lstsq(np.column_stack([k[w].ravel(),np.ones(25)]),im[w].ravel(),rcond=None)[0]; fl=P.star_flux(q[8]); o.append((im[s].sum()/k[s].sum()/fl,x[0]/fl))
+    x=np.linalg.lstsq(np.column_stack([k[w].ravel(),np.ones(25)]),im[w].ravel(),rcond=None)[0]; fl=P.star_flux(q[8], P.PILOT_TMAG10_E_PER_S); o.append((im[s].sum()/k[s].sum()/fl,x[0]/fl))
 o=np.array(o); print("43 star-sectors: old",np.percentile(o[:,0],[16,50,84]).round(3),"background fitted",np.percentile(o[:,1],[16,50,84]).round(3))
 f,ax=plt.subplots(figsize=(6.4,2.6))
 for y,(l,v) in enumerate((("this check: 176 stars,\nneighbours modelled",S.values),("same 43, local\nbackground fitted",o[:,1]),("earlier: 43 star-sectors,\nfaintest-pixel background",o[:,0]))):
