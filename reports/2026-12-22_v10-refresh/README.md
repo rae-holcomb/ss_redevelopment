@@ -3,7 +3,7 @@
 **Date:** 2026-12-22 · **Author:** Claude session "v10-refresh" · **Branch:** `claude/v10-refresh-7cc512` · **Status:** draft
 
 ## TL;DR
-The four changes are made, tested and scored one at a time. **Nothing has replaced `_v9`; the `_v10` files are staged and wait for you.**
+The four changes are made, tested and scored one at a time. **`_v10` is installed in `benchmarks/baselines/` (Rae, 2026-12-22); `_v9` is kept as history.**
 
 From `_v9` to the proposed `_v10`, the share of stars with a successful period rises in all four judging runs: 27.2% → 28.9% (set A,
 `dev_medium_clean_v2`, full-year), 15.7% → 17.3% (A, assigned sectors), 27.2% → 28.9% (set B, `dev_medium_b_clean`, full-year) and 16.8% → 17.7%
@@ -210,19 +210,19 @@ the fit's default sources, and the pass/fail summary did not show it. The grid n
 
 ## Reproduce
 ```bash
-# From this worktree. runs/v10 is not in git, so install before the worktree is removed, or rescore first:
+# From this worktree. runs/v10 is not in git, so rescore first if it is gone:
 #   mkdir -p runs/v10 && cp reports/2026-12-22_v10-refresh/score4.sh runs/v10/ && runs/v10/score4.sh c2 ea494f9    (~2.5 min, 6 workers)
 P=/Users/raeholcomb/micromamba/envs/ss_arm64/bin/python
 $P reports/2026-12-22_v10-refresh/collect.py && $P reports/2026-12-22_v10-refresh/figures.py
 $P tools/run_notebook.py reports/2026-12-22_v10-refresh/notebook.ipynb --kernel ss_arm64
 ```
-**To install `_v10` after approval** (not run; the same files are staged in `runs/v10/proposed/`):
+**How `_v10` was installed** (2026-12-22):
 ```bash
 reports/2026-12-22_v10-refresh/stage_v10.sh benchmarks/baselines
 git add benchmarks/baselines/*_v10.json benchmarks/baselines/*_v10_tables
 git commit -m "Baselines _v10: P83, P92, P98, P106"
 ```
-Then repoint `_v9` to `_v10` in `CLAUDE.md` (lines 41 and 137), `tools/compare_ranker_variants.py` (lines 63-66) and the queue in `docs/TASKS.md`. Keep the `_v9` files as history.
+`CLAUDE.md`, `tools/compare_ranker_variants.py` and `docs/TASKS.md` now point to `_v10`.
 
 ## Citations
 No new sources. The 6-cadence limit is from our own test in `reports/2026-12-16_p103-periodic-vars-scope/` and your decision of 2026-12-21.

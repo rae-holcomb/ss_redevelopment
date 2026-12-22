@@ -819,7 +819,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Not started.** Sources in `docs/BIBLIOGRAPHY.md` (Waalkes et al. 2024; Rackham et al. 2018).
 
 ### P83. Comb checks that tolerate evolving spots (from P77, 2026-12-14)
-- **Status (2026-12-22):** default on the `_v10` branch, for review. +54 successes over the four dev runs, but +3 / +1 wrong stars on set B (full-year / assigned). **Rae (2026-12-22): adopt it**: `reports/2026-12-22_v10-refresh/`.
+- **Status (2026-12-22):** default since the `_v10` baselines. +54 successes over the four dev runs, but +3 / +1 wrong stars on set B (full-year / assigned). **Rae (2026-12-22): adopt it**: `reports/2026-12-22_v10-refresh/`.
 - **Status (2026-12-15): merged** (`reports/2026-12-15_p83-evolving-spots/`, variant `local_evo_l0x`). **Rae (2026-12-15): adopt it as the default, but
   at the next baseline refresh, batched with other changes** (queue in `TASKS.md`, under the roadmap). Not the default until then.
   Judging set +1.6 points success in both modes with wrong unchanged; tuning set full-year +1 wrong star (noise-source period). Noise-free gain is small (P97).
@@ -874,7 +874,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `ranking-model-builder`.
 
 ### P92. Mission config: replace the hard-coded TESS constants (Rae, 2026-12-15; from D6; for the coordinator)
-- **Status (2026-12-22):** done on the `_v10` branch, for review (`claude_files/mission.py`; all values identical): `reports/2026-12-22_v10-refresh/`.
+- **Status (2026-12-22):** done, in the `_v10` baselines (`claude_files/mission.py`; all values identical): `reports/2026-12-22_v10-refresh/`.
 - **Plan (agreed with Rae, 2026-12-21):** keep only the mission name, known systematic periods and sector length in the config. Measure cadence from each
   light curve (it varies within TESS), so the shortest-period rule (P106) works for any mission. Leave noise and populations out. Goes in before `_v10`.
 - **Rae (2026-12-15): wants the coordinator's opinion on how to implement this, and whether it goes before the P90 retrain, before any code changes.**
@@ -958,7 +958,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Agent:** `method-improver`.
 
 ### P98. Count answers at a systematic's period as their own outcome, not plain "wrong" (Rae, 2026-12-15; from P83)
-- **Status (2026-12-22):** done on the `_v10` branch, for review. Goals and the two-set rule judge the TOTAL wrong rate (Rae), not the split proposed below: `reports/2026-12-22_v10-refresh/`.
+- **Status (2026-12-22):** done, in the `_v10` baselines. Goals and the two-set rule judge the TOTAL wrong rate (Rae), not the split proposed below: `reports/2026-12-22_v10-refresh/`.
 - **Rae (2026-12-15):** answers that match the noise source's own period (or another known systematic, e.g. TESS's ~13.7 d orbit) should be a category
   separate from "wrong". Why: they tell us how often systematics, not the method, cause errors, which decides whether the catalog runs need
   pre-conditioning (remove systematics before the search) or post-selection (drop detections that match a known systematic period).
@@ -1109,7 +1109,7 @@ reports come back to the repo), environment and pins (`ss_openblas`), storage an
   become features only (fits P99). See `reports/2026-12-16_p103-periodic-vars-scope/` (open question 1).
 
 ### P106. Short-period pass for delta Sct 0.1–0.125 d (from P103, 2026-12-16)
-- **Status (2026-12-22):** shortest period = max(6 x cadence, 1 hour), done on the `_v10` branch, for review. The 10-min pass is still undecided: `reports/2026-12-22_v10-refresh/`.
+- **Status (2026-12-22):** shortest period = max(6 x cadence, 1 hour), done, in the `_v10` baselines. The 10-min pass is still undecided: `reports/2026-12-22_v10-refresh/`.
 - **Rae (2026-12-21): the shortest period searched depends on cadence** (recommended `p_min = 6 x cadence`). To do: implement it and use it for P99's
   "decline, out of range" labels. The 10-min pass below is not decided.
 - On the 30-min grid a ±0.25 P comb window holds < 4 ACF points below P ≈ 0.125 d (`comb_fit._build_windows`), so these delta Sct can't be fit
