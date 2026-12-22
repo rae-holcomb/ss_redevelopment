@@ -2,30 +2,34 @@
 
 **Date:** 2026-12-22 · **Author:** pixel-injection session · **Branch:** `claude/awesome-bohr-ba2494` · **Status:** draft
 
+## Key Question/Problem
+
+Corrections applied while making TESS light curves can erase or distort slow rotation signals. To see what survives, we add known signals to the pixels first, but the only code for that was
+written for one pilot, handled sinusoids only, and spread the star's light with a rough stand-in. This work set out to make a tested tool we can reuse for any extraction pipeline. Rae then asked
+whether the real TESS PRF (how TESS spreads a star's light over pixels) could be used instead of the stand-in.
+
 ## TL;DR
 
 **We now have a tested module that puts any known signal into TESS pixels before a light curve is made, and it reproduces the pilot exactly.** For three stars, observed and with two
 injected signals each, all 45 light curves from `unpopular` are bit-for-bit the same as the pilot's.
 
 - **What it adds:** evolving-spot stars as well as sinusoids, one signal running on across sectors, several stars per cutout, a replaceable PRF, a FITS writer for pipelines that
-  read files, and a record of what was injected saved inside each output. `unpopular` has an adapter. For Robby's pipeline I only listed what an adapter needs.
-- **The real TESS PRF now works in the injections, and it is clearly the best match to real stars** (added after Rae's question; 167 MB from MAST). In 43 star-sectors of uncrowded quiet
-  stars, its typical misfit is 0.68% of the star's light per pixel, against 1.65% for the pilot's 0.8-pixel Gaussian. It is the better of the two in 42 of 43.
+  read files, and a record of what was injected saved inside each output. `unpopular` has an adapter; Robby's pipeline needs one.
+- **The real TESS PRF now works in the injections, and it is clearly the best match to real stars**. In 43 star-sectors of uncrowded quiet
+  stars, its typical misfit is 0.68% of the star's light per pixel, against 1.65% for the pilot's 0.8-pixel Gaussian. It wins in 42 of 43.
 - **This hardly affects the pilot's conclusions.** On one star, the real PRF raised the injected signal by about 8% in a 1-pixel aperture and lowered it by 4-5% in 3x3. The fraction
   `unpopular` kept within sectors changed by less than 0.01 in every case.
 - **Injected signals are probably about 12% weaker than their nominal size.** With the real PRF, these stars are 14% brighter than the assumed 15,000 e-/s at magnitude 10 predicts. Up to 5 points of
   that can be neighbours' light. Fractions kept are ratios, so they are not affected.
 - **The pilot's between-sector fraction is unreliable.** On plain aperture sums, where nothing is removed, it is off by 9% typically and 90% at worst. I added a version that is off by
-  0.7% and 4%. The pilot's report does not quote this number, but its saved table contains it.
+  0.7% and 4%. The pilot's report does not quote it.
 
 **You decide:** whether the real PRF becomes the default for new work. I recommend yes, with the Gaussian kept for comparisons with the pilot.
 
-**Merging:** this branch contains the pilot's unmerged commits up to `ddc31e2`, so merge the pilot first.
+## Task and goals
 
-## Question / goal
-
-Task P126 in `docs/TASKS_PROPOSED.md`: turn the pilot's injection code (P112) into something reusable for the coming tests of `unpopular` and Robby's pipeline, and later for the training
-set. No goal in `benchmarks/goals.json` is involved. No existing code changed, so there is no scorecard comparison.
+Task P126 in `docs/TASKS_PROPOSED.md`. No goal in `benchmarks/goals.json` is involved, and the period-finding pipeline did not change, so there is no scorecard comparison. Limits: new files only, no
+validation or holdout stars, and no change to the module's existing names, defaults or outputs when the PRF was added (checked: same pixels and records as the version first merged into `main`).
 
 ## What I did
 
@@ -124,7 +128,7 @@ number takes the median of the point-by-point difference. `transfer` still retur
 
 1. **Make the TESS PRF the default for new work?** I recommend yes. For now the default is still the 0.8-pixel Gaussian, and the PRF is one argument away. The PRF needs its files in place, so a machine without them
    would stop with an error rather than quietly use the Gaussian.
-2. **Raise the assumed brightness?** Injected signals look about 12% weaker than their nominal size. I would check this on more stars, with neighbours' light subtracted, before changing it. It matters for
+2. **Raise the assumed brightness?** Injected signals look about 12% weaker than their nominal size. I would check this on more stars, with neighbours' light subtracted, before changing it (proposed as P131). It matters for
    "what is the weakest signal we can find", not for fractions kept.
 3. **Move the pilot onto this module?** I recommend it once the `unpopular` tuning has finished. Its saved between-sector fractions should be recomputed then.
 

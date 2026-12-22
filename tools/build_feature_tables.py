@@ -86,6 +86,7 @@ import smarts_data as sd  # noqa: E402
 from acf_utils import STAGE1_MAX_LAG_FRAC, compute_acf  # noqa: E402
 from comb_fit import GATE_NAMES, fit_rotation_period  # noqa: E402
 from guesses import two_view_guesses  # noqa: E402
+from mission import NO_MISSION, get_mission  # noqa: E402
 
 FLAGS_PATH = "extracted/galaxy_ids/noise_source_flags.csv.gz"  # relative to SMARTS_DATA_ROOT (T20)
 COHERENT_LIST = ROOT / "reports" / "2026-11-10_t10-ranker-feature-tables" / "data" / "quiet_coherent.csv"
@@ -173,7 +174,7 @@ def _gate_columns(rec: dict) -> dict:
 
 
 def candidate_table(res, pooled, all_guesses, t, f, lags, acf, counts, star_id, true_p, prange,
-                    rel_tol) -> pd.DataFrame:
+                    rel_tol, mission=NO_MISSION) -> pd.DataFrame:
     """All candidate rows for one star: fitted (with gates) + fit-error + beyond-reach, labelled.
 
     Parameters
@@ -185,6 +186,7 @@ def candidate_table(res, pooled, all_guesses, t, f, lags, acf, counts, star_id, 
     star_id, true_p, prange : identity and truth (prange = active-band (P_lo, P_hi) or None);
         true_p None = non-rotator (every candidate ``wrong``, relevance 0).
     rel_tol : evaluation tolerance (REL_TOL).
+    mission : the light curve's mission record (mission.py), for the systematic-period feature.
 
     Returns
     -------
@@ -196,7 +198,8 @@ def candidate_table(res, pooled, all_guesses, t, f, lags, acf, counts, star_id, 
                               None if true_p is None else prange)
     n_fit = len(res.candidates)
     if n_fit:
-        fit_df = ml_features.extract_candidate_features(res, all_guesses, t, f, lags, acf, star_id=star_id)
+        fit_df = ml_features.extract_candidate_features(res, all_guesses, t, f, lags, acf, star_id=star_id,
+                                                        mission=mission)
         gates = pd.DataFrame([_gate_columns(r) for r in recs[:n_fit]])
         if not np.allclose(fit_df["period"].to_numpy(float), [r["P0"] for r in recs[:n_fit]]):
             raise RuntimeError("candidate order mismatch between ml_features and scorecard records")
@@ -205,7 +208,8 @@ def candidate_table(res, pooled, all_guesses, t, f, lags, acf, counts, star_id, 
         fit_df["beyond_reach"] = False
         fit_df["P_eval"] = fit_df["fitted_P"]
         parts.append(fit_df)
-    unfit = ml_features.extract_unfit_candidate_features(res, all_guesses, t, f, lags, acf, star_id=star_id)
+    unfit = ml_features.extract_unfit_candidate_features(res, all_guesses, t, f, lags, acf, star_id=star_id,
+                                                         mission=mission)
     if len(unfit):
         n_err = len(res.failed_candidates)
         # scorecard records: fitted, then fit-error, then (v5, P22b) beyond-reach rows
@@ -291,7 +295,7 @@ def build_one_star(task: dict, shard_dir: str, pipeline_methods: tuple, rel_tol:
                     n_fit_candidates=len(res.candidates), n_fit_error=len(res.failed_candidates),
                     n_beyond_reach=len(res.beyond_reach_candidates), error=None)
         cands = candidate_table(res, pooled, all_guesses, t, f, lags, acf, counts, star_id, true_p,
-                                prange, rel_tol)
+                                prange, rel_tol, mission=get_mission(meta.get("mission")))
         if len(cands):
             for c in ROW_CONTEXT:
                 cands.insert(1, c, ctx.get(c))

@@ -1,0 +1,11 @@
+{
+ "single": "n50_r0.1_k100_nopoly",
+ "pair": "n100_r0.1_k100_nopoly + n25_r1_k5_t5_p10 | strongest",
+ "triple": "n100_r0.1_k100_nopoly + n100_r0.1_k100_t4_p0.1 + n100_r1_k100_nopoly | vote",
+ "single_amended": "n100_r1_k200_nopoly",
+ "pair_amended": "n100_r1_k200_nopoly + n25_r1_k5_t5_p10 | strongest",
+ "triple_amended": "n100_r0.1_k100_t4_p0.1 + n100_r1_k200_nopoly + n100_r1_k100_nopoly | vote",
+ "single_net": "n100_r1_k200_nopoly",
+ "pair_net": "n100_r1_k200_nopoly + n100_r1_k5_t8_p0.1 | strongest",
+ "triple_net": "n100_r0.1_k100_t4_p0.1 + n100_r1_k200_nopoly + n100_r1_k5_t8_p0.1 | strongest"
+}

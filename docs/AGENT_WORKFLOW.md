@@ -49,7 +49,7 @@ kernel is registered as **"Python (ss_arm64)"**.
 
 ## Reviewing finished work (about 10–20 min per task)
 
-1. **Report README**: does the TL;DR answer the question? Do the numbers
+1. **Report README**: does the TL;DR answer the Key Question/Problem at the top? Do the numbers
    make sense?
 2. **Notebook** (`reports/.../notebook.ipynb`, already executed): look at
    the failure-mode plots. Re-run cells and poke at things if anything

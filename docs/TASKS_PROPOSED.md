@@ -819,6 +819,7 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Not started.** Sources in `docs/BIBLIOGRAPHY.md` (Waalkes et al. 2024; Rackham et al. 2018).
 
 ### P83. Comb checks that tolerate evolving spots (from P77, 2026-12-14)
+- **Status (2026-12-22):** default since the `_v10` baselines. +54 successes over the four dev runs, but +3 / +1 wrong stars on set B (full-year / assigned). **Rae (2026-12-22): adopt it**: `reports/2026-12-22_v10-refresh/`.
 - **Status (2026-12-15): merged** (`reports/2026-12-15_p83-evolving-spots/`, variant `local_evo_l0x`). **Rae (2026-12-15): adopt it as the default, but
   at the next baseline refresh, batched with other changes** (queue in `TASKS.md`, under the roadmap). Not the default until then.
   Judging set +1.6 points success in both modes with wrong unchanged; tuning set full-year +1 wrong star (noise-source period). Noise-free gain is small (P97).
@@ -871,29 +872,6 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Related:** P81 (SMARTS spot counts grow with period). SMARTS sets spot lifetime in units of P, so period interactions learned from it are SMARTS
   physics, not necessarily real stars'. Bibliography: TreeSHAP and a source for the log-uniform convention, checked against ADS.
 - **Agent:** `ranking-model-builder`.
-
-### P92. Mission config: replace the hard-coded TESS constants (Rae, 2026-12-15; from D6; for the coordinator)
-- **Plan (agreed with Rae, 2026-12-21):** keep only the mission name, known systematic periods and sector length in the config. Measure cadence from each
-  light curve (it varies within TESS), so the shortest-period rule (P106) works for any mission. Leave noise and populations out. Goes in before `_v10`.
-- **Rae (2026-12-15): wants the coordinator's opinion on how to implement this, and whether it goes before the P90 retrain, before any code changes.**
-- **Why:** mission knowledge is baked into the general feature layer. `ml_features.py` defines `TESS_ORBIT_DAYS = 13.7` and `TESS_SECTOR_DAYS = 27.4`;
-  they feed `tess_timescale_rel_dist` (the orbit ladder 3.43-54.8 d) and `n_sectors_observed`. On Roman or Kepler data these features are silently
-  meaningless. Some coverage features are in days (`baseline_days`, `largest_gap_days`, `longest_contiguous_days`), which ties the ranker to TESS-like
-  sampling; others are already unitless (`P_over_longest_segment`, `P_over_reach`, `n_cycles_observed_total`).
-- **Idea:** a small mission-config object (cadence, known systematic periods, recommended flux column, maybe segment length) that each loader produces
-  alongside the shared `PreprocessedLightCurve` (`load_smarts_fits`, `tess_lc.load_tess_star`, `wg6.load_wg6_roman`), and that features consume. A generic
-  "relative distance to the nearest known systematic period" feature replaces `tess_timescale_rel_dist`; arrays with no mission get an empty list.
-- **Coordinator's opinion (2026-12-15):** a small mission record per loaded light curve (cadence, known systematic periods, segment length, flux
-  column), produced by each loader; rename `tess_timescale_rel_dist` to a generic "distance to known systematic period" with identical TESS values; leave
-  the day-valued features alone for now; can land with the P90 retrain without overlapping other work.
-- **Rae (2026-12-15): try the small version, but don't over-commit to this design.** Rae isn't convinced it's right: first think through what could
-  meaningfully vary from mission to mission (cadence, gaps, systematics, noise, flux products, blending, period range...) and how to capture it. Keep the
-  change minimal and easy to replace; the design question stays open (D6).
-- **Questions for the coordinator:** where the config lives and how it travels (loader output, argument to `fit_rotation_period` and
-  `extract_candidate_features`, or both); how to keep old feature tables comparable; whether the day-valued coverage features become ratios or stay; whether
-  this changes ranker inputs enough that it must land before the P90 retrain or can wait for the next one; how it interacts with P90's orbit-locked
-  feature option (b).
-- **Agent:** to be decided with the coordinator.
 
 ### P93. Single-target front door, and "batch is built on single" (Rae, 2026-12-15; from D6; not on the Roman Season 1 critical path)
 - **Rae (2026-12-15):** one person with one light curve must be able to get a period easily, without running a target list. Full user-facing plan:
@@ -954,19 +932,6 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Idea:** judge them over the first few teeth inside the early-peaks route, or weight teeth by an ACF-decay envelope. Same rule: tune on one dev set and
   judge on the other, in both modes. Also decide first whether a noise-source-period answer counts as wrong (P83 open question 2).
 - **Agent:** `method-improver`.
-
-### P98. Count answers at a systematic's period as their own outcome, not plain "wrong" (Rae, 2026-12-15; from P83)
-- **Rae (2026-12-15):** answers that match the noise source's own period (or another known systematic, e.g. TESS's ~13.7 d orbit) should be a category
-  separate from "wrong". Why: they tell us how often systematics, not the method, cause errors, which decides whether the catalog runs need
-  pre-conditioning (remove systematics before the search) or post-selection (drop detections that match a known systematic period).
-- **Already there:** the scorecard writes a per-star `noise_period_match` flag (a `wrong` answer within REL_TOL of the noise source's P_ref). This task
-  makes it a top-level outcome (e.g. `wrong_systematic` beside `wrong`) in the scorecard summary, `check_goals.py` and the figures.
-- **Needs Rae's OK in the brief, because it touches protected files:** `benchmarks/scorecard.py` metric definitions, `claude_files/evaluation.py` if
-  the outcome lives there, and how the two-set rule and `goals.json` treat the new category (proposal: the rule's wrong rate excludes
-  `wrong_systematic`, which is tracked and reported on its own). Keep the old `wrong` total recoverable so `_v9` comparisons still work.
-- **When:** batch with the next baseline refresh (queue in `TASKS.md`), so the `_v10` baselines carry the new outcome. It also settles P83's open
-  question 2 (the one-star breach was a noise-source-period answer) and is the outcome P90 needs for the 13.7 d orbit.
-- **Later, for the catalogs:** a post-selection flag for detections at known systematic periods (mission config, P92, holds the periods).
 
 ### P99. Our own ranker training set on real TESS noise, without the pre-computed SMARTS light curves (Rae, 2026-12-15)
 - **Rae (2026-12-15):** the downloaded SMARTS light curves don't go into the final ranker's training set; too many issues found (contaminated
@@ -1106,6 +1071,7 @@ reports come back to the repo), environment and pins (`ss_openblas`), storage an
   become features only (fits P99). See `reports/2026-12-16_p103-periodic-vars-scope/` (open question 1).
 
 ### P106. Short-period pass for delta Sct 0.1–0.125 d (from P103, 2026-12-16)
+- **Status (2026-12-22):** shortest period = max(6 x cadence, 1 hour), done, in the `_v10` baselines. The 10-min pass is still undecided: `reports/2026-12-22_v10-refresh/`.
 - **Rae (2026-12-21): the shortest period searched depends on cadence** (recommended `p_min = 6 x cadence`). To do: implement it and use it for P99's
   "decline, out of range" labels. The 10-min pass below is not decided.
 - On the 30-min grid a ±0.25 P comb window holds < 4 ACF points below P ≈ 0.125 d (`comb_fit._build_windows`), so these delta Sct can't be fit
@@ -1125,27 +1091,6 @@ and `unpopular` from github.com/soichiro-hattori/unpopular @ `5653498` (not on P
 P107 timed our own numpy CPM proxy and took TGLC's cost from its paper. With `tess-cpm`/`unpopular`, `tglc` and `astrocut` installed (separate env if
 the OpenBLAS pins must stay), rerun `reports/2026-12-17_p107-pipeline-phase1/scripts/reduce_bench.py` on the same three cutouts, and time the
 collaborator's pipeline there too if available.
-
-### P112. Our own light curves: 40-star pilot with `unpopular` and TGLC (Rae, 2026-12-21; after P109's timings)
-- **Status (2026-12-22): run, report in draft** (`reports/2026-12-21_p112-lc-pilot-results/`). `unpopular` without its polynomial term works to ~15 d, with it from 30 d up; TGLC did not
-  clearly win. **Waiting for Rae:** stop TGLC, make both versions, tune 10-30 d (P122).
-- **Preparation (2026-12-21):** `reports/2026-12-21_p112-lc-pilot-prep/`; stars `datasets/proposed/p112_pilot_stars.csv`; code
-  `tools/lc_pilot/`; loader option `load_tess_star(keep_levels=True)`. Rae approved the download, star list and pass limits.
-  **Rae, 2026-12-21:** `unpopular` on all 40 stars; TGLC only on the three most crowded rotators, dropped if it does not clearly win there. 42.6 GB in all.
-- **Goal:** how good our own light curves look, above all across sectors, and what they cost. Large runs go to the RRN (P111).
-- **Loader option first:** `tess_lc.load_tess_star` divides each sector by its own median, which erases real level changes between sectors. Add an option
-  that keeps the levels; the default stays as it is.
-- **Stars (about 40, 4-6 consecutive sectors each, outside `tess_validation_v1`):** 15 long-period variables (Rae's idea: smooth over more than a sector, so
-  their sector joins should line up), 15 quiet stars, 10 known rotators. Match brightness across the groups and avoid saturated stars. Take the rotators from
-  cluster stars with CDIPS light curves in consecutive sectors.
-- **Compare on the same stars, where available:** `unpopular`, TGLC, SPOC, QLP (comparison only), and the published CDIPS light curves from MAST, raw and
-  corrected. We don't run the CDIPS pipeline: it reduces whole CCDs per sector, is tested only on Linux, and needs `fitsh`, a Gaia DR2 copy, astrometry.net
-  and PostgreSQL. Robby's pipeline joins when his documentation arrives.
-- **Measure:** jumps at sector and orbit breaks, point-to-point noise, recovery of known periods, and cost per star-sector.
-- **Guard against a false pass:** a correction can make joins line up by removing the slow signal. Compare the variables with ground-based light curves,
-  and inject known slow signals into the pixels before the correction.
-- **Size:** very roughly 70 GB of 50x50 cutouts streamed over 1-2 h for `unpopular` (from P107's per-sector figures). TGLC needs larger cutouts; see P109.
-  Tell Rae the download size and get an OK before starting it.
 
 ### P113. SPOC quiet-star list (Rae, 2026-12-21; for the SPOC training set and SPOC ranker)
 - **Why:** Rae wants a full SPOC catalog in the TESS paper, so the SPOC noise pool and ranker can go ahead before the fainter-star pipeline is chosen.
@@ -1177,11 +1122,6 @@ collaborator's pipeline there too if available.
 - `keep_levels=True` stops the loader from dividing each sector by its own median, which removes part of any signal longer than ~27 d. Test on SPOC stars
   with known long periods whether recovery improves, and whether the 1-2% calibration steps left between sectors create false periods on quiet stars.
 
-### P122. An `unpopular` setting that keeps 10-30 d signals (from P112, 2026-12-22)
-- Neither pilot setting is reliable there: without the polynomial term a 15-d signal keeps ~40% of its amplitude and 30 d is found in 13 of 30 tries; with it, 15 d is found in 1 of 30.
-- Vary the regularisation, number of predictor pixels, block size (k) and polynomial order on P112's cutouts (local, no download); inject 7-30 d at several amplitudes. Tune on
-  half the quiet stars, judge on the other half. If no setting covers the range, design how the pipeline combines the two versions.
-
 ### P123. Catch bright stars beyond 42 arcsec in the neighbour-light check (from P112, 2026-12-22)
 - Three of P112's ten rotators have 5-12x their own light in a 3x3 aperture although the 42-arcsec check gave 11-48%. Weight each neighbour by the light it spills into the aperture, out to
   a radius that grows with its brightness. The quiet-star vetting uses the same kind of check: count how many of its stars this touches.
@@ -1190,6 +1130,16 @@ collaborator's pipeline there too if available.
 - **Status (2026-12-22): built, report in draft** (`reports/2026-12-22_p126-pixel-injection/`). `claude_files/pixel_injection.py`, adapter and usage in `tools/injection/`. Reproduces the pilot's
   `unpopular` light curves bit for bit.
 - **Real TESS PRF added (Rae, 2026-12-22):** `TessPRF`, files from MAST in `data/tess_prf/`. Best match to real stars: 0.68% misfit per pixel against 1.65% for the Gaussian.
-- **Waiting for Rae:** make the TESS PRF the default for new work, and whether to recheck the assumed brightness (injected signals look ~12% weak).
+- **Waiting for Rae:** make the TESS PRF the default for new work (the 0.8-pixel Gaussian stays the default until then), and the brightness check (P131).
 - **Later:** move `tools/lc_pilot/` onto it once P122's tuning is done, and recompute the pilot's between-sector fractions with `between_paired`. An adapter for Robby's pipeline when its
   documentation arrives (questions for Robby are in `tools/injection/README.md`).
+### P124. Test the `unpopular` shortlist on evolving spots and more quiet stars (from P122, 2026-12-22)
+- **Status (2026-12-22): evolving-spot part approved by Rae, in progress** (existing cutouts). The false-period check on more quiet stars waits for Rae's OK on a download size.
+- P122 used steady sinusoids on 15 quiet stars. Inject evolving-spot light curves into the pixels for its three options, and measure false periods on many more quiet stars, above all at 13-14 d (the TESS orbit).
+- Needs new cutouts for the extra quiet stars: give Rae the download size first. Use the pixel-injection module once it exists. `tools/lc_pilot/fast_unpopular.py` makes extra signals nearly free.
+- Side question: take amplitudes from setting D (keeps a median of 89-100% at 1-30 d) once another version has found the period?
+
+### P131. Check the brightness assumed for injected signals (from P126, 2026-12-22)
+- We assume 15,000 e-/s for a magnitude-10 star. With the real TESS PRF, 43 star-sectors of uncrowded quiet stars are 14% brighter than that predicts, so injected signals are probably ~12% weaker than
+  their nominal size. Up to 5 points may be neighbours' light. Fractions kept are not affected; limits on the weakest signal we can find are.
+- Measure it on more stars, across cameras and magnitudes, with neighbours subtracted; then set `zero_point`. Existing cutouts may be enough. Small.

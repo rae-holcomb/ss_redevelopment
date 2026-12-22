@@ -1,0 +1,111 @@
+role,tic,true,found,outcome
+"current, no polynomial",372913044,2.777,2.7308,correct
+"current, no polynomial",372913433,3.504,3.4508,correct
+"current, no polynomial",358466920,3.205,3.1822,correct
+"current, no polynomial",410451892,5.171,5.1198,correct
+"current, no polynomial",382577844,2.135,2.0617,correct
+"current, no polynomial",308307384,3.03,3.081,correct
+"current, no polynomial",358467394,3.317,3.4432,correct
+"current, no polynomial",372913322,3.911,4.0929,correct
+"current, no polynomial",358467019,1.583,1.5731,correct
+"current, no polynomial",358466810,6.82,6.6665,correct
+"current, polynomial",372913044,2.777,,none
+"current, polynomial",372913433,3.504,,none
+"current, polynomial",358466920,3.205,3.1839,correct
+"current, polynomial",410451892,5.171,5.0603,correct
+"current, polynomial",382577844,2.135,2.0615,correct
+"current, polynomial",308307384,3.03,3.0876,correct
+"current, polynomial",358467394,3.317,3.2686,correct
+"current, polynomial",372913322,3.911,4.1773,correct
+"current, polynomial",358467019,1.583,1.5685,correct
+"current, polynomial",358466810,6.82,6.6836,correct
+both current,308307384,3.03,3.081,correct
+both current,358466810,6.82,6.6665,correct
+both current,358466920,3.205,3.1822,correct
+both current,358467019,1.583,1.5731,correct
+both current,358467394,3.317,3.4432,correct
+both current,372913044,2.777,2.7308,correct
+both current,372913322,3.911,4.0929,correct
+both current,372913433,3.504,3.4508,correct
+both current,382577844,2.135,2.0617,correct
+both current,410451892,5.171,5.0603,correct
+single,372913044,2.777,2.7436,correct
+single,372913433,3.504,,none
+single,358466920,3.205,3.2094,correct
+single,410451892,5.171,5.0565,correct
+single,382577844,2.135,2.0602,correct
+single,308307384,3.03,3.0856,correct
+single,358467394,3.317,3.3678,correct
+single,372913322,3.911,4.0937,correct
+single,358467019,1.583,1.5739,correct
+single,358466810,6.82,6.6732,correct
+pair,308307384,3.03,3.081,correct
+pair,358466810,6.82,6.6665,correct
+pair,358466920,3.205,3.1822,correct
+pair,358467019,1.583,1.5731,correct
+pair,358467394,3.317,3.4432,correct
+pair,372913044,2.777,2.7308,correct
+pair,372913322,3.911,4.0929,correct
+pair,372913433,3.504,3.4508,correct
+pair,382577844,2.135,2.0617,correct
+pair,410451892,5.171,5.0177,correct
+triple,308307384,3.03,3.081,correct
+triple,358466810,6.82,6.6764,correct
+triple,358466920,3.205,3.1822,correct
+triple,358467019,1.583,1.5731,correct
+triple,358467394,3.317,3.4432,correct
+triple,372913044,2.777,2.7308,correct
+triple,372913322,3.911,4.0929,correct
+triple,372913433,3.504,3.4508,correct
+triple,382577844,2.135,2.0619,correct
+triple,410451892,5.171,5.0575,correct
+"single_amended, single_net",372913044,2.777,2.7489,correct
+"single_amended, single_net",372913433,3.504,,none
+"single_amended, single_net",358466920,3.205,3.2094,correct
+"single_amended, single_net",410451892,5.171,5.0449,correct
+"single_amended, single_net",382577844,2.135,2.0615,correct
+"single_amended, single_net",308307384,3.03,3.1036,correct
+"single_amended, single_net",358467394,3.317,3.4797,correct
+"single_amended, single_net",372913322,3.911,4.0927,correct
+"single_amended, single_net",358467019,1.583,1.5762,correct
+"single_amended, single_net",358466810,6.82,6.6747,correct
+pair_amended,308307384,3.03,3.1036,correct
+pair_amended,358466810,6.82,6.6747,correct
+pair_amended,358466920,3.205,3.2094,correct
+pair_amended,358467019,1.583,1.5762,correct
+pair_amended,358467394,3.317,3.4797,correct
+pair_amended,372913044,2.777,2.7489,correct
+pair_amended,372913322,3.911,4.0927,correct
+pair_amended,372913433,3.504,,none
+pair_amended,382577844,2.135,2.0615,correct
+pair_amended,410451892,5.171,5.0449,correct
+triple_amended,308307384,3.03,3.1036,correct
+triple_amended,358466810,6.82,6.6747,correct
+triple_amended,358466920,3.205,3.2094,correct
+triple_amended,358467019,1.583,1.5762,correct
+triple_amended,358467394,3.317,3.4797,correct
+triple_amended,372913044,2.777,2.7489,correct
+triple_amended,372913322,3.911,4.0927,correct
+triple_amended,372913433,3.504,,none
+triple_amended,382577844,2.135,2.0615,correct
+triple_amended,410451892,5.171,5.0449,correct
+pair_net,308307384,3.03,3.1036,correct
+pair_net,358466810,6.82,6.6747,correct
+pair_net,358466920,3.205,3.2094,correct
+pair_net,358467019,1.583,1.5762,correct
+pair_net,358467394,3.317,3.4797,correct
+pair_net,372913044,2.777,2.7489,correct
+pair_net,372913322,3.911,4.0927,correct
+pair_net,372913433,3.504,,none
+pair_net,382577844,2.135,2.0615,correct
+pair_net,410451892,5.171,5.0449,correct
+triple_net,308307384,3.03,3.1036,correct
+triple_net,358466810,6.82,6.6747,correct
+triple_net,358466920,3.205,3.2094,correct
+triple_net,358467019,1.583,1.5762,correct
+triple_net,358467394,3.317,3.4797,correct
+triple_net,372913044,2.777,2.7489,correct
+triple_net,372913322,3.911,4.0927,correct
+triple_net,372913433,3.504,,none
+triple_net,382577844,2.135,2.0615,correct
+triple_net,410451892,5.171,5.0449,correct

@@ -1,0 +1,5 @@
+set,n_wrong,n_systematic,n_noise,n_orbit,n_both,n_near_27p4,chance_noise,chance_noise_p95,p_value_noise,chance_orbit,noise_period_known
+a_fy,15,5,5,1,1,1,1.0211267605633803,3.0,0.0018,1.1475,15
+a_as,20,5,5,0,0,0,0.7582159624413146,2.0,0.0006,0.385,20
+b_fy,35,10,10,0,0,2,1.605,4.0,0.0,2.695,35
+b_as,20,4,1,3,0,2,1.312,3.0,0.7538,1.2375,20

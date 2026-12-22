@@ -124,6 +124,10 @@ TGLC fits a whole field, so its cost per star falls when many targets share a fi
 
 ## Open questions for Rae
 
+**Rae's decisions, 2026-12-22 (passed on by the coordinating session):** (1) TGLC is paused until Robby's pipeline can be compared on the same stars. (2) Making both versions for every star waits. (3) Tune for
+7-30 d, with a 1-d signal added to protect fast rotators: done, see [the tuning report](../2026-12-22_p122-unpopular-tuning/README.md). (4) Keep the cutouts. (5) Keep the three contaminated rotators as hard cases. The questions
+as asked:
+
 1. **Stop TGLC?** I recommend yes, at least until Robby's pipeline can be compared on the same stars. Nothing more is running.
 2. **Make both `unpopular` versions for each star?** I recommend yes, with 3x3 pixels: the version without the polynomial for short periods and the one with it for about 30 d and longer. They cost seconds. How the
    pipeline should combine two answers still has to be designed.

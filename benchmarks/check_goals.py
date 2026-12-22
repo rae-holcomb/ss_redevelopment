@@ -39,6 +39,13 @@ Baselines written before v4 lack these keys: a goal or guard on them reports
 "n/a" for the baseline and cannot trip, so they are reported, not guarded,
 until a v4 baseline exists.
 
+Wrong answers in three numbers (scorecard v7, P98)
+-------------------------------------------------
+Every scorecard run also prints its wrong answers as total = systematic + other, where "systematic" means the answer matches
+the noise source's own period or a known systematic period of the mission. This table is for reading only: goals, guards and
+the two-set rule judge on the total (``final.*.wrong``), so moving answers between the two kinds can never pass a change.
+Baselines written before v7 have only the total. The exit code is 1 if the two kinds don't add up to the total.
+
 Usage
 -----
     python benchmarks/check_goals.py runs/new/metrics.json
@@ -179,6 +186,25 @@ def _fmt(x) -> str:
     return f"{x:6.3f}"
 
 
+def print_wrong_split(m: dict, base: dict | None) -> bool:
+    """Print total / systematic / other wrong rates, overall and per period bin; False if they don't add up."""
+    ok = True
+    rows = [("final.overall", "overall")] + [(p.rsplit(".", 1)[0], p.split(".by_bin.")[1].rsplit(".", 1)[0])
+                                              for p in expand(m, "final.by_bin.*.wrong")]
+    keys = ("wrong", "wrong_systematic", "wrong_other")
+    print("\nWrong answers (goals and guards judge on the total only):")
+    print(f"{'':8} {'total':>6} {'system':>6} {'other':>6}" + ("   baseline: total system  other" if base else ""))
+    for path, label in rows:
+        v = [get_path(m, f"{path}.{k}") for k in keys]
+        line = f"{label:8} " + " ".join(_fmt(x) for x in v)
+        if base:
+            line += f"{'':12}" + " ".join(_fmt(get_path(base, f"{path}.{k}")) for k in keys)
+        if None not in v and not math.isclose(v[0], v[1] + v[2], abs_tol=1e-9):
+            ok, line = False, line + "  <-- PARTS DON'T ADD UP"
+        print(line)
+    return ok
+
+
 def main(argv=None) -> int:
     """CLI entry point; returns the process exit code."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -256,6 +282,9 @@ def main(argv=None) -> int:
               f"{_fmt(b)}  {g['metric']}{note}")
         if g.get("description"):
             print(f"{'':21}{g['description']}")
+
+    if get_path(m, "final.overall.wrong") is not None and not print_wrong_split(m, base):
+        failed = True
 
     if base and "cards" not in m:
         guard = goals.get("regression_guard", {})

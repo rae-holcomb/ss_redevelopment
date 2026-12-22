@@ -66,6 +66,7 @@ from typing import Optional, Sequence, Union
 
 import numpy as np
 
+from mission import TESS
 from preprocessing import NoUsableSectorsError, PreprocessedLightCurve
 
 FLUX_COLUMNS = ("SAP_FLUX", "PDCSAP_FLUX")
@@ -266,4 +267,4 @@ def load_tess_star(paths: Sequence[Union[str, Path]], flux_column: str = "SAP_FL
         time=time_even - t0, flux=flux_even, true_period=None if true_period is None else float(true_period),
         sectors_used=[s["sector"] for s in usable if s["sector"] is not None], segments=segments, diagnostics=diag,
         source_path=";".join(s["path"] for s in usable), n_orbits_total=len(secs),
-        n_orbits_flagged=int(len(secs) - len(usable)), meta=meta)
+        n_orbits_flagged=int(len(secs) - len(usable)), mission=TESS, meta=meta)

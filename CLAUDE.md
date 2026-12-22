@@ -38,7 +38,7 @@ ultimately feeding a supervised ranking model. Codes primarily in Python.
 - `benchmarks/`: `scorecard.py` (standard benchmark → `metrics.json` +
   figures; also the batch runner for any manifest, with per-method Stage-1
   results in `per_method.csv`), `check_goals.py` (grades against `goals.json`
-  and a baseline), `baselines/` (committed reference metrics; use `dev_medium_clean_v2_*_v9` and `dev_medium_b_clean_*_v9`).
+  and a baseline), `baselines/` (committed reference metrics; use `dev_medium_clean_v2_*_v10` and `dev_medium_b_clean_*_v10`).
 - `datasets/`: frozen dev/holdout manifests (`dev_small`, `dev_medium`, `holdout`; see
   `datasets/README.md`). **Develop and judge only on the noise-clean copies `dev_small_clean_v2.csv` /
   `dev_medium_clean_v2.csv`** (Rae, 2026-11-16; `_v2` since the 2026-12-14 flag refresh, the v1 files are history): they drop stars whose real-TESS noise source is flagged
@@ -134,7 +134,7 @@ task from `docs/TASKS.md`:
   **dev_medium_clean_v2 full-year (852 stars) is the default judging set for method changes**
   (`--manifest datasets/dev_medium_clean_v2.csv --data-root data/smarts_dev --ignore-manifest-sectors`,
   ~40 s full-year at 6 workers on the M5 Pro, assigned is shorter; Rae's standing OK, 2026-10-21; baseline
-  `benchmarks/baselines/dev_medium_clean_v2_fullyear_v9.json`; `dev_medium_clean_v2_assigned_v9` for assigned). Use assigned coverage (no
+  `benchmarks/baselines/dev_medium_clean_v2_fullyear_v10.json`; `dev_medium_clean_v2_assigned_v10` for assigned). Use assigned coverage (no
   `--ignore-manifest-sectors`) for coverage-robustness work. Never run the holdout
   without Rae; anything larger than dev_medium is Rae's local job.
 - New follow-up ideas go at the end of `docs/TASKS_PROPOSED.md`.
