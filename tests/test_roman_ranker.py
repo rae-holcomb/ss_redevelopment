@@ -90,3 +90,21 @@ def test_limits():
         assert (conf > tr.limit_for_bad(conf, b, n)).sum() == told
     assert (conf > tr.limit_for_purity(conf, b, 0.6)).sum() == 5 and (conf > tr.limit_for_purity(conf, b, 0.65)).sum() == 3
     assert (conf > tr.limit_for_purity(conf, b, 1.0)).sum() == 1
+
+
+# --- judging ---
+import judge as jd  # noqa: E402
+
+
+def test_false_short_periods():
+    got = jd.false_short([0.1, 0.1, 0.1, 0.5, 0.1], ["wrong", "wrong", "correct", "wrong", "none"], [5, 0.9, 5, 5, 5])
+    assert got.tolist() == [True, False, False, False, False]
+
+
+def test_summary_and_verdict():
+    t = pd.DataFrame(dict(mag=[17] * 5, true_period=[0.5, 5.0, 5.0, 30.0, 100.0], snr=[1, 1, 0.05, 1, 1]))
+    h = jd.summary(t, ["none", "correct", "none", "none", "none"], [np.nan, 5, np.nan, np.nan, np.nan])
+    r = jd.summary(t, ["correct", "correct", "correct", "wrong", "none"], [0.5, 5, 5, 0.2, np.nan])
+    assert (r["right"], r["bad_all"], r["wrong_all"], r["beyond_wrong"], r["short"], r["n_slow"]) == ({17: 3}, 2, 1, 1, 1, 4)
+    v = jd.verdict(r, h)
+    assert v["mean_gain"] == pytest.approx(200 / 3) and v["useful_right"] and v["short_exceeded"] and not v["useful"]
