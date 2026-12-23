@@ -1,0 +1,17 @@
+stars,what,k,n,rate,lo,hi
+all,every case,49,477,0.1027,0.07858,0.1332
+all,clear,30,477,0.06289,0.04441,0.08836
+all,"clear, neighbour named",19,477,0.03983,0.02565,0.06137
+all,"clear, no neighbour named",11,477,0.02306,0.01292,0.04082
+Kepler field,every case,31,361,0.08587,0.06115,0.1193
+Kepler field,clear,25,361,0.06925,0.04734,0.1002
+Kepler field,"clear, neighbour named",19,361,0.05263,0.03395,0.08073
+Kepler field,"clear, no neighbour named",6,361,0.01662,0.007639,0.03578
+clusters,every case,18,116,0.1552,0.1005,0.232
+clusters,clear,5,116,0.0431,0.01855,0.09695
+clusters,"clear, neighbour named",0,116,0,0,0.03205
+clusters,"clear, no neighbour named",5,116,0.0431,0.01855,0.09695
+main period visible,every case,40,286,0.1399,0.1044,0.1848
+main period visible,clear,21,286,0.07343,0.04852,0.1096
+main period visible,"clear, neighbour named",11,286,0.03846,0.02161,0.06755
+main period visible,"clear, no neighbour named",10,286,0.03497,0.0191,0.06316

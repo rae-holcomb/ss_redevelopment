@@ -1,0 +1,28 @@
+{
+ "santos19_table5": {
+  "stars": 270,
+  "with_p2": 245
+ },
+ "fetherolf23": {
+  "n": 10887,
+  "frac_ratio_within_10pct_of_2": 0.33085331128869294,
+  "frac_ratio_within_3pct_of_2": 0.1849912739965096,
+  "frac_p1_below_1d": 0.20290254431891247,
+  "frac_radius_above_3": 0.3725544227059796,
+  "strength_ratio_quantiles": {
+   "0.05": 0.4039417029522062,
+   "0.25": 0.5946972667307201,
+   "0.5": 0.7492805755395684,
+   "0.75": 0.8794989392992008,
+   "0.95": 0.9806897369188873
+  }
+ },
+ "tars": {
+  "n": 1046317,
+  "flag_multiple_periods": 0.19432065043385513,
+  "n_astrometrically_clean": 879911,
+  "second_peak_rate_clean": 0.020012251239045768,
+  "frac_with_possible_contaminant": 0.5267524086868511,
+  "check_all_clean_count": 314650
+ }
+}

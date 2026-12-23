@@ -1,0 +1,17 @@
+flux,half,limit,what,k,n,rate,lo,hi
+pdcsap,calibration,7.75,separate,5,562,0.008897,0.003806,0.02066
+pdcsap,calibration,7.75,close,1,562,0.001779,0.0003142,0.01001
+pdcsap,calibration,7.75,harmonic,1,562,0.001779,0.0003142,0.01001
+pdcsap,calibration,7.75,instrument,0,562,0,0,0.006789
+pdcsap,check,7.75,separate,5,557,0.008977,0.00384,0.02084
+pdcsap,check,7.75,close,1,557,0.001795,0.000317,0.0101
+pdcsap,check,7.75,harmonic,0,557,0,0,0.006849
+pdcsap,check,7.75,instrument,0,557,0,0,0.006849
+sap,calibration,6.8,separate,5,562,0.008897,0.003806,0.02066
+sap,calibration,6.8,close,0,562,0,0,0.006789
+sap,calibration,6.8,harmonic,0,562,0,0,0.006789
+sap,calibration,6.8,instrument,0,562,0,0,0.006789
+sap,check,6.8,separate,4,557,0.007181,0.002796,0.01832
+sap,check,6.8,close,0,557,0,0,0.006849
+sap,check,6.8,harmonic,1,557,0.001795,0.000317,0.0101
+sap,check,6.8,instrument,0,557,0,0,0.006849
