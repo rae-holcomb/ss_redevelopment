@@ -156,6 +156,49 @@ def page(row, ev: pd.DataFrame, axs) -> None:
         ax.tick_params(labelsize=5)
 
 
+def passing_fold(tic: int, flux="pdcsap", lim=es.Limits()) -> dict:
+    """The strongest fold that passes the limits, from the star's saved measurements."""
+    m = pickle.load(open(WORK / "stars" / f"{tic}.pkl", "rb"))["m"][flux]["folds"]
+    ok = [f for f in m if f["snr"] >= lim.fold_snr and f["ratio"] >= lim.fold_ratio and f["present"] >= lim.fold_present and f["n_events"] >= 2]
+    return max(ok, key=lambda f: f["snr"], default={})
+
+
+def fold_page(row, ev: pd.DataFrame, axs) -> None:
+    """Six panels for a fold: the sectors it used with its dips marked, up to four of its dips, the folded curve with 30-min averages."""
+    d, f = load(row.tic), passing_fold(row.tic)
+    P, t0, dur = f["period"], f["t0"], f["dur"]
+    cur = {k: flat_all([x for x in d[k] if x[0] in f["sectors"]]) for k in COL}
+    t, y = cur["pdcsap"]
+    lim = 100 * max(3.0 * f["depth"], 4 * es.robust_std(y))
+    n = np.arange(np.ceil((t[0] - t0 - dur) / P), np.floor((t[-1] - t0 + dur) / P) + 1)
+    seen = [c for c in t0 + n * P if (np.abs(t - c) < dur / 2).sum() >= 2]
+    for k in COL:
+        axs[0].plot(*cur[k] * np.array([[1], [100]]), ".", ms=1, color=COL[k], alpha=0.5, rasterized=True)
+        axs[5].plot((cur[k][0] - t0 + P / 2) % P - P / 2, 100 * cur[k][1], ".", ms=1, color=COL[k], alpha=0.3, rasterized=True)
+    for c in seen:
+        axs[0].axvline(c, color="k", lw=0.5, alpha=0.6)
+    axs[0].set_title(f"TIC {row.tic}  T={row.Tmag:.1f}  sectors {f['sectors']} of {row.n_sectors}  fold S/N {f['snr']:.1f} ratio {f['ratio']:.2f}", fontsize=7, loc="left")
+    x = (t - t0 + P / 2) % P - P / 2
+    b = np.floor(x / (1 / 24)).astype(int)
+    u = np.unique(b)
+    axs[5].plot((u + 0.5) / 24, [100 * np.mean(y[b == q]) for q in u], "k-", lw=0.8)
+    axs[5].set_xlim(-1.5, 1.5)
+    axs[5].set_title(f"P={P:.3f} d, {100 * f['depth']:.2f}%, {len(seen)} dips in data", fontsize=6)
+    for ax, c in zip(axs[1:5], seen + [None] * 4):
+        if c is None:
+            ax.set_axis_off()
+            continue
+        for k in COL:
+            m = np.abs(cur[k][0] - c) < 1.2
+            ax.plot(cur[k][0][m] - c, 100 * cur[k][1][m], ".", ms=2, color=COL[k], alpha=0.6, rasterized=True)
+        ax.axvspan(-dur / 2, dur / 2, color="0.85", zorder=0)
+        near = ev[(ev.flux == "pdcsap") & (ev.tic != row.tic) & (np.abs(ev.t - c) < 0.15)].tic.nunique()
+        ax.set_title(f"t={c:.2f}, {near} other stars dip", fontsize=6)
+    for ax in axs:
+        ax.set_ylim(-lim, lim * 0.8)
+        ax.tick_params(labelsize=5)
+
+
 def plot(s: pd.DataFrame, per_page=6, stem="page") -> None:
     import matplotlib
     matplotlib.use("Agg")
@@ -166,7 +209,7 @@ def plot(s: pd.DataFrame, per_page=6, stem="page") -> None:
         g = s.iloc[i:i + per_page]
         fig, axs = plt.subplots(len(g), 6, figsize=(17, 2.1 * len(g)), squeeze=False, gridspec_kw=dict(width_ratios=[2.4, 1, 1, 1, 1, 1.6]))
         for (_, row), a in zip(g.iterrows(), axs):
-            page(row, ev, a)
+            (fold_page if row.routes == "fold:pdcsap" else page)(row, ev, a)
         fig.tight_layout()
         fig.savefig(PAGES / f"{stem}_{i // per_page:02d}.png", dpi=100)
         plt.close(fig)

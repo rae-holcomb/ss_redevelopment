@@ -911,7 +911,8 @@ collaborator's pipeline there too if available.
 ### P138. Eclipsing stars left in the quiet and noise lists (from P136, 2026-12-22)
 - **Rae (2026-12-22): TIC 233738966 leaves the quiet pool, done:** `DROP_BY_HAND` in `tools/quiet_stars/spoc_list.py`, list rebuilt (2,807 pass; pool weights updated). The SPOC training trial drops it too.
 - **Rae (2026-12-22): TIC 10002408980 flagged, done** through `benchmarks/noise_exclude_extra.csv`; new clean lists and rescored `_v10` baselines.
-- Left: the quiet screen's box search counts deep, narrow eclipses as one event: fix and rerun it. Search the other SMARTS noise sources for eclipses. Put the new flag in the drive's
+- **Quiet-star part done 2026-12-22 (draft, `reports/2026-12-22_p138-quiet-star-eclipses/`); Rae decides on removals.** The box search finds the eclipses, but the star keeps only one sector, often one with a single eclipse. A separate check (`claude_files/eclipse_screen.py`) flags 90 of 2,807 pool stars: 4 clear (TIC 85790810, 185014825, 33831432, 349373467), 2 doubtful (292516922, 266658981), 84 artefacts. Verdicts: `tools/quiet_stars/eclipse_verdicts.csv`. Removal is one line per star in `DROP_BY_HAND`, then `spoc_list.py list`.
+- Left: search the other SMARTS noise sources for eclipses. Put the new flag in the drive's
   `noise_source_flags.csv.gz`, which `build_train_sample.py`, `build_dev_medium_b.py` and `build_feature_tables.py` read directly.
 
 ### P141. Our own TESS ranker: adopt it as the starting point, then improve it (from P99's SPOC design; direction set by Rae, 2026-12-22)
@@ -994,3 +995,10 @@ collaborator's pipeline there too if available.
 
 ### P162. A false period shared by many Roman stars (from P158, 2026-12-22)
 - Not covered by P158: a pattern repeating with the dither or calibration schedule would give many stars the same period. Add it as a noise source, and check whether a count of equal periods across a field catches it.
+
+### P172. Make the eclipse check cleaner and use it when quiet stars are added (from P138, 2026-12-22)
+- 59 of its 84 false flags are folds of ramps at the ends of data stretches. Leave folded dips within about 0.5 d of a stretch end out of the count, and mark dips where the background jumps (asteroids). Set and test it on new quiet stars, since these have been looked at.
+- Then run it on every star added to the pool, next to the old screen.
+
+### P173. Shallow repeating dips in many-sector quiet stars (from P138, 2026-12-22; low priority)
+- The check folds at most three sectors at a time, so dips of 0.1-0.3% are found only about half the time. Folding all sectors of a star together would go deeper, but costs more. Worth it only if such dips are shown to matter for the ranker.
