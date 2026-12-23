@@ -221,7 +221,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Lundberg, S. M., Erion, G. G., & Lee, S.-I. 2018,** "Consistent Individualized Feature Attribution for Tree Ensembles", arXiv e-prints, arXiv:1802.03888. [doi:10.48550/arXiv.1802.03888](https://doi.org/10.48550/arXiv.1802.03888) (checked on ADS, 2018arXiv180203888L).
 - **Used:** TreeSHAP, the exact polynomial-time SHAP values for tree ensembles, and SHAP interaction values (the main effect of a feature on the diagonal, each pairwise interaction split equally between the two off-diagonal entries), as implemented in XGBoost's `pred_contribs` and `pred_interactions`.
-- **Used for:** P81: how much the ranker uses the amplitude features (SHAP push between a star's correct row and its P/2 or 2P row). P91 step 2: splitting the period features' SHAP into main effect (a prior) and interactions (context).
+- **Used for:** P81: how much the ranker uses the amplitude features (SHAP push between a star's correct row and its P/2 or 2P row). P91 step 2: splitting the period features' SHAP into main effect (a prior) and interactions (context). P145 (2026-12-22): feature importance of the Roman ranker.
 - **Read:** abstract on ADS (2026-12-15), and the interaction-value convention as XGBoost documents it; the algorithms were not re-derived.
 
 **Lundberg, S. M., Erion, G., Chen, H., DeGrave, A., et al. 2020, Nature Machine Intelligence, 2, 56.** "From local explanations to global understanding with explainable AI for trees." [doi:10.1038/s42256-019-0138-9](https://doi.org/10.1038/s42256-019-0138-9) (checked on Crossref; 10 authors; not found in ADS).
@@ -283,7 +283,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Chen, T., & Guestrin, C. 2016,** "XGBoost: A Scalable Tree Boosting System", in Proc. 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 785–794. [doi:10.1145/2939672.2939785](https://doi.org/10.1145/2939672.2939785), arXiv:1603.02754 (checked on Crossref and ADS). We use xgboost 3.4.1.
 - **Used:** gradient-boosted learning to rank (`rank:ndcg`, one query per star).
-- **Used for:** the candidate ranker (T11 v0, ranker v1, P62, P64; `claude_files/ranking_model.py`, `tools/train_ranker.py`).
+- **Used for:** the candidate ranker (T11 v0, ranker v1, P62, P64; `claude_files/ranking_model.py`, `tools/train_ranker.py`); the preliminary Roman ranker (P145, 2026-12-22; `tools/roman_ranker/`).
 - **Read:** documentation. The paper is not read.
 
 **Claytor, Z. R., Lucas, M., & Llama, J. 2021, butterpy** (Zenodo, v0.1.0). [doi:10.5281/zenodo.4722052](https://doi.org/10.5281/zenodo.4722052). We use v1.1.0 (GitHub tag).

@@ -1038,3 +1038,20 @@ Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Ra
 - (a) SPOC's published trend vectors, to apply a loss to injected signals: price the download first. (b) About 200 Kepler stars with known periods of 1-40 d, outside `tess_validation_v1`: compare SAP and
   PDCSAP amplitude at the known period. **Done 2026-12-22** (`reports/2026-12-22_p140-pdc-loss/`, 195 stars): PDCSAP keeps 0.78 at 8-12 d, 0.27 at 12-16 d, 0.22 at 16-24 d, less than the supposed worst case. **Decided (Rae,
   2026-12-22): if PDCSAP is chosen, training signals are weakened by this measured loss**, so (a) is not needed. Plan: `tools/spoc_training/KEPLER_PLAN.md`, committed before any light curve was read.
+
+### P145. First full Roman scorecard, then a ranker on Roman data (on the critical path; from the 2026-12-22 stock-take)
+- **First part done (2026-12-22, draft):** `reports/2026-12-22_p145-roman-scorecard/`. Right period for 47% / 41% / 28% of 2,177 stars up to 24.8 d at F146 17 / 19 / 21, 98-99% of reported periods right.
+  A perfect ranker on the same candidates would reach about 68-70% / 61-63% / 47-48% (luck removed). The ranker on Roman data is open.
+- Longest searchable period is 24.8 d for a 71-d season, so report the stars at 24.8-35.5 d (6%) separately: they can only be declined.
+- **Merged, and its six runs installed as the Roman baseline (Rae, 2026-12-22):** `benchmarks/baselines/romrot_{v2a,beyond_v2a}_m{17,19,21}_v10.json`. Next: settle lucky matches in the labels (P156), then the ranker.
+- **Rae (2026-12-22): the Roman ranker is preliminary.** Once real Roman light curves are in hand, the training set and ranker are rebuilt with real Roman noise. So keep the noise source replaceable and the build scripted end to end; don't over-tune to the simulated noise. Commissioning data: P146.
+- **Ranker done (2026-12-22, draft):** `reports/2026-12-22_p145-roman-ranker/`, code in `tools/roman_ranker/`. Right period for 59% / 53% / 37% of stars up to 24.8 d (hand-set checks 47% / 41% / 28%) with 85 bad answers instead of 100 in 9,000
+  light curves. More training stars are not recommended now; the noise source is one function (`noise.py`) and `run_all.sh` rebuilds everything. Rae decides on adoption and the decline limit.
+- Then: no record of any ranker being scored on Roman data. Training for Roman follows the same rule: our own light curves, not SMARTS. `romrot_v2a` is self-made, but it is the test set; draw training stars separately.
+- **Merged and adopted (Rae, 2026-12-22):** the working preliminary Roman ranker, with the strict (main) decline limit. Models in `runs/roman_ranker_v0/` (not in git; `run_all.sh` rebuilds them in about 20 min), choice and limits in `tools/roman_ranker/frozen.json`. Pipeline defaults unchanged. Follow-ups: P157, P158.
+
+### P156. Lucky matches in ranker training labels (from P145, 2026-12-22; settle before training on Roman data)
+- In Roman stars with amplitude / noise below 0.1, 29-30% have a fitted candidate within the success window, the same as by chance (27-28%). Labelled "right", these teach a ranker to trust noise.
+- Compare: labels as now; stars below an amplitude / noise limit labelled as having no right candidate; and leaving those stars out. The same question may apply to the TESS sets.
+- **Result (2026-12-22, draft, Roman ranker report section 7):** labels as now and "no right candidate" tie at the strict limit (1,101 and 1,100 right on validation); the second is slightly better at a loose limit. Leaving the stars out is worse. Kept labels as now.
+- **Done (2026-12-22):** labels as now, tied with "nothing right" for no-signal stars; leaving those stars out was worse. `reports/2026-12-22_p145-roman-ranker/`, section 7.

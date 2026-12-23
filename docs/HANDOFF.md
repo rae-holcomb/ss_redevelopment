@@ -14,10 +14,11 @@ better. I would rather move to our own self-created training LCs, even if they h
 - Unchanged: the SMARTS dev sets may still be used for development and diagnostics (Rae, 2026-12-15), and `_v10` stays the pipeline baseline.
 
 ## Do first
-1. **Done (2026-12-22): the first full Roman scorecard (P145),** merged and installed as the Roman baseline (`benchmarks/baselines/romrot_*_v10.json`). Settle lucky matches in the training labels (P156) before item 3.
-2. **Our own TESS ranker as the working model (P141).** The tables exist (`runs/p139b_*`, `runs/p139c_pdcsap`). First train and save it, then find out why it does well on fake signals but not on real stars.
-3. **A ranker on Roman data (P145),** trained on our own light curves, with training stars drawn separately from `romrot_v2a`.
-4. **"Report only when SAP and PDCSAP agree" (P144),** on rotators not used before.
+**Updated 2026-12-22 (coordinator #7). Done and merged:** the full Roman scorecard (installed as baseline), our own TESS rankers with a trace of where real stars are lost (`reports/2026-12-22_p147-real-star-losses/`), and the working preliminary Roman ranker (`reports/2026-12-22_p145-roman-ranker/`, strict limit).
+1. **Roman ranker on less ideal noise (P158),** then its coarse long-period search (P157).
+2. **Fresh real rotators for TESS (P154),** in progress in the session "Find where real TESS rotators are lost". Rae approves the list and size before the download.
+3. **One ranking from SAP and PDCSAP together (P151),** judged on those fresh stars; then changing-spot features (P152) and slow rotators (P153).
+4. **SAP / PDCSAP flags (P144):** flag one-flux and possible half periods, don't withhold.
 
 Can wait: quiet-star screen fix for deep, narrow eclipses (P138; do it before a full training set), type classifier (T29), slow rotation in `unpopular` light curves (P128), RRN set-up (P111), 2-minute SPOC light curves (P143).
 

@@ -1,0 +1,50 @@
+{
+ "new vs romrot_v2a": {
+  "star_id": 0,
+  "seed": 0,
+  "P_eq": 0,
+  "shear": 0,
+  "minlat": 0,
+  "maxlat": 0,
+  "incl_deg": 0,
+  "decay_days": 0,
+  "spots_at_once": 0,
+  "rvar_u": 0,
+  "sigma_scatter": 0
+ },
+ "train vs validation": {
+  "star_id": 0,
+  "seed": 0,
+  "P_eq": 0,
+  "shear": 0,
+  "minlat": 0,
+  "maxlat": 0,
+  "incl_deg": 0,
+  "decay_days": 0,
+  "spots_at_once": 0,
+  "rvar_u": 0,
+  "sigma_scatter": 0
+ },
+ "seed_ranges": {
+  "dev": [
+   20000000,
+   20002999,
+   3000
+  ],
+  "holdout": [
+   21000000,
+   21000749,
+   750
+  ],
+  "train": [
+   22000000,
+   22001999,
+   2000
+  ],
+  "validation": [
+   23000000,
+   23000999,
+   1000
+  ]
+ }
+}
