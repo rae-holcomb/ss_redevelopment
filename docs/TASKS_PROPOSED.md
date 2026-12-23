@@ -934,6 +934,7 @@ collaborator's pipeline there too if available.
 - About 300 EBs and 200 pulsators with periods checked against a second source, labelled by P103's rules. Exclude all of `p135_periodic_vars.csv`, P103's test stars and the validation set.
 
 ### P144. Report a TESS period only when SAP and PDCSAP agree (from P139's last tests, 2026-12-22; idea, needs Rae's OK)
+- **Measured on fresh stars 2026-12-22 (with P151, draft).** Right, of 570 stars: both agree 172 of 196, SAP only 43 of 69, PDCSAP only 19 of 26, disagree 13 of 19. Half periods are rare with our own ranker (4 of 241), so instead: "may be off by a factor of 2" for PDCSAP periods of 7 d or longer that SAP does not confirm (9 of 15 right, 5 double). Flags are for Rae to choose.
 - Seen after the fact, so it needs fresh stars. SMARTS-trained ranker at its own limit, PDCSAP alone against both within 10%, right / wrong: 195 Kepler rotators 80 / 19 to 65 / 6; 130 real rotators 64 / 15 to 43 / 6.
   At the quiet-star limit, 21 of 1,493 quiet stars get a period in PDCSAP and none in both. Costs a fifth to a third of the right periods. It targets slow rotators that PDCSAP reports at half their period.
 - Repeat with our own rankers (P141), one per flux, on rotators not used before.
@@ -961,6 +962,7 @@ collaborator's pipeline there too if available.
 - **Test stars first:** the 130 real rotators and 195 Kepler rotators are nearly used up. Use them for diagnosis, and propose a fresh development set of real rotators and a separate judging set before any method is tuned. The locked 30% stays locked.
 
 ### P151. One ranking from SAP and PDCSAP together (from P147 step 1, 2026-12-22; recommended first trial, needs Rae's OK)
+- **Done 2026-12-22 (draft, `reports/2026-12-22_p151-two-flux-ranker/`).** 285 judging stars, right / wrong: SAP 103 / 26, PDCSAP 101 / 23, simple rule 115 / 25, new ranker 118 / 24. The ranker beats both fluxes but not clearly the simple rule, which is recommended. **Open for Rae:** adopt it, and which flags.
 - Pool the candidates of both fluxes, measure each in both, add the strengths, their ratio and whether both propose it; train on the existing fake stars (P139 tables). No download. Ceiling on the 325: +31 right over PDCSAP alone, +20 over SAP.
 - Own rankers, same period in both: 125 of 143 right, and 1 of 1,493 quiet stars. SAP only 26 of 36, PDCSAP only 10 of 23. Extends P144. Judge on P154's stars.
 
@@ -1004,3 +1006,14 @@ collaborator's pipeline there too if available.
 - **Gate: no injections or fake light curves of any kind until Rae has seen stage 1 and says to go on.** This includes fakes used only to test the detection.
 - **Stage 2, after Rae's go-ahead** (coordinator's suggestion: real light curves before any fakes; fakes based on the literature and those real cases; explain large differences from published rates): measure how common second signals are in known rotators and in ordinary stars, and sort the causes: pulsation or eclipses, unresolved companion, neighbour, unknown. Pixel check on 30-50 random cases.
 - Then propose realistic rates, period ratios and strength ratios for the training set, if worth adding. Nothing is added before Rae decides.
+
+### P164. Periods below 1 d on slow rotators: what are they? (from P151, 2026-12-22)
+- 22 of the 30 periods that are wrong in both SAP and PDCSAP are below 1 d, with waves of 0.01-0.07% that repeat in both light curves. On Kepler stars, 0 of 16 agreed periods below 1 d are right; on cluster stars 28 of 31.
+- Sort them into pulsation, close companion and neighbour's light: temperature and brightness, number of frequencies, pixel position of the signal, neighbours within the aperture. Then a flag, and a second look for the longer period (P153).
+
+### P165. False periods of the simple rule and the two-flux ranker on quiet stars never used in training (from P151, 2026-12-22)
+- The tune and judge sides of the P139 sky split are on Data_Vault. Build their SAP and PDCSAP tables and score once with the frozen limits (`tools/own_ranker/two_flux_frozen.json`). Expected: about 1.5% get a period.
+- **Done 2026-12-22 (in the P151 report, draft).** 770 stars, 11 expected: simple rule 9, two-flux ranker 15, SAP 6, PDCSAP 10; all within the 95% ranges. "Both agree" flag: 0 of 770. These stars have now been seen once for this.
+
+### P166. Let the two-flux ranker see how signals change (from P151, 2026-12-22; joins P152)
+- The two-flux ranker declines clear, evolving SAP waves at 8-14 d that the simple rule reports. Add the P152 measures (share of sectors that show the period, strength against quiet stars of the same brightness) in both fluxes. Its lead over the simple rule (+4, range -8 to 15) needs more test stars or a larger gain to be proven.

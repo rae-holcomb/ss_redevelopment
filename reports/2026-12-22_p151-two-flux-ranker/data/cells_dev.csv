@@ -1,0 +1,109 @@
+split,cell,method,n,right,wrong,half,double,wrong_both,wrong_not_both,net
+period_bin,1-5,SAP,60,45,2,1,0,1,1,43
+period_bin,1-5,PDCSAP,60,54,1,0,0,0,1,53
+period_bin,1-5,both agree,60,46,1,0,0,1,0,45
+period_bin,1-5,either one,60,53,2,1,0,1,1,51
+period_bin,1-5,agree or strong,60,52,1,0,0,1,0,51
+period_bin,1-5,"new, full",60,55,1,0,0,0,1,54
+period_bin,1-5,"new, compact",60,54,1,0,0,0,1,53
+period_bin,1-5,"SAP, saved limit",60,47,6,2,0,1,5,41
+period_bin,1-5,"PDCSAP, saved limit",60,54,1,0,0,0,1,53
+period_bin,1-5,"either, saved limits, flagged",60,53,2,1,0,1,1,51
+period_bin,1-5,"SMARTS-trained, SAP",60,36,3,1,0,1,2,33
+period_bin,1-5,"SMARTS-trained, PDCSAP",60,55,1,1,0,0,1,54
+period_bin,10-20,SAP,94,12,7,0,1,4,3,5
+period_bin,10-20,PDCSAP,94,5,7,2,0,4,3,-2
+period_bin,10-20,both agree,94,9,6,1,0,6,0,3
+period_bin,10-20,either one,94,10,8,2,1,4,4,2
+period_bin,10-20,agree or strong,94,11,7,1,0,6,1,4
+period_bin,10-20,"new, full",94,11,8,2,0,4,4,3
+period_bin,10-20,"new, compact",94,12,7,2,0,4,3,5
+period_bin,10-20,"SAP, saved limit",94,17,11,1,1,6,5,6
+period_bin,10-20,"PDCSAP, saved limit",94,5,7,2,0,4,3,-2
+period_bin,10-20,"either, saved limits, flagged",94,17,14,3,1,6,8,3
+period_bin,10-20,"SMARTS-trained, SAP",94,15,11,0,2,2,9,4
+period_bin,10-20,"SMARTS-trained, PDCSAP",94,5,12,5,0,4,8,-7
+period_bin,5-10,SAP,67,33,5,1,0,4,1,28
+period_bin,5-10,PDCSAP,67,27,6,1,2,4,2,21
+period_bin,5-10,both agree,67,28,4,1,0,4,0,24
+period_bin,5-10,either one,67,35,5,1,0,4,1,30
+period_bin,5-10,agree or strong,67,36,4,1,0,4,0,32
+period_bin,5-10,"new, full",67,37,5,1,0,4,1,32
+period_bin,5-10,"new, compact",67,32,4,1,0,4,0,28
+period_bin,5-10,"SAP, saved limit",67,36,6,1,0,4,2,30
+period_bin,5-10,"PDCSAP, saved limit",67,27,6,1,2,4,2,21
+period_bin,5-10,"either, saved limits, flagged",67,40,6,1,0,4,2,34
+period_bin,5-10,"SMARTS-trained, SAP",67,32,5,1,1,2,3,27
+period_bin,5-10,"SMARTS-trained, PDCSAP",67,34,7,3,0,4,3,27
+period_bin,<1,SAP,15,15,0,0,0,0,0,15
+period_bin,<1,PDCSAP,15,15,0,0,0,0,0,15
+period_bin,<1,both agree,15,15,0,0,0,0,0,15
+period_bin,<1,either one,15,15,0,0,0,0,0,15
+period_bin,<1,agree or strong,15,15,0,0,0,0,0,15
+period_bin,<1,"new, full",15,15,0,0,0,0,0,15
+period_bin,<1,"new, compact",15,15,0,0,0,0,0,15
+period_bin,<1,"SAP, saved limit",15,15,0,0,0,0,0,15
+period_bin,<1,"PDCSAP, saved limit",15,15,0,0,0,0,0,15
+period_bin,<1,"either, saved limits, flagged",15,15,0,0,0,0,0,15
+period_bin,<1,"SMARTS-trained, SAP",15,14,0,0,0,0,0,14
+period_bin,<1,"SMARTS-trained, PDCSAP",15,15,0,0,0,0,0,15
+period_bin,>20,SAP,49,0,4,0,0,2,2,-4
+period_bin,>20,PDCSAP,49,0,2,0,0,1,1,-2
+period_bin,>20,both agree,49,0,3,0,0,3,0,-3
+period_bin,>20,either one,49,0,2,0,0,2,0,-2
+period_bin,>20,agree or strong,49,0,3,0,0,3,0,-3
+period_bin,>20,"new, full",49,0,3,0,0,2,1,-3
+period_bin,>20,"new, compact",49,0,2,0,0,2,0,-2
+period_bin,>20,"SAP, saved limit",49,0,7,0,0,2,5,-7
+period_bin,>20,"PDCSAP, saved limit",49,0,2,0,0,1,1,-2
+period_bin,>20,"either, saved limits, flagged",49,0,8,0,0,2,6,-8
+period_bin,>20,"SMARTS-trained, SAP",49,1,8,1,0,1,7,-7
+period_bin,>20,"SMARTS-trained, PDCSAP",49,0,5,0,0,1,4,-5
+strength,Kepler 0.1-0.3%,SAP,43,1,2,1,0,1,1,-1
+strength,Kepler 0.1-0.3%,PDCSAP,43,3,0,0,0,0,0,3
+strength,Kepler 0.1-0.3%,both agree,43,3,2,1,0,2,0,1
+strength,Kepler 0.1-0.3%,either one,43,2,2,1,0,1,1,0
+strength,Kepler 0.1-0.3%,agree or strong,43,2,2,1,0,2,0,0
+strength,Kepler 0.1-0.3%,"new, full",43,4,1,0,0,1,0,3
+strength,Kepler 0.1-0.3%,"new, compact",43,4,0,0,0,0,0,4
+strength,Kepler 0.1-0.3%,"SAP, saved limit",43,2,5,2,0,2,3,-3
+strength,Kepler 0.1-0.3%,"PDCSAP, saved limit",43,3,0,0,0,0,0,3
+strength,Kepler 0.1-0.3%,"either, saved limits, flagged",43,3,5,2,0,2,3,-2
+strength,Kepler 0.1-0.3%,"SMARTS-trained, SAP",43,1,7,1,1,0,7,-6
+strength,Kepler 0.1-0.3%,"SMARTS-trained, PDCSAP",43,3,1,1,0,0,1,2
+strength,Kepler <0.1%,SAP,59,0,6,0,0,3,3,-6
+strength,Kepler <0.1%,PDCSAP,59,0,4,0,0,3,1,-4
+strength,Kepler <0.1%,both agree,59,0,4,0,0,4,0,-4
+strength,Kepler <0.1%,either one,59,0,4,0,0,3,1,-4
+strength,Kepler <0.1%,agree or strong,59,0,4,0,0,4,0,-4
+strength,Kepler <0.1%,"new, full",59,0,4,0,0,3,1,-4
+strength,Kepler <0.1%,"new, compact",59,0,4,0,0,4,0,-4
+strength,Kepler <0.1%,"SAP, saved limit",59,0,8,0,0,3,5,-8
+strength,Kepler <0.1%,"PDCSAP, saved limit",59,0,4,0,0,3,1,-4
+strength,Kepler <0.1%,"either, saved limits, flagged",59,0,9,0,0,3,6,-9
+strength,Kepler <0.1%,"SMARTS-trained, SAP",59,1,10,0,1,2,8,-9
+strength,Kepler <0.1%,"SMARTS-trained, PDCSAP",59,0,4,0,0,3,1,-4
+strength,Kepler >0.3%,SAP,64,25,8,0,1,5,3,17
+strength,Kepler >0.3%,PDCSAP,64,16,6,0,0,5,1,10
+strength,Kepler >0.3%,both agree,64,21,5,0,0,5,0,16
+strength,Kepler >0.3%,either one,64,24,7,0,1,5,2,17
+strength,Kepler >0.3%,agree or strong,64,25,6,0,0,5,1,19
+strength,Kepler >0.3%,"new, full",64,24,6,0,0,5,1,18
+strength,Kepler >0.3%,"new, compact",64,22,6,0,0,5,1,16
+strength,Kepler >0.3%,"SAP, saved limit",64,27,9,0,1,5,4,18
+strength,Kepler >0.3%,"PDCSAP, saved limit",64,16,6,0,0,5,1,10
+strength,Kepler >0.3%,"either, saved limits, flagged",64,27,10,0,1,5,5,17
+strength,Kepler >0.3%,"SMARTS-trained, SAP",64,28,7,1,1,2,5,21
+strength,Kepler >0.3%,"SMARTS-trained, PDCSAP",64,20,13,3,0,5,8,7
+strength,cluster star,SAP,119,79,2,1,0,2,0,77
+strength,cluster star,PDCSAP,119,82,6,3,2,1,5,76
+strength,cluster star,both agree,119,74,3,1,0,3,0,71
+strength,cluster star,either one,119,87,4,3,0,2,2,83
+strength,cluster star,agree or strong,119,87,3,1,0,3,0,84
+strength,cluster star,"new, full",119,90,6,3,0,1,5,84
+strength,cluster star,"new, compact",119,87,4,3,0,1,3,83
+strength,cluster star,"SAP, saved limit",119,86,8,2,0,3,5,78
+strength,cluster star,"PDCSAP, saved limit",119,82,6,3,2,1,5,76
+strength,cluster star,"either, saved limits, flagged",119,95,6,3,0,3,3,89
+strength,cluster star,"SMARTS-trained, SAP",119,68,3,1,0,2,1,65
+strength,cluster star,"SMARTS-trained, PDCSAP",119,86,7,5,0,1,6,79

@@ -1,0 +1,75 @@
+{
+ "name": "two_flux_v0",
+ "design": "A",
+ "design_name": "new, full",
+ "simple_rule": "agree or strong",
+ "half_flag_start_d": 7.0,
+ "main_limit_quiet_stars": 21,
+ "confidence_limits": {
+  "main": {
+   "A": 0.5773877501487732,
+   "B": 0.6429277459780375
+  },
+  "strict": {
+   "A": 0.7790138522783915,
+   "B": 0.7234485745429993
+  },
+  "loose": {
+   "A": 0.2788686901330948,
+   "B": 0.2965837021668752
+  }
+ },
+ "rule_limits": {
+  "main": {
+   "SAP": 22.0,
+   "PDCSAP": 22.0,
+   "both agree": 474.0,
+   "either one": 11.0,
+   "agree or strong": [
+    275.0,
+    7.0
+   ]
+  },
+  "strict": {
+   "SAP": 15.0,
+   "PDCSAP": 15.0,
+   "both agree": 341.0,
+   "either one": 8.0,
+   "agree or strong": [
+    254.0,
+    4.0
+   ]
+  },
+  "loose": {
+   "SAP": 60.0,
+   "PDCSAP": 60.0,
+   "both agree": 1001.0,
+   "either one": 31.0,
+   "agree or strong": [
+    581.0,
+    18.0
+   ]
+  }
+ },
+ "saved_limits": {
+  "sap": 0.26121388872464496,
+  "pdcsap": 0.6305189927419027
+ },
+ "models_sha256": {
+  "A": "8e212565d13a0be95290e20e27f699aa4d5b366ac377412468e181835f70fbd8",
+  "A_seed0": "3aa123f460ea93c85a58a8743107f1f51d105b832926779e72d801117b1957be",
+  "A_seed1": "6e56180083d8a62d36448b704d37efdd39a38f6e4c3b3205d081e43e035c987e",
+  "A_seed2": "00112a00a79c1143420cf2fcf77fdf1a140cc73b7217c87d1d02be02f0505395",
+  "B": "caadd9e873229b396742bee00eac94dbdca7f7ff683b9609b3b555cc72691be5",
+  "B_seed0": "1dbf39c3dfa35a527ec3ac8d14a72afdc24680a4fafeb7f5806f4beef97380fe",
+  "B_seed1": "8cd047234a5945df4f03bb114d52b9889de144d5bd531d508035192432fa18a1",
+  "B_seed2": "3fe227075ff903c2a56d32c569b30bd34bb7cad66da667e9de78b55694dbd6b4",
+  "pdcsap_seed0": "948aba85d82c64f44ec9b953d99ac7a3d2c2d98f24e057528a998ca3de30511a",
+  "pdcsap_seed1": "53f576475ff4317ff91cefbc0071ae593991d80bdcfad23ad94807f7a1bf0ed1",
+  "pdcsap_seed2": "a6975c01efc8efff66e2cfc6b3bd5439048d6e0510f577d3745aac24d35fab0e",
+  "sap_seed0": "b57bd1924b17790e72cd734c7835eb81bbbcfe7c701f131c4336149f595790ea",
+  "sap_seed1": "89b1e505ffb8c8b011ca9e32a6ce3fc5d70e4f6e0feded01d62260ce56734b95",
+  "sap_seed2": "dd38c607f0beed7a34500686b0414d09acc31d1116f340296a9391571ea208bb"
+ },
+ "measured_train_sha256": "e74975919baa8ececb99931bad6aae66f7774b9a1112c97d6a11a4fbcebf6470"
+}
