@@ -1,12 +1,14 @@
 """Outlier removal and better long periods for the Roman ranker (P161, P157; FIXES_PLAN.md): tables, retraining, limits, one judging run.
 
-    python tools/roman_ranker/fixes.py tables --arms w5k5iso refine --conditions white_v0 outliers_mid     # validation stars
-    python tools/roman_ranker/fixes.py train --arms w5k5iso+refine       # mixed-noise tables, 5 seeds, limits -> frozen_fixes_v0_<arm>.json
+    python tools/roman_ranker/fixes.py tables --arms near4 refine --conditions white_v0 outliers_mid     # validation stars
+    python tools/roman_ranker/fixes.py train --arms near4+refine       # mixed-noise tables, 5 seeds, limits -> frozen_fixes_v0_<arm>.json
     python tools/roman_ranker/fixes.py answers                           # every ranker on every validation table there is
     python tools/roman_ranker/fixes.py stars                             # datasets/romrot_ranker_test_v1.csv: 3,000 new stars, overlap check
-    python tools/roman_ranker/fixes.py judge --arms none w5k5iso refine w5k5iso+refine    # once, after the models are committed
+    python tools/roman_ranker/fixes.py unseen --arms none near4+refine   # pulsators, binaries and very fast rotators, white noise
+    python tools/roman_ranker/fixes.py seconds --arms none refine        # time per light curve, on a quiet machine
+    python tools/roman_ranker/fixes.py judge --arms none near4 refine near4+refine    # once, after the models are committed
 
-An arm is the name of its fixes ("none", "w5k5iso", "refine", "w5k5iso+refine"; build.py lists them). Resumable: finished light curves are
+An arm is the name of its fixes ("none", "near4", "refine", "near4+refine"; build.py lists them). Resumable: finished light curves are
 skipped. All output is in runs/roman_ranker_fixes_v0/<arm>/; the two earlier rankers' folders are only read. Shards are deleted once combined.
 """
 from __future__ import annotations
@@ -213,9 +215,71 @@ def build_stars(n_workers: int) -> None:
     print(json.dumps(o, indent=1))
 
 
+# --- star types the ranker has never seen, and time per star --------------------------------------------------------
+def _unseen_shard(job: tuple) -> dict:
+    """One simulated pulsator, binary or very fast rotator of unseen.py, white noise, through one arm's search."""
+    import unseen as un
+    kind, x, m, arm, d = job
+    if kind == "fast rotator":
+        lc = nz.light_curve(x, m, "white_v0")
+        lc.star_id += f"-m{m}"
+        lc.params["mission"] = bd.bft.sc.ROMAN.name
+        task = dict(kind="synthetic", lc=lc, star_id=lc.star_id, context=dict(noise_tic=int(x["seed"]), label_source="unseen", kind=kind, mag=m))
+    else:
+        task = un.sim_task(kind, x, m)
+    clip, kw = bd.parse_fixes(arm)
+    if clip:
+        task["lc"].flux, gone = bd.clip_outliers(task["lc"].flux, **clip)
+        task["context"]["n_clipped"] = int(gone.sum())
+    return bd.bft.build_one_star(task, d, bd.bft.sc.DEFAULT_PIPELINE_METHODS, ev.REL_TOL, method_kwargs=kw)
+
+
+def unseen_types(arms: list, n_workers: int) -> None:
+    import unseen as un
+    out, R = [], rankers()
+    with ProcessPoolExecutor(n_workers, initializer=tr.determinism.init_worker) as ex:
+        fast = list(ex.map(un.fast_row, range(un.N_FAST)))
+        for arm in arms:
+            d = OUT / arm / "tables" / "unseen_types"
+            (d / "shards").mkdir(parents=True, exist_ok=True)
+            jobs = [(k, j, m, arm, str(d / "shards")) for k in un.SIM for j in range(un.N_SIM) for m in bd.MAGS]
+            jobs += [("fast rotator", r, m, arm, str(d / "shards")) for r in fast for m in bd.MAGS]
+            assert not [r for r in ex.map(_unseen_shard, jobs, chunksize=8) if r["error"]]
+            bd.bft.combine(d)
+            c, s = tr.rm.load_table(str(d))
+            shutil.rmtree(d)
+            c, s = c.sort_values(["star_id", "cand_index"], kind="mergesort").reset_index(drop=True), s.sort_values("star_id").reset_index(drop=True)
+            s["base"], s["snr"], s["decay_rot"] = s.star_id, np.inf, np.nan
+            for name in ("frozen", arm):
+                if name in R:
+                    models, cols, lim = R[name]
+                    t = tr.answers(models, c, s, cols).assign(arm=arm, ranker="frozen" if name == "frozen" else "retrained", kind=s.set_index("star_id").kind.loc[s.star_id].to_numpy())
+                    t["told"] = t.conf > lim["working"]
+                    t["n_clipped"] = s.set_index("star_id").reindex(t.star_id).get("n_clipped", pd.Series(0, index=t.star_id)).to_numpy()
+                    out.append(t)
+    pd.concat(out, ignore_index=True).to_csv(OUT / "answers_unseen.csv.gz", **KEEP)
+
+
+def seconds(arms: list, n: int = 40, repeats: int = 3) -> None:
+    """Time per light curve, one process, arms interleaved; the fastest of ``repeats`` runs. For a quiet machine."""
+    import tempfile
+    rows, out = stars("validation").sample(n, random_state=1).to_dict("records"), []
+    with tempfile.TemporaryDirectory() as d:
+        for r in rows:
+            lc_time = []
+            for _ in range(repeats):
+                for a in arms:
+                    t0 = time.perf_counter()
+                    bd.one_star((r, 19), d, "outliers_mid", a)
+                    lc_time.append((a, time.perf_counter() - t0))
+            out += [dict(star_id=r["star_id"], arm=a, seconds=min(x for b, x in lc_time if b == a)) for a in arms]
+    pd.DataFrame(out).to_csv(OUT / "seconds.csv", index=False)
+    print(pd.DataFrame(out).groupby("arm").seconds.agg(["mean", "median"]))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["tables", "train", "answers", "stars", "judge"])
+    ap.add_argument("what", choices=["tables", "train", "answers", "stars", "judge", "unseen", "seconds"])
     ap.add_argument("--arms", nargs="+", default=[])
     ap.add_argument("--conditions", nargs="+", default=["white_v0"])
     ap.add_argument("--n-workers", type=int, default=6)
@@ -227,6 +291,10 @@ def main(argv=None) -> int:
         train(a.arms, a.n_workers)
     elif a.what == "answers":
         answers("validation", a.n_workers)
+    elif a.what == "unseen":
+        unseen_types(a.arms, a.n_workers)
+    elif a.what == "seconds":
+        seconds(a.arms)
     elif a.what == "stars":
         build_stars(a.n_workers)
     else:
