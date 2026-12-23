@@ -267,3 +267,17 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
 - **Relation to P72:** the coherence feature helps the ranker reject non-spot lines. It doesn't say where a signal comes from, so it doesn't
   replace this layer.
 - **Roman:** the bulge is crowded, so this is needed there too. The tiers change (no Gaia; the GBTDS source catalog and difference imaging instead).
+- **Rae's direction (2026-12-23), after the short-period study (P164).** The catalogue-based flag split proposed there is **not adopted**.
+  - Whatever we build must rest wholly on our own analysis: faint TESS stars and Roman fields will often have no published variables.
+  - It must be separable, so a single-star run is never held up by it.
+  - The distance that counts as contamination differs by mission (3 arcmin is far too wide for Roman, except near the very brightest stars).
+  - Rae's ideas: a layer run after the pipeline that compares the signal's strength at the detected period in neighbouring stars to find the source;
+    helper functions for single stars, using a catalogue if there is one or measuring afresh; cheap contamination flags in the bottom layer.
+- **What P164's 19 contaminated stars say about that design** (coordinator's count from its per-star table, 2026-12-23; limits chosen after seeing the data):
+  - Light-curve files alone: a centre-of-light shift above 7.8 arcsec marks 8 of 19 and 0 of 28 right periods, all with the neighbour within 65 arcsec.
+    A background share above 0.5 at more than 3 sigma marks 4 others and 0 of 28.
+  - The source is often too faint to have its own light curve: 4 of the 19 neighbours have G <= 13.5 and 6 are fainter than 16. So "no source found" must not
+    be read as "clean", and TESS will need pixels or extracted neighbours.
+  - Compare the measured signal at P (also P/2 and 2P), not reported periods: in P174 the TARS rotation catalogue alone matched 4 neighbours, Gaia variables 20.
+- **Coordinator's suggestion:** set the search distance from the instrument and the signal, not a fixed radius: a neighbour matters if its brightness ratio times
+  its leaked light could produce the observed size. Use catalogues and Kepler only as the answer key when testing. Not started.

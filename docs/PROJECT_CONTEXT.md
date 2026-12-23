@@ -969,3 +969,6 @@ are in `docs/CHANGELOG_ARCHIVE.md` (moved 2026-11-11, P30). Newest entries are a
 - **2026-12-22: four results adopted (Rae).** (1) The simple rule on SAP and PDCSAP is the working TESS method, with flags for agreement, possible factor of 2 and periods below 1 d (`two_flux.report`; P151, P144). From 1 d up, 201 of its 217 periods on the fresh rotators are right; below 1 d, 28 of 52.
   (2) Real binaries and pulsators for training: 19 swaps, 21 red giants left out, 300 + 184 stars (`p142_training_vars_final.csv`). (3) Six stars with dips left the quiet pool: 2,801 pass (P138).
   (4) Outlier removal is on in the Roman scripts, although it missed the plan's limit on bad answers by one; **to be re-evaluated on real Roman data** (`tools/roman_ranker/working.json`). The finer long-period search and the retrained ranker are not adopted.
+- **2026-12-23: second periods stay out of the training stars for now (Rae).** The checks behind it are written up for the paper in `docs/METHODOLOGY_NOTES.md` 6.6, and
+  the sources of both studies (P174, P164) are in `docs/BIBLIOGRAPHY.md`. The catalogue-based short-period flags proposed in P164 are **not adopted**: a
+  contamination check must rest on our own analysis, stay separable from single-star runs, and scale its search distance by mission (D9). Both reports are still unmerged drafts.

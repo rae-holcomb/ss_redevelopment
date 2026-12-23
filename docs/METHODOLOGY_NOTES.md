@@ -465,6 +465,36 @@ completeness/recovery-rate analysis, since "gates correctly triggered on
 an undetectable signal" and "pipeline failed on a detectable signal" are
 very different claims about the method's performance.
 
+### 6.6 Checks for second periodic signals (for the paper) 🟡
+
+**Decision (Rae, 2026-12-23): second periods stay out of the training stars for now.** This section records the checks behind that, so the paper can
+describe them. Everything was done on real light curves; no signals were injected.
+
+- **Definition.** A repeatable signal that remains after the main period, its harmonics and slow variation are removed, differs from the main period
+  by a factor of 1.3 or more, and is not a harmonic, alias or instrument period. "Clear" means a peak at least 3 times its surroundings.
+- **Literature.** Published rates run from 2% to 77% of periodic stars, mostly because definitions differ; 2-17% when the periods must be well apart.
+  No study found gives the share caused by neighbours for ordinary TESS rotators.
+- **Our rate.** 30 of 477 known rotators (6.3%, 95% range 4.4-8.8%) show a clear second signal in PDCSAP between 0.1 and 12.3 d. False alarms: 1 of 557
+  quiet stars not used to set the limit.
+- **Where the 30 come from.** 19 traced to a neighbour with the same period; 5 gone in Kepler with no source identified; 3 not among the periods K2 found
+  for the star; 1 unclear in Kepler; 2 not tested. None is confirmed as the star's own.
+- **Kepler check.** Of the 25 clear cases in the Kepler field, 24 are gone in Kepler's 4-arcsec pixels and 1 is unclear. Main periods are about as strong in
+  both missions (median ratio 1.13), which serves as the control.
+- **Neighbour check** (20 matched neighbours: the 19 and one found in SAP only). The period is in Gaia's measurements of the neighbour in 20 of 20 and in its
+  own Kepler light curve in 8 of 8 usable; the timing agrees over 1-5 years in 16 of 19; the neighbour is bright enough in 19 of 20.
+- **Can the search find real ones?** It recovers the known second period in 9 of 12 K2 stars like our rotators, and in 30 of 67 overall (most are fainter).
+
+**State these limits with the result:**
+- The 6.3% is not blind. The first rules gave 18.7%; a rule against leftovers of a changing main signal (10.3%) and the "clear" grade (6.3%) came after
+  seeing results. The Kepler, K2 and neighbour rules were fixed before their light curves were opened, apart from the additions the report names.
+- The rotators are preselected: the Kepler list leaves out most flagged close binaries and pulsators. "None confirmed" holds for these stars, not for TESS
+  stars in general.
+- Periods closer than a factor of 1.3, and long second periods, are poorly tested.
+
+**Before citing:** several sources were read only in part; `docs/BIBLIOGRAPHY.md` gives the depth for each ("Stars with more than one period").
+**Reports:** `reports/2026-12-22_p174-two-signal-literature/` and `reports/2026-12-22_p174-two-signal-real-stars/` (branch
+`claude/focused-easley-3859af` until merged).
+
 ---
 
 ## 7. Not yet covered in this document
