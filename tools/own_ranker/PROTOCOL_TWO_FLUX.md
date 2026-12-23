@@ -46,3 +46,12 @@ Models, limits, the chosen design, the chosen simple rule and the flag start are
 **Better than X** means all of, at the main limit on the same stars: (a) right minus wrong is higher, with the paired 95% bootstrap interval over stars above zero; (b) at most 3 more wrong; (c) the mean over the three seeds taken alone is also higher. Otherwise "no clear difference".
 **Recommendation rule:** the new ranker only if it is better than the chosen simple rule and than both single fluxes. If it does not beat the simple rule, the simple rule, if that one is better than the best single flux. If neither, one flux with flags.
 Expected power: with 285 stars and about a tenth of them changing, a net gain below about 10 stars will not be clear.
+
+## Choices, 2026-12-22, after the development stars and before any judging star was measured (`two_flux_frozen.json`)
+Right / wrong on the 285 development stars at the main limit: SAP 105 / 18, PDCSAP 101 / 16, both agree 98 / 14, either one 113 / 17, agree or strong 114 / 15, design A 118 / 17, design B 113 / 14.
+- **Design A.** Right minus wrong 101 against 99, so within 5; A has more right fake signals (54% against 53%, log-flat).
+- **Simple rule: agree or strong** (99; either one 96).
+- **Half-period flag from 7 d.** Only 3 half periods among the development stars' PDCSAP answers, so the start comes from the 22 among the fakes, as planned: 82% of half periods and 11% of right periods flagged. The development stars alone would give 6.5 d.
+- **One fix after the first look at these numbers:** the quiet rank left out a star between the last allowed quiet star and the next one, which the saved limits report. It now matches the confidence limits, for all rules alike. Before the fix, the rules had 101 / 15 (PDCSAP), 110 / 11 (either one) and 112 / 15 (agree or strong);
+  the simple rule would have been "either one" (99 against 97). Both rules are reported on the judging stars.
+- The first version of the half-period table also counted declined stars; corrected before the start was set.

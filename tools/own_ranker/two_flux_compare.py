@@ -18,7 +18,12 @@ STARTS = np.arange(5, 12.01, 0.5)
 
 
 def load(which: str) -> tuple:
-    return tuple(pickle.load(open(tf.tm.RUN / f"scored_{x}.pkl", "rb")) for x in ("train", which))
+    tr, x = (pickle.load(open(tf.tm.RUN / f"scored_{x}.pkl", "rb")) for x in ("train", which))
+    q = tr["wide"][quiet_of(tr)]
+    for w in (tr["wide"], x["wide"]):  # the ranks follow from the saved confidences
+        for fl in tf.FL:
+            w[f"{fl}_q"] = tf.quiet_rank(w[f"{fl}_conf"], q[f"{fl}_conf"])
+    return tr, x
 
 
 def quiet_of(tr: dict) -> pd.Series:
@@ -131,6 +136,7 @@ def reliability(f: pd.DataFrame, by: str = "group") -> pd.DataFrame:
 def half_starts(period, outcome) -> pd.DataFrame:
     """For each start of the half-period flag: share of half-period answers and of right answers at or above it."""
     P, o = np.asarray(period, float), np.asarray(outcome)
+    P, o = P[np.isfinite(P)], o[np.isfinite(P)]  # reported periods only
     h, r = P[o == ev.HALF], P[np.isin(o, GOOD)]
     return pd.DataFrame([dict(start=s, n_half=len(h), half_flagged=np.mean(h >= s) if len(h) else np.nan, right_flagged=np.mean(r >= s), diff=(np.mean(h >= s) if len(h) else np.nan) - np.mean(r >= s)) for s in STARTS])
 

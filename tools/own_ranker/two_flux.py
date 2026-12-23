@@ -162,9 +162,9 @@ def apply(m: dict, d: pd.DataFrame, X: pd.DataFrame, stars) -> pd.DataFrame:
 
 # ---------------------------------------------------------------- simple rules, on the quiet rank of each flux's confidence
 def quiet_rank(conf, quiet_conf) -> np.ndarray:
-    """Number of quiet stars with a higher confidence (stars without a candidate: infinite)."""
+    """Number of quiet stars with this confidence or a higher one, so a quiet star counts itself and a limit on the rank equals a limit on the confidence (no candidate: infinite)."""
     q, c = np.sort(np.nan_to_num(np.asarray(quiet_conf, float), nan=-np.inf)), np.asarray(conf, float)
-    return np.where(np.isfinite(c), len(q) - np.searchsorted(q, np.nan_to_num(c, nan=0), side="right"), np.inf)
+    return np.where(np.isfinite(c), len(q) - np.searchsorted(q, np.nan_to_num(c, nan=0), side="left"), np.inf)
 
 
 def merits(w: pd.DataFrame) -> dict:

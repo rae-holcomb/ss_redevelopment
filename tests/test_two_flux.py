@@ -46,14 +46,14 @@ def test_every_rule_lets_through_at_most_n_quiet_stars(tc):
 
 def test_quiet_rank(tc):
     q = tc.tf.quiet_rank([0.95, 0.5, 0.0, np.nan], [0.1, 0.5, 0.9, np.nan])
-    assert q.tolist() == [0, 1, 3, np.inf]
+    assert q.tolist() == [0, 2, 3, np.inf]
 
 
 def test_agreement_and_lower_quiet_rank_decide_the_answer(tc):
     tf = tc.tf
     ref = dict(sap=np.linspace(0, 0.99, 100), pdcsap=np.linspace(0, 0.99, 100))
     w = wide(tf, [.95, .95, .2, .9], [.9, .9, .97, np.nan], [5, 5, 5, 5], [5.2, 10, 10, np.nan], ["correct"] * 4, ["correct", "double", "double", "none"], ref)
-    a = tf.rule_answers(w, {"SAP": 20, "PDCSAP": 20, "both agree": 20, "either one": 20, "agree or strong": (20, 3)})
+    a = tf.rule_answers(w, {"SAP": 20, "PDCSAP": 20, "both agree": 20, "either one": 20, "agree or strong": (20, 4)})
     assert a["both agree"].period.notna().tolist() == [True, False, False, False]
     assert a["either one"].period.tolist() == [5, 5, 10, 5] and a["either one"].outcome.tolist() == ["correct", "correct", "double", "correct"]
     assert a["agree or strong"].period.notna().tolist() == [True, False, True, False]
@@ -92,3 +92,12 @@ def test_judging_stars_need_a_committed_freeze(tc, monkeypatch, tmp_path):
 def test_half_start_prefers_the_start_that_separates(tc):
     t = tc.half_starts([3, 4, 6, 7, 9, 9.5, 11, 12.5], ["correct"] * 4 + ["half"] * 4)
     assert t.start[t["diff"].idxmax()] == 7.5 and t["diff"].max() == 1
+    assert tc.half_starts([3, 9, np.nan], ["correct", "half", "half"]).n_half.tolist()[0] == 1  # declined stars don't count
+
+
+def test_rank_limit_equals_confidence_limit(tc):
+    """A star between the last allowed quiet star and the next one is reported, as with the saved limits."""
+    tf, qc = tc.tf, np.array([0.9, 0.8, 0.7, 0.6])
+    quiet, real = wide(tf, qc, qc, [1] * 4, [3] * 4), wide(tf, [0.75, 0.7, 0.65], [0.75, 0.7, 0.65], [1] * 3, [3] * 3, ref=dict(sap=qc, pdcsap=qc))
+    got = tf.rule_answers(real, tf.rule_limits(quiet, 2))
+    assert got["SAP"].period.notna().tolist() == (real.sap_conf > tf.j2.limit(qc, 2)).tolist() == [True, False, False]
