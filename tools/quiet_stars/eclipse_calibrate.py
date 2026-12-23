@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """P138 step 3: set and test the limits of ``eclipse_screen`` (rules: ``ECLIPSE_CHECK.md``).
 
-  measure --half tune|judge  -> data/p138/cal/<set>_<tic>.pkl in the main checkout (local light curves only, resumable)
+  measure --half tune|judge  -> data/p138/cal/<set>_<tic>.pkl in the main checkout (reads the quiet stars from Data_Vault once; resumable)
   tune                       -> best limits on the tuning half (prints them; copy into ``eclipse_screen.Limits``)
   score --half judge         -> data/p138/cal_<half>.csv, one row per star, with the committed limits
 
@@ -32,6 +32,8 @@ import eclipse_screen as es  # noqa: E402
 
 DATA = cat.main_checkout() / "data"
 OUT = DATA / "p138" / "cal"
+QUIET_LC = DATA / "p138" / "quiet_lc"
+QUALITY = "hard"
 SEED = 138
 N_QUIET = 600
 MAX_QUIET_FLAGGED = 0.03
@@ -74,16 +76,28 @@ def n_eclipses(secs, s: dict) -> int:
 
 
 def load_pickle(tic: int) -> dict:
-    d = pickle.load(open(DATA / "p139" / "lc" / f"{tic}.pkl", "rb"))
-    return {k: [(int(s["sector"]), s["t"], s["f"] - 1) for s in d[k]] for k in ("sap", "pdcsap")}
+    return pickle.load(open(QUIET_LC / f"{tic}.pkl", "rb"))
+
+
+def read_quiet(half: str) -> int:
+    """Copy the half's quiet light curves from Data_Vault to ``QUIET_LC`` (one process, resumable)."""
+    from eclipse_recheck import paths
+    QUIET_LC.mkdir(parents=True, exist_ok=True)
+    q, p = quiet_stars(), paths()
+    todo = [int(t) for t in q.tic[q.half.eq(half)] if not (QUIET_LC / f"{t}.pkl").exists()]
+    for t in todo:
+        save(load_files(p[t]), QUIET_LC / f"{t}.pkl")
+    return len(todo)
 
 
 def load_files(paths) -> dict:
+    """Both fluxes of every sector. ``QUALITY`` also drops the cadences SPOC flags for scattered light, which the pipeline's default mask keeps:
+    in SAP they put dips into many stars at once, and flagged 13-26% of the quiet tuning stars. The flags do not depend on the star's own flux."""
     from tess_lc import load_tess_sector
     out = {"sap": [], "pdcsap": []}
     for p in paths:
         for k, col in (("sap", "SAP_FLUX"), ("pdcsap", "PDCSAP_FLUX")):
-            d = load_tess_sector(p, flux_column=col)
+            d = load_tess_sector(p, flux_column=col, quality=QUALITY)
             if d["time"].size >= 50:
                 out[k].append((int(d["sector"]), d["time"], d["flux"]))
     return out
@@ -127,7 +141,7 @@ def load_half(half: str) -> list:
     out = []
     for kind, tic, *_ in jobs(half):
         r = pickle.load(open(OUT / f"{kind}_{tic}.pkl", "rb"))
-        r["s"], r["flip"] = es.scores(r.pop("m")), None
+        r["s"] = es.scores(r.pop("m"))
         out.append(r)
     return out
 
@@ -189,6 +203,7 @@ def main() -> None:
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if a.step == "measure":
+        print("read from the drive", read_quiet(a.half), flush=True)
         j = jobs(a.half)
         with ProcessPoolExecutor(a.n_workers, initializer=determinism.init_worker) as ex:
             print(a.half, "jobs", len(j), "new", sum(ex.map(one, j, chunksize=4)))

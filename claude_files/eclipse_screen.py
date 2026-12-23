@@ -32,14 +32,14 @@ MAX_EVENTS = 60                       # per sector, flux and sign
 @dataclass(frozen=True)
 class Limits:
     """Set on the tuning half only; see ``tools/quiet_stars/ECLIPSE_CHECK.md``. A star is flagged when any route passes in either flux."""
-    pair_snr: float = 12.0            # second-strongest dip of similar depth
+    pair_snr: float = 10.0            # second-strongest dip of similar depth
     pair_ratio: float = 1.5           # ... over the same number for bumps
     single_snr: float = 25.0          # strongest dip, seen in both fluxes at the same time
     single_ratio: float = 2.0
-    fold_snr: float = 12.0
-    fold_ratio: float = 1.5
+    fold_snr: float = 10.0
+    fold_ratio: float = 1.25
     fold_present: float = 0.7         # share of folded events deeper than half the median event
-    sap_factor: float = 1.0           # the three S/N limits are this much higher in SAP, which keeps the spacecraft's own dips
+    sap_factor: float = 3.0           # the three S/N limits are this much higher in SAP, which keeps the spacecraft's own dips
 
 
 def robust_std(y) -> float:

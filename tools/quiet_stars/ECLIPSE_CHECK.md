@@ -26,3 +26,12 @@ down gives a second estimate that no eclipse can touch.
 
 **Full run.** All 2,807 passing stars plus TIC 233738966 as a control; the 600 calibration stars are run again like the others. Suspects are then judged by eye: clear eclipses, doubtful, or
 artefact. Dips that other pool stars on the same camera and CCD show at the same time are marked. Nothing is removed from the pool.
+
+## Changes after the first tuning run (2026-12-22, tuning half only, before judging and before the full run)
+
+- **First try: no grid point flagged fewer than 3% of the quiet stars** (lowest: about 10%). Cause: scattered light puts dips into the SAP flux of many stars at the same times. PDCSAP blanks those cadences.
+- **Change:** both fluxes now drop every cadence with one of SPOC's `hard` quality flags, scattered light included. The flags do not depend on the star's own flux, so they do not remove eclipses as such.
+  The calibration quiet stars were read again from Data_Vault with this mask. The 3% rule and the grid did not change.
+- **Limits by the rule** (now the defaults of `eclipse_screen.Limits`): pair S/N 10, fold S/N 10, fold ratio 1.25, single S/N 25, SAP limits 3 times higher. The pair and single ratios made no difference (exact ties),
+  so they keep their starting values, 1.5 and 2. The rule for ties had not covered them.
+- Tuning half at these limits: 3.0% of 300 quiet stars, 98% of 62 EBs without contact systems, 69% of 265 injected stars with at least two eclipses.
