@@ -17,6 +17,7 @@ TESS gives two versions of each light curve, SAP (little cleaning) and PDCSAP (s
 
 - **The simple rule** reports a period when both light curves agree on it, even with modest confidence, or when one of them is very confident.
 - **The new ranker** is better than either flux alone, but its lead over the rule is too small to be sure of: right minus wrong is 4 higher, with a 95% range of -8 to +15.
+- **False periods stay at the planned rate on new quiet stars:** of 770 never used in training, the simple rule gives 9 a period and the new ranker 15, where 11 were expected.
 - **Agreement is the flag to trust:** 172 of 196 agreed periods are right (all 570 fresh stars). SAP only: 43 of 69. PDCSAP only: 19 of 26.
 - **Agreed but wrong periods are mostly below 1 d.** From 1 d up, 144 of 149 agreed periods are right. Below 1 d, all 16 on Kepler stars are wrong. Those I folded are real signals in the light curve, just not the known rotation.
 - **Half periods are now rare in PDCSAP:** 4 of 241 reported periods. The planned flag from 7 d caught 1 of the 4, so I would not use it as a half-period warning.
@@ -58,7 +59,13 @@ Dots mark the main limit. The new ranker's curve stays slightly above the simple
 
 ### Does it hold for false periods?
 Yes. When the limit for each part of the sky comes from the other parts only, the new ranker gives 23 quiet stars a period and the simple rule 24, close to the planned 21. PDCSAP gives 23, SAP 22.
-**Not done:** the quiet stars never used in training are on Data_Vault, which was off limits tonight.
+
+**It also holds on 770 quiet stars that no ranker has seen** (scored once, limits frozen, added after the judging):
+
+![quiet](figures/fig_quiet_new.png)
+- **All methods agree with the expected 11** within the 95% ranges, also at the stricter and looser limits (`data/quiet_set_aside.csv`).
+- **The new ranker has the highest count,** 15 against 9 for the simple rule. That is too few stars to call a difference, but it gives no reason to prefer the new ranker.
+- **No quiet star gets the "both agree" flag** (0 of 770). SAP only: 32, PDCSAP only: 10.
 
 ### Where is the gain?
 ![period](figures/fig_by_period.png)
@@ -132,7 +139,6 @@ Four judging stars, folded on the reported period. The same small wave (0.01-0.0
 1. **Should the simple rule become the working TESS method?** *Recommend yes.* It needs no new model, is easy to explain in a paper, and clearly beats PDCSAP alone. The new ranker is saved (`runs/two_flux_v0/A`) and is the natural base for the next step, features for changing spots (P152).
 2. **Which flags?** *Recommend three:* "both agree", "one flux only" (naming the flux), and "may be off by a factor of 2" for PDCSAP periods of 7 d or longer that SAP does not confirm. The third is an after-the-fact idea based on 15 stars.
 3. **A flag for periods below 1 d?** *Recommend yes,* as "short period: may be pulsation, a companion or a neighbour", and a look for a second, longer period in those stars (P153, P164).
-4. **Test false periods on the never-used quiet stars?** *Recommend yes,* once the Data_Vault copy is verified (P165).
 
 ## Reproduce
 ```bash
@@ -144,7 +150,9 @@ $PY $T/two_flux.py score dev && $PY $T/two_flux_compare.py dev
 $PY $T/two_flux_measure.py tables judge && $PY $T/two_flux_measure.py judge && $PY $T/two_flux.py score judge  # once
 for w in dev judge; do $PY $R/analyze.py $w; done; $PY $R/extras.py; $PY $R/headline.py; $PY $R/make_figures.py
 ```
-Per-star results: `data/per_star_dev.csv.gz`, `data/per_star_judge.csv.gz` (fresh stars only; no validation star). `headline.py` recomputes the counts above from them. Data_Vault was not used, and nothing was downloaded.
+The new quiet stars: `two_flux_quiet.py read` (needs Data_Vault, 9 min), `build` (3 min), `score <csv>`.
+
+Per-star results: `data/per_star_dev.csv.gz`, `data/per_star_judge.csv.gz` (fresh stars only; no validation star). `headline.py` recomputes the counts above from them. Data_Vault was only read, for the 770 new quiet stars. Nothing was downloaded.
 
 ## Citations
 McQuillan et al. 2014 and Santos et al. 2019, 2021 (Kepler periods and amplitudes); Rebull et al. 2016, Godoy-Rivera et al. 2021, Douglas et al. 2017, 2019, Gillen et al. 2020 (cluster periods); Boyle et al. 2026 (TARS); Caldwell et al. 2020 (TESS-SPOC); Chen & Guestrin 2016 (XGBoost); Wilson 1927 (intervals). All in `docs/BIBLIOGRAPHY.md`.

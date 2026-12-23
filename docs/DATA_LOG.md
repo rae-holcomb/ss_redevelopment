@@ -63,6 +63,7 @@ Sets marked "no index" are not searched by this; look in the folder (one subfold
 |---|---|---|---|
 | `runs/own_ranker_v0` | our own TESS rankers, one per flux (P141), with limits and table checksums; made here by `tools/own_ranker/train.py` | 0.02 GB | keep; rebuilt in ~80 s as long as `runs/p139b_sap` and `runs/p139c_pdcsap` exist |
 | `runs/two_flux_v0` and `runs/p151*` | two-flux ranker (P151; design A is the main one, plus single-seed models), the measurements of all training candidates in both fluxes, candidate tables of the 570 fresh stars; made here by `tools/own_ranker/two_flux*.py` | 0.14 GB | keep until Rae decides on P151; rebuilt in ~15 min |
+| `data/p139/lc_set_aside`, `runs/p151_quiet_*` | SAP and PDCSAP light curves of the 770 quiet stars on the tune and judge sides of the P139 sky split, copied from Data_Vault by `tools/own_ranker/two_flux_quiet.py`, and their candidate tables. **Never train on these.** | 0.54 GB | keep until Rae decides on P151; rebuilt in ~12 min with the drive |
 | `data/p147/lc` | the 570 fresh stars' light curves in one file per star, made from `data/p147/spoc` by `two_flux_measure.py` | 0.4 GB | goes together with `data/p147`; rebuilt by the same script |
 | `data/tess_prf` | official TESS PRF models (MAST), read by `pixel_injection.TessPRF` | 0.34 GB | keep on the laptop: the default PRF needs them |
 | `data/p102_cache` and `data/p107/tars_table_2.csv.zip` | catalogue cache; TARS Table 2 is in both (identical, 0.13 GB) | 0.23 GB | keep; the second TARS copy could go once no script reads it |

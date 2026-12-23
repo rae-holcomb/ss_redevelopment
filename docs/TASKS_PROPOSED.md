@@ -1000,7 +1000,8 @@ collaborator's pipeline there too if available.
 - Sort them into pulsation, close companion and neighbour's light: temperature and brightness, number of frequencies, pixel position of the signal, neighbours within the aperture. Then a flag, and a second look for the longer period (P153).
 
 ### P165. False periods of the simple rule and the two-flux ranker on quiet stars never used in training (from P151, 2026-12-22)
-- The tune and judge sides of the P139 sky split are on Data_Vault. Build their SAP and PDCSAP tables and score once with the frozen limits (`tools/own_ranker/two_flux_frozen.json`). Expected: about 1.5% get a period. Small job once the drive's copy is verified; no download.
+- The tune and judge sides of the P139 sky split are on Data_Vault. Build their SAP and PDCSAP tables and score once with the frozen limits (`tools/own_ranker/two_flux_frozen.json`). Expected: about 1.5% get a period.
+- **Done 2026-12-22 (in the P151 report, draft).** 770 stars, 11 expected: simple rule 9, two-flux ranker 15, SAP 6, PDCSAP 10; all within the 95% ranges. "Both agree" flag: 0 of 770. These stars have now been seen once for this.
 
 ### P166. Let the two-flux ranker see how signals change (from P151, 2026-12-22; joins P152)
 - The two-flux ranker declines clear, evolving SAP waves at 8-14 d that the simple rule reports. Add the P152 measures (share of sectors that show the period, strength against quiet stars of the same brightness) in both fluxes. Its lead over the simple rule (+4, range -8 to 15) needs more test stars or a larger gain to be proven.

@@ -272,8 +272,26 @@ def folded() -> None:
     save(fig, "fig_ex_short_both")
 
 
+def quiet_new() -> None:
+    """False periods on the 770 quiet stars never used in training."""
+    q = pd.read_csv(D / "quiet_set_aside.csv")
+    q = q[q.limit == "21"].set_index("method").loc[list(LAB)]
+    fig, ax = plt.subplots(figsize=(8, 2.6))
+    for y, (k, r) in enumerate(q.iterrows()):
+        ax.plot([r.lo, r.hi], [y, y], color=COL[k], lw=2)
+        ax.plot(r.given_a_period, y, "o", color=COL[k], ms=9)
+        ax.text(r.given_a_period, y - 0.2, int(r.given_a_period), ha="center", va="bottom", fontsize=9)
+    ax.axvline(q.expected.iloc[0], color=INK, lw=1, ls="--")
+    ax.text(q.expected.iloc[0], -0.75, " expected from the limit", fontsize=9, va="center")
+    ax.set_yticks(range(len(q)), [LAB[k] for k in q.index])
+    ax.set_ylim(len(q) - 0.5, -1)
+    ax.set_xlim(0, 27)
+    ax.set_xlabel("quiet stars given a (false) period, of 770 never used in training; line: 95% range")
+    save(fig, "fig_quiet_new")
+
+
 def tables() -> None:
-    for f in (curves, counts, by_cell, flags, half, changes):
+    for f in (curves, counts, by_cell, flags, half, changes, quiet_new):
         f()
 
 
