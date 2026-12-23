@@ -1,4 +1,5 @@
 """tools/own_ranker: stage order, decline limits, visibility measure and matching. No data needed."""
+import importlib
 import sys
 from pathlib import Path
 
@@ -7,17 +8,29 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "tools" / "own_ranker"), str(ROOT / "tools" / "spoc_training"), str(ROOT / "claude_files")]
-import match as mt  # noqa: E402
-import visible as vi  # noqa: E402
+
+
+def load(name):
+    """Import one of our scripts, then forget the paths and tools/spoc_training/pilot.py: tools/quiet_stars has another `pilot`, which other tests need."""
+    path, before = list(sys.path), sys.modules.pop("pilot", None)
+    sys.path[:0] = [str(ROOT / "tools" / "own_ranker"), str(ROOT / "tools" / "spoc_training"), str(ROOT / "claude_files")]
+    try:
+        return importlib.import_module(name)
+    finally:
+        sys.path[:] = path
+        sys.modules.pop("pilot", None)
+        if before is not None:
+            sys.modules["pilot"] = before
+
+
+mt, vi = load("match"), load("visible")
 
 
 @pytest.fixture(scope="module")
 def tl():
     if not Path("/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs/ranker_p62/base/config.json").exists():
         pytest.skip("judge.py reads the SMARTS-trained ranker's column list from runs/")
-    import trace_loss
-    return trace_loss
+    return load("trace_loss")
 
 
 def test_first_failing_stage_wins(tl):
