@@ -1,0 +1,10 @@
+catalogue,stars,n,median_size_pct,share_below_limit
+"Kepler, McQuillan 2014",all,670,0.7413,0.4373
+"Kepler, McQuillan 2014",cooler than 5500 K,292,2.836,0.2397
+"Kepler, McQuillan 2014",5500 K and hotter,378,0.379,0.5899
+"Kepler, also in Santos, not flagged as binary or pulsator",all,47,0.3348,0.6809
+"Kepler, also in Santos, not flagged as binary or pulsator",cooler than 5500 K,24,0.5611,0.4583
+"Kepler, also in Santos, not flagged as binary or pulsator",5500 K and hotter,23,0.1736,0.913
+"TESS, TARS",all,245783,0.7306,0.4038
+"TESS, TARS",cooler than 5500 K,193951,0.866,0.3365
+"TESS, TARS",5500 K and hotter,51832,0.2917,0.6556

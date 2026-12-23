@@ -1,0 +1,9 @@
+set,way,right,wrong,flagged_right,flagged_wrong,found_right,found_wrong
+dev,as now,114,15,15,10,,
+dev,better flag,114,15,0,10,,
+dev,"second look (drop) for suspicious ones, short period dropped",116,6,0,0,2.0,1.0
+dev,"second look (clean) for suspicious ones, short period dropped",116,5,0,0,2.0,0.0
+judge,as now,115,25,13,14,,
+judge,better flag,115,25,0,11,,
+judge,"second look (drop) for suspicious ones, short period dropped",115,14,0,0,0.0,0.0
+judge,"second look (clean) for suspicious ones, short period dropped",115,15,0,0,0.0,1.0

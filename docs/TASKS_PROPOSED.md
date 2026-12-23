@@ -992,6 +992,7 @@ collaborator's pipeline there too if available.
 - Then propose realistic rates, period ratios and strength ratios for the training set, if worth adding. Nothing is added before Rae decides.
 
 ### P164. Periods below 1 d on slow rotators: what are they? (from P151, 2026-12-22)
+- **Done 2026-12-23, draft, waits for Rae** (`reports/2026-12-23_p164-short-periods/`): 19 of the 21 wrong periods on Kepler stars are a neighbour's light, the 3 on cluster stars are published rotation periods, 2 are unknown. Proposed: split the short-period flag. A second look recovers only 2 stars.
 - 22 of the 30 periods that are wrong in both SAP and PDCSAP are below 1 d, with waves of 0.01-0.07% that repeat in both light curves. On Kepler stars, 0 of 16 agreed periods below 1 d are right; on cluster stars 28 of 31.
 - Sort them into pulsation, close companion and neighbour's light: temperature and brightness, number of frequencies, pixel position of the signal, neighbours within the aperture. Then a flag, and a second look for the longer period (P153).
 
@@ -1017,3 +1018,12 @@ collaborator's pipeline there too if available.
 
 ### P169. A stricter limit for a retrained Roman ranker (from P161 and P157, 2026-12-22)
 - Retrained with both fixes, the ranker orders its answers better (2,551 against 2,503 right at 69 bad answers) but its limit is too loose, above all under correlated noise (105 bad against 70 on validation stars). Set the limit on several noise types at once, then judge on new stars. Wait for P160's real noise if possible.
+
+### P177. Check every reported period against known variables nearby (from P164, 2026-12-23)
+- A match with a Gaia, VSX or ZTF variable within 3 arcmin (same period, half or twice it, within 0.2%) found 19 of 24 wrong periods below 1 d and none of 28 right ones. Do it for periods of 1 d and longer too, with the chance rate per field, and turn it into a flag. Needs a local copy of the variable tables (most of VSX is in `data/p142/vizier_cache`). Test on stars not seen yet.
+
+### P178. Red giants in the quiet pool (from P164, 2026-12-23)
+- 17% of the quiet stars are red giants, but 9 of the 15 quiet stars that get a period below 1 d are. They seem to oscillate at 0.3-1 d. Find out how many of the giants do, whether they distort the ranker's limits, and whether to drop them or keep them as their own type. Rae decides.
+
+### P179. Two contamination measures from the light-curve files we already have (from P164, 2026-12-23)
+- The shift of the light's centre (`MOM_CENTR`) and the share of a wave made by the background correction (`SAP_BKG`) need no catalogue and no pixels. Test them as ranker inputs or flags at all periods. A better background estimate for our own light curves would avoid the upside-down signals altogether.
