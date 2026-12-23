@@ -35,3 +35,8 @@ Rates with 95% intervals, the false-alarm rate on the check half, every separate
 - **New rule, checked before all others:** a period is *unresolved from the main signal* if its frequency is within 2/T of the main one or its harmonics 2-4 (T = longest sector). Reason: a sector of length T can't separate signals much closer than 1/T, and a removed signal with a linear change leaves remains up to about 2/T. Also reported with 1.5/T and 3/T.
 - At most 6 looks instead of 4, so leftovers don't use them up. The limit k is set again by the same rule on the calibration half.
 - Because this rule was chosen after seeing the data, the new rate is not a blind measurement. Independent confirmation (Kepler light curves of the same stars) is proposed.
+
+## Amendment 2 (2026-12-22, made AFTER looking at the pages of the second result)
+**Second result, with amendment 1:** 49 of 477 (10.3%, 7.9-13.3%) in PDCSAP, 4 of 557 false alarms in the check half. The rate above stays the result of the rules. But the pages show two kinds of case: narrow peaks standing alone, and tops of a broad hump of leftovers, mostly at P2 above 1 d.
+- **Grade added, no case removed:** *isolation* = S at P2 / the 90th percentile of S within a factor 2 in period, leaving out the peak itself (1.5/T in frequency), with only the main signal removed. A case is *clear* at 3 or more; the value 3 was set before the isolations were computed. Rates are given for all cases and for clear ones.
+- **Gaia variables added to the neighbour hint:** the published DR3 period of any variable star within 3 arcmin, matched in the same way as TARS (P2, half or twice it, 3%), with the same shuffled chance rate. TARS lists only rotators, so it misses eclipsing binaries and RR Lyrae stars.

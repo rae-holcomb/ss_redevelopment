@@ -38,3 +38,19 @@ def test_unresolved_from_the_main_signal_comes_first():
     assert s.period_class(0.2, 7.4, span=26) == "separate"
     assert s.period_class(1.2, 1.0, span=26) == "close"
     assert s.period_class(4.8, 7.4, span=26, width=1.0) == "separate"
+
+
+def test_star_without_neighbours_matches_nothing():
+    """Regression: an empty neighbour table once turned into the whole catalogue."""
+    import causes
+    import pandas as pd
+    t = pd.DataFrame(dict(adopted_period=[2.0, 1.0, 5.0]))
+    assert causes.matches(1.0, t.iloc[:0]) == []
+    assert list(causes.matches(1.0, t)) == [0, 1]
+    none = np.zeros(3, bool)
+    assert len(t[none].assign(sep=np.ones(3)[none])) == 0
+
+
+def test_isolation_of_a_flat_spectrum_is_one():
+    import grade
+    assert grade.isolation(np.ones_like(s.PER), s.PER, 1.0, 26.5) == 1

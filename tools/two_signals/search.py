@@ -13,15 +13,18 @@ from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent / "spoc_training"), str(HERE.parent / "own_ranker")]
-import pilot as pl  # noqa: E402  pins BLAS threads before numpy
+sys.path.insert(0, str(HERE.parents[1] / "claude_files"))
+import determinism  # noqa: E402
+
+determinism.pin_blas_threads()
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-import determinism  # noqa: E402
-from kepler_measure import sectors  # noqa: E402
+from tess_lc import _regrid_mean  # noqa: E402
 
-RUN = pl.MAIN / "runs" / "p174"
+MAIN = Path("/Users/raeholcomb/Documents/GitHub/ss_redevelopment")  # data and runs live in the main checkout only
+SPOC = HERE.parent / "spoc_training"  # star lists only: importing its `pilot` clashes with tools/quiet_stars/pilot.py in a full test run
+RUN = MAIN / "runs" / "p174"
 MAX_SEC, N_REF, MAX_ITER, SEED = 14, 100, 6, 174
 FREQ = np.arange(1 / 12.3, 10, 1 / 27 / 5)  # cycles per day, five points per resolution element of one sector
 PER = 1 / FREQ
@@ -98,6 +101,17 @@ def share(ex, tot):
     return ex.sum(0) / tot.sum(0)
 
 
+def sectors(d: dict, flux: str) -> list:
+    """(t, relative flux - 1 corrected for dilution) of each sector on the 30-min grid; same as tools/spoc_training/kepler_measure.py."""
+    out = []
+    for x in d[flux]:
+        t, f = _regrid_mean(x["t"], x["f"] / np.median(x["f"]) - 1, 1800)
+        ok = np.isfinite(f)
+        if ok.sum() > 200:
+            out.append((t[ok] - t[0], f[ok] / (x["share"] if flux == "sap" else 1.0)))
+    return out
+
+
 def load(path, flux):
     d = pickle.load(open(path, "rb"))
     d = {k: sorted(v, key=lambda s: s["t"][0])[:MAX_SEC] for k, v in d.items()}
@@ -120,18 +134,18 @@ def refine(pieces, p1):
 
 # --- level of quiet stars -----------------------------------------------------------------------------------------------------------
 def quiet_table() -> pd.DataFrame:
-    q = pd.read_csv(pl.HERE / "step2_stars.csv").sort_values("tic").reset_index(drop=True)
-    q["path"] = [str(pl.LC / f"{t}.pkl") for t in q.tic]
+    q = pd.read_csv(SPOC / "step2_stars.csv").sort_values("tic").reset_index(drop=True)
+    q["path"] = [str(MAIN / f"data/p139/lc/{t}.pkl") for t in q.tic]
     q["half"] = np.where(np.arange(len(q)) % 2 == 0, "calibration", "check")
     q["p1"] = np.random.default_rng(SEED).choice(rotators().p1.to_numpy(), len(q))
     return q
 
 
 def rotators() -> pd.DataFrame:
-    k = pd.read_csv(pl.HERE / "kepler_stars.csv").rename(columns=dict(Prot="p1"))
-    k = k.assign(set="kepler195", source="Kepler", path=[str(pl.MAIN / f"data/p140/lc/{t}.pkl") for t in k.tic])
+    k = pd.read_csv(SPOC / "kepler_stars.csv").rename(columns=dict(Prot="p1"))
+    k = k.assign(set="kepler195", source="Kepler", path=[str(MAIN / f"data/p140/lc/{t}.pkl") for t in k.tic])
     f = pd.read_csv(HERE.parent / "own_ranker" / "fresh_stars.csv").query("set == 'dev'").rename(columns=dict(period="p1"))
-    f = f.assign(set="fresh_dev", path=[str(pl.MAIN / f"data/p147/lc/{t}.pkl") for t in f.tic])
+    f = f.assign(set="fresh_dev", path=[str(MAIN / f"data/p147/lc/{t}.pkl") for t in f.tic])
     c = ["tic", "KIC", "source", "set", "p1", "Tmag", "contratio", "ra", "dec", "path"]
     r = pd.concat([k, f], ignore_index=True).reindex(columns=c)
     assert len(r) == 480 and r.tic.is_unique

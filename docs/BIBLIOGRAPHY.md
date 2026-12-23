@@ -14,7 +14,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Boyle, A. W., Bouma, L. G., & Mann, A. W. 2026, ApJS, 284, 75.** "The TESS All-Sky Rotation Survey: Periods for 1,046,317 Stars within 500 pc" (TARS). [doi:10.3847/1538-4365/ae6657](https://doi.org/10.3847/1538-4365/ae6657), arXiv:2603.05586. Data: [doi:10.5281/zenodo.19917941](https://doi.org/10.5281/zenodo.19917941) (use v2).
 - **Used:** 1,046,317 TESS periods for stars with T < 16 within 500 pc; the authors estimate 93% are rotation periods (abstract). Stricter quality layers and a half-period correction come with the tables (P79 text; not yet checked by us).
-- **Used for:** P79 and D3 (Rae, 2026-12-14): star-by-star comparison including P/2 and 2P, choosing real fast rotators, removing known rotators from the quiet-star list, and a benchmark for our catalogue. It is another pipeline's answer from the same TESS data, so it is kept apart from the independent truth in `tess_validation_v1`.
+- **Used for:** P79 and D3 (Rae, 2026-12-14): star-by-star comparison including P/2 and 2P, choosing real fast rotators, removing known rotators from the quiet-star list, and a benchmark for our catalogue. It is another pipeline's answer from the same TESS data, so it is kept apart from the independent truth in `tess_validation_v1`. P174 stage 2 (2026-12-22): periods of neighbours, matched with second periods.
 - **Used for (P102, 2026-12-16):** the known-rotator flag (`known_rotator`) on quiet-star candidates, from **Table 2 only** (the default catalogue, `tars_table_2.csv.zip`, 136 MB; Rae's OK 2026-12-16), with its adopted period and quality flags recorded per star. Table 4 (the looser per-sector layer, 8.4 GB) was not used, so the brief's "any quality layer" is only partly met; the light-curve persistence check is the backstop for rotators only Table 4 would list. 445 more candidates (2.3%) became `variable`. Read: Zenodo `HOW_TO_USE.md` (table roles, quality columns) and the Table 2 column header.
 
 - **Used for (P107 phase 1, 2026-12-17):** the TARS selection (T < 16, Gaia DR2 parallax > 2 mas; 7,481,412 targets, 39,061,674 star-sectors, S1-96) as the reference population of the light-curve coverage census; table 2 (Zenodo v2: TICs, parallaxes, `n_secs`/`n_sec_ratio`) for the random 20k catalog sample; `HOW_TO_USE.md` (Zenodo) for the 0.1-20 d grid and the harmonic handling. Read: Zenodo record description and `HOW_TO_USE.md`; paper body still not read.
@@ -559,7 +559,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 
 **Eyer, L., Audard, M., Holl, B., Rimoldini, L., et al. 2023, A&A, 674, A13.** "Gaia Data Release 3. Summary of the variability processing and analysis." [doi:10.1051/0004-6361/202244242](https://doi.org/10.1051/0004-6361/202244242), arXiv:2206.06416
 - **Used:** the Gaia DR3 variability tables (11.75M sources in `vari_summary`, queried in P27).
-- **Used for:** P27 and T20, with Rimoldini et al. 2023.
+- **Used for:** P27 and T20, with Rimoldini et al. 2023. P174 stage 2 (2026-12-22): DR3 variability flag of stars within 3 arcmin of 52 rotators.
 - **Used for (P102):** Gaia DR3 `phot_variable_flag` of candidates and of their neighbours within 42″ (`variable_neighbour`), with Rimoldini et al. 2023.
 - **Used for (P102, 2026-12-16, contaminated-neighbour evidence):** periods of Gaia DR3 `VARIABLE` neighbours from the per-type variability tables (`vari_eclipsing_binary` frequency = orbital, `vari_rrlyrae` pf, `vari_cepheid` pf, `vari_long_period_variable`, `vari_rotation_modulation`, `vari_ms_oscillator` frequency1, `vari_short_timescale`; `tools/quiet_stars/nb_variables.py`). Each type's own DR3 paper was not read; column meanings are taken from the archive's table descriptions.
 - **Read:** not read. Citation verified only.
@@ -1090,7 +1090,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 
 **Clementini, G., Ripepi, V., Garofalo, A., Molinaro, R., et al. 2023, A&A, 674, A18.** "Gaia Data Release 3. Specific processing and validation of all-sky RR Lyrae and Cepheid stars: The RR Lyrae sample." [doi:10.1051/0004-6361/202243964](https://doi.org/10.1051/0004-6361/202243964), arXiv:2206.06278
 - **Used:** fundamental-mode period `PF` from `vari_rrlyrae` (VizieR `I/358/vrrlyr`) as truth for the TESS RRab probe star.
-- **Used for:** P103 probe; recommended RR Lyrae truth catalogue for P99.
+- **Used for:** P103 probe; recommended RR Lyrae truth catalogue for P99. P174 stage 2 (2026-12-22): periods of RR Lyrae stars near rotators, matched with second periods.
 - **Used for (P135, 2026-12-22):** truth periods (`PF`, `P1O`) of the RRab and RRc stars in the larger sample, kept only where a non-Gaia VSX period agrees within 1%.
 - **Read:** title and ADS record only; the table itself.
 
@@ -1126,7 +1126,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Read:** title and ADS record only.
 
 **Mowlavi, N., Holl, B., Lecoeur-Taïbi, I., Barblan, F., et al. 2023, A&A, 674, A16.** "Gaia Data Release 3. The first Gaia catalogue of eclipsing-binary candidates." [doi:10.1051/0004-6361/202245330](https://doi.org/10.1051/0004-6361/202245330), arXiv:2211.00929
-- **Used for:** P103: recommended top-up source of long-period (> 10 d) training EBs for P99, and the two-Gaussian eclipse model family proposed for synthetic EBs. Not yet used for data.
+- **Used for:** P103: recommended top-up source of long-period (> 10 d) training EBs for P99, and the two-Gaussian eclipse model family proposed for synthetic EBs. Not yet used for data. P174 stage 2 (2026-12-22): periods of eclipsing binaries near rotators, matched with second periods.
 - **Used for (P135, 2026-12-22):** period, eclipse depths and widths (VizieR `I/358/veb`) of 45 fainter and longer-period detached EBs, kept only where a non-Gaia VSX period agrees within 1%; also a factor-of-two check on the Prša+2022 periods.
 - **Read:** title and ADS record only.
 
@@ -1156,7 +1156,7 @@ Entries checked against ADS on 2026-12-22. See also Aigrain 2015, Boyle 2026, Do
 
 **Coughlin, J. L., Thompson, S. E., Bryson, S. T., Burke, C. J., et al. 2014, AJ, 147, 119.** "Contamination in the Kepler Field. Identification of 685 KOIs as False Positives via Ephemeris Matching Based on Q1-Q12 Data." [doi:10.1088/0004-6256/147/5/119](https://doi.org/10.1088/0004-6256/147/5/119), arXiv:1401.1240
 - **Used:** 12% of Kepler planet candidates share a period with another source (~35% after correcting for incompleteness); contamination reaches far beyond the aperture for bright stars.
-- **Used for:** P174 stage 1 (2026-12-22): background for matching periods with neighbours (stage 2 plan); not quoted in the report.
+- **Used for:** P174 stage 1 (2026-12-22): background for matching periods with neighbours (stage 2 plan); not quoted in the report. P174 stage 2 (2026-12-22): the idea of matching periods between neighbouring sources.
 - **Read:** abstract and selected passages.
 
 **Hartman, Z. D., Lépine, S., & Medan, I. 2022, ApJ, 934, 72.** "Vetting the "Lobster" Diagram: Searching for Unseen Companions in Wide Binaries Using NASA Space Exoplanet Missions." [doi:10.3847/1538-4357/ac72a0](https://doi.org/10.3847/1538-4357/ac72a0), arXiv:2205.13715

@@ -1,0 +1,47 @@
+"""Tables of the second-signal report from runs/p174 (main checkout): copies the results and adds the graded summary."""
+import shutil
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "tools" / "two_signals"))
+import search as s  # noqa: E402
+from rates import rate  # noqa: E402
+
+R, D = s.RUN, HERE / "data"
+
+
+def main():
+    D.mkdir(exist_ok=True)
+    for f in ("rates.csv", "false_alarms.csv", "limit.json", "grades.csv", "hints.csv"):
+        shutil.copy(R / f, D / f)
+    for f in ("rates.csv", "false_alarms.csv"):
+        shutil.copy(R / "first_rules" / f, D / f"first_rules_{f}")
+    c = ["tic", "source", "set", "pdcsap_p1", "pdcsap_p1_visible", "pdcsap_separate", "pdcsap_p2_separate", "pdcsap_S_separate", "pdcsap_amp1", "pdcsap_amp2_separate"]
+    pd.read_csv(R / "first_rules" / "known_rotators.csv")[c].to_csv(D / "first_rules_known_rotators.csv", index=False)
+    k = pd.read_csv(R / "known_rotators.csv")
+    k[c].to_csv(D / "known_rotators.csv", index=False)
+    h, g = pd.read_csv(R / "hints.csv"), pd.read_csv(R / "grades.csv")
+    g = g[(g.flux == "pdcsap") & g.set.isin(["fresh_dev", "kepler195"])]
+    named = set(h.tic[h.gaia_hint | h.neighbour_hint])
+    m = k[k.pdcsap_n >= 2].merge(g[["tic", "isolation", "clear"]], on="tic", how="left")
+    m["clear"] = m.clear.eq(True)
+    m["any"] = m.pdcsap_separate.eq(True)
+    m["named"] = m.tic.isin(named)
+    rows = []
+    for lab, q in (("all", m), ("Kepler field", m[m.source == "Kepler"]), ("clusters", m[m.source != "Kepler"]), ("main period visible", m[m.pdcsap_p1_visible == True])):  # noqa: E712
+        for what, z in (("every case", q["any"]), ("clear", q.clear), ("clear, neighbour named", q.clear & q.named), ("clear, no neighbour named", q.clear & ~q.named)):
+            rows.append(dict(stars=lab) | rate(what, z.sum(), len(q)))
+    t = pd.DataFrame(rows)
+    t.to_csv(D / "summary.csv", index=False, float_format="%.4g")
+    print(t.round(4).to_string(index=False))
+    z = m[m.clear].assign(period_ratio=lambda x: x.pdcsap_p2_separate / x.pdcsap_p1, strength_ratio=lambda x: x.pdcsap_amp2_separate / x.pdcsap_amp1)
+    z[["tic", "source", "pdcsap_p1", "pdcsap_p1_visible", "pdcsap_p2_separate", "isolation", "named", "period_ratio", "strength_ratio"]].to_csv(D / "clear_cases.csv", index=False, float_format="%.4g")
+    print(z[~z.named][["tic", "source", "pdcsap_p1", "pdcsap_p1_visible", "pdcsap_p2_separate", "isolation", "period_ratio", "strength_ratio"]].round(3).to_string(index=False))
+    print("Kepler stars among all cases", (h.source == "Kepler").sum(), "of", len(h), "| unnamed clear Kepler", (z[~z.named].source == "Kepler").sum())
+
+
+if __name__ == "__main__":
+    main()

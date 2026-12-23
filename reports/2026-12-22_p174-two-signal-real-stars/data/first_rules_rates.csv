@@ -1,0 +1,21 @@
+flux,stars,split,what,k,n,rate,lo,hi
+pdcsap,all,1.3,separate,89,477,0.1866,0.1542,0.224
+pdcsap,all,1.3,close,47,477,0.09853,0.07491,0.1286
+pdcsap,main period visible,1.3,separate,80,286,0.2797,0.2309,0.3344
+pdcsap,main period visible,1.3,close,47,286,0.1643,0.1259,0.2117
+pdcsap,kepler195,1.3,separate,41,195,0.2103,0.1589,0.2728
+pdcsap,kepler195,1.3,close,22,195,0.1128,0.0757,0.1649
+pdcsap,fresh_dev,1.3,separate,48,282,0.1702,0.1309,0.2184
+pdcsap,fresh_dev,1.3,close,25,282,0.08865,0.06077,0.1276
+pdcsap,all,1.2,separate,98,477,0.2055,0.1716,0.244
+pdcsap,all,1.45,separate,77,477,0.1614,0.1311,0.1971
+sap,all,1.3,separate,23,480,0.04792,0.03214,0.07087
+sap,all,1.3,close,4,480,0.008333,0.003245,0.02123
+sap,main period visible,1.3,separate,1,34,0.02941,0.005211,0.1492
+sap,main period visible,1.3,close,3,34,0.08824,0.03047,0.2296
+sap,kepler195,1.3,separate,10,195,0.05128,0.02809,0.09181
+sap,kepler195,1.3,close,2,195,0.01026,0.002817,0.03662
+sap,fresh_dev,1.3,separate,13,285,0.04561,0.02685,0.07647
+sap,fresh_dev,1.3,close,2,285,0.007018,0.001927,0.02522
+sap,all,1.2,separate,23,480,0.04792,0.03214,0.07087
+sap,all,1.45,separate,23,480,0.04792,0.03214,0.07087
