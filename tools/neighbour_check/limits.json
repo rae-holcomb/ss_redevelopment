@@ -1,0 +1,31 @@
+{
+ "limits": {
+  "sigma": 3.0,
+  "shift_pixels": 0.328,
+  "bkg_share": 0.5,
+  "score": 3.47
+ },
+ "development": {
+  "shift_pixels": {
+   "neighbour_cases_caught": 6,
+   "of": 11,
+   "right_caught": 0,
+   "right_of": 124,
+   "largest_right": 0.22448036607302102
+  },
+  "bkg_share": {
+   "neighbour_cases_caught": 2,
+   "of": 11,
+   "right_caught": 0,
+   "right_of": 124,
+   "largest_right": 0.0
+  },
+  "score": {
+   "neighbour_cases_caught": 10,
+   "of": 11,
+   "right_caught": 0,
+   "right_of": 124,
+   "largest_right": 2.2891071438415453
+  }
+ }
+}

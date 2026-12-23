@@ -108,3 +108,10 @@ The report proposes a sample of real fast rotators in crowded fields outside clu
 
 ## 9. Pricing pixels
 Missed and undecided cases x sectors x cutout size, from the measured rates in `tools/lc_pilot/price.py`, after checking `docs/DATA_LOG.md`. Nothing is downloaded.
+
+## Amendment 1 (2026-12-23, AFTER the development half was measured, BEFORE the judging half was)
+- **Background share gets an upper end.** If the background correction made the wave, the share is near 1. Two right development answers with periods of 6-9 d have 5 and 23: the background there drifts far more than the star varies, which says nothing about the source. A share above 2 now counts as "says nothing".
+- **Its lower limit is 0.5, taken from P164 and not set here.** With the upper end in place no right development answer has a share measurable at 3 sigma, so there is no gap to take the middle of.
+- **Consequence:** the background flag is the least tested of the three. Only 2 development cases pass it.
+- **Two counting slips in section 6:** 11 (not 10) judging answers of 1 d and longer are wrong, half or double. The main signals of the second-signal stars are 10 on the development side and 10 on the other, on top of the right answers in the table.
+- Nothing else changed. The geometry test ran as planned the first time.
