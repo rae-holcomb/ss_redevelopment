@@ -162,7 +162,8 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **VanderPlas, J. T. 2018, ApJS, 236, 16.** "Understanding the Lomb-Scargle Periodogram." [doi:10.3847/1538-4365/aab766](https://doi.org/10.3847/1538-4365/aab766), arXiv:1703.09824
 - **Used:** background for the astropy implementation and for our choice of coarse frequency sampling (`samples_per_peak=1`, METHODOLOGY_NOTES Sec. 4.2 and 6.3).
 - **Used for:** the method citation the paper needs. Not cited in the repo yet; added in the 2026-12-14 backfill.
-- **Read:** not read.
+- **Used for (P157, 2026-12-22):** periodogram peaks are about 1/T wide for a season of length T, 5-10 samples per peak are usual, and a grid coarser than that can miss peaks (Sec. 7.1, Eq. 44). Supports sampling Roman's long periods 5-10 times finer than `samples_per_peak=1`.
+- **Read:** Sec. 7.1 only, through a machine summary of the ar5iv version; the wording was not checked in the paper. The rest not read.
 
 **Zechmeister, M., & Kürster, M. 2009, A&A, 496, 577.** "The generalised Lomb-Scargle periodogram. A new formalism for the floating-mean and Keplerian periodograms." [doi:10.1051/0004-6361:200811296](https://doi.org/10.1051/0004-6361:200811296), arXiv:0901.2573
 - **Used:** the floating-mean (generalised) periodogram, which astropy's `LombScargle(normalization="standard")` with a fitted mean computes.

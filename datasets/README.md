@@ -15,6 +15,7 @@
 | `holdout.csv` | 3,000 | the SMARTS data root (`$SMARTS_DATA_ROOT`, default `/Volumes/Data_Vault/smarts_data`) | drive: `extracted/holdout/` |
 | `romrot_v0.csv` (P34) | 3,375 | none: simulated | regenerated from the table (see "Simulated Roman rotators" below) |
 | `romrot_ranker_v0.csv` (P145) | 3,000 | none: simulated | training (2,000) and validation (1,000) stars of the Roman ranker, `romrot_v2a` recipe with new seeds; **not a test set**. Built by `tools/roman_ranker/build.py` |
+| `romrot_ranker_test_v1.csv` (P161, P157) | 3,000 | none: simulated | **used test set** (judged once, 2026-12-22): same recipe, seeds 26,000,000 + j, no overlap with the others. Built by `tools/roman_ranker/fixes.py stars` |
 | `train_v0.csv` (T10) | 3,000 | `$SMARTS_DATA_ROOT` | drive: `extracted/train_v0/` |
 
 `train_v0.csv` is the ranker v0 **training** sample (`tools/build_train_sample.py`, seed 20261110): SIM_ID < 800k,

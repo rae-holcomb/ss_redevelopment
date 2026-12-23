@@ -236,7 +236,8 @@ def candidate_table(res, pooled, all_guesses, t, f, lags, acf, counts, star_id, 
     return df
 
 
-def build_one_star(task: dict, shard_dir: str, pipeline_methods: tuple, rel_tol: float) -> dict:
+def build_one_star(task: dict, shard_dir: str, pipeline_methods: tuple, rel_tol: float,
+                   method_kwargs: dict | None = None) -> dict:
     """Run the scorecard pipeline on one star and write its feature shard atomically.
 
     Module-level so ProcessPoolExecutor can pickle it (extra args via functools.partial).
@@ -249,6 +250,8 @@ def build_one_star(task: dict, shard_dir: str, pipeline_methods: tuple, rel_tol:
     shard_dir : directory for ``<star_id>.pkl``.
     pipeline_methods : methods pooled into the fit (scorecard default).
     rel_tol : evaluation tolerance.
+    method_kwargs : extra keyword arguments per guess method, e.g. ``{"lombscargle": {"long_mode": "refine"}}`` (P157).
+        None (default) is the scorecard's pipeline.
 
     Returns
     -------
@@ -278,7 +281,7 @@ def build_one_star(task: dict, shard_dir: str, pipeline_methods: tuple, rel_tol:
             try:
                 flux_in = sc._gap_filled(f) if name == "wavelet" else f
                 out = two_view_guesses(fn, t, flux_in, (lags1, acf1), (lags, acf),
-                                       n_guesses=sc.N_GUESSES.get(name, sc.N_GUESSES_DEFAULT))
+                                       n_guesses=sc.N_GUESSES.get(name, sc.N_GUESSES_DEFAULT), **(method_kwargs or {}).get(name, {}))
                 star[f"stage1_{name}_outcome"] = best_outcome_any([g.P0 for g in out], true_p, rel_tol, prange)
                 all_guesses.extend(out)
                 if name in pipeline_methods:

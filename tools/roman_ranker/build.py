@@ -28,6 +28,8 @@ import make_romrot_v2a as v2a  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from preprocessing import clip_outliers  # noqa: E402
+
 MANIFEST = ROOT / "datasets" / "romrot_ranker_v0.csv"
 RUNS = Path(os.environ.get("ROMAN_RUNS", "/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs"))
 NAME = os.environ.get("ROMAN_RANKER_NAME", "roman_ranker_v0")   # another name keeps a rebuilt ranker apart from this one
@@ -62,13 +64,35 @@ def check_overlap(df: pd.DataFrame) -> dict:
     return out
 
 
-def one_star(job: tuple, outdir: str, noise: str) -> dict:
+# Optional steps before and in the period search (P161, P157; FIXES_PLAN.md). "none" is the pipeline as it is.
+CLIPS = {"w5k5": dict(window=5, n_sigma=5.0), "w5k5iso": dict(window=5, n_sigma=5.0, isolated=True),
+         "w5k4iso": dict(window=5, n_sigma=4.0, isolated=True), "w11k5": dict(window=11, n_sigma=5.0),
+         **{f"near{k}": dict(method="neighbours", n_sigma=float(k)) for k in (3, 4, 5)}}
+LONG = {"refine": dict(long_mode="refine"), "fine": dict(long_mode="fine"), "fineref": dict(long_mode="fine+refine")}
+
+
+def parse_fixes(name: str) -> tuple:
+    """(clip_outliers arguments or None, method_kwargs or None) of a name like "none", "w5k5iso", "refine" or "w5k5iso+refine"."""
+    parts = [] if name == "none" else name.split("+")
+    unknown = [p for p in parts if p not in CLIPS and p not in LONG]
+    clip, long = [CLIPS[p] for p in parts if p in CLIPS], [LONG[p] for p in parts if p in LONG]
+    if unknown or len(clip) > 1 or len(long) > 1:
+        raise ValueError(f"cannot read the fixes {name!r}")
+    return (clip[0] if clip else None), (dict(lombscargle=long[0]) if long else None)
+
+
+def one_star(job: tuple, outdir: str, noise: str, fixes: str = "none") -> dict:
     """Feature shard of one training light curve; the light curve is made here, in the worker."""
     row, f146 = job
+    clip, method_kwargs = parse_fixes(fixes)
     lc = nz.light_curve(row, f146, noise)
+    context = dict(noise_tic=int(row["seed"]), label_source="romrot_ranker")
+    if clip is not None:
+        lc.flux, removed = clip_outliers(lc.flux, **clip)
+        context["n_clipped"] = int(removed.sum())
     lc.params["mission"] = bft.sc.ROMAN.name
-    task = dict(kind="synthetic", lc=lc, star_id=lc.star_id, context=dict(noise_tic=int(row["seed"]), label_source="romrot_ranker"))
-    return bft.build_one_star(task, outdir, bft.sc.DEFAULT_PIPELINE_METHODS, bft.ev.REL_TOL)
+    task = dict(kind="synthetic", lc=lc, star_id=lc.star_id, context=context)
+    return bft.build_one_star(task, outdir, bft.sc.DEFAULT_PIPELINE_METHODS, bft.ev.REL_TOL, method_kwargs=method_kwargs)
 
 
 def dev_star(task: dict, outdir: str) -> dict:
