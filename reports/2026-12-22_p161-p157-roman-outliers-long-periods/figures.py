@@ -19,8 +19,8 @@ FIG, DATA = HERE / "figures", HERE / "data"
 P_MAX, RIGHT, NO_SIGNAL, BOTH = 0.5 * 49.69403, ("correct", "diffrot"), 0.1, "near5+fineref"
 # colour follows the set of answers in every figure: (arm, ranker) -> name, colour, marker
 WHO = {("none", "frozen"): ("working ranker, no fixes", "#8a8a8a", "s"), ("near5", "frozen"): ("+ outlier removal", "#257de0", "o"),
-       ("fineref", "frozen"): ("+ finer long periods", "#e0962b", "D"), (BOTH, "frozen"): ("+ both", "#7b4fb5", "^"),
-       (BOTH, "retrained"): ("both, retrained", "#1c9a72", "v")}
+       ("fineref", "frozen"): ("+ finer long periods", "#e0962b", "D"), (BOTH, "frozen"): ("+ both fixes", "#7b4fb5", "^"),
+       (BOTH, "retrained"): ("both fixes, retrained", "#1c9a72", "v")}
 MAIN = [("none", "frozen"), (BOTH, "frozen"), (BOTH, "retrained")]
 SAY = dict(correct="right", diffrot="right", half="wrong (half)", double="wrong (double)", wrong="wrong", none="no answer")
 OK_COL, BAD_COL = "#257de0", "#c8402f"
@@ -95,7 +95,7 @@ def fig_shapes():
 
 def fig_levels():
     c = pd.read_csv(DATA / "validation_counts.csv")
-    fig, axs = plt.subplots(2, 3, figsize=(14, 7.2), sharex="col")
+    fig, axs = plt.subplots(2, 3, figsize=(14, 7.2))
     fam = [("outliers", ["0", "0.1%", "0.5%", "2%"], "share of points that are outliers"), ("combined", ["white", "low", "mid", "high"], "all five noise types together")]
     for row, (k, labs, xl) in enumerate(fam):
         for j, (q, lab) in enumerate((("in_list_pct", "right period among the candidates,\n% of visible stars up to 24.8 d"), ("right_pct", "right period reported,\n% of stars up to 24.8 d"), ("bad", "bad answers in 3,000 light curves"))):
@@ -115,11 +115,33 @@ def fig_levels():
             ax.set_ylabel(lab)
             if j == 2:
                 ax.axhline(45, color=BAD_COL, ls=":", lw=1)
-                ax.set_ylim(0, 50)
+                ax.set_ylim(0, 68)
     axs[0, 2].text(3, 45.6, "most allowed by the plan", ha="right", fontsize=8, color=BAD_COL)
     fig.legend(*axs[0, 1].get_legend_handles_labels(), loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.03))
     fig.tight_layout()
     return save(fig, "by_outlier_level")
+
+
+def fig_noise():
+    """Bad answers for each noise type at the middle level, and all five at the high level: the frozen ranker with fixes against the retrained one."""
+    c = pd.read_csv(DATA / "validation_counts.csv")
+    names = dict(white_v0="white only", trend_mid="slow trend", jumps_mid="jumps", gaps_mid="missing blocks", outliers_mid="outliers", red_mid="correlated noise", combined_mid="all five, middle level", combined_high="all five, high level")
+    fig, axs = plt.subplots(1, 3, figsize=(14, 4.2), sharey=True)
+    for ax, (q, lab) in zip(axs, (("right_pct", "right, % of stars up to 24.8 d"), ("bad", "bad answers in 3,000 light curves"), ("no_signal", "of these: periods for stars with no visible signal"))):
+        for w in MAIN:
+            g = c[(c.arm == w[0]) & (c.ranker == w[1])]
+            name, col, mk = WHO[w]
+            dy = {MAIN[0]: -0.2, MAIN[1]: 0, MAIN[2]: 0.2}[w]
+            for i, k in enumerate(names):
+                h = g[g.condition == k]
+                ax.plot(h[h.who != "working"][q], [i + dy] * (len(h) - 1), "|", color=col, ms=6, alpha=0.6)
+                ax.plot(h[h.who == "working"][q], [i + dy], mk, color=col, ms=6.5, label=name if not i else None)
+        ax.set_yticks(range(len(names)), list(names.values()))
+        ax.set_xlabel(lab)
+    axs[0].invert_yaxis()
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.07))
+    fig.tight_layout()
+    return save(fig, "by_noise_type")
 
 
 def fig_why():
@@ -305,7 +327,7 @@ if _p.exists():
     _x = _x[(_x.fit == "failed") & (_x.mag == 17) & _x.true_period.between(25.5, 29)].sort_values("strength", ascending=False)
     WHY_STAR = _x.star_id.iloc[0]
 
-ALL = dict(shapes=fig_shapes, levels=fig_levels, why=fig_why, long=fig_long, test=fig_test, clip=fig_clip_examples, gained=fig_gained_lost, examples=fig_examples)
+ALL = dict(shapes=fig_shapes, levels=fig_levels, noise=fig_noise, why=fig_why, long=fig_long, test=fig_test, clip=fig_clip_examples, gained=fig_gained_lost, examples=fig_examples)
 if __name__ == "__main__":
     for k in sys.argv[1:] or ALL:
         plt.close(ALL[k]())

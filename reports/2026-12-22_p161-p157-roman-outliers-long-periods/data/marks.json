@@ -168,6 +168,55 @@
    "beyond": true,
    "repeats": true
   },
+  "white_v0|fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "mixed_v0|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "mixed_v0|fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_low|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_low|fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_low|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_low|fineref|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
   "outliers_mid|fineref|frozen": {
    "bad": true,
    "no_signal": true,
@@ -175,7 +224,49 @@
    "beyond": true,
    "repeats": true
   },
+  "outliers_mid|fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
   "combined_mid|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_mid|fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_high|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_high|fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_high|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_high|fineref|retrained": {
    "bad": true,
    "no_signal": true,
    "short": true,
@@ -252,6 +343,20 @@
    "beyond": true,
    "repeats": false
   },
+  "combined_low|near5|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_low|near5|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
   "outliers_mid|near5|frozen": {
    "bad": false,
    "no_signal": true,
@@ -260,6 +365,20 @@
    "repeats": false
   },
   "outliers_mid|near5|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|near5|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|near5|retrained": {
    "bad": true,
    "no_signal": true,
    "short": true,
@@ -276,6 +395,20 @@
   "outliers_high|near5|retrained": {
    "bad": false,
    "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_high|near5|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_high|near5|retrained": {
+   "bad": false,
+   "no_signal": false,
    "short": true,
    "beyond": true,
    "repeats": false
@@ -308,6 +441,76 @@
    "beyond": true,
    "repeats": true
   },
+  "outliers_low|near5+fineref|frozen": {
+   "bad": true,
+   "no_signal": false,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_low|near5+fineref|retrained": {
+   "bad": true,
+   "no_signal": false,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_low|near5+fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_low|near5+fineref|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "trend_mid|near5+fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "trend_mid|near5+fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "jumps_mid|near5+fineref|frozen": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "jumps_mid|near5+fineref|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "red_mid|near5+fineref|frozen": {
+   "bad": false,
+   "no_signal": false,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "red_mid|near5+fineref|retrained": {
+   "bad": false,
+   "no_signal": false,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
   "outliers_mid|near5+fineref|frozen": {
    "bad": true,
    "no_signal": true,
@@ -316,6 +519,20 @@
    "repeats": true
   },
   "outliers_mid|near5+fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "gaps_mid|near5+fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "gaps_mid|near5+fineref|retrained": {
    "bad": true,
    "no_signal": true,
    "short": true,
@@ -334,6 +551,34 @@
    "no_signal": true,
    "short": true,
    "beyond": true,
+   "repeats": true
+  },
+  "outliers_high|near5+fineref|frozen": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_high|near5+fineref|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_high|near5+fineref|frozen": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_high|near5+fineref|retrained": {
+   "bad": false,
+   "no_signal": false,
+   "short": true,
+   "beyond": false,
    "repeats": true
   },
   "white_v0|near5+refine|frozen": {

@@ -1,0 +1,56 @@
+{
+ "romrot_v2a (dev and holdout)": {
+  "n": 3750,
+  "star_id": 0,
+  "seed": 0,
+  "P_eq": 0,
+  "shear": 0,
+  "minlat": 0,
+  "maxlat": 0,
+  "incl_deg": 0,
+  "decay_days": 0,
+  "spots_at_once": 0,
+  "rvar_u": 0,
+  "sigma_scatter": 0
+ },
+ "ranker training and validation": {
+  "n": 3000,
+  "star_id": 0,
+  "seed": 0,
+  "P_eq": 0,
+  "shear": 0,
+  "minlat": 0,
+  "maxlat": 0,
+  "incl_deg": 0,
+  "decay_days": 0,
+  "spots_at_once": 0,
+  "rvar_u": 0,
+  "sigma_scatter": 0
+ },
+ "fast rotators of P158": {
+  "n": 60,
+  "star_id": 0,
+  "seed": 0,
+  "P_eq": 0,
+  "shear": 0,
+  "minlat": 0,
+  "maxlat": 0,
+  "incl_deg": 0,
+  "decay_days": 0,
+  "spots_at_once": 0,
+  "rvar_u": 0,
+  "sigma_scatter": 0
+ },
+ "simulated shapes of P158": {
+  "n": 240,
+  "seed": 0
+ },
+ "new stars": {
+  "n": 3000,
+  "unique_ids": 3000,
+  "seeds": [
+   26000000,
+   26002999
+  ]
+ }
+}

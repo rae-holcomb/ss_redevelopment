@@ -16,6 +16,8 @@ import pandas as pd  # noqa: E402
 tr, DATA = fx.tr, HERE / "data"
 RIGHT, P_MAX = tr.RIGHT, tr.P_MAX
 KEYS = ["condition", "arm", "ranker"]
+ARMS = ("none", "near5", "fineref", "near5+fineref")
+CONDITIONS = ("white_v0", "outliers_mid", "combined_mid", "red_mid")
 
 
 def repeats(t, period) -> int:
@@ -74,7 +76,7 @@ def show(c: pd.DataFrame, test: bool = False) -> dict:
 
 def slim(d: pd.DataFrame, name: str) -> None:
     """Average rankers only; what the figures and the recount need."""
-    d = d[d.who == "working"].drop(columns=["who", "decay_rot", "bad_if_told", "hand_bad", "top_cand"])
+    d = d[(d.who == "working") & d.arm.isin(ARMS) & d.condition.isin(CONDITIONS)].drop(columns=["who", "decay_rot", "bad_if_told", "hand_bad", "top_cand"])
     d.to_csv(DATA / f"{name}.csv.gz", index=False, float_format="%.6g", compression=dict(method="gzip", mtime=0))
 
 
@@ -87,6 +89,28 @@ def why():
         fit = np.where(c.fit_error, "failed", np.where(abs(c.fitted_P - c.period) < 1e-6, "unmoved", "moved"))
         out.append(c.assign(mag=m, fit=fit)[["star_id", "mag", "true_period", "outcome", "strength", "t0", "fitted_P", "fit"]])
     pd.concat(out).to_csv(DATA / "why_23665.csv", index=False, float_format="%.7g")
+
+
+def recount() -> dict:
+    """Headline counts straight from the small per-star tables, written apart from ``counts``; every one must agree with the counts files."""
+    out = {}
+    for split in ("validation", "ranker_test"):
+        if not (DATA / f"{split}_stars.csv.gz").exists():
+            continue
+        d, c = pd.read_csv(DATA / f"{split}_stars.csv.gz"), pd.read_csv(DATA / f"{split}_counts.csv")
+        c = c[(c.who == "working") & (c.ranker != "hand")].set_index(KEYS)
+        out[split] = {}
+        for k, t in d.groupby(KEYS):
+            good = t.told & ((t.choice_outcome == "correct") | (t.choice_outcome == "diffrot"))
+            near, hidden, reach = (t.true_period >= 10) & (t.true_period <= 24.847), t.snr < 0.1, t.true_period <= 24.847
+            r = dict(n=len(t), n_find=reach.sum(), right=(good & reach).sum(), bad=(t.told & (~good | hidden)).sum(), no_signal=(t.told & hidden).sum(), n_no_signal=hidden.sum(),
+                     right_long=(good & near).sum(), wrong_long=(t.told & ~good & near).sum(), n_long=near.sum(), beyond_right=(good & ~reach).sum(), beyond=(t.told & ~good & ~reach).sum(),
+                     n_beyond=(~reach).sum(), at_23665=(t.told & ((t.choice - 23.665).abs() < 0.001)).sum(), short=(t.told & ~good & (t.choice < 0.35) & (t.true_period > 1)).sum())
+            r = {q: int(v) for q, v in r.items()}
+            off = {q: (v, int(c.loc[k, q])) for q, v in r.items() if v != int(c.loc[k, q])}
+            assert not off, f"{split} {k}: recount and counts differ: {off}"
+            out[split]["|".join(k)] = dict(r, right_pct=round(100 * r["right"] / r["n_find"], 2))
+    return out
 
 
 def main():
@@ -105,6 +129,11 @@ def main():
         out[split] = show(c, split == "ranker_test")
         slim(d, f"{split}_stars")
     (DATA / "marks.json").write_text(json.dumps(out, indent=1))
+    (DATA / "summary.json").write_text(json.dumps(recount(), indent=1))
+    pd.read_csv(fx.OUT / "answers_unseen.csv.gz").to_csv(DATA / "unseen.csv.gz", index=False, float_format="%.6g", compression=dict(method="gzip", mtime=0))
+    for f in ("overlap.json", "seconds.csv"):
+        if (fx.OUT / f).exists():
+            (DATA / f).write_text((fx.OUT / f).read_text())
 
 
 if __name__ == "__main__":
