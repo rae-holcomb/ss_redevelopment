@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "two_signals"))
 import search as s  # noqa: E402
+from kepler_check import chance_period, verdict  # noqa: E402
 
 
 @pytest.mark.parametrize("p2, p1, cls", [(5.0, 5.5, "close"), (6.4, 5.0, "close"), (4.0, 2.0, "harmonic"), (1.02, 5.0, "harmonic"), (4.3, 2.0, "separate"),
@@ -54,3 +55,14 @@ def test_star_without_neighbours_matches_nothing():
 def test_isolation_of_a_flat_spectrum_is_one():
     import grade
     assert grade.isolation(np.ones_like(s.PER), s.PER, 1.0, 26.5) == 1
+
+
+@pytest.mark.parametrize("iso, ratio, want", [(9, 0.9, "stays"), (3, 0.5, "stays"), (9, 0.1, "gone"), (1, 0.1, "gone"), (9, 0.3, "unclear"), (2, 0.9, "unclear")])
+def test_kepler_verdicts(iso, ratio, want):
+    assert verdict(iso, ratio) == want
+
+
+def test_chance_periods_avoid_the_stars_own_signals():
+    assert chance_period(0.3, 10.0, 0.7)
+    assert not chance_period(0.3, 10.0, 0.3) and not chance_period(0.6, 10.0, 0.3)  # its own second period, and twice it
+    assert not chance_period(9.0, 10.0, 0.3)  # too close to the main one

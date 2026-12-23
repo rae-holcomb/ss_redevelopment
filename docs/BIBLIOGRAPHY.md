@@ -1154,6 +1154,11 @@ Entries checked against ADS on 2026-12-22. See also Aigrain 2015, Boyle 2026, Do
 - **Used for:** P174 stage 1 (2026-12-22): the neighbour share in the causes table.
 - **Read:** abstract, method and results sections; not the appendix tables.
 
+**Jenkins, J. M., Caldwell, D. A., Chandrasekaran, H., Twicken, J. D., et al. 2010, ApJL, 713, L87.** "Overview of the Kepler Science Processing Pipeline." [doi:10.1088/2041-8205/713/2/L87](https://doi.org/10.1088/2041-8205/713/2/L87), arXiv:1001.0258
+- **Used:** the pipeline behind the Kepler long-cadence light curves (SAP and PDCSAP, from MAST).
+- **Used for:** P174 Kepler check (2026-12-22): 573 light curves of 33 stars, to test whether the second signals seen with TESS belong to the stars.
+- **Read:** abstract (ADS).
+
 **Coughlin, J. L., Thompson, S. E., Bryson, S. T., Burke, C. J., et al. 2014, AJ, 147, 119.** "Contamination in the Kepler Field. Identification of 685 KOIs as False Positives via Ephemeris Matching Based on Q1-Q12 Data." [doi:10.1088/0004-6256/147/5/119](https://doi.org/10.1088/0004-6256/147/5/119), arXiv:1401.1240
 - **Used:** 12% of Kepler planet candidates share a period with another source (~35% after correcting for incompleteness); contamination reaches far beyond the aperture for bright stars.
 - **Used for:** P174 stage 1 (2026-12-22): background for matching periods with neighbours (stage 2 plan); not quoted in the report. P174 stage 2 (2026-12-22): the idea of matching periods between neighbouring sources.

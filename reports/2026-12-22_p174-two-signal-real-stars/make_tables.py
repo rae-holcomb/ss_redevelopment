@@ -15,7 +15,7 @@ R, D = s.RUN, HERE / "data"
 
 def main():
     D.mkdir(exist_ok=True)
-    for f in ("rates.csv", "false_alarms.csv", "limit.json", "grades.csv", "hints.csv"):
+    for f in ("rates.csv", "false_alarms.csv", "limit.json", "grades.csv", "hints.csv", "kepler_check.csv", "kepler_chance.csv"):
         shutil.copy(R / f, D / f)
     for f in ("rates.csv", "false_alarms.csv"):
         shutil.copy(R / "first_rules" / f, D / f"first_rules_{f}")
@@ -41,6 +41,16 @@ def main():
     z[["tic", "source", "pdcsap_p1", "pdcsap_p1_visible", "pdcsap_p2_separate", "isolation", "named", "period_ratio", "strength_ratio"]].to_csv(D / "clear_cases.csv", index=False, float_format="%.4g")
     print(z[~z.named][["tic", "source", "pdcsap_p1", "pdcsap_p1_visible", "pdcsap_p2_separate", "isolation", "period_ratio", "strength_ratio"]].round(3).to_string(index=False))
     print("Kepler stars among all cases", (h.source == "Kepler").sum(), "of", len(h), "| unnamed clear Kepler", (z[~z.named].source == "Kepler").sum())
+
+    q = pd.read_csv(R / "kepler_check.csv")
+    a = pd.read_csv(R / "grades.csv")
+    q["clear"] = [bool(a[(a.tic == t) & (a.flux == f)].clear.any()) for t, f in zip(q.tic, q.flux)]
+    q["named"] = q.tic.isin(named)
+    q.to_csv(D / "kepler_check.csv", index=False, float_format="%.6g")
+    print(pd.crosstab([q.flux, q.clear, q.named], q.verdict))
+    print("on the star itself, at most:", rate("Kepler field, stays", 0, int((m.source == "Kepler").sum())))
+    ctl = q[q.isolation1_kepler.notna()]
+    print("control: main period present in", (ctl.isolation1_kepler >= 3).sum(), "of", len(ctl), "| median amplitude ratio", round((ctl.amp1_kepler / ctl.amp1_tess).median(), 2))
 
 
 if __name__ == "__main__":

@@ -51,3 +51,5 @@ Rae approved the download ("Download them"): Kepler long-cadence light curves of
 - **Expected if the catalogue causes are right:** the named neighbours are gone. This tests the method; a named case that stays is looked at on its own.
 - **What it can't show:** a neighbour within a few arcsec also stays. Spots change in ten years, so a rotation signal may shrink without being a neighbour's; an eclipsing binary or RR Lyrae star would not. *Gone* is therefore strong evidence only for short, steady signals.
 - The 6.3% rate is not changed by this check. It is reported beside it: how many of the clear Kepler-field cases stay.
+
+**Added AFTER the first Kepler result** (none of the 33 stays): a control on whether the test can find a real signal in Kepler at all. The main period itself, up to 12 d and with nothing removed, goes through the same isolation test at its TESS value, and its amplitude is compared between the two missions. No verdict or threshold was changed.

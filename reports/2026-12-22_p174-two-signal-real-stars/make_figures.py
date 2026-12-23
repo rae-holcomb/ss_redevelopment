@@ -94,7 +94,29 @@ def rates():
     return save(fig, "fig_rates.png")
 
 
-ALL = (periods, isolation, rates)
+def kepler():
+    """Strength in Kepler relative to TESS: the second signals, and the main signals as a control."""
+    d = pd.read_csv(D / "kepler_check.csv")
+    d["grade"] = np.where(d.clear & d.named, "named", np.where(d.clear, "clear", "hump"))
+    fig, ax = plt.subplots(figsize=(7.4, 4.6))
+    c = d[d.isolation1_kepler.notna()]
+    ax.plot(c.p1_tess, c.amp1_kepler / c.amp1_tess, "x", ms=6, color=MUTED, label=f"main signal up to 12 d, as a control ({len(c)})")
+    for k, col, lab in KINDS:
+        g = d[d.grade == k]
+        ax.plot(g.p2_tess, g.ratio, "o", ms=7, color=col, mec="white", mew=.7, label=f"second signal: {lab} ({len(g)})")
+    ax.axhline(1, color=MUTED, lw=.8, ls=":")
+    ax.axhspan(5e-4, .2, color="#f2f2f2", lw=0, zorder=0)
+    ax.text(12.5, .15, "gone in Kepler", fontsize=8.5, color=MUTED, ha="right", va="center")
+    ax.text(.105, 1.12, "same strength", fontsize=8.5, color=MUTED, va="bottom")
+    ax.set(xscale="log", yscale="log", xlim=(.1, 13), ylim=(5e-4, 5), xlabel="Period (d)", ylabel="Strength in Kepler / strength in TESS")
+    ax.set_xticks([.1, .3, 1, 3, 10], ["0.1", "0.3", "1", "3", "10"])
+    ax.set_yticks([.001, .01, .1, 1], ["0.001", "0.01", "0.1", "1"])
+    ax.minorticks_off()
+    ax.legend(loc="upper left", bbox_to_anchor=(0, -.15), fontsize=9)
+    return save(fig, "fig_kepler.png")
+
+
+ALL = (periods, isolation, rates, kepler)
 
 
 if __name__ == "__main__":
