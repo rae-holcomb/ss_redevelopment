@@ -51,3 +51,17 @@ Each is given as right, wrong and unanswered stars for `dev` and once for `judge
 
 ## Not allowed to change
 Pipeline defaults, the adopted rule and its limits, goals, scorecard, evaluation, dataset lists, baselines, existing tests. Changes to this plan after looking at light curves go below, dated, as amendments.
+
+## Amendment 1 (2026-12-22, AFTER the first look at the measurements, before any label was given)
+- **A centre of light on the star does not speak against a neighbour.** All 28 right answers sit within 3 arcsec of the star, so an offset is trustworthy. But 5 of the 10 wrong development stars also look centred, although their wave is gone in Kepler. Light from a far or bright neighbour can fall over the whole aperture, or come in through the background, and then it moves nothing. So: *off the star* counts as a direct test for a neighbour; *on the star* counts for nothing by itself.
+- **Kepler counts as a direct test:** a short, steady signal that is gone there does not belong to the star.
+- **Shown** therefore needs two of: possible catalogue match, offset of the light, gone in Kepler.
+- The VizieR home site was down, so VSX came from the AAVSO's own interface and ZTF and the Kepler eclipsing binaries from the Harvard mirror. Same catalogues.
+
+## Amendment 2 (2026-12-23, AFTER the neighbour match, before the background test and before any label)
+- **TARS matches are not evidence.** TARS uses the same TESS pixels, so a TARS "neighbour" with our period may only show our own star's light. They stay in the table but do not count.
+- **"The star itself" is now anything within 10 arcsec** (half a TESS pixel), not 6: NS Tau at 6.2 arcsec is the right star TIC 67787912.
+- **Red giants:** the plan left them out of "pulsation". Four of the seven quiet stars are giants, which oscillate at periods of hours to a day. `pulsation` now includes them when P lies within a factor of 2 of the period expected from size and temperature.
+- **New direct test, eclipse times:** a match with a published epoch is confirmed when the wave dips within 0.1 of a cycle of the predicted eclipses (chance 1 in 5), or half a cycle away from them (the same chance), see next point.
+- **New direct test, background.** Several waves of far neighbours (87-141 arcsec) turned out to be upside down: brightest when the neighbour is in eclipse. Expected if the neighbour lies in the pixels used for the background: its light is then subtracted from every star around. Prediction, written before looking: adding the subtracted background (`SAP_BKG`) back removes the wave in those stars, and changes nothing in the right ones. *Background share* = the part of the SAP wave that is minus the wave in `SAP_BKG`; near 1 = made by the background correction. Counts as a direct test when it is above 0.5 and more than 4 sigma.
+- **Position within a neighbour's direction:** for waves off the star, the angle between the shift and the matched neighbour is reported.
