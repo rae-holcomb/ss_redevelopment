@@ -982,7 +982,9 @@ collaborator's pipeline there too if available.
 - The search steps by one cycle per season (`samples_per_peak=1`), so its longest interior peak is always 71 d / 3 = 23.665 d. The Roman ranker reports that exact value 46 times, 11 of them bad; 35 were never refined because the comb fit failed.
 - Test: a finer step at periods above about a tenth of the season, or a refit of the peak, on validation stars first. A change to a default needs the TESS sets too (two-set rule).
 
-### P160. Tell correlated noise from rotation in Roman light curves (from P158, 2026-12-22)
+### P160. Tell correlated noise from rotation in Roman light curves (from P158, 2026-12-22; ON HOLD until real Roman data)
+- **On hold (Rae, 2026-12-22):** real correlated noise will probably not look like our simulated version, so this would have to be redone. Until then, treat Roman periods of about 1.5-10 d as less certain, especially for weak signals.
+- **When real light curves arrive:** (1) measure how strong the correlated noise is in quiet stars, and on what timescales; (2) check how much of it neighbouring stars share; (3) rebuild the ranker on that noise, and only then decide whether it needs a special test.
 - The one noise type that breaks the Roman ranker, even after retraining. False periods sit at 1.5-10 d, about 11 times the noise's memory, some with confidence above 0.95.
 - Ideas, on training and validation stars only: compare each candidate's ACF peaks or power with what a damped random walk fitted to the same light curve would give by chance; repeatability between the two halves of a season, or between seasons.
 - With real data: measure the correlated noise from quiet stars, and use neighbours to remove what they share.

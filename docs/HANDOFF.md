@@ -16,8 +16,8 @@ better. I would rather move to our own self-created training LCs, even if they h
 ## Do first
 **Updated 2026-12-22 (coordinator #7). Done and merged:** the full Roman scorecard (installed as baseline), our own TESS rankers with a trace of where real stars are lost (`reports/2026-12-22_p147-real-star-losses/`), and the working preliminary Roman ranker (`reports/2026-12-22_p145-roman-ranker/`, strict limit).
 The Roman ranker was then retrained on mixed noise and replaced (`reports/2026-12-22_p158-roman-ranker-noise/`, `runs/roman_ranker_noise_v0/`, strict limit), and 570 fresh TESS rotators are in `data/p147/`.
-1. **Tell correlated noise from rotation in Roman light curves (P160):** the one noise type that still fools the ranker. Then outliers (P161), the coarse long-period search (P157), shared false periods (P162).
-2. **One ranking from SAP and PDCSAP together (P151):** develop on the 285 development stars, judge once on the 285 judging stars; then changing-spot features (P152) and slow rotators (P153).
+1. **Roman: outlier removal and the coarse long-period search (P161, P157),** in progress in a session. Correlated noise (P160) is on hold until real data (Rae); shared false periods (P162) later.
+2. **One ranking from SAP and PDCSAP together (P151),** in progress in a session: develop on the 285 development stars, judge once on the 285 judging stars; then changing-spot features (P152) and slow rotators (P153).
 3. **SAP / PDCSAP flags (P144):** flag one-flux and possible half periods, don't withhold.
 
 Can wait: quiet-star screen fix for deep, narrow eclipses (P138; do it before a full training set), type classifier (T29), slow rotation in `unpopular` light curves (P128), RRN set-up (P111), 2-minute SPOC light curves (P143).
@@ -31,7 +31,7 @@ Can wait: quiet-star screen fix for deep, narrow eclipses (P138; do it before a 
 
 ## Open with Rae
 - SAP or PDCSAP as the main light curve; whether to adopt the agreement rule after a test; when to build the full training set (about 2,800 stars).
-- **Pixel cutouts:** a scheduled task ("Copy pixel cutouts to Data_Vault") copies 88 GB on 2026-12-22 at 23:30 and verifies every file. Check `data/cutout_copy.log` for `ALL VERIFIED`. Then ask Rae before deleting `data/p112/cutouts` and
+- **Pixel cutouts:** a scheduled task ("Copy pixel cutouts to Data_Vault") copies 88 GB on 2026-12-23 at 00:30 (moved by Rae) and verifies every file. Check `data/cutout_copy.log` for `ALL VERIFIED`. Then ask Rae before deleting `data/p112/cutouts` and
   `data/p124/cutouts`. After deleting, leave links to `/Volumes/Data_Vault/p112_cutouts` and `p124_cutouts` at the old paths, because `tools/lc_pilot/` reads them, and update `docs/DATA_LOG.md`.
 - `data/p114` (1.3 GB of EB light curves): keep until the ranker features are built, or move.
 - About 60 reports still say "draft": the label changes only when Rae has reviewed them.
