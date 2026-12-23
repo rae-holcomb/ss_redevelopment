@@ -1,22 +1,22 @@
 # Real eclipsing binaries and pulsators for TESS training: draft star list and download plan
 
-**Date:** 2026-12-22 · **Branch:** `claude/p142-variables-list-e33b72` · **Status:** draft, waiting for Rae's approval of the download
+**Date:** 2026-12-22 · **Branch:** `claude/p142-variables-list-e33b72` · **Status:** draft; download approved by Rae and complete (2026-12-22)
 
 ## Key Question/Problem
 Our TESS ranker trains on fake spot signals in quiet stars, so it has never seen a real eclipsing binary (EB) or pulsator. Which real ones, with periods we can trust, should we download to teach it that their
 periods count too?
 
 ## TL;DR
-**The list is ready: 300 EBs and 200 pulsators, plus 106 spares. Nothing has been downloaded.**
+**The list is ready: 300 EBs and 200 pulsators, plus 106 spares. Rae approved all 606 on 2026-12-22, and they are downloaded.**
 
 - **Size:** 2,224 files, 1.338 GB for the 500 stars; 2,707 files, 1.624 GB with the spares. Every file's size was read from the archive.
 - **Truth:** every period agrees with a second catalogue, and no catalogue we checked disagrees. Both values are in the list.
 - **No overlap** with the P135 test sample, P103's test stars, the validation set, the quiet stars, the Kepler rotators or the fresh rotators.
 - **Main weakness:** only 22 of the 300 EBs have eclipses shallower than 1%, because shallow ones rarely have a second period. 77 are shallower than 5%.
-- **Not checked yet:** the light curves themselves. The list rests on catalogues until the files are in (P171).
+- **Not checked yet:** the light curves themselves. The files are in, but the signals have not been looked at (P171).
 - **Something to fix elsewhere:** 13 of the 45 "near-equal" EBs in the P135 test sample have eclipses that are not half an orbit apart, so their half-orbit label looks wrong (P170).
 
-**To approve:** download all 606 stars (1.62 GB) to `data/p142/lc/` in the main checkout.
+**Downloaded:** all 2,707 files are in `data/p142/lc/` in the main checkout. Each has its planned size, the right star and sector, and both SAP and PDCSAP flux.
 
 ## The mix
 | Class | Stars | Label | Label periods | Spares |
@@ -76,7 +76,7 @@ Among the 4,118 candidates with two or more sectors:
 `datasets/proposed/p142_ambiguous.csv` holds 354 examples with reasons, including stars dropped for neighbours; it is a sample, not all of them.
 
 ## Open questions for Rae
-1. **Download all 606 stars, or only the 500?** I suggest all: spares cost 0.29 GB and replace stars whose signal turns out not to be there.
+1. **Download all 606 stars, or only the 500?** Answered (Rae, 2026-12-22): all 606.
 2. **Near-equal eclipses not half an orbit apart:** the light curve does not repeat at half the orbit, so I suggest labelling them with the full orbit. They are left out for now, and the same choice affects P135 (P170).
 3. **Contact systems with clearly unequal minima:** the rule says half the orbit, but alternate minima differ. Left out. Adding them needs a label from you.
 4. **Shallow eclipses:** is 22 enough? The 56 planet systems could fill the gap, since their periods are real, but they are not binaries.
@@ -105,7 +105,7 @@ $PY tools/periodic_training/figures.py reports/2026-12-22_p142-variables-list
 $PY tools/run_notebook.py reports/2026-12-22_p142-variables-list/notebook.ipynb --kernel ss_arm64
 ```
 Files: `datasets/proposed/p142_training_vars.csv` (list), `p142_files_plan.csv.gz` (plan; also `data/p142/files_plan.csv`), `p142_ambiguous.csv`, `p142_build_summary.json` (all counts).
-The download script is not written yet; `tools/eb_second_look/fetch.py` does this job for P135 and needs only new paths.
+Download and file check: `tools/periodic_training/download.py --go`, then `--check`.
 
 ## Citations
 Prsa et al. 2022; Gaia DR3 variability papers (Mowlavi, Clementini, Ripepi, Lebzelter and De Ridder et al. 2023); Hey & Aerts 2024; VSX (Watson et al. 2006); ASAS-SN (Jayasinghe et al. 2018, 2019). Full entries: `docs/BIBLIOGRAPHY.md`, lines marked P142.

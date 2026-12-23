@@ -930,7 +930,7 @@ collaborator's pipeline there too if available.
 
 ### P142. Real EBs and pulsators for the SPOC training set (from P99's SPOC design, 2026-12-22; after P141, needs Rae's OK for about 2 GB)
 - About 300 EBs and 200 pulsators with periods checked against a second source, labelled by P103's rules. Exclude all of `p135_periodic_vars.csv`, P103's test stars and the validation set.
-- **List drafted (2026-12-22), waiting for Rae's approval; nothing downloaded:** `datasets/proposed/p142_training_vars.csv`, `reports/2026-12-22_p142-variables-list/`.
+- **List drafted and all 606 stars downloaded (Rae's OK, 2026-12-22), files checked, `data/p142/lc`; next P171:** `datasets/proposed/p142_training_vars.csv`, `reports/2026-12-22_p142-variables-list/`.
 
 ### P144. Report a TESS period only when SAP and PDCSAP agree (from P139's last tests, 2026-12-22; idea, needs Rae's OK)
 - Seen after the fact, so it needs fresh stars. SMARTS-trained ranker at its own limit, PDCSAP alone against both within 10%, right / wrong: 195 Kepler rotators 80 / 19 to 65 / 6; 130 real rotators 64 / 15 to 43 / 6.
