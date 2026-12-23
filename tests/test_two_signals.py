@@ -1,0 +1,40 @@
+"""Rules and algebra of tools/two_signals (P174 stage 2). No fake light curves here, by Rae's rule: periods and random matrices only."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "two_signals"))
+import search as s  # noqa: E402
+
+
+@pytest.mark.parametrize("p2, p1, cls", [(5.0, 5.5, "close"), (6.4, 5.0, "close"), (4.0, 2.0, "harmonic"), (1.02, 5.0, "harmonic"), (4.3, 2.0, "separate"),
+                                         (6.9, 1.6, "instrument"), (13.0, 1.7, "instrument"), (0.3, 7.0, "separate"), (3.0, 2.0, "separate")])
+def test_period_class(p2, p1, cls):
+    assert s.period_class(p2, p1) == cls
+
+
+def test_split_changes_only_the_close_class():
+    assert [s.period_class(4.0, 3.2, x) for x in (1.2, 1.3, 1.45)] == ["separate", "close", "close"]
+
+
+def test_removed_terms_are_removed_and_basis_is_orthonormal():
+    t = np.arange(0, 26, 1 / 48)
+    A = np.column_stack([s.slow_terms(t, 12.5), s.main_terms(t, 6.0), s.main_terms(t, 6.0)])  # twice: rank-deficient on purpose
+    q = s.basis(A)
+    assert q.shape[1] < A.shape[1] and np.allclose(q.T @ q, np.eye(q.shape[1]))
+    assert np.allclose(A - q @ (q.T @ A), 0, atol=1e-8)
+
+
+def test_judging_half_is_never_loaded():
+    import pandas as pd
+    f = pd.read_csv(s.HERE.parent / "own_ranker" / "fresh_stars.csv")
+    assert not set(f.tic[f.set == "judge"]) & set(s.rotators().tic)
+
+
+def test_unresolved_from_the_main_signal_comes_first():
+    assert s.period_class(4.8, 7.4, span=26) == "unresolved"  # first run: leftovers here passed as second signals
+    assert s.period_class(0.2, 7.4, span=26) == "separate"
+    assert s.period_class(1.2, 1.0, span=26) == "close"
+    assert s.period_class(4.8, 7.4, span=26, width=1.0) == "separate"
