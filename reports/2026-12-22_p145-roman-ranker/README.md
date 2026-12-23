@@ -126,7 +126,7 @@ fixed measure, but it is the natural choice if you prefer a looser limit. The no
 
 ### 8. What it relies on
 ![feature importance](figures/feature_importance.png)
-The wavelet peak at the candidate's period leads both steps, although wavelets propose no candidates. The hand-set checks contribute only a little.
+Thin lines are the range over seeds; `h_top_score` is the first model's own score. The wavelet peak nearest the candidate's period matters most apart from that, although wavelets propose no candidates. The hand-set checks contribute only a little.
 
 ## What didn't work
 - **Leaving no-signal stars out of training** (section 7).
