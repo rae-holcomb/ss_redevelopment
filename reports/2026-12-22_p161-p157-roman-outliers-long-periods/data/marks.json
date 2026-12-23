@@ -161,6 +161,27 @@
    "beyond": true,
    "repeats": false
   },
+  "white_v0|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_mid|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_mid|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
   "white_v0|near4|frozen": {
    "bad": false,
    "no_signal": true,
@@ -196,9 +217,37 @@
    "beyond": true,
    "repeats": false
   },
+  "white_v0|near5|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "mixed_v0|near5|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "mixed_v0|near5|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
   "outliers_low|near5|frozen": {
    "bad": false,
    "no_signal": false,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "outliers_low|near5|retrained": {
+   "bad": true,
+   "no_signal": true,
    "short": true,
    "beyond": true,
    "repeats": false
@@ -210,8 +259,134 @@
    "beyond": true,
    "repeats": false
   },
+  "outliers_mid|near5|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
   "outliers_high|near5|frozen": {
    "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "outliers_high|near5|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "white_v0|near5+fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "white_v0|near5+fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "mixed_v0|near5+fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "mixed_v0|near5+fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_mid|near5+fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_mid|near5+fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_mid|near5+fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_mid|near5+fineref|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "white_v0|near5+refine|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "white_v0|near5+refine|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "mixed_v0|near5+refine|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "mixed_v0|near5+refine|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "outliers_mid|near5+refine|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "outliers_mid|near5+refine|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|near5+refine|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": true
+  },
+  "combined_mid|near5+refine|retrained": {
+   "bad": true,
    "no_signal": true,
    "short": true,
    "beyond": true,
