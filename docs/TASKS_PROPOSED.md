@@ -981,6 +981,8 @@ collaborator's pipeline there too if available.
 ### P157. Refine long periods from the Lomb-Scargle search on one Roman season (from P145, 2026-12-22)
 - The search steps by one cycle per season (`samples_per_peak=1`), so its longest interior peak is always 71 d / 3 = 23.665 d. The Roman ranker reports that exact value 46 times, 11 of them bad; 35 were never refined because the comb fit failed.
 - Test: a finer step at periods above about a tenth of the season, or a refit of the peak, on validation stars first. A change to a default needs the TESS sets too (two-set rule).
+- **Result (2026-12-22, draft, `reports/2026-12-22_p161-p157-roman-outliers-long-periods/`):** the first ACF peak lies beyond 26.0 d, so the second tooth falls past the ACF's end and the fit fails. A finer search with refined peaks (`long_mode="fine+refine"`, off by default) removes 23.665 d. On new test stars it gives
+  152 to 167 right at 10-24.8 d, but hardly any more within 10% of the equatorial period, and one value near 30 d still repeats for 5 stars. Suggested: leave off, see P167.
 
 ### P160. Tell correlated noise from rotation in Roman light curves (from P158, 2026-12-22; ON HOLD until real Roman data)
 - **On hold (Rae, 2026-12-22):** real correlated noise will probably not look like our simulated version, so this would have to be redone. Until then, treat Roman periods of about 1.5-10 d as less certain, especially for weak signals.
@@ -991,6 +993,17 @@ collaborator's pipeline there too if available.
 
 ### P161. Remove outliers before the period search on Roman light curves (from P158, 2026-12-22)
 - With 0.5% / 2% of points as outliers the right period is among the candidates for 84% / 76% of visible stars, against 89%. Nothing clips them today. Test a running-median clip on validation stars; it must not cut eclipses or flares that matter. A change to a default needs the TESS sets too.
+- **Result (2026-12-22, draft, `reports/2026-12-22_p161-p157-roman-outliers-long-periods/`):** a neighbour rule (`clip_outliers(method="neighbours")`, `near5`; off by default) gives 35.6% to 38.5% right on new test stars with all five noise types, and spares fast signals, which running medians damage. Bad answers go from 69 to 82,
+  one more than the plan allowed. **Waits for Rae:** use it in the Roman scripts? Suggested yes.
 
 ### P162. A false period shared by many Roman stars (from P158, 2026-12-22)
 - Not covered by P158: a pattern repeating with the dither or calibration schedule would give many stars the same period. Add it as a noise source, and check whether a count of equal periods across a field catches it.
+
+### P167. Smooth the last step of the long-period search (from P157, 2026-12-22)
+- With `long_mode="fine+refine"` periods still sit on a grid 0.25 d wide at 30 d, so 5 of 3,000 stars share a value. Fit a parabola through the peak instead. Check on validation stars; judging needs new test stars. Decide first whether periods that match only a star's own spread are worth the effort.
+
+### P168. Outlier removal on TESS light curves (from P161, 2026-12-22)
+- Before any default change: repeat the simple-signal test at the TESS cadence (eclipses and flares up to about 2 h are at risk at 30 min), then four scorecards on the two dev_medium sets, and a check of the TESS ranker, whose features would shift.
+
+### P169. A stricter limit for a retrained Roman ranker (from P161 and P157, 2026-12-22)
+- Retrained with both fixes, the ranker orders its answers better (2,551 against 2,503 right at 69 bad answers) but its limit is too loose, above all under correlated noise (105 bad against 70 on validation stars). Set the limit on several noise types at once, then judge on new stars. Wait for P160's real noise if possible.

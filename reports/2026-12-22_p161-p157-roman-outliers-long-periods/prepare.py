@@ -110,6 +110,13 @@ def recount() -> dict:
             off = {q: (v, int(c.loc[k, q])) for q, v in r.items() if v != int(c.loc[k, q])}
             assert not off, f"{split} {k}: recount and counts differ: {off}"
             out[split]["|".join(k)] = dict(r, right_pct=round(100 * r["right"] / r["n_find"], 2))
+    if "ranker_test" in out:      # worked out after judging: right periods when every ranker may give as many bad answers as the working one without fixes
+        for cond in ("combined_mid", "white_v0"):
+            allowed = out["ranker_test"][f"{cond}|none|frozen"]["bad"]
+            for k, t in d[d.condition == cond].groupby(KEYS):
+                t = t.sort_values("conf", ascending=False)
+                good = t.choice_outcome.isin(["correct", "diffrot"])
+                out["ranker_test"]["|".join(k)]["right_at_equal_bad"] = int((good & (t.true_period <= 24.847))[(~good | (t.snr < 0.1)).cumsum() <= allowed].sum())
     return out
 
 

@@ -187,6 +187,7 @@ def fig_long():
     for i, cond in enumerate(("white_v0", "combined_mid")):
         for j, w in enumerate(MAIN):
             t = pick(d, cond, w)
+            n = int((t.told & (t.choice.sub(23.665).abs() < 0.001)).sum())
             t = t[t.told & (t.true_period > 7)]
             ax = axs[i, j]
             ax.axvspan(10, P_MAX, color="#f1f5fa", lw=0)
@@ -194,7 +195,6 @@ def fig_long():
             for ok, col, lab in ((True, OK_COL, "right"), (False, BAD_COL, "not right")):
                 g = t[t.ok == ok]
                 ax.plot(g.true_period, g.choice, "o", ms=4, color=col, alpha=0.65, mew=0, label=lab)
-            n = int((t.choice.sub(23.665).abs() < 0.001).sum())
             m = t[t.true_period.between(10, P_MAX)]
             ax.set(xscale="log", yscale="log", xlim=(7, 80), ylim=(5, 40))
             ax.set_title(f"{WHO[w][0]}\n10-24.8 d: {m.ok.sum()} right, {(~m.ok).sum()} not; exactly 23.665 d: {n}", fontsize=9.5)
@@ -230,6 +230,61 @@ def fig_test():
         axs[i, 0].set_title("all five noise types (main result)" if not i else "white noise (check for harm)", loc="left")
     fig.tight_layout()
     return save(fig, "test_stars")
+
+
+def curve(b):
+    """Right periods (stars up to 24.8 d) and bad answers as the decline limit is lowered, most confident answer first."""
+    b = b.sort_values("conf", ascending=False)
+    ok = b.choice_outcome.isin(RIGHT)
+    return (~ok | (b.snr < NO_SIGNAL)).cumsum().to_numpy(), (ok & (b.true_period <= P_MAX)).cumsum().to_numpy()
+
+
+def fig_curve():
+    """Any limit, not only the frozen one: does a fix give more right periods for the same number of bad answers? Worked out after judging."""
+    d = per_star()
+    fig, axs = plt.subplots(1, 2, figsize=(13, 4.6))
+    for ax, cond, yl in zip(axs, ("combined_mid", "white_v0"), ((2000, 2750), (2850, 3300))):
+        n = pick(d, cond, MAIN[0]).bad.sum()
+        for w, (name, col, mk) in WHO.items():
+            b = pick(d, cond, w)
+            bad, right = curve(b)
+            ax.plot(bad, right, color=col, lw=1.5)
+            ax.plot(b.bad.sum(), (b.ok & (b.true_period <= P_MAX)).sum(), mk, color=col, ms=9, mec="white", label=f"{name}: {right[bad <= n].max()} right at {n} bad")
+        ax.axvline(n, color="#555555", ls=":", lw=1.2)
+        ax.set(xlim=(20, 140), ylim=yl, xlabel="bad answers in 9,000 light curves", ylabel="right periods, stars up to 24.8 d", title="all five noise types" if cond == "combined_mid" else "white noise")
+        ax.legend(fontsize=8.5, frameon=False, loc="lower right")
+    fig.tight_layout()
+    return save(fig, "right_at_equal_bad")
+
+
+def fig_accuracy():
+    """What counts as right at 10-24.8 d, and how far off those periods are."""
+    d = per_star()
+    d = d[d.told & d.true_period.between(10, P_MAX)]
+    fig, axs = plt.subplots(1, 4, figsize=(15, 3.9), gridspec_kw=dict(width_ratios=[1.1, 1.1, 1, 1]))
+    kinds = (("within 10% of the equatorial period", "#257de0"), ("only within the star's own spread of periods", "#8ec1f5"), ("not right", BAD_COL))
+    for i, cond in enumerate(("combined_mid", "white_v0")):
+        for k, w in enumerate(WHO):
+            t = pick(d, cond, w)
+            left = 0
+            for n, (lab, col) in zip(((t.choice_outcome == "correct").sum(), (t.choice_outcome == "diffrot").sum(), (~t.ok).sum()), kinds):
+                axs[i].barh(k, n, left=left, color=col, label=lab if not k else None)
+                axs[i].text(left + n / 2, k, n, ha="center", va="center", fontsize=8.5, color="black" if col == "#8ec1f5" else "white")
+                left += n
+        axs[i].set_yticks(range(len(WHO)), [v[0] for v in WHO.values()] if not i else [""] * len(WHO))
+        axs[i].invert_yaxis()
+        axs[i].grid(axis="y", visible=False)
+        axs[i].set(xlabel="periods reported, true period 10-24.8 d", title="all five noise types" if not i else "white noise")
+        for w in (MAIN[0], MAIN[1]):
+            t = pick(d, cond, w)
+            axs[i + 2].hist(np.clip(100 * (t.choice / t.true_period - 1), -60, 100), np.arange(-60, 101, 5), histtype="step", lw=1.8, color=WHO[w][1], label=WHO[w][0])
+        axs[i + 2].axvspan(-10, 10, color="#eef3f9", lw=0)
+        axs[i + 2].set(xlabel="reported minus true period (%)", ylabel="light curves", title="all five noise types" if not i else "white noise")
+    axs[3].set_ylim(0, 85)
+    axs[3].legend(fontsize=8, frameon=False, loc="upper right")
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper left", ncol=3, frameon=False, bbox_to_anchor=(0.1, 1.08), fontsize=9)
+    fig.tight_layout()
+    return save(fig, "long_period_accuracy")
 
 
 def example(ax, sid, arms, cond, note=""):
@@ -327,7 +382,7 @@ if _p.exists():
     _x = _x[(_x.fit == "failed") & (_x.mag == 17) & _x.true_period.between(25.5, 29)].sort_values("strength", ascending=False)
     WHY_STAR = _x.star_id.iloc[0]
 
-ALL = dict(shapes=fig_shapes, levels=fig_levels, noise=fig_noise, why=fig_why, long=fig_long, test=fig_test, clip=fig_clip_examples, gained=fig_gained_lost, examples=fig_examples)
+ALL = dict(shapes=fig_shapes, levels=fig_levels, noise=fig_noise, why=fig_why, long=fig_long, test=fig_test, curve=fig_curve, accuracy=fig_accuracy, clip=fig_clip_examples, gained=fig_gained_lost, examples=fig_examples)
 if __name__ == "__main__":
     for k in sys.argv[1:] or ALL:
         plt.close(ALL[k]())

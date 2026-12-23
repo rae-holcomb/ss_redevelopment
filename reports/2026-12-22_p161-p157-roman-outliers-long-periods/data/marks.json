@@ -672,5 +672,105 @@
    "beyond": true,
    "repeats": false
   }
+ },
+ "ranker_test": {
+  "white_v0|none|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|none|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "white_v0|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "white_v0|fineref|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|fineref|retrained": {
+   "bad": false,
+   "no_signal": false,
+   "short": true,
+   "beyond": false,
+   "repeats": false
+  },
+  "white_v0|near5|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "white_v0|near5|retrained": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|near5|frozen": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|near5|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "white_v0|near5+fineref|frozen": {
+   "bad": true,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "white_v0|near5+fineref|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|near5+fineref|frozen": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  },
+  "combined_mid|near5+fineref|retrained": {
+   "bad": false,
+   "no_signal": true,
+   "short": true,
+   "beyond": true,
+   "repeats": false
+  }
  }
 }
