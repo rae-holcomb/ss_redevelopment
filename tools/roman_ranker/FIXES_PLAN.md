@@ -72,4 +72,8 @@ has either at least 1 point more right periods, or at least 12 fewer bad answers
 Both fixes are options, off by default, switched on only by the Roman scripts. No holdout, no Data_Vault, no work on correlated noise.
 
 ## Changes
-None.
+- 2026-12-22, after the shape test and before any light curve was scored: **all four running-median variants fail rule 1** (they remove up to 20-38% of the points of 0.1-0.4 d signals of large amplitude, and up to 47% of a validation star's points).
+  The extremes of a fast cycle stand far from the median of their neighbours, and the median residual that sets the threshold does not grow with them. So another method was added at three thresholds, `near3`, `near4` and `near5`: a point is removed only if it
+  lies more than k sigma outside the range of what its two neighbours on each side suggest (their values, the lines through them, the cubic through all four). `near3` fails rule 3 (0.47% of points lost), `near4` (0.03%) and `near5` (0.001%) pass all shape rules
+  and go on to scoring. `w5k5` is scored on white and `outliers_mid` for comparison only; it cannot be chosen.
+- The shape test reads 150 validation light curves with the largest amplitudes and 150 random ones, not all 3,000; the scored tables record the number of removed points for all.

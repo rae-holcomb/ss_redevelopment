@@ -103,6 +103,67 @@ def to_even_cadence(time, flux, flux_err=None, timestep=1800):
     return time_even, flux_even
 
 
+def clip_outliers(flux, window: int = 5, n_sigma: float = 5.0, isolated: bool = False, method: str = "median"):
+    """Set single-point outliers to NaN. **Off everywhere by default**: nothing in the pipeline calls this; the Roman scripts can (P161).
+
+    method="median": a point is an outlier if it lies more than ``n_sigma`` robust sigmas (1.4826 x the median absolute residual
+    of the whole light curve) from a centred running median. **Harms fast signals:** on 12-min cadence it removes up to 47% of
+    the points of large-amplitude rotators and pulsators below about 0.5 d, whose extremes stand away from the median (P161).
+
+    method="neighbours": a point is an outlier only if it lies more than ``n_sigma`` sigmas *outside the range* of everything its
+    two neighbours on each side suggest: the direct neighbours' own values, the straight line between them, the straight lines
+    continued from either side, and the cubic through all four. A steep slope, a turning point or an eclipse of a few points is
+    within that range. Two passes, so that an outlier next to another one is found once the first is gone. Sigma is measured on
+    the distance from the line between the neighbours, so a fast signal raises it.
+
+    Parameters
+    ----------
+    flux : evenly sampled flux; NaN at missing cadences.
+    window : odd number of cadences in the running median ("median" only).
+    n_sigma : threshold in robust sigmas.
+    isolated : "median" only: keep a point whose direct neighbour is also beyond the threshold on the same side, so that events
+        of two or more points (eclipses, flares, steep rises) survive.
+
+    Returns
+    -------
+    (flux, removed) : a copy with outliers set to NaN, and the boolean mask of the points removed.
+    """
+    flux = np.array(flux, dtype=float)
+    removed = np.zeros(flux.size, dtype=bool)
+    if method == "neighbours":
+        for _ in range(2):
+            x = np.pad(flux, 2, constant_values=np.nan)
+            l2, l1, r1, r2 = x[:-4], x[1:-3], x[3:-1], x[4:]
+            line = 0.5 * (l1 + r1)
+            d = np.abs(flux - line)
+            d = d[np.isfinite(d)]
+            sigma = 1.4826 * np.median(d) / np.sqrt(1.5) if d.size else 0.0   # white noise: var(x - line) = 1.5 sigma^2
+            if not sigma > 0:
+                break
+            p = np.stack([l1, r1, line, 2 * l1 - l2, 2 * r1 - r2, (4 * (l1 + r1) - l2 - r2) / 6])
+            gone = (flux > np.fmax.reduce(p) + n_sigma * sigma) | (flux < np.fmin.reduce(p) - n_sigma * sigma)   # no neighbour: NaN, kept
+            flux[gone] = np.nan
+            removed |= gone
+        return flux, removed
+    if method != "median":
+        raise ValueError(f"method must be 'median' or 'neighbours', not {method!r}")
+    if window < 3 or window % 2 == 0:
+        raise ValueError(f"window must be an odd number of at least 3 cadences, not {window!r}")
+    r = flux - pd.Series(flux).rolling(window, center=True, min_periods=min(3, window)).median().to_numpy()
+    ok = np.isfinite(r)
+    scale = 1.4826 * np.median(np.abs(r[ok])) if ok.any() else 0.0
+    if not scale > 0:
+        return flux, removed
+    z = np.where(ok, r / scale, 0.0)
+    for beyond in (z > n_sigma, z < -n_sigma):
+        if isolated:
+            pad = np.r_[False, beyond, False]
+            beyond = beyond & ~pad[:-2] & ~pad[2:]
+        removed |= beyond
+    flux[removed] = np.nan
+    return flux, removed
+
+
 def bin_lc(time, flux, flux_err=None, binsize=1800):
     """
     Bins a timeseries to the desired cadence. Works much faster than Lightkurve's built in binning function.
