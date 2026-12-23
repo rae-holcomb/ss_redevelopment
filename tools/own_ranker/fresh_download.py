@@ -1,6 +1,6 @@
-"""Download the light curves of data/p147/files_plan.csv (P154; Rae approved about 1.4 GB on 2026-12-22).
+"""Download the light curves of data/p147/files_plan.csv (P154; Rae approved 1.4 GB on 2026-12-22, then the last 49 judging stars, 0.14 GB).
 
-The full list is 1.54 GB, so whole stars are taken up to MAX_BYTES, development set first, then judging stars in random order; the rest waits for Rae.
+Whole stars are taken up to MAX_BYTES, development set first, then judging stars in random order; the full list is 1.54 GB.
 Two streams, `.part` then rename, present files skipped: rerun to resume. Usage: python tools/own_ranker/fresh_download.py
 """
 import sys
@@ -11,7 +11,7 @@ import pandas as pd
 
 import download_tess_validation as dtv
 
-MAX_BYTES = 1.4e9
+MAX_BYTES = 1.55e9
 
 
 def part(job) -> pd.DataFrame:

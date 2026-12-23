@@ -16,7 +16,7 @@ Our own ranker, trained on fake spot signals in real quiet TESS stars, scores be
 
 **One ranker per flux is saved** as the working model.
 
-**You need to decide** which trials come first (I recommend SAP and PDCSAP in one ranking, then longer periods) and whether to complete the fresh judging set (49 stars, 0.14 GB). Nothing was tuned or adopted.
+**You need to decide** which trials come first (I recommend SAP and PDCSAP in one ranking, then longer periods). Nothing was tuned or adopted.
 
 ## Task and goals
 First part of P141 and step 1 of P147 (`docs/TASKS_PROPOSED.md`). No pipeline code, goal, dataset list or existing test changed. The locked 30% was not scored.
@@ -148,11 +148,11 @@ Why the limit alone is not the answer: moving right along the curves, wrong peri
 | 24-40 | 30 | Kepler | 1, about 290 |
 
 - **Periods:** Kepler stars where McQuillan and Santos agree within 10%; clusters with K2 or ground-based periods (Pleiades, Hyades, Praesepe, Blanco 1). None come from TESS.
-- **Chosen (Rae approved about 1.4 GB, 2026-12-22):** 285 and 285 as in the table, all with two or more TESS-SPOC sectors. List and split: `tools/own_ranker/fresh_stars.csv`, committed before any light curve was downloaded.
+- **Chosen (Rae approved 1.4 GB and then the last 0.14 GB, 2026-12-22):** 285 and 285 as in the table, all with two or more TESS-SPOC sectors. List and split: `tools/own_ranker/fresh_stars.csv`, committed before any light curve was downloaded.
 - **More weak stars than planned:** 204 of the 333 Kepler stars are below 0.3% (planned: a quarter), because the earlier 195 used most of the strong ones. More real misses are therefore likely than in the 195; compare methods on the same stars, not with the older counts.
 - **Clusters:** every star below 3 d, 53 of 70 at 3-5 d, a third of each bin from 5 to 16 d, and 14 of 90 at 16-24 d.
 - **Overlap:** none with the validation set (both splits), the 195, quiet stars, EB lists or stars with cutouts. SMARTS noise stars lie near the southern ecliptic pole; the southernmost star here is at ecliptic latitude -28.
-- **Size:** the exact list is 2,967 files, 1.54 GB, a little above the approved 1.4 GB. Downloaded to `data/p147/` up to 1.4 GB: the whole development set and 236 judging stars. The other 49 judging stars (0.14 GB) wait for Rae.
+- **Size:** the exact list is 2,967 files, 1.54 GB, all downloaded to `data/p147/` and checked: every file opens, matches its star and sector, and holds both fluxes. No light curve has been measured, plotted or scored.
 - **False periods:** use quiet stars kept aside in P139 for tuning and judging. They are on Data_Vault, so no download is needed.
 - **Weakness:** the Kepler stars all lie in one field, so they see the same sectors.
 
@@ -164,13 +164,13 @@ Why the limit alone is not the answer: moving right along the curves, wrong peri
 
 ## Open questions for Rae
 1. **Which trial first?** *Recommend A, then B, then C.* A has the best ratio of gain to risk and needs no download. If slow rotators matter most to you, start with C.
-2. **Download the last 49 judging stars (0.14 GB, about 2 min)?** *Recommend yes.* Without them the judging set is 236 stars.
-3. **Which known periods count as wrong?** *Recommend that the new sets keep all stars, and that a wrong answer seen in both fluxes is reported as its own group.* Otherwise we'd train the ranker to reject periods the star really shows.
+2. **Which known periods count as wrong?** *Recommend that the new sets keep all stars, and that a wrong answer seen in both fluxes is reported as its own group.* Otherwise we'd train the ranker to reject periods the star really shows.
 
 ## Reproduce
 ```bash
 PY=/Users/raeholcomb/micromamba/envs/ss_arm64/bin/python; R=reports/2026-12-22_p147-real-star-losses
 $PY tools/own_ranker/train.py train && $PY tools/own_ranker/train.py check
+$PY tools/own_ranker/fresh_select.py && $PY tools/own_ranker/fresh_download.py && $PY tools/own_ranker/fresh_verify.py  # fresh stars (P154), 1.54 GB
 for w in quiet real fake; do $PY tools/own_ranker/visible.py $w; done
 $PY tools/own_ranker/trace_loss.py trace && $PY tools/own_ranker/trace_loss.py seeds
 $PY $R/analyze.py && $PY $R/fresh_stars.py && $PY $R/make_figures.py
