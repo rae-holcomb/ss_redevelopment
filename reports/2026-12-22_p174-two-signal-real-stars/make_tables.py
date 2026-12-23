@@ -15,7 +15,7 @@ R, D = s.RUN, HERE / "data"
 
 def main():
     D.mkdir(exist_ok=True)
-    for f in ("rates.csv", "false_alarms.csv", "limit.json", "grades.csv", "hints.csv", "kepler_check.csv", "kepler_chance.csv"):
+    for f in ("rates.csv", "false_alarms.csv", "limit.json", "grades.csv", "hints.csv", "kepler_check.csv", "kepler_chance.csv", "k2_recovery.csv", "k2_lookup.csv", "neighbours.csv"):
         shutil.copy(R / f, D / f)
     for f in ("rates.csv", "false_alarms.csv"):
         shutil.copy(R / "first_rules" / f, D / f"first_rules_{f}")
@@ -51,6 +51,12 @@ def main():
     print("on the star itself, at most:", rate("Kepler field, stays", 0, int((m.source == "Kepler").sum())))
     ctl = q[q.isolation1_kepler.notna()]
     print("control: main period present in", (ctl.isolation1_kepler >= 3).sum(), "of", len(ctl), "| median amplitude ratio", round((ctl.amp1_kepler / ctl.amp1_tess).median(), 2))
+
+    k2 = pd.read_csv(R / "k2_recovery.csv").query("flux == 'pdcsap'")
+    rows = [rate(lab, int(q.found.sum()), len(q)) | dict(present=int(q.present.sum()), another_period=int(q.other.sum()), clear=int((q.found & q.clear).sum()))
+            for lab, q in (("like the rotators", k2[k2.like_rotators]), ("Tmag below 13.5", k2[k2.Tmag < 13.5]), ("fainter", k2[k2.Tmag >= 13.5]), ("all", k2))]
+    pd.DataFrame(rows).to_csv(D / "k2_summary.csv", index=False, float_format="%.4g")
+    print(pd.DataFrame(rows).round(3).to_string())
 
 
 if __name__ == "__main__":

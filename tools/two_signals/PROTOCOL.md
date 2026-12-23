@@ -70,3 +70,5 @@ Rae asked whether the period is really found in the neighbour, not only lost fro
 - **D. Bright enough:** the share of the neighbour's light that must fall into the TESS aperture = TESS amplitude / (neighbour's amplitude x its brightness relative to the main star). Above 1 rules the neighbour out as the only source.
 - Reported for every neighbour, also where a test fails. The unnamed cases (no neighbour with that period in the catalogues) would need light curves of every star around them, a larger download that needs Rae's OK.
 - **Change made after opening the files but before any measurement:** some Kepler Bonus light curves hold only the first 10 days, so for test A pieces need 8 d instead of 20 d, and the 0.5/27 window and isolation use the longest piece instead of 27 d.
+
+**Added AFTER the K2 and neighbour results:** the cluster stars among the 480 rotators are looked up by position (3 arcsec) in the same K2 tables, to see whether K2 lists the second periods found with TESS. A match uses the *Found* rule above. No rule or threshold was changed.

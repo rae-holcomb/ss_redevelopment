@@ -116,7 +116,22 @@ def kepler():
     return save(fig, "fig_kepler.png")
 
 
-ALL = (periods, isolation, rates, kepler)
+def k2():
+    """K2 stars with two known periods: which second periods does the TESS search find?"""
+    d = pd.read_csv(D / "k2_recovery.csv").query("flux == 'pdcsap'")
+    fig, ax = plt.subplots(figsize=(7.4, 4.6))
+    for q, c, m, lab in ((d[d.found], ORANGE, "o", "found"), (d[~d.found & d.present], BLUE, "s", "visible in TESS, but not reported"), (d[~d.found & ~d.present], GREY, "X", "not visible in TESS")):
+        ax.plot(q.Tmag, 100 * q.amp2, m, ms=7, color=c, mec="white", mew=.7, label=f"{lab} ({len(q)})")
+    ax.axvspan(8, 13.5, color="#f2f2f2", lw=0, zorder=0)
+    ax.text(8.1, 13, "brightness of our rotators", fontsize=8.5, color=MUTED, va="center")
+    ax.set(yscale="log", ylim=(.01, 20), xlabel="TESS magnitude (fainter to the right)", ylabel="Strength of the second signal in TESS (%)")
+    ax.set_yticks([.01, .1, 1, 10], ["0.01", "0.1", "1", "10"])
+    ax.minorticks_off()
+    ax.legend(loc="upper left", bbox_to_anchor=(0, -.15), fontsize=9)
+    return save(fig, "fig_k2.png")
+
+
+ALL = (periods, isolation, rates, kepler, k2)
 
 
 if __name__ == "__main__":

@@ -1164,6 +1164,11 @@ Entries checked against ADS on 2026-12-22. See also Aigrain 2015, Boyle 2026, Do
 - **Used for:** P174 stage 1 (2026-12-22): background for matching periods with neighbours (stage 2 plan); not quoted in the report. P174 stage 2 (2026-12-22): the idea of matching periods between neighbouring sources.
 - **Read:** abstract and selected passages.
 
+**Martinez-Palomera, J., Hedges, C., & Dotson, J. 2023, AJ, 166, 265.** "Kepler Bonus: Light Curves of Kepler Background Sources." [doi:10.3847/1538-3881/ad0727](https://doi.org/10.3847/1538-3881/ad0727), arXiv:2310.17733
+- **Used:** PSF light curves of single Gaia sources in Kepler pixels (606,900 sources, 406,548 of them background stars).
+- **Used for:** P174 neighbour test (2026-12-22): 10 light curves of neighbours that share the second period of a rotator.
+- **Read:** abstract (ADS) and the file headers.
+
 **Hartman, Z. D., Lépine, S., & Medan, I. 2022, ApJ, 934, 72.** "Vetting the "Lobster" Diagram: Searching for Unseen Companions in Wide Binaries Using NASA Space Exoplanet Missions." [doi:10.3847/1538-4357/ac72a0](https://doi.org/10.3847/1538-4357/ac72a0), arXiv:2205.13715
 - **Used:** 2,928 primaries and 2,494 secondaries of K+K wide binaries with Kepler, K2 or TESS light curves; the two components often share one TESS light curve. 73.5% of pairs with a fast rotator (P < 5 d) hold an overluminous star.
 - **Used for:** P174 stage 1 (2026-12-22): background on wide pairs in one TESS light curve; not quoted in the report.
@@ -1216,12 +1221,12 @@ Entries checked against ADS on 2026-12-22. See also Aigrain 2015, Boyle 2026, Do
 
 **Rebull, L. M., Stauffer, J. R., Bouvier, J., Cody, A. M., et al. 2016, AJ, 152, 114.** "Rotation in the Pleiades with K2. II. Multiperiod Stars." [doi:10.3847/0004-6256/152/5/114](https://doi.org/10.3847/0004-6256/152/5/114), arXiv:1606.00055
 - **Used:** second periods in K2 Pleiades stars (Table 2): 200 of 759 periodic stars have several; close and well separated peaks split at ΔP/P = 0.45; amplitudes; the warning that changing spots make split peaks.
-- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends, the definition.
+- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends, the definition. P174 K2 recovery test (2026-12-22): stars with two published periods, from the period tables.
 - **Read:** most of the text; Table 2 from VizieR.
 
 **Rebull, L. M., Stauffer, J. R., Hillenbrand, L. A., Cody, A. M., et al. 2017, ApJ, 839, 92.** "Rotation of Late-type Stars in Praesepe with K2." [doi:10.3847/1538-4357/aa6aa4](https://doi.org/10.3847/1538-4357/aa6aa4), arXiv:1703.07031
 - **Used:** second periods in K2 Praesepe stars (Table 1).
-- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends.
+- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends. P174 K2 recovery test (2026-12-22): stars with two published periods, from the period tables.
 - **Read:** sections on several periods; Table 1 from VizieR.
 
 **Rebull, L. M., Stauffer, J. R., Cody, A. M., Hillenbrand, L. A., et al. 2018, AJ, 155, 196.** "Rotation of Low-mass Stars in Upper Scorpius and ρ Ophiuchus with K2." [doi:10.3847/1538-3881/aab605](https://doi.org/10.3847/1538-3881/aab605), arXiv:1803.04440
@@ -1231,7 +1236,7 @@ Entries checked against ADS on 2026-12-22. See also Aigrain 2015, Boyle 2026, Do
 
 **Rebull, L. M., Stauffer, J. R., Cody, A. M., Hillenbrand, L. A., et al. 2020, AJ, 159, 273.** "Rotation of Low-mass Stars in Taurus with K2." [doi:10.3847/1538-3881/ab893c](https://doi.org/10.3847/1538-3881/ab893c), arXiv:2004.04236
 - **Used:** second periods in Taurus and foreground stars (Table 2).
-- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends.
+- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends. P174 K2 recovery test (2026-12-22): stars with two published periods, from the period tables.
 - **Read:** sections on several periods; Table 2 from VizieR.
 
 **Rebull, L. M., Stauffer, J. R., Hillenbrand, L. A., Cody, A. M., et al. 2022, AJ, 164, 80.** "Rotation of Low-mass Stars in Upper Centaurus-Lupus and Lower Centaurus-Crux with TESS." [doi:10.3847/1538-3881/ac75f1](https://doi.org/10.3847/1538-3881/ac75f1), arXiv:2205.13083

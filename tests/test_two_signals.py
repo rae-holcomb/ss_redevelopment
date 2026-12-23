@@ -7,7 +7,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "two_signals"))
 import search as s  # noqa: E402
+from k2_fetch import eligible, forbidden  # noqa: E402
+from k2_test import same  # noqa: E402
 from kepler_check import chance_period, verdict  # noqa: E402
+from neighbour_test import coherence  # noqa: E402
 
 
 @pytest.mark.parametrize("p2, p1, cls", [(5.0, 5.5, "close"), (6.4, 5.0, "close"), (4.0, 2.0, "harmonic"), (1.02, 5.0, "harmonic"), (4.3, 2.0, "separate"),
@@ -66,3 +69,22 @@ def test_chance_periods_avoid_the_stars_own_signals():
     assert chance_period(0.3, 10.0, 0.7)
     assert not chance_period(0.3, 10.0, 0.3) and not chance_period(0.6, 10.0, 0.3)  # its own second period, and twice it
     assert not chance_period(9.0, 10.0, 0.3)  # too close to the main one
+
+
+def test_k2_stars_hold_no_validation_or_judging_star():
+    import pandas as pd
+    k = pd.read_csv(s.HERE / "k2_stars.csv")
+    assert len(k) == 67 and k.tic.is_unique and not set(k.tic) & forbidden()
+    assert all(eligible(a, b) for a, b in zip(k.p1, k.p2))
+
+
+def test_same_period_rule():
+    assert same(1.04, 1.0) and not same(1.10, 1.0)
+    assert same(8.5, 7.6) and not same(0.5, 1.0)  # half a resolution element at long periods; half the period is another period
+
+
+def test_coherence_is_one_for_one_sector_and_never_above():
+    rng = np.random.default_rng(0)
+    r = [(np.arange(50) / 48 + 27 * k, rng.normal(size=50)) for k in range(4)]  # random numbers, no signal
+    q = np.array([1.0, 3.3, 7.1])
+    assert np.allclose(coherence(r[:1], q), 1) and (coherence(r, q) <= 1 + 1e-12).all()
