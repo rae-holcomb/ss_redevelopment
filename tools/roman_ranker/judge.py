@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -16,7 +17,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 bd, ev = tr.bd, tr.ev
-REPORT = bd.ROOT / "reports" / "2026-12-22_p145-roman-ranker"
+REPORT = Path(os.environ.get("ROMAN_REPORT", bd.ROOT / "reports" / "2026-12-22_p145-roman-ranker"))
 P_BINS = [0.1, 0.3, 1, 3, 10, tr.P_MAX, 35.5, 200]
 SLOW_BINS, SHORT = [1, 3, 10, tr.P_MAX, 35.5, 200], 0.35
 

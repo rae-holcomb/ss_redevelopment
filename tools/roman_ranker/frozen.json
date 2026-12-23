@@ -1,5 +1,6 @@
 {
  "rule": "as_now",
+ "noise": "white_v0",
  "seeds": [
   0,
   1,

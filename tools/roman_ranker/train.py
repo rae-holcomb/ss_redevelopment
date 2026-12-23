@@ -31,7 +31,7 @@ SEEDS, N_FOLDS, ROUNDS = (0, 1, 2, 3, 4), 5, 150
 RANK = dict(rm.DEFAULT_PARAMS, objective="rank:ndcg", max_depth=3, eta=0.1, min_child_weight=1.0, nthread=1)
 NO_SIGNAL, P_MAX, SIZES = 0.1, 0.5 * 49.69403, (500, 1000, 2000)
 RIGHT = ev.SUCCESS_OUTCOMES
-OUT, FROZEN = bd.OUT, HERE / "frozen.json"
+OUT, FROZEN = bd.OUT, HERE / ("frozen.json" if bd.NAME == "roman_ranker_v0" else f"frozen_{bd.NAME}.json")
 
 
 # --- tables ---------------------------------------------------------------------------------------------------------
@@ -59,7 +59,7 @@ def training_tables() -> dict:
     p = OUT / "train_tables.pkl"
     if not p.exists():
         rows = bd.load_stars()
-        d = {k: load([k], rows[rows.eval_set == k]) for k in bd.N_STARS}
+        d = {k: load([k], rows[rows.eval_set == k], nz.TRAINING) for k in bd.N_STARS}
         d["columns"] = rm.feature_matrix(d["train"][0])[1]
         pd.to_pickle(d, p)
     return pd.read_pickle(p)
@@ -227,7 +227,7 @@ def freeze() -> None:
     lim = {n: dict(main=limit_for_bad(t.conf, t.bad_if_told, int(t.hand_bad.sum())),
                    loose=limit_for_purity(t.conf.to_numpy(), t.bad_if_told, 0.9)) for n, t in tabs.items()}
     files = sorted(f for k in SEEDS for f in folder(rule, 2000, k).glob("*_f*.json"))
-    FROZEN.write_text(json.dumps(dict(rule=rule, seeds=SEEDS, limits=lim, validation={n: measure(t) for n, t in tabs.items()},
+    FROZEN.write_text(json.dumps(dict(rule=rule, noise=nz.TRAINING, seeds=SEEDS, limits=lim, validation={n: measure(t) for n, t in tabs.items()},
                                       models_sha256=hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest(), n_model_files=len(files),
                                       rank_params=RANK, rounds=ROUNDS, xgboost=xgb.__version__, columns=T["columns"]), indent=1))
     print(json.dumps(dict(limits=lim, working=measure(tabs["working"])), indent=1))

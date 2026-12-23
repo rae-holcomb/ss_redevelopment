@@ -6,6 +6,7 @@
     python tools/roman_ranker/build.py tables dev       # the same for the romrot_v2a dev stars; only after the frozen models are committed
 
 Resumable: finished stars are skipped. Outputs go to the main checkout's runs/ ($ROMAN_RUNS overrides it).
+$ROMAN_NOISE picks the noise source (noise.py) and $ROMAN_RANKER_NAME the output folder; run_all.sh sets both.
 """
 from __future__ import annotations
 
@@ -29,7 +30,8 @@ import pandas as pd  # noqa: E402
 
 MANIFEST = ROOT / "datasets" / "romrot_ranker_v0.csv"
 RUNS = Path(os.environ.get("ROMAN_RUNS", "/Users/raeholcomb/Documents/GitHub/ss_redevelopment/runs"))
-OUT = RUNS / "roman_ranker_v0"
+NAME = os.environ.get("ROMAN_RANKER_NAME", "roman_ranker_v0")   # another name keeps a rebuilt ranker apart from this one
+OUT = RUNS / NAME
 N_STARS = {"train": 2000, "validation": 1000}
 MAGS = v2a.MAGS
 DRAWN = ["P_eq", "shear", "minlat", "maxlat", "incl_deg", "decay_days", "spots_at_once", "rvar_u", "sigma_scatter"]
@@ -97,7 +99,6 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("what", choices=["stars", "overlap", "tables"])
     ap.add_argument("which", nargs="?", choices=["train", "dev"])
-    ap.add_argument("--noise", default="white_v0", choices=sorted(nz.SOURCES))
     ap.add_argument("--n-workers", type=int, default=6)
     a = ap.parse_args(argv)
     if a.what == "stars":
@@ -119,7 +120,7 @@ def main(argv=None) -> int:
     for split in N_STARS:
         rows = stars[stars.eval_set == split].to_dict("records")
         for m in MAGS:
-            run([(r, m) for r in rows], lambda j: j[0]["star_id"], partial(one_star, noise=a.noise), OUT / "tables" / f"{split}_m{m}", a.n_workers)
+            run([(r, m) for r in rows], lambda j: j[0]["star_id"], partial(one_star, noise=nz.TRAINING), OUT / "tables" / f"{split}_m{m}", a.n_workers)
     return 0
 
 

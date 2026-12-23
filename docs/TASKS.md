@@ -35,7 +35,7 @@ efficiency review (P100) and feature pruning (P101) before the freeze.
 **Rae (2026-12-22): we leave the pre-computed SMARTS light curves behind and work from our own training light curves, even if they start out slightly worse.** The SMARTS-trained ranker is a comparison, not a bar to clear.
 1. **Done 2026-12-22: the first full Roman scorecard** on `romrot_v2a` (P145): right period for 47% / 41% / 28% at F146 17 / 19 / 21; installed as the Roman baseline.
 2. **Our own TESS ranker as the working model** (P141): save it, find where real stars are lost, then try a wide range of fixes (P147: pre-treatment, features, candidate selection, a second look after ranking; Rae, 2026-12-22).
-3. **A ranker on Roman data** (P145), trained on our own light curves; preliminary, to be rebuilt on real Roman noise. The M13 and LMC commissioning data are not used for it (P146, on hold; Rae, 2026-12-22).
+3. **Draft done 2026-12-22, waiting for Rae: a ranker on Roman data** (P145; 59% / 53% / 37% right against 47% / 41% / 28%), trained on our own light curves; preliminary, to be rebuilt on real Roman noise. The M13 and LMC commissioning data are not used for it (P146, on hold; Rae, 2026-12-22).
 4. **Flag TESS periods found in only one of SAP and PDCSAP, and possible PDCSAP half periods** (P144; Rae, 2026-12-22: flag, don't withhold): measure each flag group on rotators not used before.
 Then the variable classifier (T29). Done 2026-12-21/22: our own light curves timed, piloted and tuned (P109, P112, P122, P124), pixel injection (P126), SPOC quiet stars (P113, 2,807), `_v10` baselines, EB second look (not adopted), SPOC training pilot (P139), PDCSAP signal loss (P140).
 

@@ -944,6 +944,8 @@ collaborator's pipeline there too if available.
 - Longest searchable period is 24.8 d for a 71-d season, so report the stars at 24.8-35.5 d (6%) separately: they can only be declined.
 - **Merged, and its six runs installed as the Roman baseline (Rae, 2026-12-22):** `benchmarks/baselines/romrot_{v2a,beyond_v2a}_m{17,19,21}_v10.json`. Next: settle lucky matches in the labels (P156), then the ranker.
 - **Rae (2026-12-22): the Roman ranker is preliminary.** Once real Roman light curves are in hand, the training set and ranker are rebuilt with real Roman noise. So keep the noise source replaceable and the build scripted end to end; don't over-tune to the simulated noise. Commissioning data: P146.
+- **Ranker done (2026-12-22, draft):** `reports/2026-12-22_p145-roman-ranker/`, code in `tools/roman_ranker/`. Right period for 59% / 53% / 37% of stars up to 24.8 d (hand-set checks 47% / 41% / 28%) with 85 bad answers instead of 100 in 9,000
+  light curves. More training stars are not recommended now; the noise source is one function (`noise.py`) and `run_all.sh` rebuilds everything. Rae decides on adoption and the decline limit.
 - Then: no record of any ranker being scored on Roman data. Training for Roman follows the same rule: our own light curves, not SMARTS. `romrot_v2a` is self-made, but it is the test set; draw training stars separately.
 
 ### P146. Scope light curves from the Roman commissioning data (Rae, 2026-12-22; ON HOLD)
@@ -969,6 +971,17 @@ collaborator's pipeline there too if available.
 - Suggested order: first see whether a Roman ranker removes them, with slow and beyond-reach stars in its training set. If not, test a check of the short-lag ACF after removing the slow trend. `romrot_v2a` has no star below 0.1 d, so a cut
   there needs fast rotators and pulsators added.
 
+- **Result (2026-12-22, draft):** the Roman ranker reports none (81 before, 0 now, of 6,273 light curves) and keeps the true fast rotators, so a separate check is not needed for white noise. Look again with less ideal noise (P158). The hand-set checks still have the problem.
+
 ### P156. Lucky matches in ranker training labels (from P145, 2026-12-22; settle before training on Roman data)
 - In Roman stars with amplitude / noise below 0.1, 29-30% have a fitted candidate within the success window, the same as by chance (27-28%). Labelled "right", these teach a ranker to trust noise.
 - Compare: labels as now; stars below an amplitude / noise limit labelled as having no right candidate; and leaving those stars out. The same question may apply to the TESS sets.
+- **Result (2026-12-22, draft, Roman ranker report section 7):** labels as now and "no right candidate" tie at the strict limit (1,101 and 1,100 right on validation); the second is slightly better at a loose limit. Leaving the stars out is worse. Kept labels as now.
+
+### P157. Refine long periods from the Lomb-Scargle search on one Roman season (from P145, 2026-12-22)
+- The search steps by one cycle per season (`samples_per_peak=1`), so its longest interior peak is always 71 d / 3 = 23.665 d. The Roman ranker reports that exact value 46 times, 11 of them bad; 35 were never refined because the comb fit failed.
+- Test: a finer step at periods above about a tenth of the season, or a refit of the peak, on validation stars first. A change to a default needs the TESS sets too (two-set rule).
+
+### P158. Try the Roman ranker on less ideal noise before trusting its decline step (from P145, 2026-12-22)
+- It has only seen white noise. Add a noise source to `tools/roman_ranker/noise.py` with slow trends and jumps at a few plausible levels, score the frozen ranker on the validation stars with it, then retrain and compare.
+- Look at false short periods (P155), false periods beyond 24.8 d and stars with no signal. Add some stars below 0.1 d, pulsators and eclipsing binaries, which it has never seen. No real Roman data is needed.

@@ -4,10 +4,11 @@ A noise source is a function ``(row, f146) -> (t, dmag)``: time stamps in days f
 It may return its own time grid (gaps included); the spot signal is computed on whatever it returns. Its entry in ``SOURCES`` also names
 the function giving the per-point noise in mmag, which only the amplitude / noise labels use.
 
-To add one: write both functions, add an entry, and pass ``--noise <name>`` to ``build.py``. Nothing else needs to change.
+To add one: write both functions, add an entry, and run ``run_all.sh <new ranker name> <noise name>``. Nothing else needs to change.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -36,6 +37,7 @@ def white_sigma_mmag(row, f146: int) -> float:
 
 
 SOURCES = {"white_v0": (white, white_sigma_mmag)}
+TRAINING = os.environ.get("ROMAN_NOISE", "white_v0")   # noise source of the training stars; romrot_v2a itself is always white_v0
 
 
 def light_curve(row, f146: int, noise: str = "white_v0") -> mr.RomanRotator:
