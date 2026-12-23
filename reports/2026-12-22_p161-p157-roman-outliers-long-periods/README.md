@@ -145,7 +145,7 @@ All dated in the plan, all made before judging: the neighbour rule replaced the 
 4. **Keep the present ranker?** I suggest yes. Retraining becomes interesting again with a stricter limit (P169).
 
 ## Tests
-TESTS_LINE
+Full suite in one process: 1007 passed, 8 skipped, 14 warnings in 56 s. The 7 tests skipped for missing local data pass once the data folders are linked. The new `tests/test_roman_fixes.py` checks that default results are unchanged, that nothing in the pipeline switches the options on, and that the test stars overlap no earlier set.
 
 ## Reproduce
 ```bash
