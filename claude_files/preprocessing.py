@@ -108,7 +108,7 @@ def clip_outliers(flux, window: int = 5, n_sigma: float = 5.0, isolated: bool = 
 
     method="median": a point is an outlier if it lies more than ``n_sigma`` robust sigmas (1.4826 x the median absolute residual
     of the whole light curve) from a centred running median. **Harms fast signals:** on 12-min cadence it removes up to 47% of
-    the points of large-amplitude rotators and pulsators below about 0.5 d, whose extremes stand away from the median (P161).
+    the points of rotators and pulsators below about 0.5 d with amplitudes near 10 x the noise, whose extremes stand away from the median (P161).
 
     method="neighbours": a point is an outlier only if it lies more than ``n_sigma`` sigmas *outside the range* of everything its
     two neighbours on each side suggest: the direct neighbours' own values, the straight line between them, the straight lines

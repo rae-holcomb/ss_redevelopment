@@ -97,7 +97,7 @@ def test_median_clip_and_its_known_harm():
     x = wave(5.0)
     x[500] += 20
     assert clip_outliers(x)[1][500]
-    fast = 150 * sh.rotator((T / 0.2) % 1) + np.random.default_rng(0).normal(size=T.size)     # two spot groups, sharper than a sine
+    fast = 10 * sh.rotator((T / 0.2) % 1) + np.random.default_rng(0).normal(size=T.size)     # two spot groups, sharper than a sine
     assert clip_outliers(fast)[1].mean() > 0.03 and clip_outliers(fast, **bd.CLIPS["near4"])[1].mean() < 1e-3      # why it was rejected
     with pytest.raises(ValueError):
         clip_outliers(x, window=4)
