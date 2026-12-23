@@ -47,7 +47,7 @@ def stars(split: str) -> pd.DataFrame:
 
 def load(condition: str, split: str) -> tuple:
     """Candidates and light curves of one condition; the white validation tables are the ones the frozen ranker was fixed on."""
-    where = str(OLD / "tables" / split) if condition == "white_v0" else f"{condition}/{split}"
+    where = {"white_v0": str(OLD / "tables" / split), "mixed_v0": split}.get(condition, f"{condition}/{split}")
     return tr.load([where], stars(split))
 
 
@@ -93,9 +93,14 @@ def fit(n_workers: int) -> None:
     print(json.dumps(fz["limits"], indent=1))
 
 
-def answers_validation() -> None:
-    R = rankers()
-    d = pd.concat([apply_all(c, "validation", R) for c in ["white_v0", "mixed_v0", *CONDITIONS]], ignore_index=True)
+def _validation(condition: str) -> pd.DataFrame:
+    return apply_all(condition, "validation", rankers())
+
+
+def answers_validation(n_workers: int) -> None:
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(n_workers, initializer=tr.determinism.init_worker) as ex:
+        d = pd.concat(ex.map(_validation, ["white_v0", "mixed_v0", *CONDITIONS]), ignore_index=True)
     d.to_csv(NEW / "answers_validation.csv.gz", **KEEP)
     print(len(d), "rows")
 
@@ -124,7 +129,7 @@ def main(argv=None) -> int:
     elif a.what == "fit":
         fit(a.n_workers)
     elif a.what == "answers":
-        answers_validation()
+        answers_validation(a.n_workers)
     else:
         judge(a.n_workers)
     return 0
