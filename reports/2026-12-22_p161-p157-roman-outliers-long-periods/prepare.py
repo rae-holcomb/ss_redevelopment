@@ -78,8 +78,21 @@ def slim(d: pd.DataFrame, name: str) -> None:
     d.to_csv(DATA / f"{name}.csv.gz", index=False, float_format="%.6g", compression=dict(method="gzip", mtime=0))
 
 
+def why():
+    """Every 23.665-d Lomb-Scargle candidate on white validation stars: where its first ACF peak is and what the comb fit did."""
+    out = []
+    for m in fx.bd.MAGS:
+        c = pd.read_csv(fx.folder("none", "white_v0", "validation", m) / "candidates.csv.gz", low_memory=False)
+        c = c[(c.method == "lombscargle") & (abs(c.period - 23.665) < 0.01)]
+        fit = np.where(c.fit_error, "failed", np.where(abs(c.fitted_P - c.period) < 1e-6, "unmoved", "moved"))
+        out.append(c.assign(mag=m, fit=fit)[["star_id", "mag", "true_period", "outcome", "strength", "t0", "fitted_P", "fit"]])
+    pd.concat(out).to_csv(DATA / "why_23665.csv", index=False, float_format="%.7g")
+
+
 def main():
     DATA.mkdir(exist_ok=True)
+    why()
+    pd.read_csv(fx.OUT / "shapes.csv").to_csv(DATA / "shapes.csv", index=False)
     out = {}
     for split in ("validation", "ranker_test"):
         p = fx.OUT / f"answers_{split}.csv.gz"
