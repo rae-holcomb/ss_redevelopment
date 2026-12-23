@@ -138,13 +138,14 @@ def example_rows(t, noise, title, name, who):
         ax[0].plot(lc.time, y, ".", ms=0.8, color="#b9c4d0", rasterized=True)
         ax[0].plot(*day_bins(lc.time, y), ".", ms=3, color="#17324d")
         ax[0].set(ylim=(lo, hi), ylabel="mmag")
-        ax[0].set_title(f"{r.star_id[-11:]}  F146 {int(r.mag)}  {'' if noise else NAME[r.condition.split('_')[0]] + ', ' + r.condition.split('_')[1] + ' '}amp/noise {r.snr:.2f}", loc="left", fontsize=9)
+        ax[0].set_title(f"{r.star_id[-11:]}  F146 {int(r.mag)}  {'' if noise else NAME[r.condition.split('_')[0]] + ', ' + r.condition.split('_')[1] + ', '}amplitude / noise {r.snr:.2f}", loc="left", fontsize=9)
         lag, acf = compute_acf(lc.time, lc.flux)
         ax[1].plot(lag, acf, lw=0.9, color="#17324d")
         for x, col, lab in ((r.true_period, "#00a07a", f"true {r.true_period:.2f} d"), (p, "#c8402f", f"reported {p:.2f} d")):
             ax[1].axvline(x, color=col, lw=1.4, label=lab, ls="-" if col == "#c8402f" else "--")
-        m = lag > min(p, 0.5) * 0.3
-        ax[1].set(xlim=(0, min(lag[-1], max(4 * p, 1.3 * min(r.true_period, lag[-1] / 1.3)))), ylim=(np.min(acf[m]) - 0.02, np.max(acf[m]) + 0.02))
+        xmax = min(lag[-1], max(4 * p, 1.3 * min(r.true_period, lag[-1] / 1.3)))
+        m = (lag > min(p, 0.5) * 0.3) & (lag < xmax)
+        ax[1].set(xlim=(0, xmax), ylim=(np.min(acf[m]) - 0.02, np.max(acf[m]) + 0.02))
         ax[1].legend(fontsize=7.5, loc="upper right")
         ph = (lc.time[ok] / p) % 1
         g = pd.Series(y[ok]).groupby((ph * 25).astype(int)).median()
@@ -174,6 +175,14 @@ def fig_new_false():
                 pick.append(g.iloc[[0]])
                 break
     return example_rows(pd.concat(pick), None, "New bad answers of the current ranker: the most confident one per noise type", "new_false_periods", "frozen")
+
+
+def fig_red_false():
+    """Correlated noise alone: periods the current ranker reports for stars with no visible signal, spread over its confidences."""
+    d = pd.read_csv(DATA / "validation_stars.csv.gz")
+    d = d[(d.ranker == "frozen") & (d.condition == "red_mid") & (d.snr < NO_SIGNAL) & d.told_main].sort_values("conf", ascending=False)
+    d["o"], d["p"] = "confidence " + d.conf.map("{:.2f}".format), d.choice
+    return example_rows(d.iloc[[0, len(d) // 4, len(d) // 2, 3 * len(d) // 4]], None, "Periods from correlated noise alone: four of the current ranker's answers for stars with no visible signal", "noise_only_periods", "frozen")
 
 
 def fig_dev():
@@ -230,7 +239,7 @@ def fig_unseen():
     return save(fig, "unseen_types")
 
 
-ALL = dict(noise=fig_noise, levels=fig_levels, where=fig_where, new_false=fig_new_false, dev=fig_dev, unseen=fig_unseen)
+ALL = dict(noise=fig_noise, levels=fig_levels, where=fig_where, new_false=fig_new_false, red_false=fig_red_false, dev=fig_dev, unseen=fig_unseen)
 if __name__ == "__main__":
     for k in sys.argv[1:] or ALL:
         ALL[k]()
