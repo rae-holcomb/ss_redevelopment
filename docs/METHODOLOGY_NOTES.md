@@ -492,8 +492,7 @@ describe them. Everything was done on real light curves; no signals were injecte
 - Periods closer than a factor of 1.3, and long second periods, are poorly tested.
 
 **Before citing:** several sources were read only in part; `docs/BIBLIOGRAPHY.md` gives the depth for each ("Stars with more than one period").
-**Reports:** `reports/2026-12-22_p174-two-signal-literature/` and `reports/2026-12-22_p174-two-signal-real-stars/` (branch
-`claude/focused-easley-3859af` until merged).
+**Reports:** `reports/2026-12-22_p174-two-signal-literature/` and `reports/2026-12-22_p174-two-signal-real-stars/`.
 
 ---
 

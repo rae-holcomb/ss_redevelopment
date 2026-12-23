@@ -1,6 +1,6 @@
 # Stars with two periodic signals: what the literature says
 
-**Date:** 2026-12-22 · **Author:** two-signal literature session · **Branch:** `claude/focused-easley-3859af` · **Status:** draft
+**Date:** 2026-12-22 · **Author:** two-signal literature session · **Branch:** `claude/focused-easley-3859af` · **Status:** accepted and merged (Rae, 2026-12-23): second signals stay out of the training stars for now
 
 ## Key Question/Problem
 Some stars show two periodic signals, either because two stars share the light curve or because one star varies in two ways. Before we put second signals into our training stars, we need to know how often this happens in real data, what causes it, and what the pairs look like.

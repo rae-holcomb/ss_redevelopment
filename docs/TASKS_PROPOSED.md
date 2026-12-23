@@ -981,21 +981,6 @@ collaborator's pipeline there too if available.
 ### P162. A false period shared by many Roman stars (from P158, 2026-12-22)
 - Not covered by P158: a pattern repeating with the dither or calibration schedule would give many stars the same period. Add it as a noise source, and check whether a count of equal periods across a field catches it.
 
-### P174. Real TESS stars with two periodic signals: what causes them? (Rae, 2026-12-22; before adding second signals to the training stars)
-- **Rae:** likes the idea of second signals in the training stars in theory, but first wants real cases examined: how many are inherent to one star and how many are contamination from a neighbour, and what these stars have in common. Builds on D8 and D9.
-- **Order (Rae, 2026-12-22, from a side chat): literature search first, and Rae sees its results before any injections,** so that we don't study an experiment that is nothing like the real world.
-- **Stage 1, literature only, then stop and report:** how common multi-period stars are in Kepler, K2 and TESS studies (sample, star types, amplitude limit, definition of a second signal); causes and their shares, and how they were told apart; published period and strength ratios; what transfers to TESS-SPOC light curves; a proposed definition, sample sizes and a plan for stage 2.
-- **Gate: no injections or fake light curves of any kind until Rae has seen stage 1 and says to go on.** This includes fakes used only to test the detection.
-- **Stage 1 done (2026-12-22, draft, `reports/2026-12-22_p174-two-signal-literature/`), waiting for Rae.** Rates run from 2% to 77% of periodic stars, mostly set by the definition (2-17% if well separated); no published share of causes for ordinary TESS rotators and no unbiased strength ratios. Proposed definition and stage 2 plan are in the report; the gate still holds.
-- **Stage 2 started on Rae's word (2026-12-22, real light curves only); first part done, draft, `reports/2026-12-22_p174-two-signal-real-stars/`.** Known rotators: 6.3% have a clear second signal, 19 of 30 with a neighbour of the same period. **Kepler check done (Rae's OK, 239 MB):** of the 25 clear cases in the Kepler field, 24 are gone in Kepler, 1 is unclear, none stays. **Neighbour and K2 tests done (Rae's OK, 187 MB):** the period is in the neighbours themselves (20 of 20); the search finds 9 of 12 known second periods in stars like ours, 30 of 67 in all. Waiting for Rae: whether to leave second signals out of the training stars (suggested), ordinary stars (1.4 GB), pixel check. Fakes stay forbidden.
-- **Stage 2, after Rae's go-ahead** (coordinator's suggestion: real light curves before any fakes; fakes based on the literature and those real cases; explain large differences from published rates): measure how common second signals are in known rotators and in ordinary stars, and sort the causes: pulsation or eclipses, unresolved companion, neighbour, unknown. Pixel check on 30-50 random cases.
-- Then propose realistic rates, period ratios and strength ratios for the training set, if worth adding. Nothing is added before Rae decides.
-
-### P164. Periods below 1 d on slow rotators: what are they? (from P151, 2026-12-22)
-- **Done 2026-12-23, draft, waits for Rae** (`reports/2026-12-23_p164-short-periods/`): 19 of the 21 wrong periods on Kepler stars are a neighbour's light, the 3 on cluster stars are published rotation periods, 2 are unknown. Proposed: split the short-period flag. A second look recovers only 2 stars.
-- 22 of the 30 periods that are wrong in both SAP and PDCSAP are below 1 d, with waves of 0.01-0.07% that repeat in both light curves. On Kepler stars, 0 of 16 agreed periods below 1 d are right; on cluster stars 28 of 31.
-- Sort them into pulsation, close companion and neighbour's light: temperature and brightness, number of frequencies, pixel position of the signal, neighbours within the aperture. Then a flag, and a second look for the longer period (P153).
-
 ### P166. Let the two-flux ranker see how signals change (from P151, 2026-12-22; joins P152)
 - The two-flux ranker declines clear, evolving SAP waves at 8-14 d that the simple rule reports. Add the P152 measures (share of sectors that show the period, strength against quiet stars of the same brightness) in both fluxes. Its lead over the simple rule (+4, range -8 to 15) needs more test stars or a larger gain to be proven.
 
@@ -1021,9 +1006,21 @@ collaborator's pipeline there too if available.
 
 ### P177. Check every reported period against known variables nearby (from P164, 2026-12-23)
 - A match with a Gaia, VSX or ZTF variable within 3 arcmin (same period, half or twice it, within 0.2%) found 19 of 24 wrong periods below 1 d and none of 28 right ones. Do it for periods of 1 d and longer too, with the chance rate per field, and turn it into a flag. Needs a local copy of the variable tables (most of VSX is in `data/p142/vizier_cache`). Test on stars not seen yet.
+- **Superseded as a method (Rae, 2026-12-23):** no flag may depend on published variables; see P180 and D9. Catalogue matches stay useful as the answer key for testing P180, at all periods.
 
 ### P178. Red giants in the quiet pool (from P164, 2026-12-23)
 - 17% of the quiet stars are red giants, but 9 of the 15 quiet stars that get a period below 1 d are. They seem to oscillate at 0.3-1 d. Find out how many of the giants do, whether they distort the ranker's limits, and whether to drop them or keep them as their own type. Rae decides.
 
 ### P179. Two contamination measures from the light-curve files we already have (from P164, 2026-12-23)
 - The shift of the light's centre (`MOM_CENTR`) and the share of a wave made by the background correction (`SAP_BKG`) need no catalogue and no pixels. Test them as ranker inputs or flags at all periods. A better background estimate for our own light curves would avoid the upside-down signals altogether.
+- Part of P180 (its cheap bottom-layer flags).
+
+### P180. Neighbour check built on our own analysis (Rae, 2026-12-23; replaces the catalogue flags of P164; design notes in D9)
+- **Rae's requirements:** no reliance on published variables; separable, so single-star runs are never held up; search distance set per mission, not a fixed radius.
+- **Three parts:** (1) cheap flags from the light-curve file alone (P179); (2) helper functions for one star, using a catalogue, the user's light curves or pixels, optional;
+  (3) a layer after a full run that measures the signal at P, P/2 and 2P in the neighbours and names the likely source. "Not checked" and "no source found" are never reported as "clean".
+- **Settings (Rae agreed, 2026-12-23):** a separate section that only this check reads, `mission.py` stays small. Per mission: pixel size, spread of a star's light. Per light-curve source
+  (SPOC, QLP, our own, Roman products): how the light was collected, where the background was measured, which position and background columns exist. Fixed contamination distances and
+  star-specific facts stay out. A missing setting gives "not checked", never the TESS value. Settle the entries while testing on TESS; Roman entries are provisional until real data.
+- **Test:** on the known cases of P164 and P174 with data already on disk; catalogues and Kepler are the answer key only. Needs fast rotators in crowded fields that are not in clusters. Any download is priced and asked for first.
+- Not started; waits for Rae's go-ahead.

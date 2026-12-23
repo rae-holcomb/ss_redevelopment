@@ -280,4 +280,4 @@ Split out of `docs/TASKS.md` on 2026-11-13 to keep the board short (agents read 
     be read as "clean", and TESS will need pixels or extracted neighbours.
   - Compare the measured signal at P (also P/2 and 2P), not reported periods: in P174 the TARS rotation catalogue alone matched 4 neighbours, Gaia variables 20.
 - **Coordinator's suggestion:** set the search distance from the instrument and the signal, not a fixed radius: a neighbour matters if its brightness ratio times
-  its leaked light could produce the observed size. Use catalogues and Kepler only as the answer key when testing. Not started.
+  its leaked light could produce the observed size. Use catalogues and Kepler only as the answer key when testing. Now task P180. Not started.

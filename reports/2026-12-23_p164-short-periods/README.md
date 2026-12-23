@@ -1,6 +1,6 @@
 # What are the periods below 1 day that the TESS method reports?
 
-**Date:** 2026-12-23 · **Author:** short-period session (Claude) · **Branch:** `claude/p164-short-periods-6b51fb` · **Status:** draft
+**Date:** 2026-12-23 · **Author:** short-period session (Claude) · **Branch:** `claude/p164-short-periods-6b51fb` · **Status:** merged (Rae, 2026-12-23); **the proposed flag split is not adopted**, because a neighbour check must not depend on published variables (P180)
 
 ## Key Question/Problem
 Our working TESS method is reliable from 1 day up, but nearly half of the periods it reports below 1 day disagree with the published rotation. What are these short periods really, and how should we treat them?

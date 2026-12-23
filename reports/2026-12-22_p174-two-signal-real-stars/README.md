@@ -1,6 +1,6 @@
 # Second signals in 480 real TESS rotators
 
-**Date:** 2026-12-22 · **Author:** two-signal session (Claude) · **Branch:** `claude/focused-easley-3859af` · **Status:** draft
+**Date:** 2026-12-22 · **Author:** two-signal session (Claude) · **Branch:** `claude/focused-easley-3859af` · **Status:** accepted and merged (Rae, 2026-12-23): second signals stay out of the training stars for now
 
 ## Key Question/Problem
 How often does a real TESS star with a known rotation period show a second, separate period, and where does it come from: the star itself or a neighbour? We need to know before deciding whether to add second signals to the training stars. This is stage 2, on real light curves only.
