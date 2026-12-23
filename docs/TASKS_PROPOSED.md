@@ -932,6 +932,7 @@ collaborator's pipeline there too if available.
 ### P142. Real EBs and pulsators for the SPOC training set (from P99's SPOC design, 2026-12-22; after P141, needs Rae's OK for about 2 GB)
 - **Rae (2026-12-22): draft the list now;** in progress in a session. The download waits for Rae to approve the exact list.
 - About 300 EBs and 200 pulsators with periods checked against a second source, labelled by P103's rules. Exclude all of `p135_periodic_vars.csv`, P103's test stars and the validation set.
+- **List drafted and all 606 stars downloaded (Rae's OK, 2026-12-22), files checked, `data/p142/lc`; next P171:** `datasets/proposed/p142_training_vars.csv`, `reports/2026-12-22_p142-variables-list/`.
 
 ### P144. Report a TESS period only when SAP and PDCSAP agree (from P139's last tests, 2026-12-22; idea, needs Rae's OK)
 - **Measured on fresh stars 2026-12-22 (with P151, draft).** Right, of 570 stars: both agree 172 of 196, SAP only 43 of 69, PDCSAP only 19 of 26, disagree 13 of 19. Half periods are rare with our own ranker (4 of 241), so instead: "may be off by a factor of 2" for PDCSAP periods of 7 d or longer that SAP does not confirm (9 of 15 right, 5 double). Flags are for Rae to choose.
@@ -1017,3 +1018,12 @@ collaborator's pipeline there too if available.
 
 ### P166. Let the two-flux ranker see how signals change (from P151, 2026-12-22; joins P152)
 - The two-flux ranker declines clear, evolving SAP waves at 8-14 d that the simple rule reports. Add the P152 measures (share of sectors that show the period, strength against quiet stars of the same brightness) in both fluxes. Its lead over the simple rule (+4, range -8 to 15) needs more test stars or a larger gain to be proven.
+
+### P170. Near-equal eclipses that are not half an orbit apart (from P142, 2026-12-22)
+- In the P135 test sample, 13 of 45 "near-equal" systems have catalogue eclipses more than 0.02 of an orbit away from the half-way point (11 of them more than 0.05), so the light curve does not repeat at P_orb/2, yet that is
+  their label. Decide the label (suggested: P_orb), add an eclipse-phase column, and recount P135's near-equal results. P135 is a test set, so a change needs Rae's OK.
+
+### P171. Check the P142 labels in the light curves themselves (from P142, 2026-12-22; after the download)
+- **Done 2026-12-22, draft** (in the P142 report): 565 of 606 labels confirmed, 19 swaps proposed, 21 red giants on hold. Waiting for Rae on swaps and red giants.
+- The list is checked against catalogues only. Once the files are in: fold SAP and PDCSAP on the label, half and double; confirm the signal is visible, that near-equal and contact systems repeat at P_orb/2, and that the first
+  pulsation period is still the strongest. Replace failures with spares in `spare_order`. This also shows which weak signals are in the data at all.
