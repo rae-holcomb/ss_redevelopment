@@ -1,0 +1,119 @@
+{
+ "pool": {
+  "now": 2807,
+  "clear": {
+   "n_removed": 4,
+   "n_pool": 2803,
+   "other_stars_leaving": 0,
+   "weight_share_removed": 0.00134102641628259,
+   "max_weight_change": 8.409526399355549e-05,
+   "strata": {
+    "multiyear": [
+     1616,
+     1612
+    ]
+   }
+  },
+  "clear_and_doubtful": {
+   "n_removed": 6,
+   "n_pool": 2801,
+   "other_stars_leaving": 0,
+   "weight_share_removed": 0.002084876089851777,
+   "max_weight_change": 5.274724106862916e-05,
+   "strata": {
+    "multiyear": [
+     1616,
+     1610
+    ]
+   }
+  }
+ },
+ "rankers": {
+  "sap": {
+   "signals_all": 4662,
+   "all": {
+    "n_quiet": 1493,
+    "hand_rules_report": 59,
+    "reported_at_hand_rate": 59,
+    "reported_at_strict_1pct": 14
+   },
+   "clear": {
+    "n_quiet": 1489,
+    "hand_rules_report": 59,
+    "reported_at_hand_rate": 59,
+    "reported_at_strict_1pct": 14
+   },
+   "clear_and_doubtful": {
+    "n_quiet": 1489,
+    "hand_rules_report": 59,
+    "reported_at_hand_rate": 59,
+    "reported_at_strict_1pct": 14
+   },
+   "suspects_used": {
+    "33831432": {
+     "quiet_conf": 0.032613443210721,
+     "n_signals": 6,
+     "hand_outcome": "none"
+    },
+    "85790810": {
+     "quiet_conf": 0.0192803197229901,
+     "n_signals": 2,
+     "hand_outcome": "none"
+    },
+    "185014825": {
+     "quiet_conf": 0.0287840322901805,
+     "n_signals": 2,
+     "hand_outcome": "none"
+    },
+    "349373467": {
+     "quiet_conf": 0.0929702793558438,
+     "n_signals": 6,
+     "hand_outcome": "none"
+    }
+   }
+  },
+  "pdcsap": {
+   "signals_all": 4662,
+   "all": {
+    "n_quiet": 1493,
+    "hand_rules_report": 21,
+    "reported_at_hand_rate": 21,
+    "reported_at_strict_1pct": 14
+   },
+   "clear": {
+    "n_quiet": 1489,
+    "hand_rules_report": 21,
+    "reported_at_hand_rate": 21,
+    "reported_at_strict_1pct": 14
+   },
+   "clear_and_doubtful": {
+    "n_quiet": 1489,
+    "hand_rules_report": 21,
+    "reported_at_hand_rate": 21,
+    "reported_at_strict_1pct": 14
+   },
+   "suspects_used": {
+    "33831432": {
+     "quiet_conf": 0.0442737837632497,
+     "n_signals": 6,
+     "hand_outcome": "none"
+    },
+    "85790810": {
+     "quiet_conf": 0.0350453679760297,
+     "n_signals": 2,
+     "hand_outcome": "none"
+    },
+    "185014825": {
+     "quiet_conf": 0.0350048560649156,
+     "n_signals": 2,
+     "hand_outcome": "none"
+    },
+    "349373467": {
+     "quiet_conf": 0.057282260308663,
+     "n_signals": 6,
+     "hand_outcome": "none"
+    }
+   }
+  }
+ }
+}

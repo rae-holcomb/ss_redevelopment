@@ -398,6 +398,8 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P113, 2026-12-21):** the SPOC-only quiet-star list: classes from `PDCSAP_FLUX`, with `SAP_FLUX` recorded, on every SPOC FFI sector of 3,263 stars.
 - **Used for (P151, 2026-12-22):** SAP and PDCSAP of the 570 fresh rotators, all candidates measured in both.
 
+- **Used for (P138, 2026-12-22):** SAP, PDCSAP, background and QUALITY of the 2,808 pool stars (16,634 star-sectors) in the eclipse recheck.
+
 - **Used for (P107 phase 1, 2026-12-17):** TESS-SPOC coverage of the TARS population (23% of targets, 27% of catalog stars at >= 1 sector), file layout and sizes; the SPOC QUALITY bits matched against TARS cadences.
 - **Used for (P140b, 2026-12-22):** SAP and PDCSAP of 195 Kepler rotators; PDCSAP keeps 0.27 of the signal at 12-16 d and 0.22 at 16-24 d (our measurement).
 - **Used for (P99 SPOC design, 2026-12-22):** the target list includes all 2-minute targets, at most 10,000 per CCD, and trend vectors made from the full-frame targets are delivered (abstract); the MAST page (archive.stsci.edu/hlsp/tess-spoc, read by a web read) adds the limits H <= 10, within 100 pc, or Tmag <= 13.5.
@@ -660,6 +662,8 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P135, 2026-12-22):** period, `Morph`, eclipse depths and widths of 150 EBs in the larger periodic-variable sample (`datasets/proposed/p135_periodic_vars.csv`).
 - **Used for (P103):** `Morph` and polyfit eclipse depths (`Dp-pf`, `Ds-pf`) of the VizieR table `J/ApJS/258/16/tess-ebs` give the share of detached-unequal vs contact/ellipsoidal vs near-equal TESS EBs (Rae's label rule). Recommended as the main source of real training EBs for P99.
 - **Used for (P142, 2026-12-22):** period, `Morph`, depths and eclipse phases of the brighter eclipsing binaries of the training list; only systems with an independent agreeing period.
+
+- **Used for (P138, 2026-12-22):** periods and depths of the known binaries that set and tested the eclipse check, and a look-up of the 91 flagged quiet stars (none listed).
 - **Read:** abstract (2026-12-14 backfill), plus the catalogue.
 
 **Radick, R. R., Thompson, D. T., Lockwood, G. W., Duncan, D. K., et al. 1987, ApJ, 321, 459.** "The Activity, Variability, and Rotation of Lower Main-Sequence Hyades Stars." [doi:10.1086/165645](https://doi.org/10.1086/165645)
@@ -1060,6 +1064,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 **Christiansen, J. L., McElroy, D. L., Harbut, M., Ciardi, D. R., et al. 2025, PSJ, 6, 186.** "The NASA Exoplanet Archive and Exoplanet Follow-up Observing Program: Data, Tools, and Usage." [doi:10.3847/PSJ/ade3c2](https://doi.org/10.3847/PSJ/ade3c2), arXiv:2506.03299
 - **Used:** the archive's TAP tables `toi` (TIC of every TOI, all dispositions) and `pscomppars` (confirmed-planet hosts).
 - **Used for:** P102: removing TOIs and known planet hosts from the quiet-star parent sample (8,183 TOIs on 2026-12-16).
+- **Used for (P138, 2026-12-22):** the TESS planet-candidate list (TAP table `toi`): none of the 91 flagged quiet stars has an entry within 63 arcsec.
 - **Read:** not read. Citation verified only.
 
 **Guerrero, N. M., Seager, S., Huang, C. X., Vanderburg, A., et al. 2021, ApJS, 254, 39.** "The TESS Objects of Interest Catalog from the TESS Prime Mission." [doi:10.3847/1538-4365/abefe1](https://doi.org/10.3847/1538-4365/abefe1), arXiv:2103.12538
@@ -1070,6 +1075,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 **Kovács, G., Zucker, S., & Mazeh, T. 2002, A&A, 391, 369.** "A box-fitting algorithm in the search for periodic transits." [doi:10.1051/0004-6361:20020802](https://doi.org/10.1051/0004-6361:20020802), arXiv:astro-ph/0206099
 - **Used:** the BLS method, through astropy's `BoxLeastSquares` (objective "snr").
 - **Used for:** P102: the box-dip search (`noise_pool.box_dip_search`) that sends eclipsing or transiting pilot stars to `variable` (future labelled periodic variables with their true, orbital period; Rae, 2026-12-16).
+- **Used for (P138, 2026-12-22):** the folded part of the eclipse check on the quiet-star pool (`claude_files/eclipse_screen.py`), again through astropy's `BoxLeastSquares`.
 - **Read:** not read. Citation verified only.
 
 **Lindegren, L., Klioner, S. A., Hernández, J., Bombrun, A., et al. 2021, A&A, 649, A2.** "Gaia Early Data Release 3. The astrometric solution." [doi:10.1051/0004-6361/202039709](https://doi.org/10.1051/0004-6361/202039709), arXiv:2012.03380
@@ -1091,6 +1097,8 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used:** VSX entries within 3″ (the star itself: `vsx_variable`) and within 42″ (a variable neighbour: `variable_neighbour`, unless more than ~5 mag fainter by VSX's max magnitude).
 - **Used for:** P102 catalogue flags.
 - **Used for (P142, 2026-12-22):** the second independent period check of the training list (rows brighter than 15 mag with a period), and catalogued variables within 126″ of each star.
+
+- **Used for (P138, 2026-12-22):** looked up around the 91 flagged quiet stars (63 arcsec): five variable neighbours, none closer than 41 arcsec.
 - **Read:** not read. Citation verified only.
 - **Used for (P135, 2026-12-22):** the independent period check of the larger periodic-variable sample (nearest entry with a period within 10″).
 - **Used for (P102, 2026-12-16):** type and period of VSX entries 3–42″ from each drawn star, for the variable-neighbour leak test (`nb_variables.py`); VSX ΔG uses the catalogue maximum (mixed bands).
@@ -1146,6 +1154,8 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used for:** P103: recommended top-up source of long-period (> 10 d) training EBs for P99, and the two-Gaussian eclipse model family proposed for synthetic EBs. Not yet used for data.
 - **Used for (P135, 2026-12-22):** period, eclipse depths and widths (VizieR `I/358/veb`) of 45 fainter and longer-period detached EBs, kept only where a non-Gaia VSX period agrees within 1%; also a factor-of-two check on the Prša+2022 periods.
 - **Used for (P142, 2026-12-22):** detached and contact systems of the training list (`I/358/veb`): period, depths, and the phases of the two eclipses, which show whether the light curve really repeats at half the orbit.
+
+- **Used for (P138, 2026-12-22):** looked up around the 91 flagged quiet stars (63 arcsec, VizieR `I/358/veb`): one entry, 59 arcsec from a star flagged for another reason.
 - **Read:** title and ADS record only.
 
 **Prša, A., Conroy, K. E., Horvat, M., Pablo, H., et al. 2016, ApJS, 227, 29.** "Physics Of Eclipsing Binaries. II. Toward the Increased Model Fidelity." [doi:10.3847/1538-4365/227/2/29](https://doi.org/10.3847/1538-4365/227/2/29), arXiv:1609.08135

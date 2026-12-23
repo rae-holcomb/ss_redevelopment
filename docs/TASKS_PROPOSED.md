@@ -912,7 +912,8 @@ collaborator's pipeline there too if available.
 - **In progress (2026-12-22):** quiet-star recheck with a better eclipse search, run overnight; suspects go to Rae, nothing is removed automatically.
 - **Rae (2026-12-22): TIC 233738966 leaves the quiet pool, done:** `DROP_BY_HAND` in `tools/quiet_stars/spoc_list.py`, list rebuilt (2,807 pass; pool weights updated). The SPOC training trial drops it too.
 - **Rae (2026-12-22): TIC 10002408980 flagged, done** through `benchmarks/noise_exclude_extra.csv`; new clean lists and rescored `_v10` baselines.
-- Left: the quiet screen's box search counts deep, narrow eclipses as one event: fix and rerun it. Search the other SMARTS noise sources for eclipses. Put the new flag in the drive's
+- **Quiet-star part done 2026-12-22 (draft, `reports/2026-12-22_p138-quiet-star-eclipses/`); Rae decides on removals.** The box search finds the eclipses, but the star keeps only one sector, often one with a single eclipse. A separate check (`claude_files/eclipse_screen.py`) flags 90 of 2,807 pool stars: 4 clear (TIC 85790810, 185014825, 33831432, 349373467), 2 doubtful (292516922, 266658981), 84 artefacts. Verdicts: `tools/quiet_stars/eclipse_verdicts.csv`. Removal is one line per star in `DROP_BY_HAND`, then `spoc_list.py list`.
+- Left: search the other SMARTS noise sources for eclipses. Put the new flag in the drive's
   `noise_source_flags.csv.gz`, which `build_train_sample.py`, `build_dev_medium_b.py` and `build_feature_tables.py` read directly.
 
 ### P141. Our own TESS ranker: adopt it as the starting point, then improve it (from P99's SPOC design; direction set by Rae, 2026-12-22)
@@ -1027,3 +1028,10 @@ collaborator's pipeline there too if available.
 - **Done 2026-12-22, draft** (in the P142 report): 565 of 606 labels confirmed, 19 swaps proposed, 21 red giants on hold. Waiting for Rae on swaps and red giants.
 - The list is checked against catalogues only. Once the files are in: fold SAP and PDCSAP on the label, half and double; confirm the signal is visible, that near-equal and contact systems repeat at P_orb/2, and that the first
   pulsation period is still the strongest. Replace failures with spares in `spare_order`. This also shows which weak signals are in the data at all.
+
+### P172. Make the eclipse check cleaner and use it when quiet stars are added (from P138, 2026-12-22)
+- 59 of its 84 false flags are folds of ramps at the ends of data stretches. Leave folded dips within about 0.5 d of a stretch end out of the count, and mark dips where the background jumps (asteroids). Set and test it on new quiet stars, since these have been looked at.
+- Then run it on every star added to the pool, next to the old screen.
+
+### P173. Shallow repeating dips in many-sector quiet stars (from P138, 2026-12-22; low priority)
+- The check folds at most three sectors at a time, so dips of 0.1-0.3% are found only about half the time. Folding all sectors of a star together would go deeper, but costs more. Worth it only if such dips are shown to matter for the ranker.
