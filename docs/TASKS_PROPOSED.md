@@ -970,8 +970,9 @@ collaborator's pipeline there too if available.
 - Beyond half the ACF reach: fit all sectors at once with a free level per sector, ask for 3 or more observed rotations, compare with quiet stars at the same period. 83 of 325 rotators are beyond the present limit; 22 are clearly visible, 15 of those with 3 or more rotations. Risks: drifts at 13.7 and 27 d, halved periods.
 - After a confident period below about 1 d, remove it and look again; report both (11 slow rotators have such an answer).
 
-### P154. Fresh real rotators: a development set and a judging set (from P147 step 1, 2026-12-22; needs Rae's OK for about 1.4 GB)
+### P154. Fresh real rotators: a development set and a judging set (from P147 step 1, 2026-12-22; downloaded 2026-12-22, Rae approved)
 - Two sets of 285, split at random within period bins before any light curve is read; clusters (K2 and ground periods) below 5 d, Kepler (McQuillan and Santos agree) above. Counts, sources and overlap checks in the report. Exact list and size first, then Rae's OK, then the download to `data/p147/`.
+- **Downloaded 2026-12-22:** both sets complete (285 each; 2,967 files, 1.54 GB in `data/p147/`), files checked, no light curve measured yet. Split: `tools/own_ranker/fresh_stars.csv`. **Never tune on `judge`.** 204 of 333 Kepler stars are weak (below 0.3%).
 
 ### P155. False short periods on slow Roman rotators (from P145, 2026-12-22)
 - **Not needed for now (2026-12-22):** the Roman ranker gives none (81 before). Check again on less ideal noise (P158).
