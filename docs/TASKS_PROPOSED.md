@@ -915,6 +915,7 @@ collaborator's pipeline there too if available.
   `noise_source_flags.csv.gz`, which `build_train_sample.py`, `build_dev_medium_b.py` and `build_feature_tables.py` read directly.
 
 ### P141. Our own TESS ranker: adopt it as the starting point, then improve it (from P99's SPOC design; direction set by Rae, 2026-12-22)
+- **First part done 2026-12-22 (draft, `reports/2026-12-22_p147-real-star-losses/`):** one own ranker per flux saved in `runs/own_ranker_v0/{sap,pdcsap}` (main checkout; rebuild with `tools/own_ranker/train.py`, ~80 s). Right / wrong on the 130: SAP 61 / 18, PDCSAP 63 / 20; on the 195: 95 / 21, 82 / 17.
 - **Decided (Rae, 2026-12-22): we leave the pre-computed SMARTS light curves behind.** They have too many known problems, even though the ranker trained on them scores slightly better today. Our own training light curves (our spot signals in real quiet TESS stars) are the starting point, with their flaws, and we improve from there. The SMARTS-trained ranker is a comparison, **not a bar our own ranker has to clear**.
 - **Where we start** (same decline-limit rule, 1,493 quiet stars, right / wrong, half and double count as wrong). Own ranker, PDCSAP with weakened signals: 64 / 19 on the 130 real rotators, 82 / 18 on the 195 Kepler rotators.
   Own ranker, SAP: 58 / 18 on the 130. For comparison, the SMARTS-trained ranker at its own limit: PDCSAP 64 / 15 and 80 / 19, SAP 44 / 9 and 82 / 11.
@@ -958,11 +959,27 @@ collaborator's pipeline there too if available.
 - **Rules:** no downloads and no account or Nexus set-up without Rae. Output: a report, and new facts in `docs/ROMAN_REFERENCE.md`.
 
 ### P147. Better results on real TESS stars: find where they are lost, then try a wide range of fixes (Rae, 2026-12-22; first step of P141's improvement work)
+- **Step 1 done 2026-12-22 (draft, `reports/2026-12-22_p147-real-star-losses/`).** Of 325 known rotators, 176 are right in at least one flux; of the other 149, 83 are too slow for the search range, 40 ranked too low or declined, 19 not visible, 7 never proposed or lost in the comb fit. Trials proposed as P151-P153, fresh test stars as P154; Rae picks the order.
 - **Rae (2026-12-22):** the ranker probably does better on fake signals because they are artificially easier; that is no reason for discouragement. Keep looking for ways to do better on **real stars**. Wide-ranging ideas are welcome: "we're not locked into the way the pipeline is currently built".
 - **Rae's directions:** (a) pre-treat the light curves differently; (b) new ranker features that separate the difficult cases; (c) change how candidates are selected; (d) "circle back" steps after the first ranking (for example re-test P, P/2 and 2P of the top answer in SAP, or on a different detrending).
 - **Step 1, diagnosis (no new method):** for each real rotator we miss, find the stage: period absent from the light curve, never proposed, rejected by the comb checks, ranked too low, or declined. Compare with the fake signals. The size of each group says which of (a)-(d) can gain most. Related: P66, P67, P137, P128, P144.
 - **Step 2:** small trials of the best two or three ideas, one at a time.
 - **Test stars first:** the 130 real rotators and 195 Kepler rotators are nearly used up. Use them for diagnosis, and propose a fresh development set of real rotators and a separate judging set before any method is tuned. The locked 30% stays locked.
+
+### P151. One ranking from SAP and PDCSAP together (from P147 step 1, 2026-12-22; recommended first trial, needs Rae's OK)
+- Pool the candidates of both fluxes, measure each in both, add the strengths, their ratio and whether both propose it; train on the existing fake stars (P139 tables). No download. Ceiling on the 325: +31 right over PDCSAP alone, +20 over SAP.
+- Own rankers, same period in both: 125 of 143 right, and 1 of 1,493 quiet stars. SAP only 26 of 36, PDCSAP only 10 of 23. Extends P144. Judge on P154's stars.
+
+### P152. Features for signals that change (from P147 step 1, 2026-12-22; with or after P151)
+- Strength of the period against quiet stars of the same brightness (`tools/own_ranker/visible.py`), share of sectors that show it, agreement between single sectors. Aims at the 24 declined and 31 badly ranked PDCSAP stars; most of the declined ones are clear, evolving waves at 5-16 d.
+- Same task or separate: add second signals to the fake stars, and SAP hosts with typical noise (matched fakes have ~2.4 times the other variation of real rotators in SAP).
+
+### P153. A separate, flagged search for slow rotators, and for a second signal (from P147 step 1, 2026-12-22; after P151)
+- Beyond half the ACF reach: fit all sectors at once with a free level per sector, ask for 3 or more observed rotations, compare with quiet stars at the same period. 83 of 325 rotators are beyond the present limit; 22 are clearly visible, 15 of those with 3 or more rotations. Risks: drifts at 13.7 and 27 d, halved periods.
+- After a confident period below about 1 d, remove it and look again; report both (11 slow rotators have such an answer).
+
+### P154. Fresh real rotators: a development set and a judging set (from P147 step 1, 2026-12-22; needs Rae's OK for about 1.4 GB)
+- Two sets of 285, split at random within period bins before any light curve is read; clusters (K2 and ground periods) below 5 d, Kepler (McQuillan and Santos agree) above. Counts, sources and overlap checks in the report. Exact list and size first, then Rae's OK, then the download to `data/p147/`.
 
 ### P155. False short periods on slow Roman rotators (from P145, 2026-12-22)
 - 84 of 100 false periods in the full Roman scorecard are below 0.35 d, 81 of them on stars slower than 1 d. The comb locks onto point-to-point noise that a slow signal lifts to high ACF values.

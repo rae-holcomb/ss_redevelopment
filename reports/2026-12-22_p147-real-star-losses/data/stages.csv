@@ -1,0 +1,127 @@
+percentile,set,flux,stage,n,of
+90,fake,pdcsap,right,2259,3942
+90,fake,pdcsap,too short,676,3942
+90,fake,pdcsap,not visible,431,3942
+90,fake,pdcsap,never proposed,49,3942
+90,fake,pdcsap,lost in the comb fit,25,3942
+90,fake,pdcsap,ranked too low,225,3942
+90,fake,pdcsap,declined,277,3942
+90,fake,sap,right,1747,3942
+90,fake,sap,too short,558,3942
+90,fake,sap,not visible,1211,3942
+90,fake,sap,never proposed,84,3942
+90,fake,sap,lost in the comb fit,23,3942
+90,fake,sap,ranked too low,218,3942
+90,fake,sap,declined,101,3942
+90,kepler195,pdcsap,right,82,195
+90,kepler195,pdcsap,too short,66,195
+90,kepler195,pdcsap,not visible,6,195
+90,kepler195,pdcsap,never proposed,4,195
+90,kepler195,pdcsap,lost in the comb fit,1,195
+90,kepler195,pdcsap,ranked too low,16,195
+90,kepler195,pdcsap,declined,20,195
+90,kepler195,sap,right,95,195
+90,kepler195,sap,too short,56,195
+90,kepler195,sap,not visible,14,195
+90,kepler195,sap,never proposed,3,195
+90,kepler195,sap,lost in the comb fit,7,195
+90,kepler195,sap,ranked too low,13,195
+90,kepler195,sap,declined,7,195
+90,real130,pdcsap,right,63,130
+90,real130,pdcsap,too short,29,130
+90,real130,pdcsap,not visible,10,130
+90,real130,pdcsap,never proposed,1,130
+90,real130,pdcsap,lost in the comb fit,3,130
+90,real130,pdcsap,ranked too low,18,130
+90,real130,pdcsap,declined,6,130
+90,real130,sap,right,61,130
+90,real130,sap,too short,28,130
+90,real130,sap,not visible,32,130
+90,real130,sap,never proposed,2,130
+90,real130,sap,lost in the comb fit,1,130
+90,real130,sap,ranked too low,6,130
+90,real130,sap,declined,0,130
+95,fake,pdcsap,right,2259,3942
+95,fake,pdcsap,too short,676,3942
+95,fake,pdcsap,not visible,534,3942
+95,fake,pdcsap,never proposed,38,3942
+95,fake,pdcsap,lost in the comb fit,21,3942
+95,fake,pdcsap,ranked too low,183,3942
+95,fake,pdcsap,declined,231,3942
+95,fake,sap,right,1747,3942
+95,fake,sap,too short,558,3942
+95,fake,sap,not visible,1344,3942
+95,fake,sap,never proposed,55,3942
+95,fake,sap,lost in the comb fit,14,3942
+95,fake,sap,ranked too low,150,3942
+95,fake,sap,declined,74,3942
+95,kepler195,pdcsap,right,82,195
+95,kepler195,pdcsap,too short,66,195
+95,kepler195,pdcsap,not visible,7,195
+95,kepler195,pdcsap,never proposed,4,195
+95,kepler195,pdcsap,lost in the comb fit,1,195
+95,kepler195,pdcsap,ranked too low,16,195
+95,kepler195,pdcsap,declined,19,195
+95,kepler195,sap,right,95,195
+95,kepler195,sap,too short,56,195
+95,kepler195,sap,not visible,23,195
+95,kepler195,sap,never proposed,1,195
+95,kepler195,sap,lost in the comb fit,6,195
+95,kepler195,sap,ranked too low,11,195
+95,kepler195,sap,declined,3,195
+95,real130,pdcsap,right,63,130
+95,real130,pdcsap,too short,29,130
+95,real130,pdcsap,not visible,14,130
+95,real130,pdcsap,never proposed,1,130
+95,real130,pdcsap,lost in the comb fit,3,130
+95,real130,pdcsap,ranked too low,15,130
+95,real130,pdcsap,declined,5,130
+95,real130,sap,right,61,130
+95,real130,sap,too short,28,130
+95,real130,sap,not visible,34,130
+95,real130,sap,never proposed,1,130
+95,real130,sap,lost in the comb fit,1,130
+95,real130,sap,ranked too low,5,130
+95,real130,sap,declined,0,130
+99,fake,pdcsap,right,2259,3942
+99,fake,pdcsap,too short,676,3942
+99,fake,pdcsap,not visible,694,3942
+99,fake,pdcsap,never proposed,27,3942
+99,fake,pdcsap,lost in the comb fit,15,3942
+99,fake,pdcsap,ranked too low,124,3942
+99,fake,pdcsap,declined,147,3942
+99,fake,sap,right,1747,3942
+99,fake,sap,too short,558,3942
+99,fake,sap,not visible,1480,3942
+99,fake,sap,never proposed,27,3942
+99,fake,sap,lost in the comb fit,6,3942
+99,fake,sap,ranked too low,83,3942
+99,fake,sap,declined,41,3942
+99,kepler195,pdcsap,right,82,195
+99,kepler195,pdcsap,too short,66,195
+99,kepler195,pdcsap,not visible,20,195
+99,kepler195,pdcsap,never proposed,2,195
+99,kepler195,pdcsap,lost in the comb fit,0,195
+99,kepler195,pdcsap,ranked too low,9,195
+99,kepler195,pdcsap,declined,16,195
+99,kepler195,sap,right,95,195
+99,kepler195,sap,too short,56,195
+99,kepler195,sap,not visible,31,195
+99,kepler195,sap,never proposed,1,195
+99,kepler195,sap,lost in the comb fit,4,195
+99,kepler195,sap,ranked too low,8,195
+99,kepler195,sap,declined,0,195
+99,real130,pdcsap,right,63,130
+99,real130,pdcsap,too short,29,130
+99,real130,pdcsap,not visible,16,130
+99,real130,pdcsap,never proposed,1,130
+99,real130,pdcsap,lost in the comb fit,3,130
+99,real130,pdcsap,ranked too low,14,130
+99,real130,pdcsap,declined,4,130
+99,real130,sap,right,61,130
+99,real130,sap,too short,28,130
+99,real130,sap,not visible,36,130
+99,real130,sap,never proposed,0,130
+99,real130,sap,lost in the comb fit,1,130
+99,real130,sap,ranked too low,4,130
+99,real130,sap,declined,0,130

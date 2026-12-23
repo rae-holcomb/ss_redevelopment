@@ -1,0 +1,169 @@
+level,n,real,fake,diff,lo,hi,test,flux,kind
+right,325,0.48,0.2592,0.2208,0.1723,0.2674,both,sap,stage
+too short,325,0.2585,0.2001,0.05841,0.02738,0.09006,both,sap,stage
+not visible,325,0.1754,0.4779,-0.3026,-0.3467,-0.256,both,sap,stage
+never proposed,325,0.006154,0.008,-0.001846,-0.01046,0.009231,both,sap,stage
+lost in the comb fit,325,0.02154,0.0006154,0.02092,0.006154,0.03877,both,sap,stage
+ranked too low,325,0.04923,0.03262,0.01662,-0.006769,0.04185,both,sap,stage
+declined,325,0.009231,0.02154,-0.01231,-0.02338,0.0006154,both,sap,stage
+correct,325,0.48,0.2475,0.2325,0.1851,0.2788,both,sap,answer
+diffrot,325,0,0.01169,-0.01169,-0.01662,-0.006769,both,sap,answer
+half,325,0.02769,0.0006154,0.02708,0.01108,0.04554,both,sap,answer
+double,325,0.01231,0.0006154,0.01169,0.001846,0.02462,both,sap,answer
+wrong,325,0.08,0.04569,0.03431,0.003692,0.06692,both,sap,answer
+none,325,0.4,0.6938,-0.2938,-0.3395,-0.2491,both,sap,answer
+right,130,0.4692,0.3573,0.1119,0.03537,0.1858,real130,sap,stage
+too short,130,0.2154,0.1878,0.02756,-0.008718,0.06809,real130,sap,stage
+not visible,130,0.2615,0.4041,-0.1426,-0.2169,-0.06872,real130,sap,stage
+never proposed,130,0.007692,0.009231,-0.001538,-0.01538,0.01846,real130,sap,stage
+lost in the comb fit,130,0.007692,0,0.007692,0,0.02308,real130,sap,stage
+ranked too low,130,0.03846,0.02615,0.01231,-0.01846,0.04923,real130,sap,stage
+declined,130,0,0.01538,-0.01538,-0.02615,-0.006154,real130,sap,stage
+correct,130,0.4692,0.3435,0.1258,0.05077,0.1985,real130,sap,answer
+diffrot,130,0,0.01385,-0.01385,-0.02308,-0.006154,real130,sap,answer
+half,130,0.01538,0,0.01538,0,0.03846,real130,sap,answer
+double,130,0.03077,0,0.03077,0.007692,0.06154,real130,sap,answer
+wrong,130,0.09231,0.04462,0.04769,-0.004615,0.1015,real130,sap,answer
+none,130,0.3923,0.5981,-0.2058,-0.2785,-0.135,real130,sap,answer
+right,195,0.4872,0.1938,0.2933,0.2379,0.3508,kepler195,sap,stage
+too short,195,0.2872,0.2082,0.07897,0.03487,0.1241,kepler195,sap,stage
+not visible,195,0.1179,0.5272,-0.4092,-0.4595,-0.3579,kepler195,sap,stage
+never proposed,195,0.005128,0.007179,-0.002051,-0.01128,0.01028,kepler195,sap,stage
+lost in the comb fit,195,0.03077,0.001026,0.02974,0.008205,0.05641,kepler195,sap,stage
+ranked too low,195,0.05641,0.03692,0.01949,-0.01231,0.05333,kepler195,sap,stage
+declined,195,0.01538,0.02564,-0.01026,-0.02769,0.01128,kepler195,sap,stage
+correct,195,0.4872,0.1836,0.3036,0.2472,0.3621,kepler195,sap,answer
+diffrot,195,0,0.01026,-0.01026,-0.01744,-0.004103,kepler195,sap,answer
+half,195,0.0359,0.001026,0.03487,0.01026,0.06156,kepler195,sap,answer
+double,195,0,0.001026,-0.001026,-0.003077,0,kepler195,sap,answer
+wrong,195,0.07179,0.04641,0.02538,-0.01154,0.06462,kepler195,sap,answer
+none,195,0.4051,0.7577,-0.3526,-0.41,-0.2962,kepler195,sap,answer
+right,230,0.6304,0.3507,0.2798,0.2206,0.3402,"both, long enough only",sap,stage
+too short,230,0,0,0,0,0,"both, long enough only",sap,stage
+not visible,230,0.2478,0.5667,-0.3189,-0.3754,-0.2613,"both, long enough only",sap,stage
+never proposed,230,0.008696,0.01043,-0.001739,-0.01391,0.01304,"both, long enough only",sap,stage
+lost in the comb fit,230,0.03043,0,0.03043,0.008696,0.05217,"both, long enough only",sap,stage
+ranked too low,230,0.06957,0.04609,0.02348,-0.01043,0.05913,"both, long enough only",sap,stage
+declined,230,0.01304,0.02609,-0.01304,-0.0287,0.005217,"both, long enough only",sap,stage
+correct,230,0.6304,0.3367,0.2937,0.2333,0.3539,"both, long enough only",sap,answer
+diffrot,230,0,0.01391,-0.01391,-0.02087,-0.007826,"both, long enough only",sap,answer
+half,230,0.03478,0.0008696,0.03391,0.01217,0.06,"both, long enough only",sap,answer
+double,230,0.01739,0.0008696,0.01652,0.002609,0.03478,"both, long enough only",sap,answer
+wrong,230,0.07826,0.05043,0.02783,-0.005217,0.06522,"both, long enough only",sap,answer
+none,230,0.2391,0.5972,-0.358,-0.4113,-0.3052,"both, long enough only",sap,answer
+right,195,0.4872,0.226,0.2612,0.2041,0.3217,"kepler195, Kepler's amplitude",sap,stage
+too short,195,0.2872,0.1794,0.1078,0.06803,0.1484,"kepler195, Kepler's amplitude",sap,stage
+not visible,195,0.1179,0.5092,-0.3913,-0.4444,-0.3382,"kepler195, Kepler's amplitude",sap,stage
+never proposed,195,0.005128,0.005128,2.847e-19,-0.009231,0.01231,"kepler195, Kepler's amplitude",sap,stage
+lost in the comb fit,195,0.03077,0.004103,0.02667,0.005128,0.05231,"kepler195, Kepler's amplitude",sap,stage
+ranked too low,195,0.05641,0.05051,0.005897,-0.02769,0.04179,"kepler195, Kepler's amplitude",sap,stage
+declined,195,0.01538,0.02564,-0.01026,-0.02872,0.01231,"kepler195, Kepler's amplitude",sap,stage
+correct,195,0.4872,0.2168,0.2704,0.213,0.3309,"kepler195, Kepler's amplitude",sap,answer
+diffrot,195,0,0.009231,-0.009231,-0.01538,-0.004103,"kepler195, Kepler's amplitude",sap,answer
+half,195,0.0359,0.007179,0.02872,0.004103,0.05744,"kepler195, Kepler's amplitude",sap,answer
+double,195,0,0.004103,-0.004103,-0.008205,-0.001026,"kepler195, Kepler's amplitude",sap,answer
+wrong,195,0.07179,0.05564,0.01615,-0.01949,0.05513,"kepler195, Kepler's amplitude",sap,answer
+none,195,0.4051,0.7071,-0.302,-0.3585,-0.2451,"kepler195, Kepler's amplitude",sap,answer
+right,193,0.487,0.2794,0.2076,0.1484,0.2667,"kepler195, Kepler's amplitude and brightness",sap,stage
+too short,193,0.285,0.1777,0.1073,0.06087,0.1541,"kepler195, Kepler's amplitude and brightness",sap,stage
+not visible,193,0.1192,0.4666,-0.3474,-0.4024,-0.2934,"kepler195, Kepler's amplitude and brightness",sap,stage
+never proposed,193,0.005181,0.009585,-0.004404,-0.01451,0.009067,"kepler195, Kepler's amplitude and brightness",sap,stage
+lost in the comb fit,193,0.03109,0,0.03109,0.01036,0.05699,"kepler195, Kepler's amplitude and brightness",sap,stage
+ranked too low,193,0.05699,0.05527,0.001727,-0.03472,0.04171,"kepler195, Kepler's amplitude and brightness",sap,stage
+declined,193,0.01554,0.0114,0.004145,-0.01244,0.02591,"kepler195, Kepler's amplitude and brightness",sap,stage
+correct,193,0.487,0.2727,0.2143,0.154,0.2739,"kepler195, Kepler's amplitude and brightness",sap,answer
+diffrot,193,0,0.006736,-0.006736,-0.01399,-0.001036,"kepler195, Kepler's amplitude and brightness",sap,answer
+half,193,0.03627,0.001036,0.03523,0.01036,0.06528,"kepler195, Kepler's amplitude and brightness",sap,answer
+double,193,0,0.006822,-0.006822,-0.01339,-0.001295,"kepler195, Kepler's amplitude and brightness",sap,answer
+wrong,193,0.07254,0.05622,0.01632,-0.02367,0.05803,"kepler195, Kepler's amplitude and brightness",sap,answer
+none,193,0.4041,0.6565,-0.2523,-0.3113,-0.1908,"kepler195, Kepler's amplitude and brightness",sap,answer
+correct,,0.48,0.433,,,,"all stars, not matched",sap,answer
+diffrot,,0,0.01015,,,,"all stars, not matched",sap,answer
+half,,0.02769,0.003298,,,,"all stars, not matched",sap,answer
+double,,0.01231,0.001522,,,,"all stars, not matched",sap,answer
+wrong,,0.08,0.04084,,,,"all stars, not matched",sap,answer
+none,,0.4,0.5112,,,,"all stars, not matched",sap,answer
+right,324,0.4475,0.4733,-0.02577,-0.06389,0.01219,both,pdcsap,stage
+too short,324,0.2901,0.229,0.06111,0.03209,0.08951,both,pdcsap,stage
+not visible,324,0.06481,0.08935,-0.02454,-0.04939,0.002315,both,pdcsap,stage
+never proposed,324,0.01543,0.02222,-0.00679,-0.02037,0.008642,both,pdcsap,stage
+lost in the comb fit,324,0.01235,0.009259,0.003086,-0.008025,0.01728,both,pdcsap,stage
+ranked too low,324,0.09568,0.08935,0.006327,-0.02886,0.04074,both,pdcsap,stage
+declined,324,0.07407,0.0875,-0.01343,-0.04213,0.0162,both,pdcsap,stage
+correct,324,0.4475,0.4554,-0.00787,-0.04615,0.03056,both,pdcsap,answer
+diffrot,324,0,0.0179,-0.0179,-0.02407,-0.01173,both,pdcsap,answer
+half,324,0.01235,0.01065,0.001698,-0.008954,0.01528,both,pdcsap,answer
+double,324,0.01543,0.001235,0.0142,0.002469,0.02901,both,pdcsap,answer
+wrong,324,0.08642,0.01852,0.0679,0.03704,0.1006,both,pdcsap,answer
+none,324,0.4383,0.4963,-0.05802,-0.09846,-0.01481,both,pdcsap,answer
+right,129,0.4884,0.5271,-0.03876,-0.1054,0.02946,real130,pdcsap,stage
+too short,129,0.2171,0.2012,0.01589,-0.01667,0.04961,real130,pdcsap,stage
+not visible,129,0.1085,0.1221,-0.01357,-0.0624,0.03721,real130,pdcsap,stage
+never proposed,129,0.007752,0.01395,-0.006202,-0.02171,0.01399,real130,pdcsap,stage
+lost in the comb fit,129,0.02326,0.009302,0.01395,-0.01085,0.04341,real130,pdcsap,stage
+ranked too low,129,0.1163,0.0655,0.05078,-0.004661,0.1128,real130,pdcsap,stage
+declined,129,0.03876,0.06085,-0.02209,-0.05349,0.0155,real130,pdcsap,stage
+correct,129,0.4884,0.5101,-0.02171,-0.08837,0.04651,real130,pdcsap,answer
+diffrot,129,0,0.01705,-0.01705,-0.02791,-0.007752,real130,pdcsap,answer
+half,129,0.007752,0.006202,0.00155,-0.0124,0.02171,real130,pdcsap,answer
+double,129,0.03876,0,0.03876,0.007752,0.07752,real130,pdcsap,answer
+wrong,129,0.1085,0.01705,0.09147,0.03876,0.1488,real130,pdcsap,answer
+none,129,0.3566,0.4496,-0.09302,-0.1566,-0.02946,real130,pdcsap,answer
+right,195,0.4205,0.4377,-0.01718,-0.0641,0.03103,kepler195,pdcsap,stage
+too short,195,0.3385,0.2474,0.09103,0.05,0.1331,kepler195,pdcsap,stage
+not visible,195,0.0359,0.06769,-0.03179,-0.05641,-0.006154,kepler195,pdcsap,stage
+never proposed,195,0.02051,0.02769,-0.007179,-0.02564,0.01641,kepler195,pdcsap,stage
+lost in the comb fit,195,0.005128,0.009231,-0.004103,-0.01231,0.007179,kepler195,pdcsap,stage
+ranked too low,195,0.08205,0.1051,-0.02308,-0.06154,0.01795,kepler195,pdcsap,stage
+declined,195,0.09744,0.1051,-0.007692,-0.05077,0.03538,kepler195,pdcsap,stage
+correct,195,0.4205,0.4192,0.001282,-0.0441,0.04974,kepler195,pdcsap,answer
+diffrot,195,0,0.01846,-0.01846,-0.02667,-0.01026,kepler195,pdcsap,answer
+half,195,0.01538,0.01359,0.001795,-0.01333,0.02,kepler195,pdcsap,answer
+double,195,0,0.002051,-0.002051,-0.005128,0,kepler195,pdcsap,answer
+wrong,195,0.07179,0.01949,0.05231,0.01641,0.09128,kepler195,pdcsap,answer
+none,195,0.4923,0.5272,-0.03487,-0.08923,0.02,kepler195,pdcsap,answer
+right,226,0.6239,0.6182,0.005678,-0.04631,0.05826,"both, long enough only",pdcsap,stage
+too short,226,0,0,0,0,0,"both, long enough only",pdcsap,stage
+not visible,226,0.09292,0.118,-0.02507,-0.05354,0.004428,"both, long enough only",pdcsap,stage
+never proposed,226,0.02212,0.02625,-0.00413,-0.02302,0.01712,"both, long enough only",pdcsap,stage
+lost in the comb fit,226,0.0177,0.01563,0.002065,-0.01476,0.02153,"both, long enough only",pdcsap,stage
+ranked too low,226,0.1372,0.1032,0.034,-0.01063,0.08178,"both, long enough only",pdcsap,stage
+declined,226,0.1062,0.1187,-0.01254,-0.05324,0.03061,"both, long enough only",pdcsap,stage
+correct,226,0.6239,0.5961,0.0278,-0.02493,0.08083,"both, long enough only",pdcsap,answer
+diffrot,226,0,0.02212,-0.02212,-0.03097,-0.01416,"both, long enough only",pdcsap,answer
+half,226,0.004425,0.0059,-0.001475,-0.01032,0.01003,"both, long enough only",pdcsap,answer
+double,226,0.02212,0.00177,0.02035,0.002655,0.04159,"both, long enough only",pdcsap,answer
+wrong,226,0.07522,0.01681,0.05841,0.02478,0.09558,"both, long enough only",pdcsap,answer
+none,226,0.2743,0.3573,-0.08296,-0.1338,-0.03244,"both, long enough only",pdcsap,answer
+right,195,0.4205,0.4584,-0.03786,-0.08923,0.01633,"kepler195, Kepler's amplitude",pdcsap,stage
+too short,195,0.3385,0.204,0.1344,0.09077,0.1796,"kepler195, Kepler's amplitude",pdcsap,stage
+not visible,195,0.0359,0.05923,-0.02333,-0.05026,0.007692,"kepler195, Kepler's amplitude",pdcsap,stage
+never proposed,195,0.02051,0.02359,-0.003077,-0.02256,0.02154,"kepler195, Kepler's amplitude",pdcsap,stage
+lost in the comb fit,195,0.005128,0.005128,2.847e-19,-0.009231,0.01333,"kepler195, Kepler's amplitude",pdcsap,stage
+ranked too low,195,0.08205,0.1397,-0.05769,-0.09769,-0.01436,"kepler195, Kepler's amplitude",pdcsap,stage
+declined,195,0.09744,0.1099,-0.01248,-0.05522,0.03128,"kepler195, Kepler's amplitude",pdcsap,stage
+correct,195,0.4205,0.445,-0.02453,-0.07591,0.03111,"kepler195, Kepler's amplitude",pdcsap,answer
+diffrot,195,0,0.01333,-0.01333,-0.02051,-0.007179,"kepler195, Kepler's amplitude",pdcsap,answer
+half,195,0.01538,0.01333,0.002051,-0.01336,0.02154,"kepler195, Kepler's amplitude",pdcsap,answer
+double,195,0,0.001026,-0.001026,-0.003077,0,"kepler195, Kepler's amplitude",pdcsap,answer
+wrong,195,0.07179,0.01026,0.06154,0.02667,0.09949,"kepler195, Kepler's amplitude",pdcsap,answer
+none,195,0.4923,0.517,-0.0247,-0.08453,0.03436,"kepler195, Kepler's amplitude",pdcsap,answer
+right,193,0.4197,0.506,-0.08627,-0.137,-0.03083,"kepler195, Kepler's amplitude and brightness",pdcsap,stage
+too short,193,0.3368,0.1912,0.1456,0.09456,0.1959,"kepler195, Kepler's amplitude and brightness",pdcsap,stage
+not visible,193,0.03627,0.04206,-0.005786,-0.03273,0.02359,"kepler195, Kepler's amplitude and brightness",pdcsap,stage
+never proposed,193,0.02073,0.02902,-0.00829,-0.02979,0.01762,"kepler195, Kepler's amplitude and brightness",pdcsap,stage
+lost in the comb fit,193,0.005181,0.005181,2.876e-19,-0.00829,0.01244,"kepler195, Kepler's amplitude and brightness",pdcsap,stage
+ranked too low,193,0.0829,0.1312,-0.04827,-0.09128,-0.002416,"kepler195, Kepler's amplitude and brightness",pdcsap,stage
+declined,193,0.09845,0.09542,0.003022,-0.0406,0.05069,"kepler195, Kepler's amplitude and brightness",pdcsap,stage
+correct,193,0.4197,0.4856,-0.06589,-0.1172,-0.01088,"kepler195, Kepler's amplitude and brightness",pdcsap,answer
+diffrot,193,0,0.02038,-0.02038,-0.02971,-0.0114,"kepler195, Kepler's amplitude and brightness",pdcsap,answer
+half,193,0.01554,0.02617,-0.01062,-0.02902,0.01141,"kepler195, Kepler's amplitude and brightness",pdcsap,answer
+double,193,0,0,0,0,0,"kepler195, Kepler's amplitude and brightness",pdcsap,answer
+wrong,193,0.06736,0.007772,0.05959,0.02694,0.09534,"kepler195, Kepler's amplitude and brightness",pdcsap,answer
+none,193,0.4974,0.4601,0.03731,-0.02419,0.09802,"kepler195, Kepler's amplitude and brightness",pdcsap,answer
+correct,,0.4462,0.5611,,,,"all stars, not matched",pdcsap,answer
+diffrot,,0,0.01192,,,,"all stars, not matched",pdcsap,answer
+half,,0.01231,0.003551,,,,"all stars, not matched",pdcsap,answer
+double,,0.01538,0.001522,,,,"all stars, not matched",pdcsap,answer
+wrong,,0.08615,0.01091,,,,"all stars, not matched",pdcsap,answer
+none,,0.44,0.411,,,,"all stars, not matched",pdcsap,answer

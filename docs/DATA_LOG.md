@@ -60,6 +60,7 @@ Sets marked "no index" are not searched by this; look in the folder (one subfold
 
 | Where | What | Size | Plan |
 |---|---|---|---|
+| `runs/own_ranker_v0` | our own TESS rankers, one per flux (P141), with limits and table checksums; made here by `tools/own_ranker/train.py` | 0.02 GB | keep; rebuilt in ~80 s as long as `runs/p139b_sap` and `runs/p139c_pdcsap` exist |
 | `data/tess_prf` | official TESS PRF models (MAST), read by `pixel_injection.TessPRF` | 0.34 GB | keep on the laptop: the default PRF needs them |
 | `data/p102_cache` and `data/p107/tars_table_2.csv.zip` | catalogue cache; TARS Table 2 is in both (identical, 0.13 GB) | 0.23 GB | keep; the second TARS copy could go once no script reads it |
 | `data/p102`, `data/p103`, `data/p112/cat`, `data/p113`, `data/p114/*_cache` | star lists, catalogue answers and check results | about 0.3 GB | keep; slow to rebuild |

@@ -1,0 +1,148 @@
+{
+ "n": 325,
+ "right_pdcsap": 145,
+ "right_sap": 156,
+ "right_either": 176,
+ "furthest": {
+  "too short": 83,
+  "ranked too low": 24,
+  "not visible": 19,
+  "declined": 16,
+  "lost in the comb fit": 4,
+  "never proposed": 3
+ },
+ "too_short": {
+  "n": 83,
+  "visible": 54,
+  "visible_3cycles": 37,
+  "visible_3cycles_below_27d": 27,
+  "already_proposed": 51,
+  "visible_and_proposed": 34,
+  "expected_by_chance": 8.1,
+  "clear": 22,
+  "clear_3cycles": 15,
+  "clear_3cycles_pdcsap": 12,
+  "chance_99": 1.7,
+  "wrong_now": {
+   "sap": 9,
+   "pdcsap": 14
+  }
+ },
+ "a_pretreatment": 19,
+ "b_features": 40,
+ "c_candidates": 7,
+ "d_two_fluxes_over_pdcsap": 31,
+ "d_two_fluxes_over_sap": 20,
+ "d_factor2_first_choice": {
+  "sap": 14,
+  "pdcsap": 11
+ },
+ "d_factor2_new_stars": 8,
+ "d_right_in_places_2_3": {
+  "sap": 9,
+  "pdcsap": 18
+ },
+ "risk_right_answers_with_half_or_double_candidate": {
+  "sap": [
+   143,
+   156
+  ],
+  "pdcsap": [
+   144,
+   145
+  ]
+ },
+ "models": {
+  "sap": {
+   "hand_rate": 0.26121388872464496,
+   "strict_1pct": 0.5122378369172415
+  },
+  "pdcsap": {
+   "hand_rate": 0.6305189927419027,
+   "strict_1pct": 0.7815120220184326
+  }
+ },
+ "strict_1pct": {
+  "real130 sap": [
+   52,
+   14
+  ],
+  "real130 pdcsap": [
+   63,
+   20
+  ],
+  "kepler195 sap": [
+   85,
+   14
+  ],
+  "kepler195 pdcsap": [
+   77,
+   11
+  ]
+ },
+ "wrong": {
+  "stars": 57,
+  "same_wrong_both": 18,
+  "right_in_other": 15,
+  "tars": {
+   "not in TARS": 22,
+   "known period": 20,
+   "our period": 13,
+   "neither": 2
+  },
+  "tars_when_same_in_both": {
+   "our period": 9,
+   "known period": 6,
+   "not in TARS": 3
+  },
+  "confirmed_by_other_flux_or_tars": 22,
+  "within_20pct_same_in_both": 3,
+  "by_answer": {
+   "sap": {
+    "wrong": 26,
+    "none": 13,
+    "half": 9,
+    "correct": 5,
+    "double": 4
+   },
+   "pdcsap": {
+    "wrong": 28,
+    "none": 10,
+    "correct": 10,
+    "double": 5,
+    "half": 4
+   }
+  },
+  "short_signal": 11,
+  "short_signal_both": 7
+ },
+ "quiet": {
+  "n": 1493,
+  "sap": 59,
+  "pdcsap": 21,
+  "either": 79,
+  "both_same": 1,
+  "not_searched_to_27d": 1272
+ },
+ "declined_pdcsap": {
+  "n": 24,
+  "above_99": 20,
+  "right_candidate_failed_a_check": 18,
+  "period_5_to_16d": 23
+ },
+ "ranked_low": {
+  "sap": {
+   "n": 16,
+   "wrong": 7,
+   "none": 5,
+   "half": 4
+  },
+  "pdcsap": {
+   "n": 31,
+   "none": 15,
+   "wrong": 13,
+   "double": 2,
+   "half": 1
+  }
+ }
+}

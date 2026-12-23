@@ -1,0 +1,44 @@
+flux,true_period,stage,n
+pdcsap,<1,not visible,3
+pdcsap,<1,ranked too low,5
+pdcsap,<1,right,18
+pdcsap,1-5,declined,1
+pdcsap,1-5,lost in the comb fit,1
+pdcsap,1-5,not visible,6
+pdcsap,1-5,ranked too low,2
+pdcsap,1-5,right,78
+pdcsap,5-10,declined,11
+pdcsap,5-10,lost in the comb fit,1
+pdcsap,5-10,ranked too low,10
+pdcsap,5-10,right,31
+pdcsap,5-10,too short,2
+pdcsap,10-20,declined,12
+pdcsap,10-20,lost in the comb fit,2
+pdcsap,10-20,never proposed,5
+pdcsap,10-20,not visible,12
+pdcsap,10-20,ranked too low,14
+pdcsap,10-20,right,17
+pdcsap,10-20,too short,26
+pdcsap,>20,right,1
+pdcsap,>20,too short,67
+sap,<1,not visible,6
+sap,<1,ranked too low,1
+sap,<1,right,19
+sap,1-5,not visible,14
+sap,1-5,ranked too low,6
+sap,1-5,right,68
+sap,5-10,lost in the comb fit,3
+sap,5-10,not visible,11
+sap,5-10,ranked too low,5
+sap,5-10,right,35
+sap,5-10,too short,1
+sap,10-20,declined,3
+sap,10-20,lost in the comb fit,4
+sap,10-20,never proposed,2
+sap,10-20,not visible,24
+sap,10-20,ranked too low,4
+sap,10-20,right,31
+sap,10-20,too short,20
+sap,>20,not visible,2
+sap,>20,right,3
+sap,>20,too short,63
