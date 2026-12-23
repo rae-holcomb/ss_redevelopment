@@ -65,6 +65,7 @@ Sets marked "no index" are not searched by this; look in the folder (one subfold
 | `data/tess_prf` | official TESS PRF models (MAST), read by `pixel_injection.TessPRF` | 0.34 GB | keep on the laptop: the default PRF needs them |
 | `data/p102_cache` and `data/p107/tars_table_2.csv.zip` | catalogue cache; TARS Table 2 is in both (identical, 0.13 GB) | 0.23 GB | keep; the second TARS copy could go once no script reads it |
 | `data/p102`, `data/p103`, `data/p112/cat`, `data/p113`, `data/p114/*_cache` | star lists, catalogue answers and check results | about 0.3 GB | keep; slow to rebuild |
+| `data/p142/vizier_cache`, `cone_cache`, `crossmatch` | P142: VSX, ASAS-SN and Gaia eclipsing-binary tables brighter than 15 mag (0.13 GB, downloaded 2026-12-22), and star lookups | 0.2 GB | keep until the P142 light curves are in and checked; then only a rebuild of the list needs them |
 | `data/p112/asassn` | ASAS-SN light curves of pilot stars (48 files) | 0.04 GB | keep |
 
 ## Made here, not downloaded

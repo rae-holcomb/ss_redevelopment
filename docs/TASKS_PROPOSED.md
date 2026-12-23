@@ -930,6 +930,7 @@ collaborator's pipeline there too if available.
 
 ### P142. Real EBs and pulsators for the SPOC training set (from P99's SPOC design, 2026-12-22; after P141, needs Rae's OK for about 2 GB)
 - About 300 EBs and 200 pulsators with periods checked against a second source, labelled by P103's rules. Exclude all of `p135_periodic_vars.csv`, P103's test stars and the validation set.
+- **List drafted (2026-12-22), waiting for Rae's approval; nothing downloaded:** `datasets/proposed/p142_training_vars.csv`, `reports/2026-12-22_p142-variables-list/`.
 
 ### P144. Report a TESS period only when SAP and PDCSAP agree (from P139's last tests, 2026-12-22; idea, needs Rae's OK)
 - Seen after the fact, so it needs fresh stars. SMARTS-trained ranker at its own limit, PDCSAP alone against both within 10%, right / wrong: 195 Kepler rotators 80 / 19 to 65 / 6; 130 real rotators 64 / 15 to 43 / 6.
@@ -994,3 +995,11 @@ collaborator's pipeline there too if available.
 
 ### P162. A false period shared by many Roman stars (from P158, 2026-12-22)
 - Not covered by P158: a pattern repeating with the dither or calibration schedule would give many stars the same period. Add it as a noise source, and check whether a count of equal periods across a field catches it.
+
+### P170. Near-equal eclipses that are not half an orbit apart (from P142, 2026-12-22)
+- In the P135 test sample, 13 of 45 "near-equal" systems have catalogue eclipses more than 0.02 of an orbit away from the half-way point (11 of them more than 0.05), so the light curve does not repeat at P_orb/2, yet that is
+  their label. Decide the label (suggested: P_orb), add an eclipse-phase column, and recount P135's near-equal results. P135 is a test set, so a change needs Rae's OK.
+
+### P171. Check the P142 labels in the light curves themselves (from P142, 2026-12-22; after the download)
+- The list is checked against catalogues only. Once the files are in: fold SAP and PDCSAP on the label, half and double; confirm the signal is visible, that near-equal and contact systems repeat at P_orb/2, and that the first
+  pulsation period is still the strongest. Replace failures with spares in `spare_order`. This also shows which weak signals are in the data at all.

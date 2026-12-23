@@ -1,0 +1,355 @@
+star_id,tic,reason,cls,P_cat,truth_ref,all_periods,type_vsx,type_asassn,depth_ratio,phase_sep,morph,strength,Tmag,contratio,n_sectors
+TIC77031413,77031413,"a transiting planet in VSX, not a binary",EB_unequal,1.3866799,Prsa+2022,VSX 1.38665 (agree),EP,,0.0,0.6611,0.415,0.02,11.5,1.5012,2
+TIC382391899,382391899,"a transiting planet in VSX, not a binary",EB_unequal,1.9550953,Prsa+2022,VSX 1.9551 (agree),EP,,0.0,,0.288,0.005,11.053,0.0253,2
+TIC440777904,440777904,"a transiting planet in VSX, not a binary",EB_unequal,3.3565037,Prsa+2022,VSX 3.35524 (agree),EP,,0.0,,0.349,0.007,11.307,0.0344,7
+TIC29123576,29123576,another catalogue gives another type,DSCT,0.1284922281726575,Hey+2024 + DeRidder+2023,TESS 0.128495 (agree),BCEP,,,,,0.021,10.474,,4
+TIC43881045,43881045,another catalogue gives another type,DSCT,0.1403993985550932,Hey+2024 + DeRidder+2023,VSX 0.140398 (agree); TESS 0.140395 (agree),BCEP,,,,,0.01186,9.243,,8
+TIC145594454,145594454,another catalogue gives another type,DSCT,0.17519305311606742,Hey+2024 + DeRidder+2023,TESS 0.175194 (agree),BCEP,,,,,0.01512,9.976,,4
+TIC304958470,304958470,another catalogue gives another type,DSCT,0.18365777349427118,Hey+2024 + DeRidder+2023,TESS 0.18369 (agree),BCEP,,,,,0.01452,9.753,,3
+TIC467023914,467023914,another catalogue gives another type,DSCT,0.14857924636798864,Hey+2024 + DeRidder+2023,TESS 0.148588 (agree),BCEP,,,,,0.01084,10.093,,4
+TIC219967673,219967673,another catalogue gives another type,EB_contact,0.8586386,Prsa+2022,VSX 0.85857 (agree),ROT,,0.0,,0.827,0.006,7.44,0.0003,3
+TIC382512330,382512330,another catalogue gives another type,EB_contact,0.8911385,Prsa+2022,VSX 0.89113 (agree),ACV,,0.889,0.59,0.866,0.009,8.834,0.034,22
+TIC441804674,441804674,another catalogue gives another type,EB_contact,4.2699202,Prsa+2022,VSX 4.2658 (agree),RS,,0.0,,0.777,0.067,9.027,,40
+TIC448727889,448727889,another catalogue gives another type,EB_contact,4.3914487,Prsa+2022,VSX 4.3916 (agree),ACV,,,0.1597,0.841,,7.957,0.0193,5
+TIC160150808,160150808,another catalogue gives another type,EB_unequal,0.3740459,Prsa+2022,VSX 0.374095 (agree),ROT,,0.0,,0.594,0.104,12.579,0.0453,2
+TIC287175225,287175225,another catalogue gives another type,EB_unequal,0.4859539,Prsa+2022,VSX 0.485952 (agree); ASAS-SN 0.48595 (agree); Gaia 0.485954 (agree),EW/KE:,EB,0.197,0.5,0.683,0.315,10.918,0.0069,2
+TIC138564400,138564400,another catalogue gives another type,GDOR,1.2403352875706242,Hey+2024 + DeRidder+2023,VSX 1.2419 (agree); TESS 1.23845 (agree),PULS,,,,,0.01236,9.402,0.1517,9
+TIC178215848,178215848,another catalogue gives another type,GDOR,0.6189985335015843,Hey+2024 + DeRidder+2023,VSX 0.61946 (agree); TESS 0.618939 (agree),PULS,,,,,0.0093,8.497,0.0035,2
+TIC308748637,308748637,another catalogue gives another type,GDOR,0.5558807881120587,Hey+2024 + DeRidder+2023,VSX 0.55587 (agree); ASAS-SN 0.55587 (agree); TESS 0.555826 (agree),ROT,ROT,,,,0.01095,11.37,0.0622,13
+TIC364056496,364056496,another catalogue gives another type,GDOR,0.8681374309960069,Hey+2024 + DeRidder+2023,ASAS-SN 0.86799 (agree); TESS 0.867605 (agree),,ROT,,,,0.02924,11.653,0.1904,4
+TIC367314970,367314970,another catalogue gives another type,GDOR,0.587751545826718,Hey+2024 + DeRidder+2023,VSX 0.58784 (agree); TESS 0.588178 (agree),ROT,,,,,0.01382,8.463,0.3451,3
+TIC415235889,415235889,another catalogue gives another type,GDOR,0.842478996466781,Hey+2024 + DeRidder+2023,ASAS-SN 0.8425 (agree); TESS 0.844293 (agree),DSCT|GDOR|SXPHE,ROT,,,,0.0256,11.589,0.109,2
+TIC207085743,207085743,another catalogue gives another type,RRab,0.4238946985416772,Clementini+2023,VSX 0.423895 (agree); ASAS-SN 0.42389 (agree),R,RRC,,,,0.22799,14.385,0.0009,4
+TIC218886638,218886638,another catalogue gives another type,RRc,0.2287160709452769,Clementini+2023,VSX 0.228715 (agree); ASAS-SN 0.22872 (agree),HADS(B),RRC,,,,0.21468,12.085,0.2269,3
+TIC245394965,245394965,brighter star within 63 arcsec,DCEP,3.6501815291441617,Ripepi+2023,VSX 3.64979 (agree); ASAS-SN 3.6499 (agree),DCEP,DCEP,,,,0.40041,10.355,,3
+TIC285243475,285243475,brighter star within 63 arcsec,DCEP,15.70309302361908,Ripepi+2023,VSX 15.6907 (agree); ASAS-SN 15.698 (agree),DCEP,DCEP,,,,0.39799,10.264,,3
+TIC118080601,118080601,brighter star within 63 arcsec,DSCT,0.1326142521187474,Hey+2024 + DeRidder+2023,VSX 0.132614 (agree); ASAS-SN 0.13261 (agree); TESS 0.132614 (agree),DSCT,HADS,,,,0.12607,12.441,0.1252,6
+TIC176399905,176399905,brighter star within 63 arcsec,DSCT,0.12789782521261514,Hey+2024 + DeRidder+2023,TESS 0.127906 (agree),DSCT|GDOR|SXPHE,,,,,0.00665,11.843,0.1562,3
+TIC241652170,241652170,brighter star within 63 arcsec,DSCT,0.12864437234047083,Hey+2024 + DeRidder+2023,VSX 0.128642 (agree); TESS 0.128646 (agree),DSCT,,,,,0.00975,11.181,0.1683,2
+TIC279404964,279404964,brighter star within 63 arcsec,DSCT,0.13180277004663654,Hey+2024 + DeRidder+2023,ASAS-SN 0.1318 (agree); TESS 0.131794 (agree),,DSCT:,,,,0.02953,11.02,,2
+TIC326815593,326815593,brighter star within 63 arcsec,DSCT,0.13905851274622194,Hey+2024 + DeRidder+2023,TESS 0.138943 (agree),,,,,,0.02164,10.833,,6
+TIC418360943,418360943,brighter star within 63 arcsec,DSCT,0.16604274065034025,Hey+2024 + DeRidder+2023,TESS 0.165993 (agree),DSCT|GDOR|SXPHE,,,,,0.00801,9.753,1.3908,5
+TIC63301562,63301562,brighter star within 63 arcsec,EB_contact,1.2662248233200117,Mowlavi+2023,ASAS-SN 1.2662 (agree),E,EW,0.981,0.4945,,0.06791,12.06,0.7503,2
+TIC137521014,137521014,brighter star within 63 arcsec,EB_contact,0.7708848718287078,Mowlavi+2023,VSX 0.772524 (agree); ASAS-SN 0.77088 (agree),EW,EW,0.994,0.5036,,0.21286,9.814,0.2621,7
+TIC193770329,193770329,brighter star within 63 arcsec,EB_contact,0.3163093,Prsa+2022,VSX 0.31629 (agree); ASAS-SN 0.31629 (agree); Gaia 0.316296 (agree),EW,EW,0.0,,0.902,0.223,11.9,1.3492,4
+TIC257060367,257060367,brighter star within 63 arcsec,EB_contact,0.526485,Prsa+2022,VSX 0.526451 (agree); Gaia 0.526484 (agree),EW,,0.0,0.4994,0.743,0.071,10.045,0.2385,4
+TIC273583841,273583841,brighter star within 63 arcsec,EB_contact,1.169539,Prsa+2022,VSX 1.16965 (agree),EW,,0.0,,0.824,0.013,11.161,0.2087,5
+TIC300771883,300771883,brighter star within 63 arcsec,EB_contact,0.5637641607990833,Mowlavi+2023,VSX 0.563761 (agree); ASAS-SN 0.56376 (agree),EW,EW,0.894,0.5019,,0.16805,10.522,0.8398,3
+TIC305824888,305824888,brighter star within 63 arcsec,EB_contact,0.34731243985166044,Mowlavi+2023,VSX 0.347309 (agree),EW,,0.927,0.5133,,0.34452,10.398,0.2167,2
+TIC452865432,452865432,brighter star within 63 arcsec,EB_contact,1.148961183908266,Mowlavi+2023,VSX 1.149 (agree); ASAS-SN 1.149 (agree),EB,EW,0.981,0.4923,,0.19148,10.22,,6
+TIC12108073,12108073,brighter star within 63 arcsec,EB_near_equal,2.484116989602683,Mowlavi+2023,VSX 2.48403 (agree); ASAS-SN 2.484 (agree),EA,EA,0.965,0.4975,,0.41167,10.954,,4
+TIC92776364,92776364,brighter star within 63 arcsec,EB_near_equal,0.8462567,Prsa+2022,VSX 0.84627 (agree); ASAS-SN 0.84625 (agree),EW,EW,0.949,0.5,0.683,0.369,11.738,1.0657,6
+TIC142979644,142979644,brighter star within 63 arcsec,EB_near_equal,4.1790314,Prsa+2022,VSX 4.17904 (agree),EA+UV,,0.857,0.518,0.11,0.733,11.624,5.2083,8
+TIC149629043,149629043,brighter star within 63 arcsec,EB_near_equal,2.1881105,Prsa+2022,VSX 2.18811 (agree); ASAS-SN 2.1881 (agree),EA,EA,0.935,0.5,0.455,0.355,12.551,0.1654,14
+TIC294461707,294461707,brighter star within 63 arcsec,EB_near_equal,1.8432745106083075,Mowlavi+2023,VSX 1.8434 (agree); ASAS-SN 1.8433 (agree),ESD|ED,EA,0.932,0.5022,,0.24889,11.74,0.097,3
+TIC402726435,402726435,brighter star within 63 arcsec,EB_near_equal,0.8014509096644384,Mowlavi+2023,VSX 0.801467 (agree); ASAS-SN 0.80147 (agree),EA,EA,0.928,0.508,,0.05012,10.752,0.5339,4
+TIC11799872,11799872,brighter star within 63 arcsec,EB_unequal,4.2578574,Prsa+2022,VSX 4.258 (agree),EA+ROT,,0.0,0.5001,0.364,0.01,5.865,1.0522,3
+TIC63370066,63370066,brighter star within 63 arcsec,EB_unequal,5.5541695,Prsa+2022,VSX 5.55421 (agree),EA,,0.169,0.509,0.262,0.166,11.867,0.9484,5
+TIC63623869,63623869,brighter star within 63 arcsec,EB_unequal,0.7631187,Prsa+2022,ASAS-SN 0.76317 (agree),,EA,0.0,,0.552,0.268,11.764,0.8231,3
+TIC75593781,75593781,brighter star within 63 arcsec,EB_unequal,1.5317684273791972,Mowlavi+2023,VSX 1.53177 (agree); ASAS-SN 1.5318 (agree),EA/SD:,EA,0.113,0.503,,0.54885,11.435,0.2734,3
+TIC122645363,122645363,brighter star within 63 arcsec,EB_unequal,0.5339372,Prsa+2022,VSX 0.534006 (agree),NA+UG/DQ+E,,0.0,0.8551,0.532,0.491,14.918,,3
+TIC122682776,122682776,brighter star within 63 arcsec,EB_unequal,2.8579768,Prsa+2022,VSX 2.85882 (agree),EA,,0.0,,0.342,0.006,11.934,1.3519,6
+TIC138639253,138639253,brighter star within 63 arcsec,EB_unequal,17.5281048,Prsa+2022,VSX 17.5278 (agree),EA,,0.426,0.5,0.072,0.345,11.536,0.439,6
+TIC159573299,159573299,brighter star within 63 arcsec,EB_unequal,10.8828219,Prsa+2022,VSX 10.8824 (agree),EA,,0.0,,0.131,0.176,11.592,2.968,5
+TIC169815918,169815918,brighter star within 63 arcsec,EB_unequal,0.9628206,Prsa+2022,VSX 0.962832 (agree); ASAS-SN 0.96284 (agree); Gaia 0.962832 (agree),EA,EA,0.187,0.5011,0.608,0.459,11.612,2.2632,3
+TIC273042299,273042299,brighter star within 63 arcsec,EB_unequal,1.5883099,Prsa+2022,VSX 1.5883 (agree); ASAS-SN 1.5883 (agree); Gaia 1.58822 (agree),EA,EA,0.24,0.5,0.53,0.192,11.842,0.2017,4
+TIC278068108,278068108,brighter star within 63 arcsec,EB_unequal,1.6259226,Prsa+2022,VSX 1.62585 (agree); ASAS-SN 1.6258 (agree); Gaia 1.62585 (agree),EB/DM,EB,0.0,0.5002,0.64,0.416,11.268,,5
+TIC324596129,324596129,brighter star within 63 arcsec,EB_unequal,2.3469244,Prsa+2022,VSX 2.34692 (agree); ASAS-SN 2.3468 (agree); Gaia 2.34691 (agree),EA/SD,EA,0.218,0.5,0.603,0.767,12.064,,7
+TIC391927558,391927558,brighter star within 63 arcsec,EB_unequal,0.5429778,Prsa+2022,VSX 0.542916 (agree); ASAS-SN 0.54292 (agree); Gaia 0.542919 (agree),ESD|EC,EB,0.0,0.4984,0.641,0.257,12.4,0.2823,16
+TIC443956777,443956777,brighter star within 63 arcsec,EB_unequal,3.020116738197174,Mowlavi+2023,VSX 3.0203 (agree); ASAS-SN 3.0203 (agree),EA,EA,0.525,0.504,,0.18093,11.578,0.8224,2
+TIC463363407,463363407,brighter star within 63 arcsec,EB_unequal,7.564343689117812,Mowlavi+2023,VSX 7.5637 (agree); ASAS-SN 7.5632 (agree),EA,EB,0.327,0.511,,0.5832,11.695,,2
+TIC174301267,174301267,brighter star within 63 arcsec,GDOR,1.3187849182143376,Hey+2024 + DeRidder+2023,TESS 1.31864 (agree),DSCT|GDOR|SXPHE,,,,,0.00609,10.29,0.2255,2
+TIC186315752,186315752,brighter star within 63 arcsec,GDOR,1.171820416498146,Hey+2024 + DeRidder+2023,TESS 1.17104 (agree),DSCT|GDOR|SXPHE,,,,,0.00714,10.44,1.3485,4
+TIC407045163,407045163,brighter star within 63 arcsec,GDOR,0.8861543764980674,Hey+2024 + DeRidder+2023,TESS 0.882548 (agree),DSCT|GDOR|SXPHE,,,,,0.00277,12.088,0.139,2
+TIC4161582,4161582,brighter star within 63 arcsec,RRc,0.2574798006048626,Clementini+2023,VSX 0.257478 (agree),RRC,,,,,0.19817,13.839,0.2357,5
+TIC447593267,447593267,brighter star within 63 arcsec,SPB,0.7084928565646353,Hey+2024 + DeRidder+2023,TESS 0.708541 (agree),DSCT|GDOR|SXPHE,,,,,0.00907,11.847,,2
+TIC89407244,89407244,brighter star within 63 arcsec,SR,59.784713323923285,Lebzelter+2023,VSX 62.3 (agree),SR,,,,,0.06026,10.638,,3
+TIC340355730,340355730,brighter star within 63 arcsec,SR,86.27186034459497,Lebzelter+2023,VSX 83.4 (agree); ASAS-SN 85.133 (agree),SR,SR,,,,0.14174,10.934,,3
+TIC13068361,13068361,"contact, but clearly unequal minima",EB_contact,0.3073681,Prsa+2022,VSX 0.30736 (agree); Gaia 0.307357 (agree),EC,,0.566,0.494,0.808,0.099,10.185,0.0002,2
+TIC93997745,93997745,"contact, but clearly unequal minima",EB_contact,1.124485,Prsa+2022,VSX 1.12452 (agree),EB,,0.636,0.5098,0.905,0.011,5.697,,6
+TIC118271395,118271395,"contact, but clearly unequal minima",EB_contact,0.3997855,Prsa+2022,VSX 0.399773 (agree); Gaia 0.39978 (agree),EW,,0.743,0.4974,0.848,0.113,8.272,0.4118,3
+TIC138256097,138256097,"contact, but clearly unequal minima",EB_contact,0.4639323,Prsa+2022,VSX 0.463944 (agree); ASAS-SN 0.46393 (agree); Gaia 0.463935 (agree),EW,EW,0.662,0.5008,0.787,0.08,12.037,0.0001,4
+TIC229687624,229687624,"contact, but clearly unequal minima",EB_contact,0.6176007,Prsa+2022,VSX 0.617617 (agree); Gaia 0.617601 (agree),EW,,0.744,0.5018,0.808,0.117,8.98,0.0008,42
+TIC232063593,232063593,"contact, but clearly unequal minima",EB_contact,1.2349865,Prsa+2022,VSX 1.23501 (agree); Gaia 1.23497 (agree),EB,,0.304,0.5013,0.718,0.25,9.38,0.0025,2
+TIC353939279,353939279,"contact, but clearly unequal minima",EB_contact,4.527293,Prsa+2022,VSX 4.52663 (agree),EB,,0.273,0.5011,0.737,0.055,9.365,,42
+TIC370960295,370960295,"contact, but clearly unequal minima",EB_contact,1.0940821,Prsa+2022,VSX 1.09389 (agree); Gaia 1.09389 (agree),EB,,0.486,0.511,0.873,0.07,6.235,0.041,9
+TIC402065927,402065927,"contact, but clearly unequal minima",EB_contact,0.6314729,Prsa+2022,VSX 0.631471 (agree); ASAS-SN 0.63147 (agree); Gaia 0.63146 (agree),EB,EB,0.606,0.5001,0.706,0.16,11.039,0.0395,5
+TIC450637853,450637853,"contact, but clearly unequal minima",EB_contact,0.4971263,Prsa+2022,VSX 0.49714 (agree); Gaia 0.497141 (agree),EC,,0.377,0.502,0.784,0.13,8.742,0.0593,4
+TIC38399380,38399380,"contact, second minimum not measured",EB_contact,0.5680974,Prsa+2022,VSX 0.568099 (agree); ASAS-SN 0.56809 (agree); Gaia 0.568091 (agree),EW,EB,0.0,0.5006,0.734,0.086,11.44,0.1428,2
+TIC63820329,63820329,"contact, second minimum not measured",EB_contact,4.6765443,Prsa+2022,VSX 4.676 (agree); ASAS-SN 4.676 (agree); Gaia 4.67593 (agree),EA,EB,0.0,0.513,0.729,0.088,9.143,,8
+TIC116163356,116163356,"contact, second minimum not measured",EB_contact,1.1814961,Prsa+2022,VSX 1.18149 (agree); ASAS-SN 1.1815 (agree); Gaia 1.18147 (agree),EB,EB,0.0,,0.824,0.115,11.864,0.1335,7
+TIC233233639,233233639,"contact, second minimum not measured",EB_contact,0.4403065,Prsa+2022,VSX 0.440313 (agree); ASAS-SN 0.44031 (agree); Gaia 0.440306 (agree),EB|EW,EB,0.0,,0.831,0.09,11.452,0.0071,32
+TIC274348764,274348764,"contact, second minimum not measured",EB_contact,0.8320495,Prsa+2022,VSX 0.832 (agree),E,,0.0,,0.828,0.034,10.165,0.1533,8
+TIC278076037,278076037,"contact, second minimum not measured",EB_contact,1.2337008,Prsa+2022,VSX 1.23372 (agree); Gaia 1.23371 (agree),EB,,0.0,0.498,0.712,0.033,7.532,,4
+TIC307216760,307216760,"contact, second minimum not measured",EB_contact,0.7340051,Prsa+2022,VSX 0.73398 (agree); Gaia 0.733979 (agree),E,,0.0,,0.847,0.036,10.486,0.0235,19
+TIC389761749,389761749,"contact, second minimum not measured",EB_contact,4.1720461,Prsa+2022,Gaia 4.17172 (agree),EB,,0.0,,0.771,0.023,9.0,,5
+TIC12029932,12029932,depth ratio near the 0.8 limit,EB_contact,10.5542613,Prsa+2022,VSX 10.5113 (agree); Gaia 10.5162 (agree),EA:,,0.762,0.339,0.733,0.181,9.276,,7
+TIC117978580,117978580,depth ratio near the 0.8 limit,EB_contact,0.5272631,Prsa+2022,VSX 0.527251 (agree); ASAS-SN 0.52725 (agree); Gaia 0.527256 (agree),EW/KE,EW,0.78,0.5012,0.767,0.182,10.673,0.0159,2
+TIC120607386,120607386,depth ratio near the 0.8 limit,EB_contact,0.4136144,Prsa+2022,VSX 0.413613 (agree); Gaia 0.413614 (agree),EW,,0.825,0.5,0.878,0.097,8.86,0.0007,2
+TIC257525627,257525627,depth ratio near the 0.8 limit,EB_contact,0.4566193,Prsa+2022,VSX 0.456613 (agree); ASAS-SN 0.45662 (agree); Gaia 0.456619 (agree),EW,EW,0.795,0.497,0.847,0.122,11.356,0.0008,2
+TIC84342725,84342725,depth ratio near the 0.8 limit,EB_near_equal,2.6986983,Prsa+2022,VSX 2.69838 (agree); Gaia 2.6984 (agree),EA+BCEP,,0.839,0.5,0.634,0.186,6.611,,4
+TIC137551461,137551461,depth ratio near the 0.8 limit,EB_near_equal,0.9790534,Prsa+2022,VSX 0.979082 (agree),EA,,0.838,0.501,0.564,0.037,11.553,,5
+TIC146601322,146601322,depth ratio near the 0.8 limit,EB_near_equal,0.986995,Prsa+2022,VSX 0.987045 (agree),EA,,0.809,0.4994,0.576,0.246,8.396,,2
+TIC164781045,164781045,depth ratio near the 0.8 limit,EB_near_equal,4.7038964,Prsa+2022,VSX 4.70391 (agree); ASAS-SN 4.7039 (agree),EA,EA,0.848,0.5,0.372,0.25,11.825,0.2783,10
+TIC272609309,272609309,depth ratio near the 0.8 limit,EB_near_equal,1.5592014,Prsa+2022,VSX 1.55923 (agree); Gaia 1.5592 (agree),EA,,0.81,0.5,0.634,0.179,10.399,0.1968,9
+TIC279918206,279918206,depth ratio near the 0.8 limit,EB_near_equal,1.0837379,Prsa+2022,VSX 1.08376 (agree),EA,,0.938,0.499,0.398,0.016,12.392,0.0366,9
+TIC368452480,368452480,depth ratio near the 0.8 limit,EB_near_equal,0.5495789,Prsa+2022,VSX 0.549571 (agree); Gaia 0.549578 (agree),EA,,0.815,0.5021,0.583,0.287,11.19,4.6887,4
+TIC407165509,407165509,depth ratio near the 0.8 limit,EB_near_equal,1.4712922,Prsa+2022,VSX 1.47137 (agree); Gaia 1.47131 (agree),ED,,0.8,0.501,0.529,0.175,9.7,0.0189,5
+TIC260269456,260269456,depth ratio near the 0.8 limit,EB_unequal,10.7963546,Prsa+2022,VSX 10.7963 (agree); ASAS-SN 10.796 (agree),ED,EA,0.741,0.5002,0.169,0.417,11.336,0.0038,30
+TIC352378412,352378412,depth ratio near the 0.8 limit,EB_unequal,0.6760259,Prsa+2022,VSX 0.676033 (agree); ASAS-SN 0.67603 (agree); Gaia 0.676031 (agree),EA/RS,EW,0.796,0.501,0.668,0.27,10.222,,3
+TIC65628544,65628544,heartbeat star (out of scope),EB_unequal,12.1561888,Prsa+2022,VSX 12.1562 (agree),EA+HB,,0.198,0.665,0.188,0.116,5.118,0.0035,7
+TIC268299560,268299560,heartbeat star (out of scope),EB_unequal,8.7526476,Prsa+2022,VSX 8.75291 (agree),EA+HB,,0.0,,0.142,0.054,11.614,0.6088,9
+TIC158713903,158713903,"near-equal eclipses, not half an orbit apart",EB_near_equal,3.5943016,Prsa+2022,VSX 3.59426 (agree); ASAS-SN 3.5943 (agree); Gaia 3.59428 (agree),EA,EA,0.981,0.5681,0.481,0.419,11.19,0.0259,3
+TIC238896417,238896417,"near-equal eclipses, not half an orbit apart",EB_near_equal,16.2442349,Prsa+2022,VSX 16.2443 (agree),EA,,0.904,0.545,0.153,0.23,10.071,0.0062,6
+TIC261656371,261656371,"near-equal eclipses, not half an orbit apart",EB_near_equal,7.1953094,Prsa+2022,VSX 7.19505 (agree),EA,,0.916,0.6091,0.143,0.395,10.566,0.0635,5
+TIC273582296,273582296,"near-equal eclipses, not half an orbit apart",EB_near_equal,28.021551,Prsa+2022,VSX 28.0283 (agree),EA,,0.902,0.658,0.149,0.295,14.046,,5
+TIC306059878,306059878,"near-equal eclipses, not half an orbit apart",EB_near_equal,11.7875453,Prsa+2022,VSX 11.7938 (agree),EA,,0.878,0.3942,0.197,0.369,8.429,,3
+TIC376595143,376595143,"near-equal eclipses, not half an orbit apart",EB_near_equal,6.6764774,Prsa+2022,VSX 6.6764 (agree),EA,,0.995,0.4765,0.365,0.195,10.376,0.0041,11
+TIC201256771,201256771,neighbour with the same period,EB_near_equal,3.7617401,Prsa+2022,VSX 3.76165 (agree); ASAS-SN 3.7617 (agree),EA,EA,0.854,0.5001,0.495,0.103,11.38,,4
+TIC90978655,90978655,neighbours give over 30% of its light,DCEP,12.973108002269262,Ripepi+2023,VSX 12.9764 (agree); ASAS-SN 12.973 (agree),DCEP,DCEP,,,,0.40441,10.988,,2
+TIC207447196,207447196,neighbours give over 30% of its light,DCEP,11.288610615285451,Ripepi+2023,VSX 11.2888 (agree),DCEP,,,,,0.21162,7.289,,2
+TIC465731771,465731771,neighbours give over 30% of its light,DCEP,13.599710167704556,Ripepi+2023,VSX 13.596 (agree); ASAS-SN 13.595 (agree),DCEPS,DCEP,,,,0.19742,9.803,,3
+TIC4849275,4849275,neighbours give over 30% of its light,DSCT,0.1268253261396487,Hey+2024 + DeRidder+2023,TESS 0.126828 (agree),DSCT|GDOR|SXPHE,,,,,0.01424,10.54,0.3012,5
+TIC115112430,115112430,neighbours give over 30% of its light,DSCT,0.1920416147194034,Hey+2024 + DeRidder+2023,VSX 0.19187 (agree); TESS 0.191984 (agree),DSCT,,,,,0.00936,7.32,0.3826,4
+TIC124383039,124383039,neighbours give over 30% of its light,DSCT,0.13753288625582002,Hey+2024 + DeRidder+2023,TESS 0.137536 (agree),DSCT|GDOR|SXPHE,,,,,0.00474,10.871,0.1947,2
+TIC191610390,191610390,neighbours give over 30% of its light,DSCT,0.12732128374055154,Hey+2024 + DeRidder+2023,TESS 0.127328 (agree),DSCT|GDOR|SXPHE,,,,,0.0061,11.8,0.2236,3
+TIC257282100,257282100,neighbours give over 30% of its light,DSCT,0.16401092920029958,Hey+2024 + DeRidder+2023,TESS 0.164013 (agree),DSCT|GDOR|SXPHE,,,,,0.00974,10.253,0.3113,5
+TIC271101383,271101383,neighbours give over 30% of its light,DSCT,0.13503719305558842,Hey+2024 + DeRidder+2023,TESS 0.135053 (agree),DSCT|GDOR|SXPHE,,,,,0.01233,9.948,0.3471,4
+TIC277884686,277884686,neighbours give over 30% of its light,DSCT,0.15151510237762267,Hey+2024 + DeRidder+2023,TESS 0.151514 (agree),DSCT|GDOR|SXPHE,,,,,0.00636,10.612,0.3524,3
+TIC334436767,334436767,neighbours give over 30% of its light,DSCT,0.13373343680762298,Hey+2024 + DeRidder+2023,VSX 0.133733 (agree); ASAS-SN 0.13373 (agree); TESS 0.133732 (agree),DSCT|DSCTr,HADS,,,,0.09359,11.053,0.3989,2
+TIC340626317,340626317,neighbours give over 30% of its light,DSCT,0.1307231253971171,Hey+2024 + DeRidder+2023,TESS 0.130716 (agree),DSCT|GDOR|SXPHE,,,,,0.00386,10.45,0.2281,2
+TIC357546589,357546589,neighbours give over 30% of its light,DSCT,0.1456768848526872,Hey+2024 + DeRidder+2023,TESS 0.145681 (agree),,,,,,0.00367,10.177,0.3172,8
+TIC363154663,363154663,neighbours give over 30% of its light,DSCT,0.1274554657577538,Hey+2024 + DeRidder+2023,VSX 0.127455 (agree); ASAS-SN 0.12746 (agree); TESS 0.127457 (agree),DSCT,HADS,,,,0.16133,12.749,,2
+TIC406486090,406486090,neighbours give over 30% of its light,DSCT,0.15739638207349377,Hey+2024 + DeRidder+2023,TESS 0.157397 (agree),DSCT|GDOR|SXPHE,,,,,0.00772,8.436,0.7906,6
+TIC436353850,436353850,neighbours give over 30% of its light,DSCT,0.17126594566057937,Hey+2024 + DeRidder+2023,TESS 0.171274 (agree),DSCT|GDOR|SXPHE,,,,,0.00764,10.486,0.6222,4
+TIC452073026,452073026,neighbours give over 30% of its light,DSCT,0.1916500473161941,Hey+2024 + DeRidder+2023,TESS 0.191643 (agree),DSCT|GDOR|SXPHE,,,,,0.00754,9.467,0.4336,4
+TIC460236036,460236036,neighbours give over 30% of its light,DSCT,0.13207595958702556,Hey+2024 + DeRidder+2023,TESS 0.132078 (agree),DSCT|GDOR|SXPHE,,,,,0.01311,10.328,0.2545,4
+TIC627436,627436,neighbours give over 30% of its light,EB_contact,0.5789058,Prsa+2022,VSX 0.57889 (agree); ASAS-SN 0.5789 (agree),EC,EW,0.0,,0.817,0.119,11.716,0.5991,2
+TIC1131281,1131281,neighbours give over 30% of its light,EB_contact,1.851932743008561,Mowlavi+2023,ASAS-SN 1.8519 (agree),E,EW,0.96,0.5041,,0.0739,11.916,0.1933,2
+TIC16617827,16617827,neighbours give over 30% of its light,EB_contact,0.2906367,Prsa+2022,VSX 0.29063 (agree); ASAS-SN 0.29063 (agree); Gaia 0.290628 (agree),EW/KW,EW,0.0,0.5003,0.72,0.178,10.86,0.371,5
+TIC47830583,47830583,neighbours give over 30% of its light,EB_contact,0.49005695682990036,Mowlavi+2023,VSX 0.49006 (agree); ASAS-SN 0.49005 (agree),EC,EW,0.881,0.5028,,0.47811,11.225,0.4421,2
+TIC88766290,88766290,neighbours give over 30% of its light,EB_contact,0.3257345982978601,Mowlavi+2023,VSX 0.325737 (agree); ASAS-SN 0.32574 (agree),EW,EW,0.893,0.4859,,0.22799,11.571,0.2558,2
+TIC122712115,122712115,neighbours give over 30% of its light,EB_contact,0.7314944,Prsa+2022,VSX 0.731513 (agree); Gaia 0.731469 (agree),EW,,0.964,0.502,0.984,0.028,11.493,0.4303,4
+TIC129921619,129921619,neighbours give over 30% of its light,EB_contact,0.8605423439997468,Mowlavi+2023,VSX 0.86053 (agree); ASAS-SN 0.86056 (agree),EC|RRC|ESD,EW,0.996,0.498,,0.17074,11.846,0.3929,2
+TIC152285357,152285357,neighbours give over 30% of its light,EB_contact,0.33373285804799546,Mowlavi+2023,VSX 0.333734 (agree); ASAS-SN 0.33373 (agree),EW,EW,0.963,0.5138,,0.44814,12.347,0.2082,2
+TIC159386347,159386347,neighbours give over 30% of its light,EB_contact,0.8079928,Prsa+2022,VSX 0.80804 (agree),EW,,0.0,,0.859,0.018,11.436,0.647,6
+TIC165458777,165458777,neighbours give over 30% of its light,EB_contact,0.2926701,Prsa+2022,VSX 0.292672 (agree); Gaia 0.292671 (agree),EW,,0.907,0.501,0.759,0.227,10.176,0.3103,4
+TIC206912019,206912019,neighbours give over 30% of its light,EB_contact,0.3572646,Prsa+2022,VSX 0.35728 (agree),E,,1.0,0.503,0.913,0.002,9.639,0.702,3
+TIC247912895,247912895,neighbours give over 30% of its light,EB_contact,1.1066591957947312,Mowlavi+2023,VSX 1.10664 (agree); ASAS-SN 1.1067 (agree),EC,EW,0.983,0.4813,,0.21949,11.63,0.2156,4
+TIC258773798,258773798,neighbours give over 30% of its light,EB_contact,0.3364697,Prsa+2022,VSX 0.336471 (agree); ASAS-SN 0.33647 (agree),EW,EW,0.889,0.503,0.849,0.09,11.362,0.693,43
+TIC300809629,300809629,neighbours give over 30% of its light,EB_contact,1.673778129701797,Mowlavi+2023,VSX 1.6738 (agree); ASAS-SN 1.6738 (agree),EW,EW,0.931,0.5076,,0.03305,12.236,0.1496,4
+TIC302342484,302342484,neighbours give over 30% of its light,EB_contact,1.2031995767571682,Mowlavi+2023,VSX 1.2032 (agree); ASAS-SN 1.2032 (agree),EB,EW,0.983,0.5019,,0.14003,11.712,0.3751,2
+TIC318170024,318170024,neighbours give over 30% of its light,EB_contact,0.6270923205900254,Mowlavi+2023,VSX 0.627092 (agree); ASAS-SN 0.62709 (agree),EC,EW,0.918,0.5038,,0.31711,10.724,0.3612,2
+TIC350677409,350677409,neighbours give over 30% of its light,EB_contact,1.0589719680820393,Mowlavi+2023,VSX 1.05892 (agree),EC,,0.883,0.5115,,0.34993,9.79,0.2564,3
+TIC350967536,350967536,neighbours give over 30% of its light,EB_contact,0.6298322652287515,Mowlavi+2023,VSX 0.629816 (agree); ASAS-SN 0.62982 (agree),ESD|ED,EW,0.896,0.5043,,0.20839,11.369,0.2836,2
+TIC388705796,388705796,neighbours give over 30% of its light,EB_contact,0.5162611,Prsa+2022,VSX 0.51626 (agree); ASAS-SN 0.51626 (agree); Gaia 0.516262 (agree),EW,EW,0.0,0.5058,0.755,0.118,12.063,0.2121,4
+TIC389499276,389499276,neighbours give over 30% of its light,EB_contact,0.38908455144152726,Mowlavi+2023,VSX 0.389082 (agree); ASAS-SN 0.38908 (agree),EW,EW,0.968,0.4937,,0.18263,11.952,0.3653,2
+TIC396834268,396834268,neighbours give over 30% of its light,EB_contact,1.0514440749383382,Mowlavi+2023,ASAS-SN 1.0514 (agree),E,EW,0.965,0.4976,,0.0678,11.216,0.4019,3
+TIC439458951,439458951,neighbours give over 30% of its light,EB_contact,0.3111498,Prsa+2022,VSX 0.311212 (agree),EW,,1.0,0.4951,0.969,0.017,8.602,0.3452,2
+TIC456517808,456517808,neighbours give over 30% of its light,EB_contact,0.8765077,Prsa+2022,VSX 0.8765 (agree); Gaia 0.876481 (agree),EC|ESD,,0.0,,0.909,0.066,10.252,0.319,2
+TIC462817647,462817647,neighbours give over 30% of its light,EB_contact,0.32862649279872824,Mowlavi+2023,VSX 0.32863 (agree); ASAS-SN 0.32863 (agree),EC,EW,0.872,0.5088,,0.27758,11.852,0.2347,3
+TIC467750358,467750358,neighbours give over 30% of its light,EB_contact,0.4628329691971564,Mowlavi+2023,VSX 0.46284 (agree); ASAS-SN 0.46284 (agree),EW,EW,0.943,0.5014,,0.20918,11.936,0.1725,3
+TIC14617089,14617089,neighbours give over 30% of its light,EB_near_equal,1.6689463,Prsa+2022,VSX 1.6689 (agree); ASAS-SN 1.6689 (agree); Gaia 1.66891 (agree),EA,EA,0.991,0.5,0.633,0.339,11.941,,5
+TIC78261651,78261651,neighbours give over 30% of its light,EB_near_equal,3.427652805628959,Mowlavi+2023,VSX 3.4277 (agree); ASAS-SN 3.4277 (agree),EA,EA,0.873,0.4975,,0.17774,11.024,1.0479,2
+TIC117175528,117175528,neighbours give over 30% of its light,EB_near_equal,2.2541549,Prsa+2022,VSX 2.25422 (agree); ASAS-SN 2.2543 (agree); Gaia 2.25422 (agree),E/DM,EA,0.967,0.486,0.562,0.359,10.461,0.1702,3
+TIC122606463,122606463,neighbours give over 30% of its light,EB_near_equal,6.9433642,Prsa+2022,VSX 6.94283 (agree),EA,,0.946,0.5,0.25,0.092,11.642,0.2419,6
+TIC141148940,141148940,neighbours give over 30% of its light,EB_near_equal,1.7303098,Prsa+2022,VSX 1.73042 (agree),EA,,0.988,0.5,0.552,0.085,6.593,0.4116,3
+TIC146968478,146968478,neighbours give over 30% of its light,EB_near_equal,3.8375061871568414,Mowlavi+2023,ASAS-SN 3.8377 (agree),,EA,0.862,0.5008,,0.46013,11.627,0.5665,2
+TIC173923940,173923940,neighbours give over 30% of its light,EB_near_equal,1.5097925436194417,Mowlavi+2023,VSX 1.5098 (agree); ASAS-SN 1.5098 (agree),EA,EA,0.982,0.4991,,0.29095,12.141,0.1451,2
+TIC219342231,219342231,neighbours give over 30% of its light,EB_near_equal,3.0830744092246154,Mowlavi+2023,VSX 3.08314 (agree); ASAS-SN 3.0831 (agree),ED,EA,0.943,0.5023,,0.19847,10.713,0.2147,4
+TIC293073262,293073262,neighbours give over 30% of its light,EB_near_equal,2.7865395289229915,Mowlavi+2023,VSX 2.78669 (agree); ASAS-SN 2.7866 (agree),ED,EA,1.0,0.5037,,0.25244,11.086,0.3968,2
+TIC294253756,294253756,neighbours give over 30% of its light,EB_near_equal,2.251026759979978,Mowlavi+2023,VSX 2.2508 (agree); ASAS-SN 2.2508 (agree),EA,EA,0.982,0.5001,,0.12861,12.341,0.132,2
+TIC323478101,323478101,neighbours give over 30% of its light,EB_near_equal,0.953718633290708,Mowlavi+2023,VSX 0.9538 (agree); ASAS-SN 0.95372 (agree),EA,EA,0.86,0.5056,,0.2967,11.913,1.0551,3
+TIC323680337,323680337,neighbours give over 30% of its light,EB_near_equal,0.9955672397706075,Mowlavi+2023,VSX 0.99558 (agree); ASAS-SN 0.99556 (agree),ED,EA,0.949,0.5018,,0.37027,12.459,0.1266,3
+TIC334456888,334456888,neighbours give over 30% of its light,EB_near_equal,2.1710483258064843,Mowlavi+2023,VSX 2.171 (agree); ASAS-SN 2.171 (agree),ED,EA,0.866,0.4997,,0.34842,11.281,0.3566,2
+TIC345445341,345445341,neighbours give over 30% of its light,EB_near_equal,4.784550187141846,Mowlavi+2023,ASAS-SN 4.7844 (agree),E,EA,0.942,0.5004,,0.32678,11.086,0.2754,2
+TIC357398958,357398958,neighbours give over 30% of its light,EB_near_equal,0.4777631,Prsa+2022,VSX 0.477772 (agree); Gaia 0.477771 (agree),EA,,0.988,0.498,0.607,0.427,9.992,0.5139,3
+TIC381016921,381016921,neighbours give over 30% of its light,EB_near_equal,2.69114854224675,Mowlavi+2023,VSX 2.6914 (agree); ASAS-SN 2.6912 (agree),EA,EA,0.979,0.5008,,0.18677,10.978,0.2512,5
+TIC384680788,384680788,neighbours give over 30% of its light,EB_near_equal,4.835156109020066,Mowlavi+2023,VSX 4.83472 (agree); ASAS-SN 4.8354 (agree),EA,EA,0.937,0.5001,,0.27984,12.369,0.1656,3
+TIC389217844,389217844,neighbours give over 30% of its light,EB_near_equal,4.67340344608967,Mowlavi+2023,VSX 4.67345 (agree),EA,,0.86,0.5008,,0.18145,10.782,0.4614,3
+TIC420284557,420284557,neighbours give over 30% of its light,EB_near_equal,3.549565483999993,Mowlavi+2023,VSX 3.54957 (agree); ASAS-SN 3.5496 (agree),EA/DM,EA,0.94,0.501,,0.45304,11.223,0.3098,2
+TIC428444188,428444188,neighbours give over 30% of its light,EB_near_equal,0.9732728,Prsa+2022,VSX 0.973261 (agree); Gaia 0.973264 (agree),EB,,0.925,0.5,0.649,0.201,9.188,0.3882,3
+TIC440003271,440003271,neighbours give over 30% of its light,EB_near_equal,2.6394345,Prsa+2022,VSX 2.63934 (agree),EA,,0.933,0.4941,0.406,0.179,7.683,0.428,3
+TIC455430360,455430360,neighbours give over 30% of its light,EB_near_equal,2.5699095151901825,Mowlavi+2023,VSX 2.56979 (agree); ASAS-SN 2.5699 (agree),EA,EA,0.878,0.486,,0.2827,11.78,0.9376,2
+TIC460722920,460722920,neighbours give over 30% of its light,EB_near_equal,0.9130865418701248,Mowlavi+2023,ASAS-SN 0.91309 (agree),,EA,0.981,0.4994,,0.16771,11.695,1.0636,2
+TIC470275219,470275219,neighbours give over 30% of its light,EB_near_equal,0.2707743,Prsa+2022,VSX 0.270774 (agree); ASAS-SN 0.27078 (agree); Gaia 0.270776 (agree),EA,EW,0.895,0.498,0.64,0.248,13.005,0.2729,2
+TIC11704852,11704852,neighbours give over 30% of its light,EB_unequal,6.7712427,Prsa+2022,VSX 6.77192 (agree); ASAS-SN 6.7721 (agree); Gaia 6.77282 (agree),EA/SD,EA,0.086,0.502,0.548,0.956,11.928,,4
+TIC11799874,11799874,neighbours give over 30% of its light,EB_unequal,4.2579273,Prsa+2022,VSX 4.258 (agree),EA+ROT,,0.0,0.5001,0.366,0.008,5.81,0.9507,3
+TIC27307817,27307817,neighbours give over 30% of its light,EB_unequal,14.5841729,Prsa+2022,VSX 14.5889 (agree); ASAS-SN 14.589 (agree); Gaia 14.582 (agree),EA,EB,0.0,0.4912,0.685,0.186,10.428,,13
+TIC63310637,63310637,neighbours give over 30% of its light,EB_unequal,3.2689044,Prsa+2022,VSX 3.26818 (agree); ASAS-SN 3.2691 (agree),EA,EA,0.246,0.5012,0.593,0.548,10.626,0.3585,3
+TIC66057631,66057631,neighbours give over 30% of its light,EB_unequal,5.041724668320919,Mowlavi+2023,ASAS-SN 5.04 (agree),E,EA,0.227,0.4915,,0.34131,11.592,0.3406,2
+TIC70555928,70555928,neighbours give over 30% of its light,EB_unequal,6.1140814,Prsa+2022,VSX 6.11384 (agree); Gaia 6.11373 (agree),EA,,0.361,0.5002,0.548,0.46,10.587,0.4272,2
+TIC84070123,84070123,neighbours give over 30% of its light,EB_unequal,1.7563202,Prsa+2022,VSX 1.75623 (agree); ASAS-SN 1.7561 (agree); Gaia 1.75617 (agree),EA/DM,EA,0.199,0.4902,0.625,0.549,10.833,,5
+TIC112401201,112401201,neighbours give over 30% of its light,EB_unequal,1.1157894,Prsa+2022,VSX 1.11577 (agree); ASAS-SN 1.1158 (agree); Gaia 1.11579 (agree),EA,EB,0.577,0.497,0.68,0.156,10.415,,2
+TIC120576722,120576722,neighbours give over 30% of its light,EB_unequal,0.7891762,Prsa+2022,VSX 0.789178 (agree); ASAS-SN 0.78919 (agree); Gaia 0.789233 (agree),EA,EA,0.425,0.5,0.62,0.04,11.157,,8
+TIC138430438,138430438,neighbours give over 30% of its light,EB_unequal,5.7768454,Prsa+2022,VSX 5.77679 (agree),EA,,0.14,0.5001,0.327,0.129,11.33,0.2511,6
+TIC142308209,142308209,neighbours give over 30% of its light,EB_unequal,4.5518823,Prsa+2022,VSX 4.55187 (agree),EA,,0.189,0.5,0.363,0.074,11.283,0.1107,9
+TIC143969272,143969272,neighbours give over 30% of its light,EB_unequal,1.188642887771152,Mowlavi+2023,VSX 1.1887 (agree); ASAS-SN 1.1886 (agree),EB,EB,0.4,0.496,,0.10513,11.839,0.2127,2
+TIC160618494,160618494,neighbours give over 30% of its light,EB_unequal,4.2618619,Prsa+2022,VSX 4.26186 (agree),EA,,0.0,0.5011,0.205,0.419,8.91,2.7994,42
+TIC169467727,169467727,neighbours give over 30% of its light,EB_unequal,19.6332942,Prsa+2022,VSX 19.5634 (agree),EA,,0.125,0.523,0.168,0.016,10.786,0.3194,4
+TIC170937974,170937974,neighbours give over 30% of its light,EB_unequal,0.8061295,Prsa+2022,VSX 0.8063 (agree); ASAS-SN 0.80612 (agree); Gaia 0.80611 (agree),E,EB,0.232,0.499,0.683,0.142,11.9,0.7541,5
+TIC181043970,181043970,neighbours give over 30% of its light,EB_unequal,0.8709147,Prsa+2022,VSX 0.870916 (agree); Gaia 0.870916 (agree),EA/SD,,0.148,0.5,0.579,0.641,10.416,0.3094,5
+TIC193971913,193971913,neighbours give over 30% of its light,EB_unequal,3.7928444,Prsa+2022,VSX 3.79276 (agree),EA,,0.0,,0.365,0.021,9.376,0.3092,9
+TIC217527762,217527762,neighbours give over 30% of its light,EB_unequal,12.975541116630824,Mowlavi+2023,VSX 12.9758 (agree); ASAS-SN 12.97 (agree),EA,EA,0.066,0.49,,0.81518,10.638,0.5179,2
+TIC219003588,219003588,neighbours give over 30% of its light,EB_unequal,0.8904470191033145,Mowlavi+2023,VSX 0.890448 (agree); ASAS-SN 0.89045 (agree),EA,EA,0.619,0.4994,,0.34182,11.23,0.3393,9
+TIC220420534,220420534,neighbours give over 30% of its light,EB_unequal,1.8360895,Prsa+2022,VSX 1.83616 (agree),EA,,0.129,0.5015,0.53,0.248,9.056,0.3897,19
+TIC221768983,221768983,neighbours give over 30% of its light,EB_unequal,3.6210541464506343,Mowlavi+2023,VSX 3.62102 (agree),EA,,0.149,0.4971,,0.69167,10.316,0.3655,2
+TIC239291500,239291500,neighbours give over 30% of its light,EB_unequal,1.6130338,Prsa+2022,VSX 1.61301 (agree); ASAS-SN 1.613 (agree); Gaia 1.61301 (agree),EA+DSCT,EB,0.455,0.5,0.562,0.132,11.914,0.4296,5
+TIC241380084,241380084,neighbours give over 30% of its light,EB_unequal,1.1478646086418547,Mowlavi+2023,VSX 1.148 (agree); ASAS-SN 1.148 (agree),EA,EA,0.37,0.5121,,0.23614,10.694,0.335,3
+TIC248403190,248403190,neighbours give over 30% of its light,EB_unequal,1.5509572,Prsa+2022,VSX 1.55098 (agree); ASAS-SN 1.551 (agree); Gaia 1.55098 (agree),EA/SD+DSCT,EA,0.1,0.502,0.538,0.822,11.043,0.3555,2
+TIC258132415,258132415,neighbours give over 30% of its light,EB_unequal,0.9349955953641331,Mowlavi+2023,VSX 0.935002 (agree); ASAS-SN 0.935 (agree),EA,EA,0.74,0.4977,,0.40574,12.893,0.0801,2
+TIC268383780,268383780,neighbours give over 30% of its light,EB_unequal,2.618377,Prsa+2022,VSX 2.61841 (agree); ASAS-SN 2.6185 (agree); Gaia 2.61831 (agree),EA,EA,0.226,0.5,0.487,0.261,11.363,0.542,7
+TIC271842414,271842414,neighbours give over 30% of its light,EB_unequal,1.3307938897607017,Mowlavi+2023,VSX 1.3308 (agree); ASAS-SN 1.3308 (agree),EA,EA,0.57,0.499,,0.34777,11.215,0.4254,2
+TIC273131564,273131564,neighbours give over 30% of its light,EB_unequal,7.8631235,Prsa+2022,VSX 7.86338 (agree),EA,,0.174,0.615,0.164,0.023,12.016,0.6338,9
+TIC274347939,274347939,neighbours give over 30% of its light,EB_unequal,4.8534171,Prsa+2022,VSX 4.85437 (agree),EA+SPB,,0.589,0.2981,0.291,0.435,9.924,,8
+TIC285962717,285962717,neighbours give over 30% of its light,EB_unequal,3.4450057246183903,Mowlavi+2023,VSX 3.445 (agree); ASAS-SN 3.4449 (agree),EA,EA,0.404,0.5026,,0.22572,11.831,0.2111,2
+TIC295802147,295802147,neighbours give over 30% of its light,EB_unequal,1.6537537,Prsa+2022,VSX 1.65345 (agree),E,,0.4,0.5005,0.488,0.02,11.48,0.2271,9
+TIC305399324,305399324,neighbours give over 30% of its light,EB_unequal,6.1002225,Prsa+2022,VSX 6.1002 (agree),EA/RS,,0.673,0.499,0.21,0.049,7.417,1.4025,10
+TIC312060302,312060302,neighbours give over 30% of its light,EB_unequal,0.9804999,Prsa+2022,VSX 0.9805 (agree); ASAS-SN 0.9805 (agree); Gaia 0.980501 (agree),EA,EA,0.194,0.5,0.599,0.562,11.387,1.1702,4
+TIC321455348,321455348,neighbours give over 30% of its light,EB_unequal,7.6818847,Prsa+2022,VSX 7.71998 (agree),EA,,0.0,0.5006,0.213,0.003,10.364,0.9241,5
+TIC333319751,333319751,neighbours give over 30% of its light,EB_unequal,3.8128999903041048,Mowlavi+2023,VSX 3.8126 (agree); ASAS-SN 3.8126 (agree),EA,EA,0.259,0.5021,,0.19097,11.12,0.1923,3
+TIC343326909,343326909,neighbours give over 30% of its light,EB_unequal,1.4075811,Prsa+2022,VSX 1.4079 (agree),EA+BY,,0.458,0.5019,0.583,0.072,9.41,1.1608,12
+TIC346541355,346541355,neighbours give over 30% of its light,EB_unequal,8.1611554,Prsa+2022,VSX 8.16123 (agree),EA,,0.467,0.355,0.256,0.473,7.277,0.6197,7
+TIC362792601,362792601,neighbours give over 30% of its light,EB_unequal,1.7081651127595665,Mowlavi+2023,VSX 1.70823 (agree); ASAS-SN 1.7081 (agree),EA,EA,0.734,0.5294,,0.17008,11.391,,4
+TIC375853985,375853985,neighbours give over 30% of its light,EB_unequal,2.3337045,Prsa+2022,VSX 2.33371 (agree); ASAS-SN 2.3337 (agree),EA,EA,0.126,0.5,0.516,0.239,11.028,,7
+TIC400525177,400525177,neighbours give over 30% of its light,EB_unequal,1.8716307,Prsa+2022,VSX 1.87152 (agree); Gaia 1.87152 (agree),E,,0.0,,0.686,0.005,11.778,0.5302,4
+TIC412318976,412318976,neighbours give over 30% of its light,EB_unequal,3.2572119258864336,Mowlavi+2023,VSX 3.25737 (agree); ASAS-SN 3.2581 (agree),EA/SD,EA,0.056,0.4877,,0.74453,10.699,0.2133,3
+TIC426389397,426389397,neighbours give over 30% of its light,EB_unequal,3.5092612,Prsa+2022,VSX 3.50936 (agree),EA,,0.146,0.5011,0.435,0.048,11.281,0.2984,3
+TIC433977629,433977629,neighbours give over 30% of its light,EB_unequal,6.5596851,Prsa+2022,VSX 6.55963 (agree),EA,,0.5,0.597,0.111,0.192,12.802,0.0806,6
+TIC441181782,441181782,neighbours give over 30% of its light,EB_unequal,0.5855316759322023,Mowlavi+2023,VSX 0.585533 (agree); ASAS-SN 0.58553 (agree),EA,EA,0.651,0.4968,,0.43032,12.681,0.1581,3
+TIC443859082,443859082,neighbours give over 30% of its light,EB_unequal,3.5743824992956754,Mowlavi+2023,VSX 3.57455 (agree); ASAS-SN 3.5746 (agree),EB,EB,0.0,,,0.10658,12.47,0.1708,3
+TIC445074203,445074203,neighbours give over 30% of its light,EB_unequal,4.3690689,Prsa+2022,VSX 4.36956 (agree),EA,,0.0,,0.192,0.05,12.372,0.5176,2
+TIC446732579,446732579,neighbours give over 30% of its light,EB_unequal,2.6396117157295715,Mowlavi+2023,VSX 2.64006 (agree); ASAS-SN 2.6401 (agree),EA,EA,0.413,0.4678,,0.2468,10.994,0.3214,4
+TIC454584218,454584218,neighbours give over 30% of its light,EB_unequal,0.9695921004278913,Mowlavi+2023,VSX 0.969605 (agree); ASAS-SN 0.96959 (agree),EA,EA,0.205,0.4998,,0.72805,12.616,0.2047,2
+TIC470391356,470391356,neighbours give over 30% of its light,EB_unequal,5.0255956,Prsa+2022,VSX 5.0254 (agree),EA,,0.0,0.502,0.479,0.019,10.529,0.6383,3
+TIC1030035125,1030035125,neighbours give over 30% of its light,EB_unequal,2.7165235370697784,Mowlavi+2023,VSX 2.71647 (agree),ED,,0.487,0.4983,,0.27694,10.987,,2
+TIC5847478,5847478,neighbours give over 30% of its light,GDOR,0.6580408414238422,Hey+2024 + DeRidder+2023,TESS 0.658011 (agree),DSCT|GDOR|SXPHE,,,,,0.01132,10.749,0.2523,3
+TIC73344933,73344933,neighbours give over 30% of its light,GDOR,0.7844759715564922,Hey+2024 + DeRidder+2023,TESS 0.785975 (agree),DSCT|GDOR|SXPHE,,,,,0.01079,10.026,0.5164,3
+TIC83295259,83295259,neighbours give over 30% of its light,GDOR,0.488893620833171,Hey+2024 + DeRidder+2023,TESS 0.488909 (agree),DSCT|GDOR|SXPHE,,,,,0.01852,10.418,0.2548,4
+TIC270526374,270526374,neighbours give over 30% of its light,GDOR,0.8298409704624076,Hey+2024 + DeRidder+2023,TESS 0.829818 (agree),DSCT|GDOR|SXPHE,,,,,0.00736,10.51,0.2844,20
+TIC314348104,314348104,neighbours give over 30% of its light,GDOR,0.8658139272976677,Hey+2024 + DeRidder+2023,TESS 0.865127 (agree),DSCT|GDOR|SXPHE,,,,,0.00984,12.121,0.1592,3
+TIC393577744,393577744,neighbours give over 30% of its light,GDOR,1.1253399287611898,Hey+2024 + DeRidder+2023,TESS 1.12007 (agree),DSCT|GDOR|SXPHE,,,,,0.0041,10.447,0.2044,4
+TIC432646295,432646295,neighbours give over 30% of its light,GDOR,1.3980433585610699,Hey+2024 + DeRidder+2023,TESS 1.39372 (agree),DSCT|GDOR|SXPHE,,,,,0.00327,11.41,0.1997,3
+TIC435073744,435073744,neighbours give over 30% of its light,GDOR,1.1489518622035746,Hey+2024 + DeRidder+2023,TESS 1.14277 (agree),DSCT|GDOR|SXPHE,,,,,0.00436,10.306,0.3287,7
+TIC34069197,34069197,neighbours give over 30% of its light,RRab,0.5735131762334132,Clementini+2023,VSX 0.573508 (agree); ASAS-SN 0.57351 (agree),RRAB/BL,RRAB,,,,0.50261,11.628,0.2245,2
+TIC59661876,59661876,neighbours give over 30% of its light,RRab,0.642304965127301,Clementini+2023,VSX 0.642293 (agree),RRAB,,,,,0.55501,9.915,,2
+TIC121085386,121085386,neighbours give over 30% of its light,RRab,0.6820613742445194,Clementini+2023,VSX 0.682026 (agree); ASAS-SN 0.68205 (agree),RRAB,RRAB,,,,0.48495,12.254,,4
+TIC158553034,158553034,neighbours give over 30% of its light,RRab,0.5273940156709972,Clementini+2023,VSX 0.527398 (agree); ASAS-SN 0.5274 (agree),RRAB,RRAB,,,,0.55677,12.378,,4
+TIC167754658,167754658,neighbours give over 30% of its light,RRab,0.52209644024594,Clementini+2023,VSX 0.52209 (agree); ASAS-SN 0.52208 (agree),RRAB,RRAB,,,,0.50055,13.565,,10
+TIC314186678,314186678,neighbours give over 30% of its light,RRab,0.5910701264861332,Clementini+2023,VSX 0.591074 (agree); ASAS-SN 0.59108 (agree),RRAB/BL,RRAB,,,,0.56777,11.447,,2
+TIC400148116,400148116,neighbours give over 30% of its light,RRab,0.3785204119958492,Clementini+2023,VSX 0.378519 (agree); ASAS-SN 0.37852 (agree),RRAB,RRAB,,,,0.67591,12.478,0.1808,3
+TIC453469791,453469791,neighbours give over 30% of its light,RRab,0.4785250366071768,Clementini+2023,VSX 0.47855 (agree),RRAB/BL,,,,,0.59867,10.259,0.2603,3
+TIC116234376,116234376,neighbours give over 30% of its light,SPB,0.818549797497034,Hey+2024 + DeRidder+2023,TESS 0.81593 (agree),DSCT|GDOR|SXPHE,,,,,0.01142,9.943,0.4904,8
+TIC198312008,198312008,neighbours give over 30% of its light,SR,84.26951808278105,Lebzelter+2023,VSX 85 (agree); ASAS-SN 82.556 (agree),MISC,SR,,,,0.20938,10.574,,4
+TIC277081065,277081065,neighbours give over 30% of its light,SR,71.81286704344558,Lebzelter+2023,VSX 69.8205 (agree); ASAS-SN 72.56 (agree),SR,VAR,,,,0.08025,9.79,,7
+TIC352462574,352462574,neighbours give over 30% of its light,SR,56.63126276346564,Lebzelter+2023,VSX 57.546 (agree),SR,,,,,0.06478,10.492,,7
+TIC398073702,398073702,neighbours give over 30% of its light,T2CEP,12.644987642042008,Ripepi+2023,VSX 12.6044 (agree); ASAS-SN 12.654 (agree),CWA,CWA,,,,0.29054,10.981,,4
+TIC139485616,139485616,period sources: disagree,DCEP,9.276907986801334,Ripepi+2023,VSX 9.2767 (agree); ASAS-SN 240.97 (other),ROT,GCAS:,,,,0.10187,6.452,,2
+TIC258935093,258935093,period sources: disagree,DCEP,3.0652528008238784,Ripepi+2023,VSX 3.06522 (agree); ASAS-SN 333.05 (other),DCEPS,VAR,,,,0.20229,6.494,,3
+TIC384730418,384730418,period sources: disagree,DCEP,9.715327516192838,Ripepi+2023,VSX 9.70284 (agree); ASAS-SN 29.194 (other),DCEP,DCEP,,,,0.25236,9.499,,2
+TIC37155667,37155667,period sources: disagree,DSCT,0.13896137603846953,Hey+2024 + DeRidder+2023,VSX 0.138959 (agree); ASAS-SN 537.33 (other); TESS 0.13907 (agree),DSCT,VAR,,,,0.02032,9.94,0.0146,2
+TIC46282359,46282359,period sources: disagree,DSCT,0.18077991943159022,Hey+2024 + DeRidder+2023,VSX 0.180776 (agree); ASAS-SN 367.24 (other); TESS 0.180805 (agree),BCEP,GCAS:,,,,0.04564,9.2,,3
+TIC82551645,82551645,period sources: disagree,DSCT,0.14420573715158663,Hey+2024 + DeRidder+2023,VSX 0.1442 (agree); ASAS-SN 615.07 (other); TESS 0.144232 (agree),DSCT,VAR,,,,0.01524,7.606,0.0006,5
+TIC247066241,247066241,period sources: disagree,DSCT,0.16578304769738347,Hey+2024 + DeRidder+2023,VSX 0.165783 (agree); ASAS-SN 371.72 (other); TESS 0.165776 (agree),BCEP,VAR,,,,0.03035,8.537,,3
+TIC256007029,256007029,period sources: disagree,DSCT,0.1330300455339135,Hey+2024 + DeRidder+2023,VSX 0.13303 (agree); ASAS-SN 595.31 (other); TESS 0.133029 (agree),DSCTC,VAR,,,,0.03352,7.663,0.0021,7
+TIC275053794,275053794,period sources: disagree,DSCT,0.14506815943428839,Hey+2024 + DeRidder+2023,VSX 0.14702 (other); TESS 0.145034 (agree),DSCT,,,,,0.01821,10.325,0.055,5
+TIC306144986,306144986,period sources: disagree,DSCT,0.1489050888648008,Hey+2024 + DeRidder+2023,ASAS-SN 135.87 (other); TESS 0.148887 (agree),,VAR,,,,0.03532,9.327,0.0746,4
+TIC357501952,357501952,period sources: disagree,DSCT,0.14012691599357252,Hey+2024 + DeRidder+2023,VSX 0.14012 (agree); ASAS-SN 429.47 (other); TESS 0.140118 (agree),VAR,VAR,,,,0.00615,8.851,0.0003,3
+TIC452544006,452544006,period sources: disagree,DSCT,0.1512947232057676,Hey+2024 + DeRidder+2023,VSX 0.178352 (other); TESS 0.151294 (agree),DSCT,,,,,0.0142,8.551,0.0152,6
+TIC454834333,454834333,period sources: disagree,DSCT,0.17604394920492608,Hey+2024 + DeRidder+2023,VSX 0.176043 (agree); ASAS-SN 132.63 (other); TESS 0.176062 (agree),BCEP,GCAS:,,,,0.0507,9.627,,4
+TIC66646031,66646031,period sources: disagree,EB_contact,4.4780699,Prsa+2022,VSX 2.23766 (factor2); ASAS-SN 478.2 (other),ACV,VAR,0.647,0.51,0.911,0.017,7.601,0.0064,2
+TIC121460104,121460104,period sources: disagree,EB_contact,0.3783745,Prsa+2022,VSX 0.378369 (agree); ASAS-SN 651.25 (other),EW,ROT:,0.0,0.4982,0.742,0.003,8.801,,9
+TIC143669444,143669444,period sources: disagree,EB_contact,1.1038823,Prsa+2022,VSX 1.1039 (agree); ASAS-SN 274.25 (other),ACV|ELL,VAR,0.0,,0.842,0.014,8.874,,4
+TIC286036831,286036831,period sources: disagree,EB_contact,0.6319581,Prsa+2022,VSX 0.315967 (factor2); ASAS-SN 409.79 (other),RRC|EC,VAR,0.679,0.5044,0.944,0.028,9.315,0.0004,3
+TIC304101379,304101379,period sources: disagree,EB_contact,3.2143602,Prsa+2022,VSX 3.2145 (agree); ASAS-SN 672.11 (other),EC|CW-FO|ACV|ESD,VAR,0.308,0.522,0.81,0.013,8.356,0.0002,9
+TIC306578324,306578324,period sources: disagree,EB_contact,1.2947789,Prsa+2022,VSX 1.29481 (agree); ASAS-SN 547.21 (other); Gaia 1.29478 (agree),EB,VAR,0.333,0.507,0.842,0.072,9.769,,11
+TIC354518617,354518617,period sources: disagree,EB_contact,9.4357683,Prsa+2022,ASAS-SN 657.23 (other),,ROT:,,,0.8,,8.273,0.0125,2
+TIC393819751,393819751,period sources: disagree,EB_contact,2.0517787,Prsa+2022,VSX 2.05219 (agree); ASAS-SN 645.29 (other),ACV,VAR,0.0,,0.803,0.004,5.419,0.0,2
+TIC3816260,3816260,period sources: disagree,EB_near_equal,13.1278709,Prsa+2022,VSX 2.62571 (other); ASAS-SN 420.49 (other),EA,VAR,0.804,0.79,0.122,0.224,10.095,0.0232,5
+TIC62762261,62762261,period sources: disagree,EB_near_equal,19.158835,Prsa+2022,VSX 7.7374 (other); Gaia 7.73736 (other),E,,0.859,0.448,0.106,0.149,10.271,,2
+TIC91448148,91448148,period sources: disagree,EB_near_equal,0.9863543,Prsa+2022,VSX 0.986323 (agree); ASAS-SN 674.1 (other); Gaia 0.986358 (agree),EB/DW,VAR,0.956,0.5,0.617,0.315,9.055,0.0084,3
+TIC103573024,103573024,period sources: disagree,EB_near_equal,21.5587749,Prsa+2022,VSX 21.4 (agree); ASAS-SN 333.95 (other),ROT,ROT:,0.8,0.499,0.678,0.03,8.7,,7
+TIC124282575,124282575,period sources: disagree,EB_near_equal,4.8103945,Prsa+2022,VSX 4.81005 (agree); Gaia 5.66958 (other),ED,,0.853,0.512,0.314,0.409,10.062,0.0483,3
+TIC233635280,233635280,period sources: disagree,EB_near_equal,1.3742054,Prsa+2022,VSX 1.37418 (agree); Gaia 2.06126 (other),EA/RS,,0.974,0.4991,0.532,0.423,8.609,0.0002,4
+TIC248074315,248074315,period sources: disagree,EB_near_equal,15.7235135,Prsa+2022,VSX 15.723 (agree); Gaia 2.51948 (other),ED,,0.978,0.587,0.103,0.274,10.31,0.1764,2
+TIC281498280,281498280,period sources: disagree,EB_near_equal,0.7506328,Prsa+2022,VSX 0.375312 (factor2); ASAS-SN 0.37531 (factor2); Gaia 0.866168 (other),EA,EA,0.904,0.499,0.427,0.335,11.888,0.1165,6
+TIC315120782,315120782,period sources: disagree,EB_near_equal,0.9337639,Prsa+2022,ASAS-SN 0.46689 (factor2); Gaia 8.67941 (other),,EA,0.995,0.4995,0.429,0.366,12.466,0.0975,3
+TIC334886280,334886280,period sources: disagree,EB_near_equal,12.0007398,Prsa+2022,VSX 12.0012 (agree); Gaia 15.8831 (other),EA,,0.975,0.5,0.271,0.157,9.769,0.0016,2
+TIC393344055,393344055,period sources: disagree,EB_near_equal,1.509342,Prsa+2022,VSX 1.50941 (agree); ASAS-SN 279.52 (other); Gaia 1.50923 (agree),EA+BE,GCAS:,0.807,0.501,0.6,0.088,8.212,,3
+TIC394728064,394728064,period sources: disagree,EB_near_equal,42.6178946,Prsa+2022,VSX 41.8667 (other),EA,,0.846,0.5,0.157,0.026,6.015,,7
+TIC408651394,408651394,period sources: disagree,EB_near_equal,2.0481308,Prsa+2022,ASAS-SN 313.59 (other),,ROT:,0.806,0.5,0.281,0.309,11.637,1.8022,6
+TIC14679411,14679411,period sources: disagree,EB_unequal,6.0499502,Prsa+2022,VSX 2.01754 (other),DSCT|GDOR|SXPHE,,0.0,,0.363,0.035,9.553,0.0079,3
+TIC28351918,28351918,period sources: disagree,EB_unequal,0.5150875,Prsa+2022,VSX 0.515089 (agree); ASAS-SN 0.51509 (agree); Gaia 0.277965 (other),EA+TTS/ROT,EA,0.397,0.4991,0.55,0.408,12.049,0.1136,4
+TIC38215399,38215399,period sources: disagree,EB_unequal,2.4335384,Prsa+2022,VSX 2.43356 (agree); Gaia 3.12333 (other),EA,,0.058,0.531,0.418,0.12,7.637,0.0389,3
+TIC66545120,66545120,period sources: disagree,EB_unequal,10.8521597,Prsa+2022,VSX 10.9811 (other); ASAS-SN 10.982 (other); Gaia 10.9787 (other),EA/DS,EB,0.0,0.4982,0.624,0.375,11.237,,4
+TIC79403459,79403459,period sources: disagree,EB_unequal,0.4353347,Prsa+2022,VSX 0.435338 (agree); ASAS-SN 485.99 (other),EA,ROT:,0.48,0.498,0.583,0.177,7.93,,3
+TIC93911780,93911780,period sources: disagree,EB_unequal,16.8430226,Prsa+2022,VSX 1.55106 (other),SPB,,0.0,0.544,0.28,0.021,5.029,,5
+TIC121122016,121122016,period sources: disagree,EB_unequal,13.850315,Prsa+2022,VSX 27.9916 (other),HB,,0.0,,0.224,0.004,11.607,0.1739,7
+TIC122304494,122304494,period sources: disagree,EB_unequal,2.9216405,Prsa+2022,VSX 5.95203 (other); Gaia 2.976 (other),EA,,0.0,0.1706,0.426,0.475,10.855,0.3236,9
+TIC233722938,233722938,period sources: disagree,EB_unequal,10.7579446,Prsa+2022,VSX 10.7578 (agree); Gaia 2.51183 (other),EA,,0.0,0.4491,0.068,0.111,12.744,0.1232,34
+TIC255806138,255806138,period sources: disagree,EB_unequal,23.4251318,Prsa+2022,VSX 0.08412 (other); ASAS-SN 380.9 (other),VAR,VAR,0.0,,0.345,0.047,7.71,0.0001,7
+TIC270411008,270411008,period sources: disagree,EB_unequal,17.3506499,Prsa+2022,VSX 1.86472 (other); Gaia 1.86472 (other),E,,0.0,,0.066,0.358,9.736,0.0179,3
+TIC273376048,273376048,period sources: disagree,EB_unequal,12.5688999,Prsa+2022,VSX 50.5705 (other),EA,,0.0,,0.069,0.02,11.718,0.1047,10
+TIC278706358,278706358,period sources: disagree,EB_unequal,6.9025229,Prsa+2022,VSX 1.72561 (other); Gaia 1.72561 (other),E,,0.663,0.5031,0.225,0.347,10.389,0.0012,3
+TIC298541138,298541138,period sources: disagree,EB_unequal,0.7490567,Prsa+2022,VSX 0.59943 (other); ASAS-SN 0.74905 (agree); Gaia 0.749055 (agree),EA,EB,0.0,0.5012,0.644,0.263,11.336,0.0287,4
+TIC300903537,300903537,period sources: disagree,EB_unequal,5.8232216,Prsa+2022,VSX 8.2384 (other); ASAS-SN 8.2384 (other),ROT,ROT,0.0,0.5001,0.214,0.011,12.3,0.0749,3
+TIC308015513,308015513,period sources: disagree,EB_unequal,4.3257042,Prsa+2022,VSX 1.7302 (other); Gaia 1.7302 (other),E,,0.591,0.576,0.163,0.464,10.064,0.0108,2
+TIC309598681,309598681,period sources: disagree,EB_unequal,0.8485798,Prsa+2022,VSX 0.848576 (agree); ASAS-SN 0.8486 (agree); Gaia 0.288223 (other),EA,EA,0.708,0.499,0.504,0.339,11.424,,2
+TIC320228013,320228013,period sources: disagree,EB_unequal,6.8002103,Prsa+2022,VSX 0.8709 (other); Gaia 13.5965 (factor2),MISC,,0.0,0.0386,0.55,0.107,10.388,,4
+TIC348670544,348670544,period sources: disagree,EB_unequal,5.3638852,Prsa+2022,VSX 0.20072 (other); Gaia 5.36746 (agree),BCEP:,,0.625,0.4601,0.651,0.08,9.072,,3
+TIC350141132,350141132,period sources: disagree,EB_unequal,4.6089439,Prsa+2022,Gaia 8.92255 (other),,,0.0,,0.359,0.045,11.048,0.02,30
+TIC352718668,352718668,period sources: disagree,EB_unequal,1.0560424,Prsa+2022,VSX 11.4277 (other); Gaia 11.4277 (other),E,,0.0,,0.59,0.008,10.633,0.239,5
+TIC356015357,356015357,period sources: disagree,EB_unequal,11.2594893,Prsa+2022,Gaia 1.02822 (other),EA,,0.289,0.294,0.122,0.18,8.723,0.0019,41
+TIC397184624,397184624,period sources: disagree,EB_unequal,0.5930529,Prsa+2022,VSX 0.593072 (agree); ASAS-SN 0.26122 (other); Gaia 0.593079 (agree),EA/RS,EW,0.249,0.503,0.603,0.414,8.659,0.0184,10
+TIC467722869,467722869,period sources: disagree,EB_unequal,9.481646,Prsa+2022,VSX 27.427 (other); Gaia 27.4274 (other),E,,0.746,0.5,0.221,0.303,8.817,0.0036,5
+TIC86274156,86274156,period sources: disagree,GDOR,1.115278549474703,Hey+2024 + DeRidder+2023,VSX 1.1156 (agree); ASAS-SN 724.64 (other); TESS 1.11503 (agree),GDOR,VAR,,,,0.00969,8.153,0.0011,4
+TIC160704473,160704473,period sources: disagree,GDOR,0.9078947178355881,Hey+2024 + DeRidder+2023,VSX 0.907897 (agree); ASAS-SN 733 (other); TESS 0.905892 (agree),VAR,VAR,,,,0.01637,8.309,0.0161,3
+TIC166876813,166876813,period sources: disagree,GDOR,1.1856451265164363,Hey+2024 + DeRidder+2023,VSX 1.18567 (agree); ASAS-SN 386.55 (other); TESS 1.18549 (agree),GDOR,VAR,,,,0.0123,8.935,0.0277,4
+TIC173657620,173657620,period sources: disagree,GDOR,0.8459078086125984,Hey+2024 + DeRidder+2023,VSX 0.84523 (agree); ASAS-SN 374.05 (other); TESS 0.838822 (agree),PULS,VAR,,,,0.01469,10.432,0.2102,2
+TIC191006153,191006153,period sources: disagree,GDOR,0.8440615337706167,Hey+2024 + DeRidder+2023,VSX 0.844088 (agree); ASAS-SN 116.99 (other); TESS 0.844032 (agree),ACV|RRAB|EC|ESD,VAR,,,,0.02955,8.811,0.1782,2
+TIC213047427,213047427,period sources: disagree,GDOR,0.8045630564451606,Hey+2024 + DeRidder+2023,VSX 8.79597 (other); ASAS-SN 446.05 (other); TESS 0.802923 (agree),EA+GDOR,VAR,,,,0.02479,8.325,0.0005,2
+TIC252672595,252672595,period sources: disagree,GDOR,0.7349783096860883,Hey+2024 + DeRidder+2023,VSX 0.7504 (other); TESS 0.731588 (agree),GDOR,,,,,0.00467,7.842,0.0026,5
+TIC273137699,273137699,period sources: disagree,GDOR,0.5853191987016475,Hey+2024 + DeRidder+2023,VSX 0.563 (other); TESS 0.585326 (agree),VAR,,,,,0.0142,11.65,0.1608,5
+TIC359293377,359293377,period sources: disagree,GDOR,0.7029568375706753,Hey+2024 + DeRidder+2023,VSX 1.40582 (factor2); ASAS-SN 456.53 (other); TESS 0.702891 (agree),ELL,ROT:,,,,0.01118,7.228,0.001,5
+TIC439462694,439462694,period sources: disagree,GDOR,0.607125693921697,Hey+2024 + DeRidder+2023,VSX 0.58611 (other); ASAS-SN 645.46 (other); TESS 0.606732 (agree),VAR,VAR,,,,0.01728,8.919,0.0027,2
+TIC67397022,67397022,period sources: disagree,RRab,0.5286012472377236,Clementini+2023,VSX 0.599476 (other); ASAS-SN 0.59951 (other),RRAB,RRAB,,,,0.38607,12.269,,3
+TIC167526302,167526302,period sources: disagree,SR,72.29344600157403,Lebzelter+2023,VSX 52.37 (other),MISC|EC|ESD,,,,,0.04306,7.558,,6
+TIC167811241,167811241,period sources: disagree,SR,77.97002811361763,Lebzelter+2023,VSX 79.5 (agree); ASAS-SN 130.38 (other),MISC,SR,,,,0.09773,9.318,,7
+TIC233318356,233318356,period sources: disagree,SR,46.94770006714109,Lebzelter+2023,VSX 46.4091 (agree); ASAS-SN 499.01 (other),SR,SR,,,,0.04304,10.939,,3
+TIC233404796,233404796,period sources: disagree,SR,43.498512774182984,Lebzelter+2023,VSX 108 (other); ASAS-SN 116.36 (other),SR,SR,,,,0.16039,10.272,,9
+TIC256378392,256378392,period sources: disagree,SR,94.61248129679807,Lebzelter+2023,VSX 57 (other); ASAS-SN 56.787 (other),SR,SR,,,,0.04391,10.75,,18
+TIC278864211,278864211,period sources: disagree,SR,76.16248027895725,Lebzelter+2023,VSX 58.09 (other); ASAS-SN 99.591 (other),MISC,SR,,,,0.07506,9.669,,9
+TIC294097614,294097614,period sources: disagree,SR,45.1724505635842,Lebzelter+2023,VSX 42.07 (agree); ASAS-SN 32.262 (other),SR,SR,,,,0.04802,9.3,,6
+TIC294681583,294681583,period sources: disagree,SR,62.79494308750901,Lebzelter+2023,VSX 43.69 (other); ASAS-SN 403.96 (other),SR,SR,,,,0.09041,10.558,,4
+TIC300971342,300971342,period sources: disagree,SR,38.90857011861411,Lebzelter+2023,VSX 75.5 (factor2); ASAS-SN 371.32 (other),MISC,SR,,,,0.08006,8.881,,9
+TIC302592157,302592157,period sources: disagree,SR,38.26775949968389,Lebzelter+2023,VSX 533 (other); ASAS-SN 533.17 (other),SR,SR,,,,0.04108,10.442,,3
+TIC310155091,310155091,period sources: disagree,SR,91.81117719687677,Lebzelter+2023,VSX 121.398 (other); ASAS-SN 53.979 (other),SR,SRD,,,,0.07033,11.42,,2
+TIC340058142,340058142,period sources: disagree,SR,36.624539192951254,Lebzelter+2023,VSX 128.2 (other),MISC,,,,,0.20514,7.834,,6
+TIC140288359,140288359,period sources: factor of 2,EB_contact,2.7661331,Prsa+2022,VSX 1.38306 (factor2),SPB:,,0.5,0.494,0.893,0.012,5.337,0.0031,4
+TIC263968694,263968694,period sources: factor of 2,EB_contact,1.5325047,Prsa+2022,VSX 3.06375 (factor2); ASAS-SN 1.5332 (agree),EB,ROT,0.517,0.486,0.724,0.089,11.971,,30
+TIC359767082,359767082,period sources: factor of 2,EB_contact,3.0692448,Prsa+2022,VSX 1.536 (factor2); ASAS-SN 1.5347 (factor2),TTS/ROT,ROT,0.917,0.5053,0.762,0.024,10.951,,4
+TIC365198355,365198355,period sources: factor of 2,EB_contact,0.55875,Prsa+2022,VSX 0.27937 (factor2),PULS,,0.0,,0.775,0.006,5.639,,3
+TIC402107145,402107145,period sources: factor of 2,EB_contact,0.2923328,Prsa+2022,VSX 0.292336 (agree); ASAS-SN 0.14617 (factor2),EW/RS,DSCT:,0.855,0.5062,0.721,0.131,8.194,,2
+TIC13389059,13389059,period sources: factor of 2,EB_near_equal,30.551402,Prsa+2022,VSX 15.2757 (factor2),EA/DM,,0.983,0.5,0.101,0.117,7.081,,8
+TIC77630842,77630842,period sources: factor of 2,EB_near_equal,0.2698741,Prsa+2022,VSX 0.134938 (factor2); ASAS-SN 0.13494 (factor2),E/WD+NL,DSCT:,0.995,0.4993,0.565,0.655,14.377,,2
+TIC147214032,147214032,period sources: factor of 2,EB_near_equal,2.4877086,Prsa+2022,VSX 2.4877 (agree); Gaia 1.24387 (factor2),ED,,0.99,0.5,0.488,0.3,9.23,0.0124,5
+TIC152825521,152825521,period sources: factor of 2,EB_near_equal,0.743132,Prsa+2022,VSX 0.743141 (agree); Gaia 0.37157 (factor2),EA,,0.918,0.5001,0.583,0.343,9.915,0.0146,3
+TIC160148385,160148385,period sources: factor of 2,EB_near_equal,6.8505104,Prsa+2022,VSX 3.42526 (factor2),EP,,0.909,0.5,0.226,0.011,11.912,0.0013,3
+TIC231822771,231822771,period sources: factor of 2,EB_near_equal,2.0147971,Prsa+2022,VSX 2.01481 (agree); ASAS-SN 2.0148 (agree); Gaia 1.00743 (factor2),EA,EA,0.956,0.5,0.461,0.408,10.965,0.0204,5
+TIC239022536,239022536,period sources: factor of 2,EB_near_equal,1.9311072,Prsa+2022,VSX 0.9656 (factor2),E,,0.871,0.5,0.476,0.093,7.366,0.0667,4
+TIC239187696,239187696,period sources: factor of 2,EB_near_equal,0.8143008,Prsa+2022,VSX 0.814283 (agree); Gaia 1.6297 (factor2),EA/DM+UV,,0.875,0.4994,0.46,0.008,7.417,0.015,8
+TIC255908136,255908136,period sources: factor of 2,EB_near_equal,3.8258346,Prsa+2022,VSX 1.9129 (factor2); ASAS-SN 1.913 (factor2); Gaia 1.91293 (factor2),EA,EA,0.992,0.5,0.402,0.245,11.039,0.0213,6
+TIC268766053,268766053,period sources: factor of 2,EB_near_equal,6.6196826,Prsa+2022,VSX 3.30984 (factor2),EP,,1.0,0.5001,0.205,0.014,11.762,0.0155,2
+TIC271877841,271877841,period sources: factor of 2,EB_near_equal,4.0749389,Prsa+2022,VSX 4.07491 (agree); ASAS-SN 4.0749 (agree); Gaia 2.03745 (factor2),EA,EA,0.965,0.5,0.375,0.317,11.607,0.4368,6
+TIC418244848,418244848,period sources: factor of 2,EB_near_equal,3.4572043,Prsa+2022,VSX 3.45719 (agree); Gaia 1.72859 (factor2),EA,,0.953,0.5,0.459,0.316,9.082,0.0009,8
+TIC158582802,158582802,period sources: factor of 2,EB_unequal,1.0800929,Prsa+2022,VSX 2.16025 (factor2); Gaia 1.08012 (agree),EA,,0.0,,0.513,0.272,10.101,0.6468,3
+TIC159346490,159346490,period sources: factor of 2,EB_unequal,0.5825923,Prsa+2022,VSX 0.58253 (agree); ASAS-SN 1.1651 (factor2),EB,EA,0.0,,0.626,0.132,10.74,0.0235,21
+TIC200440175,200440175,period sources: factor of 2,EB_unequal,1.8260039,Prsa+2022,VSX 3.6521 (factor2); ASAS-SN 3.6521 (factor2); Gaia 3.65207 (factor2),EA,EA,0.0,,0.537,0.204,11.822,0.0167,4
+TIC256640561,256640561,period sources: factor of 2,EB_unequal,1.7202707,Prsa+2022,VSX 0.8602 (factor2),E,,0.4,0.5,0.62,0.015,8.046,0.005,14
+TIC273885188,273885188,period sources: factor of 2,EB_unequal,0.9427823,Prsa+2022,VSX 1.88553 (factor2); Gaia 1.8855 (factor2),EB,,0.0,,0.674,0.069,7.989,,7
+TIC294200378,294200378,period sources: factor of 2,EB_unequal,2.9855276,Prsa+2022,VSX 2.98507 (agree); ASAS-SN 5.9691 (factor2); Gaia 2.98473 (agree),ESD|ED,EA,0.317,0.503,0.574,0.12,10.426,,2
+TIC377192659,377192659,period sources: factor of 2,EB_unequal,1.8172398,Prsa+2022,VSX 1.81724 (agree); Gaia 0.908621 (factor2),EA/SD:,,0.433,0.5,0.507,0.464,8.36,0.4709,40
+TIC114932594,114932594,period sources: factor of 2,GDOR,0.6156883774446198,Hey+2024 + DeRidder+2023,VSX 1.23128 (factor2); TESS 0.615752 (agree),ELL,,,,,0.0166,8.229,0.006,4
+TIC345949499,345949499,period sources: factor of 2,GDOR,0.7982195803717769,Hey+2024 + DeRidder+2023,ASAS-SN 1.5962 (factor2); TESS 0.79598 (agree),,ROT,,,,0.03286,10.646,0.7438,2
+TIC355151781,355151781,period sources: factor of 2,GDOR,0.7903784248255022,Hey+2024 + DeRidder+2023,VSX 1.58072 (factor2); TESS 0.790358 (agree),ELL+DSCT,,,,,0.0272,8.409,0.0119,10
+TIC27840130,27840130,period sources: factor of 2,SR,42.409746978253764,Lebzelter+2023,VSX 82.9219 (factor2),SR,,,,,0.04615,11.24,,3

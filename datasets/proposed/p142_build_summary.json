@@ -1,0 +1,435 @@
+{
+ "candidates": {
+  "EB_unequal": 22554,
+  "EB_contact": 10064,
+  "EB_near_equal": 4633,
+  "RRab": 4374,
+  "GDOR": 2348,
+  "RRc": 2254,
+  "DCEP": 1737,
+  "DSCT": 749,
+  "SR": 624,
+  "T2CEP": 406
+ },
+ "period_check": {
+  "DCEP": {
+   "agree": 1483,
+   "disagree": 84,
+   "factor of 2": 51,
+   "no second source": 119
+  },
+  "DSCT": {
+   "agree": 698,
+   "disagree": 44,
+   "factor of 2": 7,
+   "no second source": 0
+  },
+  "EB_contact": {
+   "agree": 8903,
+   "disagree": 326,
+   "factor of 2": 641,
+   "no second source": 194
+  },
+  "EB_near_equal": {
+   "agree": 2673,
+   "disagree": 346,
+   "factor of 2": 514,
+   "no second source": 1100
+  },
+  "EB_unequal": {
+   "agree": 7864,
+   "disagree": 3410,
+   "factor of 2": 2153,
+   "no second source": 9127
+  },
+  "GDOR": {
+   "agree": 2293,
+   "disagree": 41,
+   "factor of 2": 14,
+   "no second source": 0
+  },
+  "RRab": {
+   "agree": 4154,
+   "disagree": 87,
+   "factor of 2": 61,
+   "no second source": 72
+  },
+  "RRc": {
+   "agree": 1794,
+   "disagree": 121,
+   "factor of 2": 259,
+   "no second source": 80
+  },
+  "SR": {
+   "agree": 158,
+   "disagree": 165,
+   "factor of 2": 26,
+   "no second source": 275
+  },
+  "T2CEP": {
+   "agree": 289,
+   "disagree": 20,
+   "factor of 2": 72,
+   "no second source": 25
+  }
+ },
+ "checked_against_used_stars": 11562,
+ "excluded": {
+  "P135 sample": 181,
+  "P103 test stars": 6,
+  "TESS validation set": 23,
+  "quiet-star pool": 0,
+  "Kepler rotators": 0,
+  "fresh rotators": 0
+ },
+ "excluded_any": 210,
+ "two_or_more_sectors": {
+  "gaia": [
+   848,
+   5841
+  ],
+  "hey": [
+   903,
+   3054
+  ],
+  "prsa": [
+   2367,
+   2457
+  ]
+ },
+ "ambiguous_all": {
+  "period sources: disagree": 546,
+  "period sources: factor of 2": 308,
+  "depth ratio near the 0.8 limit": 172,
+  "contact, but clearly unequal minima": 153,
+  "contact, second minimum not measured": 89,
+  "another catalogue gives another type": 88,
+  "a transiting planet in VSX, not a binary": 47,
+  "near-equal eclipses, not half an orbit apart": 26,
+  "heartbeat star (out of scope)": 11,
+  "TESS planet candidate or planet host": 9,
+  "two fits disagree on equal or unequal eclipses": 4
+ },
+ "dropped_before_draw": {
+  "fewer than 2 periods observed": 17,
+  "neighbour with the same period": 1,
+  "brighter star within 63 arcsec": 44,
+  "neighbours give over 30% of its light": 164,
+  "any of these": 197
+ },
+ "eligible": [
+  {
+   "cls": "DCEP",
+   "bin": "1-4",
+   "n": 9
+  },
+  {
+   "cls": "DCEP",
+   "bin": "10-30",
+   "n": 14
+  },
+  {
+   "cls": "DCEP",
+   "bin": "4-10",
+   "n": 20
+  },
+  {
+   "cls": "DSCT",
+   "bin": "0.125-0.15",
+   "n": 37
+  },
+  {
+   "cls": "DSCT",
+   "bin": "0.15-0.2",
+   "n": 49
+  },
+  {
+   "cls": "EB_contact",
+   "bin": "0.25-0.5",
+   "n": 109
+  },
+  {
+   "cls": "EB_contact",
+   "bin": "0.5-1",
+   "n": 71
+  },
+  {
+   "cls": "EB_contact",
+   "bin": "1-3",
+   "n": 34
+  },
+  {
+   "cls": "EB_contact",
+   "bin": "3-30",
+   "n": 5
+  },
+  {
+   "cls": "EB_near_equal",
+   "bin": "0.25-1",
+   "n": 33
+  },
+  {
+   "cls": "EB_near_equal",
+   "bin": "1-3",
+   "n": 71
+  },
+  {
+   "cls": "EB_near_equal",
+   "bin": "10-60",
+   "n": 1
+  },
+  {
+   "cls": "EB_near_equal",
+   "bin": "3-10",
+   "n": 67
+  },
+  {
+   "cls": "EB_unequal",
+   "bin": "0.25-1",
+   "n": 112
+  },
+  {
+   "cls": "EB_unequal",
+   "bin": "1-3",
+   "n": 143
+  },
+  {
+   "cls": "EB_unequal",
+   "bin": "10-30",
+   "n": 49
+  },
+  {
+   "cls": "EB_unequal",
+   "bin": "3-10",
+   "n": 128
+  },
+  {
+   "cls": "GDOR",
+   "bin": "0.4-0.8",
+   "n": 47
+  },
+  {
+   "cls": "GDOR",
+   "bin": "0.8-1.3",
+   "n": 49
+  },
+  {
+   "cls": "GDOR",
+   "bin": "1.3-3",
+   "n": 10
+  },
+  {
+   "cls": "RRab",
+   "bin": "0.3-0.55",
+   "n": 21
+  },
+  {
+   "cls": "RRab",
+   "bin": "0.55-1",
+   "n": 8
+  },
+  {
+   "cls": "RRc",
+   "bin": "0.2-0.5",
+   "n": 30
+  },
+  {
+   "cls": "SPB",
+   "bin": "0.4-3",
+   "n": 5
+  },
+  {
+   "cls": "SR",
+   "bin": "30-60",
+   "n": 19
+  },
+  {
+   "cls": "SR",
+   "bin": "60-100",
+   "n": 13
+  },
+  {
+   "cls": "T2CEP",
+   "bin": "1-30",
+   "n": 8
+  }
+ ],
+ "ambiguous_listed": {
+  "neighbours give over 30% of its light": 138,
+  "period sources: disagree": 81,
+  "brighter star within 63 arcsec": 44,
+  "period sources: factor of 2": 28,
+  "another catalogue gives another type": 19,
+  "depth ratio near the 0.8 limit": 14,
+  "contact, but clearly unequal minima": 10,
+  "contact, second minimum not measured": 8,
+  "near-equal eclipses, not half an orbit apart": 6,
+  "a transiting planet in VSX, not a binary": 3,
+  "heartbeat star (out of scope)": 2,
+  "neighbour with the same period": 1
+ },
+ "drawn": [
+  {
+   "cls": "DCEP",
+   "bin": "1-4",
+   "main": 7,
+   "spare": 2
+  },
+  {
+   "cls": "DCEP",
+   "bin": "10-30",
+   "main": 6,
+   "spare": 2
+  },
+  {
+   "cls": "DCEP",
+   "bin": "4-10",
+   "main": 7,
+   "spare": 2
+  },
+  {
+   "cls": "DSCT",
+   "bin": "0.125-0.15",
+   "main": 24,
+   "spare": 5
+  },
+  {
+   "cls": "DSCT",
+   "bin": "0.15-0.2",
+   "main": 27,
+   "spare": 6
+  },
+  {
+   "cls": "EB_contact",
+   "bin": "0.25-0.5",
+   "main": 30,
+   "spare": 6
+  },
+  {
+   "cls": "EB_contact",
+   "bin": "0.5-1",
+   "main": 24,
+   "spare": 5
+  },
+  {
+   "cls": "EB_contact",
+   "bin": "1-3",
+   "main": 17,
+   "spare": 4
+  },
+  {
+   "cls": "EB_contact",
+   "bin": "3-30",
+   "main": 4,
+   "spare": 1
+  },
+  {
+   "cls": "EB_near_equal",
+   "bin": "0.25-1",
+   "main": 8,
+   "spare": 2
+  },
+  {
+   "cls": "EB_near_equal",
+   "bin": "1-3",
+   "main": 20,
+   "spare": 4
+  },
+  {
+   "cls": "EB_near_equal",
+   "bin": "10-60",
+   "main": 1,
+   "spare": 0
+  },
+  {
+   "cls": "EB_near_equal",
+   "bin": "3-10",
+   "main": 26,
+   "spare": 6
+  },
+  {
+   "cls": "EB_unequal",
+   "bin": "0.25-1",
+   "main": 30,
+   "spare": 6
+  },
+  {
+   "cls": "EB_unequal",
+   "bin": "1-3",
+   "main": 50,
+   "spare": 10
+  },
+  {
+   "cls": "EB_unequal",
+   "bin": "10-30",
+   "main": 35,
+   "spare": 7
+  },
+  {
+   "cls": "EB_unequal",
+   "bin": "3-10",
+   "main": 55,
+   "spare": 11
+  },
+  {
+   "cls": "GDOR",
+   "bin": "0.4-0.8",
+   "main": 25,
+   "spare": 5
+  },
+  {
+   "cls": "GDOR",
+   "bin": "0.8-1.3",
+   "main": 27,
+   "spare": 6
+  },
+  {
+   "cls": "GDOR",
+   "bin": "1.3-3",
+   "main": 8,
+   "spare": 2
+  },
+  {
+   "cls": "RRab",
+   "bin": "0.3-0.55",
+   "main": 18,
+   "spare": 3
+  },
+  {
+   "cls": "RRab",
+   "bin": "0.55-1",
+   "main": 7,
+   "spare": 1
+  },
+  {
+   "cls": "RRc",
+   "bin": "0.2-0.5",
+   "main": 15,
+   "spare": 3
+  },
+  {
+   "cls": "SPB",
+   "bin": "0.4-3",
+   "main": 4,
+   "spare": 1
+  },
+  {
+   "cls": "SR",
+   "bin": "30-60",
+   "main": 12,
+   "spare": 3
+  },
+  {
+   "cls": "SR",
+   "bin": "60-100",
+   "main": 8,
+   "spare": 2
+  },
+  {
+   "cls": "T2CEP",
+   "bin": "1-30",
+   "main": 5,
+   "spare": 1
+  }
+ ]
+}
