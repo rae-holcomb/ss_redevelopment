@@ -5,7 +5,8 @@ Per star and flux (SAP, PDCSAP): good cadences (QUALITY 0), each sector divided 
 (P_orb for binaries, the pulsation period otherwise). If F < 5 d a running mean one F (at least 1 d) wide is removed. The longest unbroken block of sectors is
 used, or all sectors when it covers fewer than 3 F or F > 10 d.
   visible      share of variance explained by the curve folded on F (50 phase bins, adjusted, best of a scan within 0.3% of F) is above that of all 60 control
-               periods, drawn from 0.55-1.8 F away from simple ratios of F and scanned the same way. Chance alone passes 1 time in 61.
+               periods, drawn from 0.55-1.8 F away from ratios of whole numbers up to 7 (added after
+               a 22-star trial: strong signals also show at, say, 4/5 F) and scanned the same way. Chance alone passes 1 time in 61.
   binaries     depths of the deepest minimum and of the deepest one more than 0.1 of an orbit away (0.25 for contact), on 100 phase bins. Measured only if both
                are more than 5 times their error. `rep_half`: ratio >= 0.8 and separation within 0.03 of half an orbit, so the curve repeats at F/2.
   pulsators    the strongest Lomb-Scargle peak (0.1 d to a third of the block) is within 1.5 / block length of 1/F (`strongest`); red giants are not tested.
@@ -28,7 +29,7 @@ import pandas as pd  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 DATA = Path("/Users/raeholcomb/Documents/GitHub/ss_redevelopment/data/p142")
 OUT = REPO / "datasets/proposed/p142_label_check.csv"
-RATIOS = np.array([1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1, 4 / 3, 3 / 2, 2])
+RATIOS = np.unique([k / m for k in range(1, 8) for m in range(1, 8) if 0.5 <= k / m <= 2])
 
 
 def load(files: pd.DataFrame, col: str) -> tuple:
@@ -116,8 +117,8 @@ def one(job) -> dict:
             continue
         t, y = prepare(t, y, sec, F)
         v, P = scan(t, y, F)
-        c = F * np.exp(rng.uniform(np.log(0.55), np.log(1.8), 400))
-        c = c[np.min(np.abs(c[:, None] / F / RATIOS - 1), axis=1) > 0.02][:60]
+        c = F * np.exp(rng.uniform(np.log(0.55), np.log(1.8), 800))
+        c = c[np.min(np.abs(c[:, None] / F / RATIOS - 1), axis=1) > 0.012][:60]
         ctl = max(scan(t, y, p)[0] for p in c)
         out |= {f"{flux}_r2": v, f"{flux}_ctl": ctl, f"{flux}_visible": v > ctl, f"{flux}_P": P, f"{flux}_cycles": np.ptp(t) / F}
         if eb:
@@ -152,7 +153,7 @@ def judge(cls: str, o: dict) -> dict:
 def main() -> None:
     a = argparse.ArgumentParser()
     a.add_argument("--n", type=int, default=0)
-    a.add_argument("--workers", type=int, default=4)
+    a.add_argument("--workers", type=int, default=1)
     a = a.parse_args()
     s, f = pd.read_csv(REPO / "datasets/proposed/p142_training_vars.csv"), pd.read_csv(DATA / "files_index.csv")
     if a.n:
