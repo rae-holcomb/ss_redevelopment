@@ -20,6 +20,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P107 phase 1, 2026-12-17):** the TARS selection (T < 16, Gaia DR2 parallax > 2 mas; 7,481,412 targets, 39,061,674 star-sectors, S1-96) as the reference population of the light-curve coverage census; table 2 (Zenodo v2: TICs, parallaxes, `n_secs`/`n_sec_ratio`) for the random 20k catalog sample; `HOW_TO_USE.md` (Zenodo) for the 0.1-20 d grid and the harmonic handling. Read: Zenodo record description and `HOW_TO_USE.md`; paper body still not read.
 - **Used for (P99 SPOC design, 2026-12-22):** Table 2 periods and `median_amplitude` (percent; Sec. IV.4 of arXiv:2603.05586v2) of 538,137 stars with Tmag < 13.5, to check that the proposed ranges are wide enough. We read the amplitude as a sinusoid's (Appendix A defines the sector fit so; Table 2 does not say it) and multiply by 1.975 for a 5-95% range.
 - **Used for (P112 preparation, 2026-12-21):** the published light curves are stored near a median of 1 in every sector (checked on files), so sector levels cannot be recovered from them.
+- **Used for (P147, 2026-12-22):** Table 2 adopted periods of our 325 test rotators, to see whether a wrong answer of ours is what another pipeline also finds in the TESS data (13 of 35 cases). Same TESS data, so not independent truth.
 - **Read:** abstract (2026-12-14 backfill). P79's first step is to read the validation section and the column definitions.
 
 **Boyle, A., Bouma, L., & Mann, A. 2026,** "The TESS All-Sky Rotation Survey (TARS)", MAST High Level Science Product. [doi:10.17909/2sff-fn29](https://doi.org/10.17909/2sff-fn29) (checked on DataCite; STScI/MAST; CC BY 4.0).
@@ -127,6 +128,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - T9 ACF features (as above).
   - P27 `tess_validation_v1`: the Kepler-field rotator block (the long-period truth, including 14 extra stars at 20–71 d in the P27 freeze) and the "no detection" pool, cleaned with Santos et al. 2019, 2021.
   - P34: amplitudes of slow rotators for `romrot_v0`.
+- **Used for (P147, 2026-12-22):** known periods and amplitudes of the 195 Kepler rotators, and counts of unused stars for the proposed test sets (P154).
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR tables (P27).
 - **Used for (P96, 2026-12-15):** Table 1 (Teff, Prot, Rper for all 34,030 stars, from VizieR J/ApJS/211/24) compared with the romrot per-type period and amplitude priors; basis for the type-free ranges proposed in P104. Read: the table and its column descriptions.
 
@@ -256,12 +258,14 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** periods for 26,521 Kepler M and K dwarfs from combined wavelet and ACF analysis, with S_ph (abstract); the ROOSTER G_ACF/H_ACF conventions.
 - **Used for (P140b, 2026-12-22):** second source for the periods of the Kepler stars in the PDC-loss test, and the `Fl1` column (possible close binary or pulsator) of VizieR table 3.
 - **Used for:** T9 features (G_ACF, S_ph); P27: removing stars with a Santos period from McQuillan's non-periodic pool (with Santos et al. 2021, 3,158 of 61,793 removed).
+- **Used for (P147, 2026-12-22):** the 10% period agreement and the binary / pulsator flag when counting unused Kepler rotators (P154).
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR table (P27).
 
 **Santos, A. R. G., Breton, S. N., Mathur, S., & García, R. A. 2021, ApJS, 255, 17.** "Surface Rotation and Photometric Activity for Kepler Targets. II. G and F Main-sequence Stars and Cool Subgiant Stars." [doi:10.3847/1538-4365/ac033f](https://doi.org/10.3847/1538-4365/ac033f), arXiv:2107.02217
 - **Used:** Kepler F and G rotation periods and photometric activity.
 - **Used for (P140b, 2026-12-22):** as Santos et al. 2019, with `flag1` of VizieR table 1.
 - **Used for:** P27: cleaning the non-periodic pool (as above); P34: amplitudes of slow F/G rotators for `romrot_v0`.
+- **Used for (P147, 2026-12-22):** as Santos et al. 2019, for the hotter stars (P154 counts).
 - **Read:** not read beyond the VizieR table (P27). Citation verified only.
 
 ## Software

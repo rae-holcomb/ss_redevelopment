@@ -1,0 +1,46 @@
+set,flux,hand_stage,hand_answer,n
+kepler195,pdcsap,lost in the comb fit,none,1
+kepler195,pdcsap,never proposed,none,4
+kepler195,pdcsap,not visible,none,7
+kepler195,pdcsap,ranked too low,half,1
+kepler195,pdcsap,ranked too low,wrong,1
+kepler195,pdcsap,rejected by the comb checks,half,2
+kepler195,pdcsap,rejected by the comb checks,none,28
+kepler195,pdcsap,rejected by the comb checks,wrong,5
+kepler195,pdcsap,right,correct,76
+kepler195,pdcsap,too short,none,69
+kepler195,pdcsap,too short,wrong,1
+kepler195,sap,lost in the comb fit,none,6
+kepler195,sap,never proposed,none,1
+kepler195,sap,not visible,none,22
+kepler195,sap,not visible,wrong,2
+kepler195,sap,ranked too low,half,1
+kepler195,sap,rejected by the comb checks,half,1
+kepler195,sap,rejected by the comb checks,none,40
+kepler195,sap,rejected by the comb checks,wrong,2
+kepler195,sap,right,correct,54
+kepler195,sap,too short,none,66
+real130,pdcsap,lost in the comb fit,none,2
+real130,pdcsap,lost in the comb fit,wrong,1
+real130,pdcsap,never proposed,wrong,1
+real130,pdcsap,not visible,double,3
+real130,pdcsap,not visible,none,9
+real130,pdcsap,not visible,wrong,2
+real130,pdcsap,ranked too low,double,2
+real130,pdcsap,ranked too low,wrong,1
+real130,pdcsap,rejected by the comb checks,double,2
+real130,pdcsap,rejected by the comb checks,half,1
+real130,pdcsap,rejected by the comb checks,none,15
+real130,pdcsap,rejected by the comb checks,wrong,3
+real130,pdcsap,right,correct,59
+real130,pdcsap,too short,none,26
+real130,pdcsap,too short,wrong,3
+real130,sap,lost in the comb fit,none,1
+real130,sap,never proposed,none,1
+real130,sap,not visible,half,1
+real130,sap,not visible,none,43
+real130,sap,ranked too low,wrong,1
+real130,sap,rejected by the comb checks,none,8
+real130,sap,rejected by the comb checks,wrong,2
+real130,sap,right,correct,44
+real130,sap,too short,none,29

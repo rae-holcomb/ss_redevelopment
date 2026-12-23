@@ -1,0 +1,50 @@
+set,flux,stage,answer,n
+kepler195,pdcsap,declined,none,19
+kepler195,pdcsap,lost in the comb fit,none,1
+kepler195,pdcsap,never proposed,none,4
+kepler195,pdcsap,not visible,none,7
+kepler195,pdcsap,ranked too low,none,10
+kepler195,pdcsap,ranked too low,wrong,6
+kepler195,pdcsap,right,correct,82
+kepler195,pdcsap,too short,half,3
+kepler195,pdcsap,too short,none,55
+kepler195,pdcsap,too short,wrong,8
+kepler195,sap,declined,none,3
+kepler195,sap,lost in the comb fit,none,4
+kepler195,sap,lost in the comb fit,wrong,2
+kepler195,sap,never proposed,wrong,1
+kepler195,sap,not visible,half,2
+kepler195,sap,not visible,none,17
+kepler195,sap,not visible,wrong,4
+kepler195,sap,ranked too low,half,4
+kepler195,sap,ranked too low,none,4
+kepler195,sap,ranked too low,wrong,3
+kepler195,sap,right,correct,95
+kepler195,sap,too short,half,1
+kepler195,sap,too short,none,51
+kepler195,sap,too short,wrong,4
+real130,pdcsap,declined,none,5
+real130,pdcsap,lost in the comb fit,none,2
+real130,pdcsap,lost in the comb fit,wrong,1
+real130,pdcsap,never proposed,wrong,1
+real130,pdcsap,not visible,double,3
+real130,pdcsap,not visible,none,9
+real130,pdcsap,not visible,wrong,2
+real130,pdcsap,ranked too low,double,2
+real130,pdcsap,ranked too low,half,1
+real130,pdcsap,ranked too low,none,5
+real130,pdcsap,ranked too low,wrong,7
+real130,pdcsap,right,correct,63
+real130,pdcsap,too short,none,26
+real130,pdcsap,too short,wrong,3
+real130,sap,lost in the comb fit,wrong,1
+real130,sap,never proposed,none,1
+real130,sap,not visible,double,4
+real130,sap,not visible,half,2
+real130,sap,not visible,none,25
+real130,sap,not visible,wrong,3
+real130,sap,ranked too low,none,1
+real130,sap,ranked too low,wrong,4
+real130,sap,right,correct,61
+real130,sap,too short,none,24
+real130,sap,too short,wrong,4

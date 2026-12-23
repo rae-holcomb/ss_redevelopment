@@ -1,0 +1,16 @@
+set,reported,n,right_pdcsap,right_sap,right_either
+both,PDCSAP only,23,10,0,10
+both,SAP only,36,0,26,26
+both,"both, different",16,10,6,15
+both,"both, same",143,125,124,125
+both,neither,107,0,0,0
+kepler195,PDCSAP only,12,4,0,4
+kepler195,SAP only,29,0,22,22
+kepler195,"both, different",7,6,2,7
+kepler195,"both, same",80,72,71,72
+kepler195,neither,67,0,0,0
+real130,PDCSAP only,11,6,0,6
+real130,SAP only,7,0,4,4
+real130,"both, different",9,4,4,8
+real130,"both, same",63,53,53,53
+real130,neither,40,0,0,0

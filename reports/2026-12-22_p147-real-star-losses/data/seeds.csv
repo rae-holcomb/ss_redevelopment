@@ -1,0 +1,13 @@
+flux,seed,set,right,wrong
+sap,0,real130,58,17
+sap,0,kepler195,91,19
+sap,1,real130,59,19
+sap,1,kepler195,95,27
+sap,2,real130,56,18
+sap,2,kepler195,92,19
+pdcsap,0,real130,66,18
+pdcsap,0,kepler195,81,17
+pdcsap,1,real130,64,20
+pdcsap,1,kepler195,84,21
+pdcsap,2,real130,63,20
+pdcsap,2,kepler195,81,17

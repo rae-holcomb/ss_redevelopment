@@ -55,3 +55,6 @@ Cause: slow drifts and jumps in SAP leak into a sine fit at any period, so the q
 
 Everything else stays: same 200 quiet stars, same 95th percentile, so about 5% of signal-free stars pass with any of the three.
 **Rule for the choice:** the measure that calls the most of the rightly answered fake signals visible, averaged over the two fluxes. The choice and all three numbers are reported. No other stage changes.
+
+**Result:** share of right fake signals called visible, PDCSAP / SAP: A 0.93 / 0.37, B 0.93 / 0.39, **C 0.96 / 0.84. C is used.** In SAP it still misses about one in six right signals, so SAP's "not visible" is an upper limit; the 90th and 99th percentile counts are reported.
+**Matching to fake signals uses amplitude B**, for the same reason (drifts do not count as amplitude); the factors are unchanged.
