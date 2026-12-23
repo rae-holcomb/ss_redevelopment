@@ -21,6 +21,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P99 SPOC design, 2026-12-22):** Table 2 periods and `median_amplitude` (percent; Sec. IV.4 of arXiv:2603.05586v2) of 538,137 stars with Tmag < 13.5, to check that the proposed ranges are wide enough. We read the amplitude as a sinusoid's (Appendix A defines the sector fit so; Table 2 does not say it) and multiply by 1.975 for a 5-95% range.
 - **Used for (P112 preparation, 2026-12-21):** the published light curves are stored near a median of 1 in every sector (checked on files), so sector levels cannot be recovered from them.
 - **Used for (P147, 2026-12-22):** Table 2 adopted periods of our 325 test rotators, to see whether a wrong answer of ours is what another pipeline also finds in the TESS data (13 of 35 cases). Same TESS data, so not independent truth.
+- **Used for (P174 stage 1, 2026-12-22):** `flag_multiple_periods`, `flag_possible_binary` and `final_n_contams` of Table 2, recounted for the two-signal rates; flag definitions from the quality-flag section. Read for this: that section, plus the recount check (314,650 stars with no flags, as published).
 - **Read:** abstract (2026-12-14 backfill). P79's first step is to read the validation section and the column definitions.
 
 **Boyle, A., Bouma, L., & Mann, A. 2026,** "The TESS All-Sky Rotation Survey (TARS)", MAST High Level Science Product. [doi:10.17909/2sff-fn29](https://doi.org/10.17909/2sff-fn29) (checked on DataCite; STScI/MAST; CC BY 4.0).
@@ -78,6 +79,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Aigrain, S., Llama, J., Ceillier, T., das Chagas, M. L., et al. 2015, MNRAS, 450, 3211.** "Testing the recovery of stellar rotation signals from Kepler light curves using a blind hare-and-hounds exercise." [doi:10.1093/mnras/stv853](https://doi.org/10.1093/mnras/stv853), arXiv:1504.04029
 - **Used:** in a blind test with evolving spots and differential rotation, shear is poorly recovered from light curves, and periods come out within 10% for about 70% of stars (T9 table row).
 - **Used for:** T9: supports scoring "diffrot" as a success and warns that measuring shear (future F1) will be hard. P34: evolving-spot simulations as context for `romrot_v0`.
+- **Used for (P174 stage 1, 2026-12-22):** blind test: shear is poorly recovered, and reported where there is none; in the causes table. Read for this: abstract and the differential rotation section.
 - **Read:** abstract (2026-12-14 backfill). The ~70% figure came from the T9 session, which did not record where it read it. Check it before quoting.
 
 **Angus, R., Morton, T., Aigrain, S., Foreman-Mackey, D., et al. 2018, MNRAS, 474, 2094.** "Inferring probabilistic stellar rotation periods using Gaussian processes." [doi:10.1093/mnras/stx2109](https://doi.org/10.1093/mnras/stx2109), arXiv:1706.05459
@@ -247,6 +249,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Reinhold, T., Reiners, A., & Basri, G. 2013, A&A, 560, A4.** "Rotation and differential rotation of active Kepler stars." [doi:10.1051/0004-6361/201321970](https://doi.org/10.1051/0004-6361/201321970), arXiv:1308.1508
 - **Used:** two close LS peaks after pre-whitening as a measure of differential rotation (T9 table).
 - **Used for:** T9: a proposed future feature (F1) to flag diffrot stars; not implemented.
+- **Used for (P174 stage 1, 2026-12-22):** 24,124 active stars with a period, 18,616 with a second one in the VizieR table; rates and period ratios. Read for this: method and results sections; the VizieR table.
 - **Read:** not read (T9 cited it from the literature; no abstract read in the backfill).
 
 **Reinhold, T., & Gizon, L. 2015, A&A, 583, A65.** "Rotation, differential rotation, and gyrochronology of active Kepler stars." [doi:10.1051/0004-6361/201526216](https://doi.org/10.1051/0004-6361/201526216), arXiv:1507.07757
@@ -259,6 +262,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P140b, 2026-12-22):** second source for the periods of the Kepler stars in the PDC-loss test, and the `Fl1` column (possible close binary or pulsator) of VizieR table 3.
 - **Used for:** T9 features (G_ACF, S_ph); P27: removing stars with a Santos period from McQuillan's non-periodic pool (with Santos et al. 2021, 3,158 of 61,793 removed).
 - **Used for (P147, 2026-12-22):** the 10% period agreement and the binary / pulsator flag when counting unused Kepler rotators (P154).
+- **Used for (P174 stage 1, 2026-12-22):** 270 stars with several signals (Table 5) against 15,910 with periods; rates and period ratios. VizieR labels the columns of that table wrongly: `Sph1` holds the second period. Read for this: the sections on polluted and multiple signals; Table 5 from VizieR.
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR table (P27).
 
 **Santos, A. R. G., Breton, S. N., Mathur, S., & García, R. A. 2021, ApJS, 255, 17.** "Surface Rotation and Photometric Activity for Kepler Targets. II. G and F Main-sequence Stars and Cool Subgiant Stars." [doi:10.3847/1538-4365/ac033f](https://doi.org/10.3847/1538-4365/ac033f), arXiv:2107.02217
@@ -266,6 +270,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P140b, 2026-12-22):** as Santos et al. 2019, with `flag1` of VizieR table 1.
 - **Used for:** P27: cleaning the non-periodic pool (as above); P34: amplitudes of slow F/G rotators for `romrot_v0`.
 - **Used for (P147, 2026-12-22):** as Santos et al. 2019, for the hotter stars (P154 counts).
+- **Used for (P174 stage 1, 2026-12-22):** Table 2 flags: 727 stars with multiple signals and 1,947 polluted; no periods given. Read for this: the section on flags; Table 2 from VizieR.
 - **Read:** not read beyond the VizieR table (P27). Citation verified only.
 
 ## Software
@@ -544,6 +549,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Douglas, S. T., Agüeros, M. A., Covey, K. R., & Kraus, A. 2017, ApJ, 842, 83.** "Poking the Beehive from Space: K2 Rotation Periods for Praesepe." [doi:10.3847/1538-4357/aa6e52](https://doi.org/10.3847/1538-4357/aa6e52), arXiv:1704.04507
 - **Used:** K2 C5 Praesepe periods, most of the adopted periods in Douglas et al. 2019, Table 4.
 - **Used for:** P27 Praesepe rotators.
+- **Used for (P174 stage 1, 2026-12-22):** 67 of 677 periodic K2 Praesepe stars have a second period more than 20% from the first; published rates and the definition. Read for this: the sections on several periods and binaries.
 - **Read:** secondary (via Douglas et al. 2019).
 
 **Douglas, S. T., Curtis, J. L., Agüeros, M. A., Cargile, P. A., et al. 2019, ApJ, 879, 100.** "K2 Rotation Periods for Low-mass Hyads and a Quantitative Comparison of the Distribution of Slow Rotators in the Hyades and Praesepe." [doi:10.3847/1538-4357/ab2468](https://doi.org/10.3847/1538-4357/ab2468), arXiv:1905.06736
@@ -561,6 +567,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Fetherolf, T., Pepper, J., Simpson, E., Kane, S. R., et al. 2023, ApJS, 268, 4.** "Variability Catalog of Stars Observed during the TESS Prime Mission." [doi:10.3847/1538-4365/acdee5](https://doi.org/10.3847/1538-4365/acdee5), arXiv:2208.11721
 - **Used:** ~46k periodic TESS 2-min variables (S1–26).
 - **Used for:** P27: listed as a cross-check; not used for truth.
+- **Used for (P174 stage 1, 2026-12-22):** Table 2: 10,887 stars fitted with two sines; rates, period ratios and strength ratios. The second peak needs power above 0.1 and a 25% better fit; harmonics are kept. Read for this: method and results sections; Table 2 from VizieR.
 - **Read:** not recorded (P27 scoping).
 
 **Fritzewski, D. J., Barnes, S. A., James, D. J., & Strassmeier, K. G. 2020, A&A, 641, A51.** "The rotation period distribution of the rich Pleiades-age southern open cluster NGC 2516. Existence of a representative zero-age main sequence distribution." [doi:10.1051/0004-6361/201936860](https://doi.org/10.1051/0004-6361/201936860), arXiv:2112.03299
@@ -1137,6 +1144,130 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used:** the README of `ogle3/OIII-CVS/blg/lpv/`: file list (`OSARGs.dat`, `SRVs.dat`, `Miras.dat`, `ident.dat`), formats (primary, secondary and tertiary periods) and sizes (HTTP headers).
 - **Used for:** P103: what fetching OSARG/SRV truth would take (the OGLE-IV `blg/lpv` that `tools/fetch_ogle_truth.py` reads holds only Miras).
 - **Read:** the catalogue README only.
+
+## Stars with more than one period (P174)
+
+Entries checked against ADS on 2026-12-22. See also Aigrain 2015, Boyle 2026, Douglas 2017, Fetherolf 2023, Reinhold 2013, Santos 2019 and 2021 above.
+
+**Colman, I. L., Huber, D., Bedding, T. R., Kuszlewicz, J. S., et al. 2017, MNRAS, 469, 3802.** "Evidence for compact binary systems around Kepler red giants." [doi:10.1093/mnras/stx1056](https://doi.org/10.1093/mnras/stx1056), arXiv:1705.00621
+- **Used:** 168 Kepler red giants with an extra strong peak: 87 (52%) are chance alignments by a pixel test, the rest could not be separated within 4″.
+- **Used for:** P174 stage 1 (2026-12-22): the neighbour share in the causes table.
+- **Read:** abstract, method and results sections; not the appendix tables.
+
+**Coughlin, J. L., Thompson, S. E., Bryson, S. T., Burke, C. J., et al. 2014, AJ, 147, 119.** "Contamination in the Kepler Field. Identification of 685 KOIs as False Positives via Ephemeris Matching Based on Q1-Q12 Data." [doi:10.1088/0004-6256/147/5/119](https://doi.org/10.1088/0004-6256/147/5/119), arXiv:1401.1240
+- **Used:** 12% of Kepler planet candidates share a period with another source (~35% after correcting for incompleteness); contamination reaches far beyond the aperture for bright stars.
+- **Used for:** P174 stage 1 (2026-12-22): background for matching periods with neighbours (stage 2 plan); not quoted in the report.
+- **Read:** abstract and selected passages.
+
+**Hartman, Z. D., Lépine, S., & Medan, I. 2022, ApJ, 934, 72.** "Vetting the "Lobster" Diagram: Searching for Unseen Companions in Wide Binaries Using NASA Space Exoplanet Missions." [doi:10.3847/1538-4357/ac72a0](https://doi.org/10.3847/1538-4357/ac72a0), arXiv:2205.13715
+- **Used:** 2,928 primaries and 2,494 secondaries of K+K wide binaries with Kepler, K2 or TESS light curves; the two components often share one TESS light curve. 73.5% of pairs with a fast rotator (P < 5 d) hold an overluminous star.
+- **Used for:** P174 stage 1 (2026-12-22): background on wide pairs in one TESS light curve; not quoted in the report.
+- **Read:** abstract, Secs. on light curves and results (search for the terms we needed).
+
+**Higgins, M. E., & Bell, K. J. 2023, AJ, 165, 141.** "Localizing Sources of Variability in Crowded TESS Photometry." [doi:10.3847/1538-3881/acb20c](https://doi.org/10.3847/1538-3881/acb20c), arXiv:2204.06020
+- **Used:** TESS-Localize: finds the source of a signal to better than 1/5 pixel when its amplitude is at least 5 times its error; stars more than 3 pixels outside the aperture can contaminate.
+- **Used for:** P174 stage 1 (2026-12-22): what transfers to TESS, and the pixel check in the stage 2 plan.
+- **Read:** abstract, method and test sections.
+
+**Kostov, V. B., Powell, B. P., Rappaport, S. A., Borkovits, T., et al. 2022, ApJS, 259, 66.** "Ninety-seven Eclipsing Quadruple Star Candidates Discovered in TESS Full-frame Images." [doi:10.3847/1538-4365/ac5458](https://doi.org/10.3847/1538-4365/ac5458), arXiv:2202.05790
+- **Used:** 97 candidates with two sets of eclipses in TESS full-frame images; only 5-10% of candidates found by eye pass the photocentre test (Sec. on vetting).
+- **Used for:** P174 stage 1 (2026-12-22): the neighbour share in the causes table.
+- **Read:** abstract and the vetting sections.
+
+**Lambier, S., Metchev, S., Miles-Páez, P., Moranta, L., et al. 2025, AJ, 170, 168.** "Rotation Periods of Candidate Single Late-M Dwarfs in TESS." [doi:10.3847/1538-3881/adf195](https://doi.org/10.3847/1538-3881/adf195), arXiv:2507.10847
+- **Used:** late-M dwarfs in TESS: of 172 candidate periods, 121 confirmed on the target, 3 from neighbours, 37 systematics, 12 unclear; only 12% of targets were uncrowded.
+- **Used for:** P174 stage 1 (2026-12-22): background on neighbours in TESS (a sample already cleaned of crowding); not quoted in the report.
+- **Read:** abstract, sample selection and vetting sections.
+
+**Lares-Martiz, M., Oswalt, T. D., Buzasi, D. L., Boyer, K. R., et al. 2025, ApJ, 992, 172.** "Evaluating the Limits of Rotation Period Recovery Through Gyrochronology Criteria." [doi:10.3847/1538-4357/ae03a7](https://doi.org/10.3847/1538-4357/ae03a7), arXiv:2507.08266
+- **Used:** Kepler light curves of 89 wide pairs blended to mimic TESS; the right periods are recovered in 88% of cases below 12 d (abstract).
+- **Used for:** P174 stage 1 (2026-12-22): background on blends; not quoted in the report.
+- **Read:** abstract and the blend section.
+
+**Li, G., Van Reeth, T., Bedding, T. R., Murphy, S. J., et al. 2020, MNRAS, 491, 3586.** "Gravity-mode period spacings and near-core rotation rates of 611 γ Doradus stars with Kepler." [doi:10.1093/mnras/stz2906](https://doi.org/10.1093/mnras/stz2906), arXiv:1910.06634
+- **Used:** 611 γ Dor stars, 58 of them (9.5%) with a surface rotation signal too.
+- **Used for:** P174 stage 1 (2026-12-22): the pulsation row of the causes table.
+- **Read:** abstract and the counts in the text.
+
+**Lurie, J. C., Vyhmeister, K., Hawley, S. L., Adilia, J., et al. 2017, AJ, 154, 250.** "Tidal Synchronization and Differential Rotation of Kepler Eclipsing Binaries." [doi:10.3847/1538-3881/aa974d](https://doi.org/10.3847/1538-3881/aa974d), arXiv:1710.07339
+- **Used:** 2,278 Kepler eclipsing binaries: 816 with rotation periods; 79% of those with orbits under 10 d are synchronised (abstract).
+- **Used for:** P174 stage 1 (2026-12-22): the eclipse row of the causes table.
+- **Read:** abstract and selected passages.
+
+**Pass, E. K., Charbonneau, D., Irwin, J. M., & Winters, J. G. 2022, ApJ, 936, 109.** "Constraints on the Spindown of Fully Convective M Dwarfs Using Wide Field Binaries." [doi:10.3847/1538-4357/ac7da8](https://doi.org/10.3847/1538-4357/ac7da8), arXiv:2206.15318
+- **Used:** two M dwarfs 7″ apart in one TESS pixel give periods of 0.854 and 0.748 d, told apart with ground-based data.
+- **Used for:** P174 stage 1 (2026-12-22): an example of a close pair of periods from two stars; not quoted in the report.
+- **Read:** abstract and the passage on that pair.
+
+**Pedersen, M. G., & Bell, K. J. 2023, AJ, 165, 239.** "Contamination in TESS Light Curves: The Case of the Fast Yellow Pulsating Supergiants." [doi:10.3847/1538-3881/accc31](https://doi.org/10.3847/1538-3881/accc31), arXiv:2304.05706
+- **Used:** 17 supergiants in the Magellanic Clouds: of 4 signals that could be located, 3 come from neighbours; contaminants more than 5 mag fainter matter, and CROWDSAP is not enough.
+- **Used for:** P174 stage 1 (2026-12-22): what transfers to TESS.
+- **Read:** abstract, method and results sections.
+
+**Rappaport, S., Swift, J., Levine, A., Joss, M., et al. 2014, ApJ, 788, 114.** "M-dwarf Rapid Rotators and the Detection of Relatively Young Multiple M-Star Systems." [doi:10.1088/0004-637X/788/2/114](https://doi.org/10.1088/0004-637X/788/2/114), arXiv:1405.1493
+- **Used:** 178 Kepler M dwarfs with P < 2 d; about 30 show two or more unrelated short periods, against fewer than 5 expected by chance. Kepler and Keck images support bound young multiples.
+- **Used for:** P174 stage 1 (2026-12-22): published rates (30 of 178) and causes.
+- **Read:** most of the text and the period table.
+
+**Rebull, L. M., Stauffer, J. R., Bouvier, J., Cody, A. M., et al. 2016, AJ, 152, 114.** "Rotation in the Pleiades with K2. II. Multiperiod Stars." [doi:10.3847/0004-6256/152/5/114](https://doi.org/10.3847/0004-6256/152/5/114), arXiv:1606.00055
+- **Used:** second periods in K2 Pleiades stars (Table 2): 200 of 759 periodic stars have several; close and well separated peaks split at ΔP/P = 0.45; amplitudes; the warning that changing spots make split peaks.
+- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends, the definition.
+- **Read:** most of the text; Table 2 from VizieR.
+
+**Rebull, L. M., Stauffer, J. R., Hillenbrand, L. A., Cody, A. M., et al. 2017, ApJ, 839, 92.** "Rotation of Late-type Stars in Praesepe with K2." [doi:10.3847/1538-4357/aa6aa4](https://doi.org/10.3847/1538-4357/aa6aa4), arXiv:1703.07031
+- **Used:** second periods in K2 Praesepe stars (Table 1).
+- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends.
+- **Read:** sections on several periods; Table 1 from VizieR.
+
+**Rebull, L. M., Stauffer, J. R., Cody, A. M., Hillenbrand, L. A., et al. 2018, AJ, 155, 196.** "Rotation of Low-mass Stars in Upper Scorpius and ρ Ophiuchus with K2." [doi:10.3847/1538-3881/aab605](https://doi.org/10.3847/1538-3881/aab605), arXiv:1803.04440
+- **Used:** second periods in Upper Sco and ρ Oph (Table 1).
+- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends.
+- **Read:** sections on several periods; Table 1 from VizieR.
+
+**Rebull, L. M., Stauffer, J. R., Cody, A. M., Hillenbrand, L. A., et al. 2020, AJ, 159, 273.** "Rotation of Low-mass Stars in Taurus with K2." [doi:10.3847/1538-3881/ab893c](https://doi.org/10.3847/1538-3881/ab893c), arXiv:2004.04236
+- **Used:** second periods in Taurus and foreground stars (Table 2).
+- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, colour trends.
+- **Read:** sections on several periods; Table 2 from VizieR.
+
+**Rebull, L. M., Stauffer, J. R., Hillenbrand, L. A., Cody, A. M., et al. 2022, AJ, 164, 80.** "Rotation of Low-mass Stars in Upper Centaurus-Lupus and Lower Centaurus-Crux with TESS." [doi:10.3847/1538-3881/ac75f1](https://doi.org/10.3847/1538-3881/ac75f1), arXiv:2205.13083
+- **Used:** the same kind of analysis with TESS in UCL/LCC (Table 2): 466 of 3,278 periodic members have several periods; possible reasons for the lower rate than in K2.
+- **Used for:** P174 stage 1 (2026-12-22): rates, period ratios, and the comparison of K2 with TESS.
+- **Read:** sections on the sample, contamination and several periods; Table 2 from VizieR.
+
+**Rebull, L. M., Cody, A. M., Venuti, L., Thanvantri, S., et al. 2026, ApJ, 1013, 113.** "Rotation in the Lagoon Nebula with K2." [doi:10.3847/1538-4357/aebb2b](https://doi.org/10.3847/1538-4357/aebb2b), arXiv:2610.29006
+- **Used:** K2 in the Lagoon Nebula: 325 of 414 stars periodic, about 25% of them with two or more periods, about 3% of the sample with four or more.
+- **Used for:** P174 stage 1 (2026-12-22): published rates.
+- **Read:** abstract and the passages on several periods.
+
+**Simonian, G. V. A., Pinsonneault, M. H., & Terndrup, D. M. 2019, ApJ, 871, 174.** "Rapid Rotation in the Kepler Field: Not a Single Star Phenomenon." [doi:10.3847/1538-4357/aaf97c](https://doi.org/10.3847/1538-4357/aaf97c), arXiv:1809.02141
+- **Used:** 59% of Kepler stars with periods of 1.5-7 d lie at least 0.3 mag above the main sequence, against 28% of the whole sample; most are taken to be synchronised binaries.
+- **Used for:** P174 stage 1 (2026-12-22): common features of multi-period stars.
+- **Read:** abstract and results section.
+
+**Skarka, M., Žák, J., Fedurco, M., Paunzen, E., et al. 2022, A&A, 666, A142.** "Periodic variable A-F spectral type stars in the northern TESS continuous viewing zone. I. Identification and classification." [doi:10.1051/0004-6361/202244037](https://doi.org/10.1051/0004-6361/202244037), arXiv:2207.12922
+- **Used:** A-F stars in the northern TESS CVZ: 3,025 of 5,923 variable, 1,813 classified, about 64% of those pulsating; 29 blended pairs.
+- **Used for:** P174 stage 1 (2026-12-22): the pulsation row of the causes table.
+- **Read:** abstract, classification and results sections.
+
+**Skarka, M., & Henzl, Z. 2024, A&A, 688, A25.** "Periodic variable A-F spectral type stars in the southern TESS continuous viewing zone. I. Identification and classification." [doi:10.1051/0004-6361/202450711](https://doi.org/10.1051/0004-6361/202450711), arXiv:2406.12578
+- **Used:** southern CVZ: blended pairs, including a wrong classification at a contamination ratio of only 0.34%.
+- **Used for:** P174 stage 1 (2026-12-22): what transfers to TESS (the crowding value is not enough).
+- **Read:** abstract and the section on contamination.
+
+**Stafford, M. S., Curtis, J. L., & Agüeros, M. A. 2026, AJ, 171, 163.** "Measuring Rotation Periods in Crowded Star Clusters with TESS: A Proof of Concept with NGC 3532." [doi:10.3847/1538-3881/ae3c0c](https://doi.org/10.3847/1538-3881/ae3c0c), arXiv:2601.17116
+- **Used:** rotation in the crowded cluster NGC 3532 with TESS; periods removed when a neighbour within 2′ has the same period within 1%; a Cepheid put its 2.1 d period on five members.
+- **Used for:** P174 stage 1 (2026-12-22): what transfers to TESS, and matching periods with neighbours.
+- **Read:** sections on contamination and cleaning.
+
+**Stauffer, J., Rebull, L. M., Cody, A. M., Hillenbrand, L. A., et al. 2018, AJ, 156, 275.** "The Rotational Evolution of Young, Binary M Dwarfs." [doi:10.3847/1538-3881/aae9ec](https://doi.org/10.3847/1538-3881/aae9ec), arXiv:1810.08548
+- **Used:** M dwarfs with two K2 periods sit where unresolved binaries do in the colour-magnitude diagram; 0.5-1 solar mass stars are usually spotted single stars; hotter stars usually pulsate.
+- **Used for:** P174 stage 1 (2026-12-22): causes by star type.
+- **Read:** abstract, sections on the binaries and the discussion.
+
+**Tokovinin, A., & Briceño, C. 2018, AJ, 156, 138.** "Yes, Multi-periodic Dwarfs in Upper Scorpius Are Binaries." [doi:10.3847/1538-3881/aad906](https://doi.org/10.3847/1538-3881/aad906), arXiv:1808.02544
+- **Used:** 129 multi-period Upper Sco stars imaged, 70 resolved; median projected separation 11.6 au; inferred multiplicity of 1 below 1 solar mass.
+- **Used for:** P174 stage 1 (2026-12-22): the companion row of the causes table.
+- **Read:** abstract, results and statistics sections.
 
 ## Not yet obtained or verified (don't cite until checked)
 - **Harvey, K. L. 1993**, PhD thesis (cited by Weber et al. 2023 for active-region rise times, Ch. 3, Table III). Full reference not checked; not read.
