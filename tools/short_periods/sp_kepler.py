@@ -1,11 +1,11 @@
 """Is the short TESS wave also in the Kepler light curve of the same star? (P164; the 10 wrong development stars, files of P174)
 
-Usage: python tools/short_periods/kepler.py    -> runs/p164/kepler.csv
+Usage: python tools/short_periods/sp_kepler.py    -> runs/p164/kepler.csv
 Kepler's pixels are 4 arcsec wide, TESS's 21, so light from a neighbour should vanish. Same measurement in both: 27-day pieces, slow variation removed, both fluxes.
 """
 import sys
 
-import measure as me  # pins BLAS threads before numpy
+import sp_measure as me  # pins BLAS threads before numpy
 import numpy as np
 import pandas as pd
 from astropy.io import fits

@@ -1,6 +1,6 @@
 """Light-curve tests of every short period: refined period, steadiness, shape, further frequencies, centre of light, Kepler (P164; PROTOCOL.md).
 
-Usage: python tools/short_periods/measure.py [--n-workers 6]    -> runs/p164/measures.csv, offsets.csv (one row per star and sector)
+Usage: python tools/short_periods/sp_measure.py [--n-workers 6]    -> runs/p164/measures.csv, offsets.csv (one row per star and sector)
 """
 import argparse
 import sys
@@ -187,6 +187,25 @@ def centre_shift(s, P, n_harm=2):
     return dict(sector=s["sector"], east=e, north=n, cov_ee=C[0, 0], cov_nn=C[1, 1], cov_en=C[0, 1], centre_east=ce, centre_north=cn, share=s["share"], n_pix=int(((s["ap"] & 2) > 0).sum()))
 
 
+def background_share(S, P, n_harm=2) -> tuple:
+    """(share, error) of the SAP wave that is minus the wave in the subtracted background: near 1 when the background correction made it (amendment 2)."""
+    def one(p, shapes=None):
+        top, low, used = 0.0, 0.0, []
+        for i, s in enumerate(S):
+            f, b = s["sap"] * s["share"], s["bkg"]
+            q = s["q"]
+            X = waves(s["t"], 1 / p, n_harm)
+            X = X - q @ (q.T @ X)
+            co = np.linalg.lstsq(X, f - q @ (q.T @ f), rcond=1e-8)[0] if shapes is None else shapes[i]
+            m = X @ co
+            top, low = top - m @ (b - q @ (q.T @ b)), low + m @ m
+            used.append(co)
+        return top / low, used
+    share, co = one(P)
+    err = [one(p, co)[0] for p in P * np.r_[np.linspace(0.80, 0.94, 30), np.linspace(1.07, 1.25, 30)]]
+    return float(share), float(np.sqrt(np.mean(np.square(err))))
+
+
 def combine(o: pd.DataFrame) -> dict:
     """Weighted mean position over sectors, with errors widened when the sectors disagree."""
     W = [np.linalg.inv([[r.cov_ee, r.cov_en], [r.cov_en, r.cov_nn]]) for r in o.itertuples()]
@@ -245,6 +264,7 @@ def star(job) -> tuple:
         out["size_known_pdcsap"], out["size_known_sap"] = big
     o = pd.DataFrame([r for r in (centre_shift(s, P1) for s in S) if r])
     out.update(combine(o))
+    out["bkg_share"], out["bkg_share_err"] = background_share(S, P1)
     out["star_centre"] = float(np.hypot(o.centre_east, o.centre_north).median())  # how far the aperture's centre of light is from the star
     return out, o.assign(star_id=out["star_id"])
 

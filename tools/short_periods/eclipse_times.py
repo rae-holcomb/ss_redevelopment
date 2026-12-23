@@ -5,8 +5,8 @@ Only neighbours with a published epoch and P_orb = 2 P. By chance the wave would
 """
 import urllib.parse
 
-import catalogs as c
-import measure as me  # pins BLAS threads before numpy
+import sp_catalogs as c
+import sp_measure as me  # pins BLAS threads before numpy
 import numpy as np
 import pandas as pd
 
@@ -31,7 +31,16 @@ def epochs(s) -> list:
     for o in [x] if isinstance(x, dict) else x:
         if o.get("Epoch") and o.get("Period") and o.get("VariabilityType", "")[:1] == "E":
             out.append(("VSX", float(c.re.findall(r"^[\d.]+", o["Period"])[0]), float(c.re.findall(r"^[\d.]+", o["Epoch"])[0]) - BTJD))
+    ids = gaia_ids(s.star_id)
+    if ids:  # Gaia's epoch: reference time (BJD - 2455197.5) plus the phase of the deeper eclipse
+        g = c.tap(f"SELECT source_id, frequency, reference_time, derived_primary_ecl_phase AS ph FROM gaiadr3.vari_eclipsing_binary WHERE source_id IN ({','.join(ids)})").dropna()
+        out += [("Gaia DR3", 1 / r.frequency, r.reference_time + r.ph / r.frequency + 2455197.5 - BTJD) for r in g.itertuples()]
     return [e for e in out if abs(e[1] / (2 * s.P_fit) - 1) < 0.002]
+
+
+def gaia_ids(star_id) -> list:
+    m = pd.read_csv(me.RUN / "matches.csv")
+    return sorted({n.split()[-1] for n in m[(m.star_id == star_id) & m.table.eq("Gaia DR3")].name})
 
 
 def dip(s, P):

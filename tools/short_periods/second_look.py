@@ -15,8 +15,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import measure as me  # noqa: E402  pins BLAS threads before numpy
-import stars as S  # noqa: E402
+import sp_measure as me  # noqa: E402  pins BLAS threads before numpy
+import sp_stars as S  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 

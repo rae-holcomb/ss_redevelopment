@@ -1,6 +1,6 @@
 """The periods below 1 d that the working TESS method reports, rebuilt from its saved scores (P164; plan in PROTOCOL.md).
 
-Usage: python tools/short_periods/stars.py    -> runs/p164/stars.csv (main checkout)
+Usage: python tools/short_periods/sp_stars.py    -> runs/p164/stars.csv (main checkout)
 """
 import json
 import pickle

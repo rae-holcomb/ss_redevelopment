@@ -22,6 +22,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P99 SPOC design, 2026-12-22):** Table 2 periods and `median_amplitude` (percent; Sec. IV.4 of arXiv:2603.05586v2) of 538,137 stars with Tmag < 13.5, to check that the proposed ranges are wide enough. We read the amplitude as a sinusoid's (Appendix A defines the sector fit so; Table 2 does not say it) and multiply by 1.975 for a 5-95% range.
 - **Used for (P112 preparation, 2026-12-21):** the published light curves are stored near a median of 1 in every sector (checked on files), so sector levels cannot be recovered from them.
 - **Used for (P147, 2026-12-22):** Table 2 adopted periods of our 325 test rotators, to see whether a wrong answer of ours is what another pipeline also finds in the TESS data (13 of 35 cases). Same TESS data, so not independent truth.
+- **Used for (P164, 2026-12-23):** Table 2 amplitudes of stars below 1 d, for the same check. TARS matches between neighbours were not counted as evidence, because it uses the same pixels.
 - **Read:** abstract (2026-12-14 backfill). P79's first step is to read the validation section and the column definitions.
 
 **Boyle, A., Bouma, L., & Mann, A. 2026,** "The TESS All-Sky Rotation Survey (TARS)", MAST High Level Science Product. [doi:10.17909/2sff-fn29](https://doi.org/10.17909/2sff-fn29) (checked on DataCite; STScI/MAST; CC BY 4.0).
@@ -131,6 +132,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - P34: amplitudes of slow rotators for `romrot_v0`.
 - **Used for (P147, 2026-12-22):** known periods and amplitudes of the 195 Kepler rotators, and counts of unused stars for the proposed test sets (P154).
 - **Used for (P151, 2026-12-22):** known periods and amplitudes of the 333 Kepler stars among the 570 fresh rotators (SAP and PDCSAP in one ranking).
+- **Used for (P164, 2026-12-23):** periods and Rper of 670 stars below 1 d, to see how many real fast rotators a limit on the wave size would mark (Table 1).
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR tables (P27).
 - **Used for (P96, 2026-12-15):** Table 1 (Teff, Prot, Rper for all 34,030 stars, from VizieR J/ApJS/211/24) compared with the romrot per-type period and amplitude priors; basis for the type-free ranges proposed in P104. Read: the table and its column descriptions.
 
@@ -263,6 +265,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** T9 features (G_ACF, S_ph); P27: removing stars with a Santos period from McQuillan's non-periodic pool (with Santos et al. 2021, 3,158 of 61,793 removed).
 - **Used for (P147, 2026-12-22):** the 10% period agreement and the binary / pulsator flag when counting unused Kepler rotators (P154).
 - **Used for (P151, 2026-12-22):** second source for the known periods of the fresh Kepler rotators (agreement within 10%).
+- **Used for (P164, 2026-12-23):** the same flags for the cooler stars.
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR table (P27).
 
 **Santos, A. R. G., Breton, S. N., Mathur, S., & García, R. A. 2021, ApJS, 255, 17.** "Surface Rotation and Photometric Activity for Kepler Targets. II. G and F Main-sequence Stars and Cool Subgiant Stars." [doi:10.3847/1538-4365/ac033f](https://doi.org/10.3847/1538-4365/ac033f), arXiv:2107.02217
@@ -271,6 +274,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** P27: cleaning the non-periodic pool (as above); P34: amplitudes of slow F/G rotators for `romrot_v0`.
 - **Used for (P147, 2026-12-22):** as Santos et al. 2019, for the hotter stars (P154 counts).
 - **Used for (P151, 2026-12-22):** as Santos et al. 2019, for the hotter stars.
+- **Used for (P164, 2026-12-23):** flags for possible binaries and pulsators among Kepler stars below 1 d.
 - **Read:** not read beyond the VizieR table (P27). Citation verified only.
 
 **Wilson, E. B. 1927, J. Am. Stat. Assoc., 22, 209.** "Probable Inference, the Law of Succession, and Statistical Inference." [doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953) (checked on Crossref).
@@ -565,6 +569,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** Table 3 (Hyades: K2 C4/C13 periods and compiled ground periods, with a code for the adopted source) and Table 4 (Praesepe adopted periods); Gaia membership.
 - **Used for:** P27 Hyades and Praesepe rotators (`tools/validation_set/build_rotators.py`).
 - **Used for (P151, 2026-12-22):** known periods of the Hyades and Praesepe stars among the fresh rotators.
+- **Used for (P164, 2026-12-23):** Table 3, all period columns of two Hyades stars: our short periods are their K2 periods (0.90 d; 0.43 d as second period).
 - **Read:** the VizieR tables and their column notes (P27); the text not recorded.
 
 **Eyer, L., Audard, M., Holl, B., Rimoldini, L., et al. 2023, A&A, 674, A13.** "Gaia Data Release 3. Summary of the variability processing and analysis." [doi:10.1051/0004-6361/202244242](https://doi.org/10.1051/0004-6361/202244242), arXiv:2206.06416
@@ -680,6 +685,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** Pleiades K2 C4 periods (LS plus by-eye vetting), through Godoy-Rivera et al. 2021.
 - **Used for:** P27 cluster rotators.
 - **Used for (P151, 2026-12-22):** known periods of the Pleiades stars among the fresh rotators, through Godoy-Rivera et al. 2021.
+- **Used for (P164, 2026-12-23):** both periods of TIC 440694910 (0.4722 and 0.3702 d, catalogue table through VizieR).
 - **Read:** not recorded (P27 scoping).
 
 **Rimoldini, L., Holl, B., Gavras, P., Audard, M., et al. 2023, A&A, 674, A14.** "Gaia Data Release 3. All-sky classification of 12.4 million variable sources into 25 classes." [doi:10.1051/0004-6361/202245591](https://doi.org/10.1051/0004-6361/202245591), arXiv:2211.17238
@@ -1100,6 +1106,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used for (P142, 2026-12-22):** the second independent period check of the training list (rows brighter than 15 mag with a period), and catalogued variables within 126″ of each star.
 
 - **Used for (P138, 2026-12-22):** looked up around the 91 flagged quiet stars (63 arcsec): five variable neighbours, none closer than 41 arcsec.
+- **Used for (P164, 2026-12-23):** variables within 10 arcmin of the same stars, from the AAVSO interface (names, types, periods, epochs).
 - **Read:** not read. Citation verified only.
 - **Used for (P135, 2026-12-22):** the independent period check of the larger periodic-variable sample (nearest entry with a period within 10″).
 - **Used for (P102, 2026-12-16):** type and period of VSX entries 3–42″ from each drawn star, for the variable-neighbour leak test (`nb_variables.py`); VSX ΔG uses the catalogue maximum (mixed bands).
@@ -1115,6 +1122,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used for:** P103 probe; recommended RR Lyrae truth catalogue for P99.
 - **Used for (P135, 2026-12-22):** truth periods (`PF`, `P1O`) of the RRab and RRc stars in the larger sample, kept only where a non-Gaia VSX period agrees within 1%.
 - **Used for (P142, 2026-12-22):** the same periods for the RR Lyrae stars of the training list, checked against ASAS-SN or a non-Gaia VSX period (1%).
+- **Used for (P164, 2026-12-23):** periods of RR Lyrae stars near the same stars (table `vari_rrlyrae`).
 - **Read:** title and ADS record only; the table itself.
 
 **Gaia Collaboration, De Ridder, J., Ripepi, V., Aerts, C., et al. 2023, A&A, 674, A36.** "Gaia Data Release 3. Pulsations in main sequence OBAF-type stars." [doi:10.1051/0004-6361/202243767](https://doi.org/10.1051/0004-6361/202243767), arXiv:2206.06075
@@ -1157,6 +1165,7 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used for (P142, 2026-12-22):** detached and contact systems of the training list (`I/358/veb`): period, depths, and the phases of the two eclipses, which show whether the light curve really repeats at half the orbit.
 
 - **Used for (P138, 2026-12-22):** looked up around the 91 flagged quiet stars (63 arcsec, VizieR `I/358/veb`): one entry, 59 arcsec from a star flagged for another reason.
+- **Used for (P164, 2026-12-23):** periods, reference times and eclipse phases of eclipsing binaries near stars with a reported period below 1 d (table `vari_eclipsing_binary`), to show that the signal is theirs.
 - **Read:** title and ADS record only.
 
 **Prša, A., Conroy, K. E., Horvat, M., Pablo, H., et al. 2016, ApJS, 227, 29.** "Physics Of Eclipsing Binaries. II. Toward the Increased Model Fidelity." [doi:10.3847/1538-4365/227/2/29](https://doi.org/10.3847/1538-4365/227/2/29), arXiv:1609.08135
@@ -1174,6 +1183,28 @@ Gathered 2026-12-14 for whether P77 needs M-dwarf-like stars. Our standard star 
 - **Used:** the README of `ogle3/OIII-CVS/blg/lpv/`: file list (`OSARGs.dat`, `SRVs.dat`, `Miras.dat`, `ident.dat`), formats (primary, secondary and tertiary periods) and sizes (HTTP headers).
 - **Used for:** P103: what fetching OSARG/SRV truth would take (the OGLE-IV `blg/lpv` that `tools/fetch_ogle_truth.py` reads holds only Miras).
 - **Read:** the catalogue README only.
+
+## Contamination and short periods (P164)
+
+**Chen, X., Wang, S., Deng, L., de Grijs, R., et al. 2020, ApJS, 249, 18.** "The Zwicky Transient Facility Catalog of Periodic Variable Stars." [doi:10.3847/1538-4365/ab9cae](https://doi.org/10.3847/1538-4365/ab9cae), arXiv:2005.08662
+- **Used for (P164, 2026-12-23):** periods and epochs (`Per`, `T0`) of variables near stars with a reported period below 1 d (Table 2 through VizieR, J/ApJS/249/18).
+- **Read:** abstract and the table's columns.
+
+**Coughlin, J. L., Thompson, S. E., Bryson, S. T., Burke, C. J., et al. 2014, AJ, 147, 119.** "Contamination in the Kepler Field. Identification of 685 KOIs as False Positives via Ephemeris Matching Based on Q1-Q12 Data." [doi:10.1088/0004-6256/147/5/119](https://doi.org/10.1088/0004-6256/147/5/119), arXiv:1401.1240
+- **Used for (P164, 2026-12-23):** the idea of matching period and eclipse time between a star and its neighbours to find contamination.
+- **Read:** abstract.
+
+**Kirk, B., Conroy, K., Prša, A., Abdul-Masih, M., et al. 2016, AJ, 151, 68.** "Kepler Eclipsing Binary Stars. VII. The Catalog of Eclipsing Binaries Found in the Entire Kepler Data Set." [doi:10.3847/0004-6256/151/3/68](https://doi.org/10.3847/0004-6256/151/3/68), arXiv:1512.08830
+- **Used for (P164, 2026-12-23):** periods and eclipse times (`Per`, `BJD0`) of binaries near stars with a reported period below 1 d (VizieR J/AJ/151/68).
+- **Read:** abstract and the table's columns.
+
+**Kjeldsen, H., & Bedding, T. R. 1995, A&A, 293, 87.** "Amplitudes of stellar oscillations: the implications for asteroseismology." ADS 1995A&A...293...87K, arXiv:astro-ph/9403015
+- **Used for (P164, 2026-12-23):** the scaling of the strongest oscillation with mass, radius and temperature, to estimate periods of red giants in the quiet pool (with the Sun at 3,090 microHz and an assumed mass of 1.2). Good to a factor of about 2 here.
+- **Read:** abstract; the relation itself is quoted from general knowledge and must be checked in the paper before it is cited.
+
+**Rebull, L. M., Stauffer, J. R., Bouvier, J., Cody, A. M., et al. 2016, AJ, 152, 114.** "Rotation in the Pleiades with K2. II. Multiperiod Stars." [doi:10.3847/0004-6256/152/5/114](https://doi.org/10.3847/0004-6256/152/5/114), arXiv:1606.00055
+- **Used for (P164, 2026-12-23):** TIC 440694910 is listed with two separate periods (catalogue table through VizieR).
+- **Read:** abstract and that table row.
 
 ## Not yet obtained or verified (don't cite until checked)
 - **Harvey, K. L. 1993**, PhD thesis (cited by Weber et al. 2023 for active-region rise times, Ch. 3, Table III). Full reference not checked; not read.

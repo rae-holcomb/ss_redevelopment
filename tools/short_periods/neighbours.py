@@ -5,7 +5,7 @@ Usage: python tools/short_periods/neighbours.py    -> runs/p164/gaia.csv (the st
 import json
 import sys
 
-import catalogs as c
+import sp_catalogs as c
 import numpy as np
 import pandas as pd
 
@@ -51,19 +51,19 @@ def around(s, big, periods) -> tuple:
     gi = [int(np.argmin(c.offset(r.ra, r.dec, g.ra, g.dec))) if len(g) else -1 for r in v.itertuples()]
     dist = np.array([3600 * c.offset(r.ra, r.dec, g.ra.iloc[i], g.dec.iloc[i]) for r, i in zip(v.itertuples(), gi)], float)
     v["G"] = np.where(dist < 3, g.G.to_numpy()[gi], np.nan)
-    v["itself"] = v.sep < 6
+    v["itself"] = v.sep < 10  # half a TESS pixel
     star = dict(star_id=s.star_id, source_id=int(me.source_id), G=me.G, bp_rp=me.bp_rp, M_G=me.G + 5 * np.log10(me.parallax / 100) if me.parallax > 0 else np.nan, parallax=me.parallax, ruwe=me.ruwe, nss=me.nss, gaia_varflag=me.varflag, teff_gaia=me.teff,
                 n_nb_1arcmin=int((oth.sep < 1 / 60).sum()), n_nb_3arcmin=len(oth), nb_light_1arcmin=float((10 ** (-0.4 * (oth[oth.sep < 1 / 60].G - me.G))).sum()), nb_light_3arcmin=float((10 ** (-0.4 * (oth.G - me.G))).sum()))
     return star, v[v.period.notna() & (v.period > 0)].assign(star_id=s.star_id)
 
 
-def match(P: float, v: pd.DataFrame) -> pd.DataFrame:
+def match(P: float, v: pd.DataFrame, tol: float = TOL) -> pd.DataFrame:
     """Variables, not the star itself, with our period, half or twice it."""
     r = v.period.to_numpy()[:, None] / (np.array(FACTORS)[None, :] * P) - 1
     k = np.abs(r).argmin(1)
     off = r[np.arange(len(v)), k]
     reach = (v.sep <= 180) | (v.mag < BRIGHT)
-    return v.assign(factor=np.array(FACTORS)[k], mismatch=off)[(np.abs(off) <= TOL) & reach & ~v.itself]
+    return v.assign(factor=np.array(FACTORS)[k], mismatch=off)[(np.abs(off) <= tol) & reach & ~v.itself]
 
 
 if __name__ == "__main__":
@@ -80,14 +80,13 @@ if __name__ == "__main__":
     M["light_share"] = 10 ** (-0.4 * (M.G.fillna(M.mag) - M.G_star))  # all its light, as a share of the star's
     M["possible"] = M.light_share > M.size_pdcsap
     M.to_csv(RUN / "matches.csv", index=False)
-    # chance: our periods shuffled among the stars of the same field
-    rng, ch = np.random.default_rng(164), {}
+    # chance: the periods of the other stars of the same field, tried on every star; TARS left out (same pixels)
+    ch = {}
     for f, g in s.groupby("field"):
         ids, P = g.star_id.to_list(), g.P_fit.to_numpy()
-        hit = np.array([[len(match(p, V[i])) > 0 for p in P] for i in ids])
-        n = [hit[np.arange(len(P)), rng.permutation(len(P))].mean() for _ in range(1000)]
-        off = hit[~np.eye(len(P), dtype=bool)]
-        ch[f] = dict(stars=len(P), matched=int(np.diag(hit).sum()), by_chance_shuffled=float(np.mean(n) * len(P)), by_chance_other_stars_periods=float(off.mean() * len(P)))
+        for tol in (TOL, 0.002):
+            hit = np.array([[len(match(p, V[i][V[i].table != "TARS"], tol)) > 0 for p in P] for i in ids])
+            ch[f"{f}, within {tol:.1%}"] = dict(stars=len(P), matched=int(np.diag(hit).sum()), by_chance=round(float(hit[~np.eye(len(P), dtype=bool)].mean() * len(P)), 2))
     json.dump(ch, open(RUN / "chance.json", "w"), indent=1)
     print(json.dumps(ch))
     print(M.sort_values(["right", "star_id", "sep"])[["star_id", "set", "right", "P_fit", "name", "table", "kind", "mag", "G", "G_star", "sep", "factor", "mismatch", "possible"]].round(4).to_string())

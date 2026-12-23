@@ -1,0 +1,203 @@
+{
+ "periods below 1 d on the 570": [
+  28,
+  52
+ ],
+ "causes of the wrong ones": [
+  {
+   "field": "Kepler",
+   "cause": "neighbour",
+   "grade": "likely",
+   "n": 3
+  },
+  {
+   "field": "Kepler",
+   "cause": "neighbour",
+   "grade": "shown",
+   "n": 16
+  },
+  {
+   "field": "Kepler",
+   "cause": "unknown",
+   "grade": "",
+   "n": 1
+  },
+  {
+   "field": "Kepler",
+   "cause": "unknown",
+   "grade": "tests disagree",
+   "n": 1
+  },
+  {
+   "field": "cluster",
+   "cause": "published period in doubt",
+   "grade": "likely",
+   "n": 1
+  },
+  {
+   "field": "cluster",
+   "cause": "second star's rotation",
+   "grade": "likely",
+   "n": 2
+  }
+ ],
+ "causes on the quiet stars": [
+  {
+   "cause": "neighbour",
+   "grade": "likely",
+   "n": 1
+  },
+  {
+   "cause": "pulsation",
+   "grade": "hint only",
+   "n": 4
+  },
+  {
+   "cause": "systematic",
+   "grade": "likely",
+   "n": 1
+  },
+  {
+   "cause": "unknown",
+   "grade": "",
+   "n": 1
+  }
+ ],
+ "Kepler stars whose wave comes from a neighbour": [
+  19,
+  21
+ ],
+ "of these shown by two tests": 16,
+ "gone in Kepler": [
+  10,
+  10
+ ],
+ "Kepler over TESS, largest and median": [
+  0.151989,
+  0.0286343
+ ],
+ "neighbour matches against chance": {
+  "Kepler, within 1.0%": {
+   "stars": 21,
+   "matched": 19,
+   "by_chance": 1.65
+  },
+  "Kepler, within 0.2%": {
+   "stars": 21,
+   "matched": 19,
+   "by_chance": 0.25
+  },
+  "cluster, within 1.0%": {
+   "stars": 31,
+   "matched": 1,
+   "by_chance": 0.97
+  },
+  "cluster, within 0.2%": {
+   "stars": 31,
+   "matched": 0,
+   "by_chance": 0.23
+  },
+  "quiet, within 1.0%": {
+   "stars": 7,
+   "matched": 1,
+   "by_chance": 0.33
+  },
+  "quiet, within 0.2%": {
+   "stars": 7,
+   "matched": 1,
+   "by_chance": 0.17
+  }
+ },
+ "neighbour kinds": {
+  "1.0": 4,
+  "2.0": 15
+ },
+ "size limit": 0.005266060198135795,
+ "size limit catches (dev)": [
+  9,
+  0
+ ],
+ "shift limit arcsec": 7.817121014312752,
+ "flag, wrong and right caught": {
+  "dev": {
+   "size_only": [
+    9,
+    0
+   ],
+   "both": [
+    10,
+    0
+   ],
+   "of": [
+    10,
+    15
+   ]
+  },
+  "judge": {
+   "size_only": [
+    11,
+    0
+   ],
+   "both": [
+    11,
+    0
+   ],
+   "of": [
+    14,
+    13
+   ]
+  }
+ },
+ "catalogue match within 0.2%, wrong and right": {
+  "dev": [
+   10,
+   0
+  ],
+  "judge": [
+   9,
+   0
+  ]
+ },
+ "quiet stars caught": [
+  7,
+  7
+ ],
+ "largest shift of a right star, arcsec (all, mean position)": 2.715934,
+ "largest background share among right ones": 0.282775,
+ "known rotation among the candidates of the wrong ones": [
+  15,
+  24
+ ],
+ "second look on quiet stars, new false periods": {
+  "drop": [
+   0,
+   15
+  ],
+  "clean": [
+   0,
+   15
+  ]
+ },
+ "giants among quiet stars": {
+  "set aside": [
+   158,
+   770
+  ],
+  "training": [
+   237,
+   1493
+  ]
+ },
+ "giants among quiet stars with a period below 1 d": [
+  9,
+  15
+ ],
+ "giants with a longer false period": [
+  5,
+  14
+ ],
+ "giants within a factor 2 of the expected period": [
+  8,
+  9
+ ]
+}
