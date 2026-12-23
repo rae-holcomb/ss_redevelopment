@@ -1,0 +1,135 @@
+tic,why,sector,era,on_disk,mb,s_upper
+272270711,missed neighbour,14,30min,False,5.49,7.5
+272270711,missed neighbour,15,30min,False,5.49,7.5
+272270711,missed neighbour,41,10min,False,17.7,13.4
+272270711,missed neighbour,54,10min,False,17.7,13.4
+272270711,missed neighbour,55,10min,False,17.7,13.4
+272270711,missed neighbour,74,200s,False,48.7,27
+272270711,missed neighbour,75,200s,False,48.7,27
+158787121,missed neighbour,14,30min,False,5.49,7.5
+158787121,missed neighbour,15,30min,False,5.49,7.5
+158787121,missed neighbour,40,10min,False,17.7,13.4
+158787121,missed neighbour,41,10min,False,17.7,13.4
+158787121,missed neighbour,53,10min,False,17.7,13.4
+158787121,missed neighbour,54,10min,False,17.7,13.4
+158787121,missed neighbour,55,10min,False,17.7,13.4
+164527291,missed neighbour,14,30min,False,5.49,7.5
+164527291,missed neighbour,26,30min,False,5.49,7.5
+298833502,missed neighbour,15,30min,False,5.49,7.5
+298833502,missed neighbour,26,30min,False,5.49,7.5
+298833502,missed neighbour,40,10min,False,17.7,13.4
+298833502,missed neighbour,41,10min,False,17.7,13.4
+298833502,missed neighbour,53,10min,False,17.7,13.4
+298833502,missed neighbour,54,10min,False,17.7,13.4
+298833502,missed neighbour,55,10min,False,17.7,13.4
+298833502,missed neighbour,75,200s,False,48.7,27
+273876975,missed neighbour,15,30min,False,5.49,7.5
+273876975,missed neighbour,55,10min,False,17.7,13.4
+164828465,"caught, source not settled",14,30min,False,5.49,7.5
+164828465,"caught, source not settled",26,30min,False,5.49,7.5
+164828465,"caught, source not settled",40,10min,False,17.7,13.4
+164828465,"caught, source not settled",41,10min,False,17.7,13.4
+164828465,"caught, source not settled",53,10min,False,17.7,13.4
+164828465,"caught, source not settled",54,10min,False,17.7,13.4
+168814441,"caught, source not settled",14,30min,False,5.49,7.5
+168814441,"caught, source not settled",15,30min,False,5.49,7.5
+168814441,"caught, source not settled",54,10min,False,17.7,13.4
+168814441,"caught, source not settled",55,10min,False,17.7,13.4
+168814441,"caught, source not settled",74,200s,False,48.7,27
+168814441,"caught, source not settled",81,200s,False,48.7,27
+168814441,"caught, source not settled",82,200s,False,48.7,27
+268060506,"caught, source not settled",14,30min,False,5.49,7.5
+268060506,"caught, source not settled",15,30min,False,5.49,7.5
+268060506,"caught, source not settled",41,10min,False,17.7,13.4
+268060506,"caught, source not settled",55,10min,False,17.7,13.4
+273499255,"caught, source not settled",14,30min,False,5.49,7.5
+273499255,"caught, source not settled",15,30min,False,5.49,7.5
+273499255,"caught, source not settled",41,10min,False,17.7,13.4
+273499255,"caught, source not settled",54,10min,False,17.7,13.4
+273499255,"caught, source not settled",55,10min,False,17.7,13.4
+416281912,"caught, source not settled",14,30min,False,5.49,7.5
+416281912,"caught, source not settled",15,30min,False,5.49,7.5
+416281912,"caught, source not settled",40,10min,False,17.7,13.4
+416281912,"caught, source not settled",41,10min,False,17.7,13.4
+416281912,"caught, source not settled",53,10min,False,17.7,13.4
+416281912,"caught, source not settled",54,10min,False,17.7,13.4
+416281912,"caught, source not settled",55,10min,False,17.7,13.4
+122224359,"caught, source not settled",14,30min,False,5.49,7.5
+122224359,"caught, source not settled",40,10min,False,17.7,13.4
+122224359,"caught, source not settled",41,10min,False,17.7,13.4
+122224359,"caught, source not settled",54,10min,False,17.7,13.4
+122224359,"caught, source not settled",55,10min,False,17.7,13.4
+122224359,"caught, source not settled",75,200s,False,48.7,27
+122224359,"caught, source not settled",80,200s,False,48.7,27
+122224359,"caught, source not settled",81,200s,False,48.7,27
+138153583,"caught, source not settled",14,30min,False,5.49,7.5
+138153583,"caught, source not settled",40,10min,False,17.7,13.4
+138153583,"caught, source not settled",41,10min,False,17.7,13.4
+138153583,"caught, source not settled",54,10min,False,17.7,13.4
+138153583,"caught, source not settled",55,10min,False,17.7,13.4
+138153583,"caught, source not settled",81,200s,False,48.7,27
+138153583,"caught, source not settled",82,200s,False,48.7,27
+271969239,"caught, source not settled",14,30min,False,5.49,7.5
+271969239,"caught, source not settled",15,30min,False,5.49,7.5
+271969239,"caught, source not settled",41,10min,False,17.7,13.4
+271969239,"caught, source not settled",54,10min,False,17.7,13.4
+271969239,"caught, source not settled",55,10min,False,17.7,13.4
+271969239,"caught, source not settled",74,200s,False,48.7,27
+271969239,"caught, source not settled",75,200s,False,48.7,27
+138572527,"caught, source not settled",40,10min,False,17.7,13.4
+138572527,"caught, source not settled",41,10min,False,17.7,13.4
+138572527,"caught, source not settled",54,10min,False,17.7,13.4
+138572527,"caught, source not settled",55,10min,False,17.7,13.4
+240178664,"caught, source not settled",14,30min,False,5.49,7.5
+240178664,"caught, source not settled",15,30min,False,5.49,7.5
+240178664,"caught, source not settled",40,10min,False,17.7,13.4
+240178664,"caught, source not settled",41,10min,False,17.7,13.4
+240178664,"caught, source not settled",54,10min,False,17.7,13.4
+240178664,"caught, source not settled",55,10min,False,17.7,13.4
+158429872,"caught, source not settled",14,30min,False,5.49,7.5
+158429872,"caught, source not settled",40,10min,False,17.7,13.4
+158429872,"caught, source not settled",41,10min,False,17.7,13.4
+158429872,"caught, source not settled",53,10min,False,17.7,13.4
+158429872,"caught, source not settled",54,10min,False,17.7,13.4
+175265714,"wrong answer, undecided",44,10min,False,17.7,13.4
+175265714,"wrong answer, undecided",45,10min,False,17.7,13.4
+175265714,"wrong answer, undecided",46,10min,False,17.7,13.4
+175265714,"wrong answer, undecided",72,200s,False,48.7,27
+175265714,"wrong answer, undecided",1751,200s,False,48.7,27
+120253373,"wrong answer, undecided",14,30min,False,5.49,7.5
+120253373,"wrong answer, undecided",26,30min,False,5.49,7.5
+120253373,"wrong answer, undecided",40,10min,False,17.7,13.4
+120253373,"wrong answer, undecided",41,10min,False,17.7,13.4
+120253373,"wrong answer, undecided",53,10min,False,17.7,13.4
+120253373,"wrong answer, undecided",54,10min,False,17.7,13.4
+158272619,"wrong answer, undecided",14,30min,False,5.49,7.5
+158272619,"wrong answer, undecided",15,30min,False,5.49,7.5
+158272619,"wrong answer, undecided",26,30min,False,5.49,7.5
+158272619,"wrong answer, undecided",41,10min,False,17.7,13.4
+158272619,"wrong answer, undecided",53,10min,False,17.7,13.4
+164527740,"wrong answer, undecided",14,30min,False,5.49,7.5
+164527740,"wrong answer, undecided",26,30min,False,5.49,7.5
+164527740,"wrong answer, undecided",40,10min,False,17.7,13.4
+164527740,"wrong answer, undecided",41,10min,False,17.7,13.4
+164527740,"wrong answer, undecided",53,10min,False,17.7,13.4
+164527740,"wrong answer, undecided",54,10min,False,17.7,13.4
+164527740,"wrong answer, undecided",55,10min,False,17.7,13.4
+270953043,"wrong answer, undecided",14,30min,False,5.49,7.5
+270953043,"wrong answer, undecided",15,30min,False,5.49,7.5
+270953043,"wrong answer, undecided",40,10min,False,17.7,13.4
+270953043,"wrong answer, undecided",41,10min,False,17.7,13.4
+270953043,"wrong answer, undecided",54,10min,False,17.7,13.4
+270953043,"wrong answer, undecided",55,10min,False,17.7,13.4
+272278556,"wrong answer, undecided",41,10min,False,17.7,13.4
+272278556,"wrong answer, undecided",54,10min,False,17.7,13.4
+436640602,"wrong answer, undecided",5,30min,False,5.49,7.5
+436640602,"wrong answer, undecided",32,10min,False,17.7,13.4
+436640602,"wrong answer, undecided",43,10min,False,17.7,13.4
+436640602,"wrong answer, undecided",44,10min,False,17.7,13.4
+436640602,"wrong answer, undecided",70,200s,False,48.7,27
+436640602,"wrong answer, undecided",71,200s,False,48.7,27
+440681387,"wrong answer, undecided",42,10min,False,17.7,13.4
+440681387,"wrong answer, undecided",43,10min,False,17.7,13.4
+440681387,"wrong answer, undecided",44,10min,False,17.7,13.4
+440681387,"wrong answer, undecided",70,200s,False,48.7,27
+440681387,"wrong answer, undecided",71,200s,False,48.7,27

@@ -115,3 +115,8 @@ Missed and undecided cases x sectors x cutout size, from the measured rates in `
 - **Consequence:** the background flag is the least tested of the three. Only 2 development cases pass it.
 - **Two counting slips in section 6:** 11 (not 10) judging answers of 1 d and longer are wrong, half or double. The main signals of the second-signal stars are 10 on the development side and 10 on the other, on top of the right answers in the table.
 - Nothing else changed. The geometry test ran as planned the first time.
+
+## Amendment 2 (2026-12-23, AFTER the judging half was counted; no limit and no count of caught or flagged stars changes)
+- **Stress test added** (`stress.py`): contaminated signals are small, so many neighbours are able to make them, while right answers have few able neighbours. To see whether that alone helps the test, every Gaia neighbour of the right answers competes, able or not.
+- **Part C, wording:** "the target itself" became "no compared star is stronger". In two known neighbour cases a harmless neighbour had a light curve and the true source had none, and the old wording read as clean.
+- **Answer key, matching:** where two Gaia stars lie within 4 arcsec of the published place, the one closest in brightness is now taken. This changes the "true source" of TIC 164828465 only.

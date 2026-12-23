@@ -20,6 +20,7 @@ import neighbour_settings as ns
 
 NOT_CHECKED, NEIGHBOUR, NO_SOURCE = "not checked", "another star's light", "another star's light, no source found"
 UNDECIDED, NONE_ABLE = "undecided", "no listed star is bright enough"
+NONE_STRONGER = "no compared star is stronger"  # part C only; the true source may have no light curve, so this is not "clean"
 OUTCOMES = (NOT_CHECKED, NEIGHBOUR, NO_SOURCE, UNDECIDED, NONE_ABLE)
 
 MAX_CHANGE = 1.5  # a star can't lose more than all its light; the rest is room for errors in the light spread and the brightness
@@ -277,7 +278,7 @@ def strength(sectors: list, period: float) -> pd.DataFrame:
 def compare_stars(target: list, neighbours: dict, period: float, ratio: float = 1.5, phase_tol: float = 0.1) -> dict:
     """Whose change is the largest, in flux and not relative to the star's own light? `neighbours`: name -> its sectors. Only sectors both stars have are compared.
 
-    Returns outcome ("source is a neighbour", "the target itself", "undecided", "not checked"), the likely source and a table with one row per neighbour.
+    Returns outcome ("source is a neighbour", "no compared star is stronger", "undecided", "not checked"), the likely source and a table with one row per neighbour.
     """
     T = strength(target, period).set_index("sector")
     rows = []
@@ -301,4 +302,4 @@ def compare_stars(target: list, neighbours: dict, period: float, ratio: float = 
     yes = d[(d.ratio > ratio) & lined & (d.steady > 0.8) & (d.sigma > 4)]
     if len(yes):
         return dict(outcome="source is a neighbour", source=yes["name"].iloc[0], table=d)
-    return dict(outcome="the target itself" if (d.ratio < 1 / ratio).all() else UNDECIDED, source=None, table=d)
+    return dict(outcome=NONE_STRONGER if (d.ratio < 1 / ratio).all() else UNDECIDED, source=None, table=d)

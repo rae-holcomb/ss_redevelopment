@@ -97,7 +97,7 @@ def test_comparison_of_stars_uses_flux_not_relative_size():
     assert r["outcome"] == "source is a neighbour" and r["source"] == "near"
     r = nc.compare_stars(target, dict(far=_lc(300, 0.4, phase=0.5, seed=9)), 0.4)
     assert r["source"] == "far" and abs(r["table"].phase[0]) > 0.45  # upside down
-    assert nc.compare_stars(_lc(300, 0.4), dict(near=_lc(30, 0.4, seed=9)), 0.4)["outcome"] == "the target itself"
+    assert nc.compare_stars(_lc(300, 0.4), dict(near=_lc(30, 0.4, seed=9)), 0.4)["outcome"] == nc.NONE_STRONGER
     assert nc.compare_stars(target, {}, 0.4)["outcome"] == nc.NOT_CHECKED
     assert nc.compare_stars(target, dict(other=_lc(300, 0.4 * 1.003, seed=9)), 0.4)["source"] is None  # a slightly different period drifts out of phase
 

@@ -1023,4 +1023,16 @@ collaborator's pipeline there too if available.
   (SPOC, QLP, our own, Roman products): how the light was collected, where the background was measured, which position and background columns exist. Fixed contamination distances and
   star-specific facts stay out. A missing setting gives "not checked", never the TESS value. Settle the entries while testing on TESS; Roman entries are provisional until real data.
 - **Test:** on the known cases of P164 and P174 with data already on disk; catalogues and Kepler are the answer key only. Needs fast rotators in crowded fields that are not in clusters. Any download is priced and asked for first.
-- Not started; waits for Rae's go-ahead.
+- **First round done (2026-12-23), waits for Rae:** `reports/2026-12-23_p180-neighbour-check/`, code `claude_files/neighbour_check.py` and `neighbour_settings.py`, not connected to anything. Judging half: geometry test 15 of 19
+  neighbour cases, cheap flags 12, no right signal of 125 flagged. Part 3 (comparison of stars) could not be tested: no true source has a TESS light curve on disk. Next: P181-P183.
+
+### P181. Test the neighbour check on real fast rotators in a crowded field (from P180, 2026-12-23)
+- The missing control: weak signals that really belong to the star, in the crowded Kepler field, outside clusters. Kepler measured 144 stars brighter than Kp = 14 at 0.1-1 d (Santos et al. 2019, 2021), 71 of them with the same period in McQuillan et al. 2014.
+- About 50 stars, TESS-SPOC, roughly 0.13 GB (**ask Rae first**). Count right signals flagged with the frozen limits, and test the possible new outcome "the star itself fits best" (score below -9), which was noticed after the count. Leave out stars used in P154 and P140.
+
+### P182. Cleaner background and pixels for the open cases of the neighbour check (from P180, 2026-12-23)
+- All five missed cases have weak waves and a noisy `SAP_BKG`. First, free of cost: remove outliers from the background, fit all sectors with one phase, set a stricter limit for single-sector stars. Develop on the dev half only; the judging half is used up.
+- Then pixels, if still needed: 24 open cases, two sectors each, 15x15 pixels, 0.42 GB (all sectors 2.5 GB; **ask Rae first**). They would also give light curves at the neighbours' positions, which part 3 needs.
+
+### P183. Neighbour check for QLP and our own light curves (from P180, 2026-12-23)
+- QLP files have the background and the centre of light but normalised fluxes and no pixel mask, so the check now says "not checked". Find out how QLP scales its background and turn its aperture ring (header `BESTAP`) into a mask. Our own light curves can simply write out their masks: decide this before the extraction is fixed.
