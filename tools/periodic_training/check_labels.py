@@ -12,6 +12,12 @@ used, or all sectors when it covers fewer than 3 F or F > 10 d.
   pulsators    the strongest Lomb-Scargle peak (0.1 d to a third of the block) is within 1.5 / block length of 1/F (`strongest`); red giants are not tested.
 Verdict, best of the two fluxes: `ok`; `not visible` (neither flux); `label` (visible, but a half-orbit label does not repeat at half, an orbit label does, or
 another period is stronger for a pulsator). A binary whose second minimum cannot be measured passes on visibility alone (`second_seen` = False).
+
+Second version, changed AFTER seeing the first result and plots of its failures (the first verdict is kept as `verdict_v1`):
+  1. a sector whose scatter exceeds half its level is dropped (`bad_sectors`: near-zero flux level);  2. detached binaries with F >= 5 d: a running median 1.5 d wide
+  is removed, because spots and drifts hid clear eclipses;  3. detached minima use 300 bins, with at least 2 points each, because 1% bins flattened narrow eclipses;
+  4. red giants keep the brightness steps between sectors (SAP after crowding correction, one constant per star): scaling each sector alone destroys periods above ~27 d;
+  5. a pulsator whose strongest peak is the label counts as visible.
 Output: datasets/proposed/p142_label_check.csv.   Usage: python tools/periodic_training/check_labels.py [--n N] [--workers W]
 """
 import argparse
@@ -32,33 +38,45 @@ OUT = REPO / "datasets/proposed/p142_label_check.csv"
 RATIOS = np.unique([k / m for k in range(1, 8) for m in range(1, 8) if 0.5 <= k / m <= 2])
 
 
-def load(files: pd.DataFrame, col: str) -> tuple:
+def load(files: pd.DataFrame, col: str, levels: bool = False, bad: list | None = None) -> tuple:
     from astropy.io import fits
     T, Y, S = [], [], []
     for r in files.sort_values("sector").itertuples():
         with fits.open(DATA / r.relpath, memmap=False) as h:
-            d = h[1].data
+            d, hd = h[1].data, h[1].header
             t, y, q = (np.asarray(d[c], float) for c in ("TIME", col, "QUALITY"))
         k = np.isfinite(t) & np.isfinite(y) & (q == 0)
         if k.sum() < 100 or np.median(y[k]) <= 0:
             continue
-        t, y = t[k], y[k] / np.median(y[k])
+        t, y, med = t[k], y[k], np.median(y[k])
+        if 1.4826 * np.median(np.abs(y - med)) > 0.5 * med:
+            if bad is not None:
+                bad.append(r.sector)
+            continue
+        y = (y - (1 - hd["CROWDSAP"]) * med) / hd["FLFRCSAP"] if levels else y / med
         b = np.floor(t * 48).astype(int)
         u, i = np.unique(b, return_inverse=True)
         n = np.bincount(i)
         T.append(np.bincount(i, t) / n)
         Y.append(np.bincount(i, y) / n)
         S.append(np.full(len(u), r.sector))
-    return tuple(np.concatenate(x) for x in (T, Y, S)) if T else (np.array([]),) * 3
+    if not T:
+        return (np.array([]),) * 3
+    if levels:
+        c = np.median(np.concatenate(Y))
+        Y = [v / c for v in Y]
+    return tuple(np.concatenate(x) for x in (T, Y, S))
 
 
-def prepare(t, y, s, F: float) -> tuple:
+def prepare(t, y, s, F: float, detached: bool = False) -> tuple:
     """Detrended series of the block to use."""
     if F < 5:
         w = max(F, 1.0)
         c = np.r_[0, np.cumsum(y)]
         a, b = np.searchsorted(t, t - w / 2), np.searchsorted(t, t + w / 2)
         y = y - (c[b] - c[a]) / (b - a)
+    elif detached:
+        y = y - pd.Series(y, index=pd.to_datetime(t, unit="D")).rolling("1.5D", center=True).median().to_numpy()
     else:
         y = y - 1
     u = np.unique(s)
@@ -89,12 +107,12 @@ def scan(t, y, P) -> tuple:
 
 
 def minima(t, y, F, away: float) -> dict:
-    nb = 100
+    nb = 300 if away < 0.2 and len(y) > 1500 else 100
     b = ((t / F) % 1 * nb).astype(int)
     n = np.bincount(b, minlength=nb).astype(float)
-    if (n < 2).sum() > 15:
+    if (n < 2).sum() > 0.15 * nb:
         return {}
-    m = np.array([np.median(y[b == i]) if n[i] else np.nan for i in range(nb)])
+    m = np.array([np.median(y[b == i]) if n[i] > 1 else np.nan for i in range(nb)])
     res = y - m[b]
     e = 1.4826 * np.median(np.abs(res)) / np.sqrt(np.maximum(n, 1)) * 1.25
     base = np.nanpercentile(m, 85)
@@ -109,13 +127,13 @@ def one(job) -> dict:
     s, files = job
     out = dict(tic=s["tic"], role=s["role"], cls=s["cls"], bin=s["bin"], label_period=s["label_period"])
     F, eb = s["P_cat"], s["cls"].startswith("EB_")
-    rng = np.random.default_rng(s["tic"])
+    rng, bad = np.random.default_rng(s["tic"]), []
     for flux, col in (("sap", "SAP_FLUX"), ("pdc", "PDCSAP_FLUX")):
-        t, y, sec = load(files, col)
+        t, y, sec = load(files, col, s["cls"] == "SR" and flux == "sap", bad)
         if len(t) < 200:
             out[f"{flux}_visible"] = False
             continue
-        t, y = prepare(t, y, sec, F)
+        t, y = prepare(t, y, sec, F, s["cls"] in ("EB_unequal", "EB_near_equal"))
         v, P = scan(t, y, F)
         c = F * np.exp(rng.uniform(np.log(0.55), np.log(1.8), 800))
         c = c[np.min(np.abs(c[:, None] / F / RATIOS - 1), axis=1) > 0.012][:60]
@@ -129,11 +147,11 @@ def one(job) -> dict:
             f = np.arange(3 / T, 10, 0.2 / T)
             p = LombScargle(t, y).power(f, method="fast")
             out |= {f"{flux}_ls_P": 1 / f[p.argmax()], f"{flux}_strongest": abs(f[p.argmax()] - 1 / F) < 1.5 / T, f"{flux}_ls_rel": p[np.abs(f - 1 / F) < 1.5 / T].max() / p.max()}
-    return out | judge(s["cls"], out)
+    return out | dict(bad_sectors=" ".join(map(str, sorted(set(bad))))) | judge(s["cls"], out)
 
 
 def judge(cls: str, o: dict) -> dict:
-    seen = [f for f in ("sap", "pdc") if o.get(f"{f}_visible")]
+    seen = [f for f in ("sap", "pdc") if o.get(f"{f}_visible") or o.get(f"{f}_strongest")]
     if not seen:
         return dict(verdict="not visible", detail="")
     f = max(seen, key=lambda x: o[f"{x}_r2"] - o[f"{x}_ctl"])
@@ -165,6 +183,9 @@ def main() -> None:
         pd.set_option("display.width", 250, "display.max_columns", 60)
         print(d.drop(columns=["role", "bin"]).round(3).to_string())
     else:
+        if OUT.exists():
+            v = pd.read_csv(OUT)
+            d["verdict_v1"] = d.tic.map(v.set_index("tic")["verdict_v1" if "verdict_v1" in v else "verdict"])
         d.round(5).to_csv(OUT, index=False)
     print(pd.crosstab([d.cls, d.role], d.verdict).to_string())
 

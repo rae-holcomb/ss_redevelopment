@@ -13,7 +13,8 @@ periods count too?
 - **Truth:** every period agrees with a second catalogue, and no catalogue we checked disagrees. Both values are in the list.
 - **No overlap** with the P135 test sample, P103's test stars, the validation set, the quiet stars, the Kepler rotators or the fresh rotators.
 - **Main weakness:** only 22 of the 300 EBs have eclipses shallower than 1%, because shallow ones rarely have a second period. 77 are shallower than 5%.
-- **Not checked yet:** the light curves themselves. The files are in, but the signals have not been looked at (P171).
+- **Labels checked in the light curves (P171):** 565 of 606 confirmed. Without the red giants it is 561 of 581; only 4 of 25 red giants repeat at their label. Nineteen main stars would be swapped for spares, which
+  leaves 300 EBs and 184 pulsators, with 16 red giants from the main list on hold.
 - **Something to fix elsewhere:** 13 of the 45 "near-equal" EBs in the P135 test sample have eclipses that are not half an orbit apart, so their half-orbit label looks wrong (P170).
 
 **Downloaded:** all 2,707 files are in `data/p142/lc/` in the main checkout. Each has its planned size, the right star and sector, and both SAP and PDCSAP flux.
@@ -42,6 +43,24 @@ EBs come close to our quiet stars in brightness (medians 11.4 and 11.9). Pulsato
 
 ![agreement](figures/period_agreement.png)
 Most EB periods agree to better than 0.01%. Only the red giants differ by several percent, which is normal for them.
+
+## Label check in the light curves (P171, after the download)
+Each star was folded on its label in SAP and PDCSAP and compared with 60 other periods. For binaries I also measured whether the curve really repeats at half the orbit; for pulsators, whether the label is the strongest period.
+
+![check](figures/label_check.png)
+Look at the last bar: red giants are the one class that fails.
+
+![examples](figures/label_examples.png)
+Folded SAP light curves, binaries on the full orbit. A half-orbit label is right only when the two dips match.
+
+- **Binaries: 346 of 362 confirmed.** Every one shows its signal. The 16 others have the wrong kind of label for their shape: 6 "unequal" systems are nearly equal in TESS (depth ratio 0.81-0.97), 2 "near-equal" ones are not (0.64, 0.69), and 8
+  contact systems have clearly unequal minima (question 3 below).
+- **Pulsators other than red giants: 215 of 219 confirmed.** In the other 4, two gamma Dor and two delta Sct, a different period is stronger.
+- **Red giants: 4 of 25.** They vary strongly, but not with a steady period. Our loader also scales each sector separately by default, which destroys periods above about 27 d; I kept the levels here and most still failed.
+- **Swaps proposed, not applied:** `role_checked` in `datasets/proposed/p142_label_check.csv`. The approved list is unchanged.
+- **The rules changed after the first look.** By the first rules, 545 stars passed. Plots showed faults in the test: narrow eclipses came out too shallow, spots and drifts hid eclipses, and strong pulsators failed the comparison. The
+  revised rules confirm 561, and I accepted 4 more by eye (`by_eye` gives the reason). The first verdicts are kept in `verdict_v1`. The nine weakest non-pulsator passes are all real when plotted.
+- **One bad sector:** TIC 120893542, sector 81, has a flux level near zero, so dividing by it gives values in the thousands. Our loader only refuses levels at or below zero, so training must leave this file out.
 
 ## Exclusions
 Checked on 11,562 candidates before the draw:
@@ -80,7 +99,8 @@ Among the 4,118 candidates with two or more sectors:
 2. **Near-equal eclipses not half an orbit apart:** the light curve does not repeat at half the orbit, so I suggest labelling them with the full orbit. They are left out for now, and the same choice affects P135 (P170).
 3. **Contact systems with clearly unequal minima:** the rule says half the orbit, but alternate minima differ. Left out. Adding them needs a label from you.
 4. **Shallow eclipses:** is 22 enough? The 56 planet systems could fill the gap, since their periods are real, but they are not binaries.
-5. **Long periods:** 38 stars have labels above 13.7 d, including all the red giants. Many may be beyond what the period search reaches, where they teach "decline, out of range" instead. Keep them?
+5. **Red giants:** drop the 21 that do not repeat at their label? I suggest yes, or use them only as "no trustworthy period". The 18 other stars with labels above 13.7 d are fine.
+6. **Accept the 19 swaps?** I suggest yes.
 
 ## Task and goals
 The list part of P142 in `docs/TASKS_PROPOSED.md`. No goal in `goals.json` applies; no pipeline code, frozen list or baseline was touched.
@@ -104,6 +124,8 @@ $PY tools/periodic_training/plan.py            # files and exact sizes
 $PY tools/periodic_training/figures.py reports/2026-12-22_p142-variables-list
 $PY tools/run_notebook.py reports/2026-12-22_p142-variables-list/notebook.ipynb --kernel ss_arm64
 ```
+The label check: `check_labels.py`, then `apply_check.py <report folder>`, both in `tools/periodic_training/`.
+
 Files: `datasets/proposed/p142_training_vars.csv` (list), `p142_files_plan.csv.gz` (plan; also `data/p142/files_plan.csv`), `p142_ambiguous.csv`, `p142_build_summary.json` (all counts).
 Download and file check: `tools/periodic_training/download.py --go`, then `--check`.
 

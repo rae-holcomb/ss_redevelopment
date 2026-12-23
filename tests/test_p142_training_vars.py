@@ -52,3 +52,12 @@ def test_plan_covers_every_star(stars, files):
     cap = stars.set_index("tic").label_period.gt(10).map({True: 13, False: 8})
     assert n.min() >= 2 and (n <= cap.reindex(n.index)).all()
     assert (files["product"] == "spoc").all() and (files.size_bytes > 0).all()
+
+
+def test_label_check_swaps(stars):
+    c = pd.read_csv(P / "p142_label_check.csv").merge(stars[["tic", "cls", "role"]], on="tic", suffixes=("", "_list"))
+    assert len(c) == len(stars) and (c.cls == c.cls_list).all() and (c.role == c.role_list).all()
+    main = c[c.role_checked == "main"]
+    assert (main.final == "ok").all() and (c.final[c.role_checked.isin(["dropped", "hold"])] != "ok").all()
+    want, got = stars[stars.role == "main"].cls.value_counts(), main.cls.value_counts()
+    assert (got.drop("SR") == want.drop("SR").reindex(got.drop("SR").index)).all()

@@ -1001,5 +1001,6 @@ collaborator's pipeline there too if available.
   their label. Decide the label (suggested: P_orb), add an eclipse-phase column, and recount P135's near-equal results. P135 is a test set, so a change needs Rae's OK.
 
 ### P171. Check the P142 labels in the light curves themselves (from P142, 2026-12-22; after the download)
+- **Done 2026-12-22, draft** (in the P142 report): 565 of 606 labels confirmed, 19 swaps proposed, 21 red giants on hold. Waiting for Rae on swaps and red giants.
 - The list is checked against catalogues only. Once the files are in: fold SAP and PDCSAP on the label, half and double; confirm the signal is visible, that near-equal and contact systems repeat at P_orb/2, and that the first
   pulsation period is still the strongest. Replace failures with spares in `spare_order`. This also shows which weak signals are in the data at all.
