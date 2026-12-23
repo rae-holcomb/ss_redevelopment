@@ -215,8 +215,8 @@ def fig_dev():
 
 def fig_unseen():
     u = pd.read_csv(DATA / "unseen_stars.csv.gz")
-    order = ["fast rotator", "DSCT", "RRLYR", "CEP", "T2CEP", "ELL", "ECL", "HB"]
-    lab = dict(zip(order, ["fast rotators\n0.03-0.1 d", "delta Scuti", "RR Lyrae", "Cepheids", "type II\nCepheids", "ellipsoidal\nbinaries", "eclipsing\nbinaries", "heartbeat\nstars"]))
+    order = ["fast rotator", "DSCT", "RRLYR", "CEP", "T2CEP", "ELL", "ECL"]
+    lab = dict(zip(order, ["fast rotators\n0.03-0.1 d", "delta Scuti", "RR Lyrae", "Cepheids", "type II\nCepheids", "ellipsoidal\nbinaries", "eclipsing\nbinaries"]))
     cats = [("right", "#257de0"), ("half", "#8ec1f5"), ("double", "#f2b233"), ("wrong", "#c8402f"), ("declined", "#d5d5d5")]
     fig, axs = plt.subplots(1, 3, figsize=(14, 4.3), sharey=True)
     for ax, w in zip(axs, (("hand", ""), ("frozen", "main"), ("retrained", "main"))):

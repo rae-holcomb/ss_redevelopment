@@ -749,11 +749,18 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Poleski, R., Penny, M., Gaudi, B. S., Udalski, A., et al. 2019, A&A, 627, A54.** "Photometry of K2 Campaign 9 bulge data." [doi:10.1051/0004-6361/201834544](https://doi.org/10.1051/0004-6361/201834544), arXiv:1805.05734
 - **Used:** real space photometry in the bulge: crowding and a ~6.5 h pointing drift gave trends much larger than the signals, fixed with pixel-level decorrelation (MCPM).
 - **Used for:** P49: the one real analogue of time-correlated bulge systematics.
+- **Used for (P158, 2026-12-22):** why trends and correlated noise on hours to days are plausible for Roman bulge photometry (`tools/roman_ranker/NOISE_PLAN.md`). The noise sizes are our guesses, not from this paper.
 - **Read:** partial, through a web-fetch summary (P49).
+
+**Pont, F., Zucker, S., & Queloz, D. 2006, MNRAS, 373, 231.** "The effect of red noise on planetary transit detection." [doi:10.1111/j.1365-2966.2006.11012.x](https://doi.org/10.1111/j.1365-2966.2006.11012.x), arXiv:astro-ph/0608597 (checked on ADS)
+- **Used:** correlated ("red") noise cannot be neglected in transit surveys, although yield predictions usually assume white noise (abstract).
+- **Used for:** P158 (2026-12-22): testing the Roman ranker on correlated noise. No number was taken from it.
+- **Read:** abstract only.
 
 **Roman Observations Time Allocation Committee & Core Community Survey Definition Committees 2025, arXiv:2505.10574.** "Roman Observations Time Allocation Committee: Final Report and Recommendations." [doi:10.48550/arXiv.2505.10574](https://doi.org/10.48550/arXiv.2505.10574)
 - **Used:** the GBTDS design: six fields (~1.7 deg²), 12.1-min cadence in F146, 67 s exposures.
 - **Used for:** `docs/ROMAN_REFERENCE.md`; P34, P35 and P49.
+- **Used for (P158, 2026-12-22):** interruptions within a season (snapshot passes, calibration), the reason for the jump and missing-block noise types; their sizes and lengths are our guesses.
 - **Read:** partial (ar5iv HTML, the GBTDS sections; P49 and the Roman reference).
 
 **Tamburo, P., Muirhead, P. S., & Dressing, C. D. 2023, AJ, 165, 251.** "Predicting the Yield of Small Transiting Exoplanets around Mid-M and Ultracool Dwarfs in the Nancy Grace Roman Space Telescope Galactic Bulge Time Domain Survey." [doi:10.3847/1538-3881/acd1de](https://doi.org/10.3847/1538-3881/acd1de), arXiv:2303.09959
@@ -778,6 +785,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - P34 `romrot_v0`: white-noise floor σ² = σ_WG6² + (0.9 mmag)² (Rae, 2026-11-19).
   - The choice of blending counts.
 - **Used for:** P34 `romrot_v1` (2026-12-14): the same 1.3 ppt noise floor as `romrot_v0`.
+- **Used for (P158, 2026-12-22):** their target of under 0.5 ppt of correlated noise on up to about 12 h (through the P49 survey) sets the middle level of our correlated noise at F146 = 17.
 - **Read:** the passages above and Table 1, in the ar5iv HTML, as full text. The rest only through a machine summary (in P34) and the P49 survey.
 
 ### Roman commissioning datasets (STScI, web documentation, 2026)

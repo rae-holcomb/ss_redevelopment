@@ -989,3 +989,20 @@ collaborator's pipeline there too if available.
 - **Rae (2026-12-22): agreed, this is the next Roman step.** M dwarf-like spot patterns are left out for now: not a priority to retest (P77 stage G: 100% right at 1 d and below, 84-100% at 5 d, no wrong answers; weaker at 15-40 d, noise-free).
 - It has only seen white noise. Add a noise source to `tools/roman_ranker/noise.py` with slow trends and jumps at a few plausible levels, score the frozen ranker on the validation stars with it, then retrain and compare.
 - Look at false short periods (P155), false periods beyond 24.8 d and stars with no signal. Add some stars below 0.1 d, pulsators and eclipsing binaries, which it has never seen. No real Roman data is needed.
+- **Result (2026-12-22, draft, `reports/2026-12-22_p158-roman-ranker-noise/`):** only noise correlated over 0.1-3 d fools the ranker (227 of 848 no-signal light curves get a period at the middle level, 2 on white noise). Retraining on mixed noise cuts bad answers on the test stars from 207 to 75 (strict limit) at the
+  same share of right periods, but 31 of 848 remain with correlated noise alone. Recommended: adopt the retrained ranker with the strict limit (Rae decides). False short periods (P155) stay at 0 on the test stars.
+
+### P160. Tell correlated noise from rotation in Roman light curves (from P158, 2026-12-22)
+- The one noise type that breaks the Roman ranker, even after retraining. False periods sit at 1.5-10 d, about 11 times the noise's memory, some with confidence above 0.95.
+- Ideas, on training and validation stars only: compare each candidate's ACF peaks or power with what a damped random walk fitted to the same light curve would give by chance; repeatability between the two halves of a season, or between seasons.
+- With real data: measure the correlated noise from quiet stars, and use neighbours to remove what they share.
+
+### P161. Remove outliers before the period search on Roman light curves (from P158, 2026-12-22)
+- With 0.5% / 2% of points as outliers the right period is among the candidates for 84% / 76% of visible stars, against 89%. Nothing clips them today. Test a running-median clip on validation stars; it must not cut eclipses or flares that matter. A change to a default needs the TESS sets too.
+
+### P162. A false period shared by many Roman stars (from P158, 2026-12-22)
+- Not covered by P158: a pattern repeating with the dither or calibration schedule would give many stars the same period. Add it as a noise source, and check whether a count of equal periods across a field catches it.
+
+### P163. Two test files that fail together (from P158, 2026-12-22)
+- `tests/test_own_ranker.py::test_limits_let_no_more_quiet_stars_through` fails in a full pytest run: `tools/own_ranker/train.py` and `tools/roman_ranker/train.py` share the module name `train`, and `test_roman_ranker.py` loads its own first. Each file passes alone. On `main` since both branches were merged.
+- Fix: load the module by file path in one of the tests, or rename one script.
