@@ -61,3 +61,12 @@ def test_label_check_swaps(stars):
     assert (main.final == "ok").all() and (c.final[c.role_checked.isin(["dropped", "hold"])] != "ok").all()
     want, got = stars[stars.role == "main"].cls.value_counts(), main.cls.value_counts()
     assert (got.drop("SR") == want.drop("SR").reindex(got.drop("SR").index)).all()
+
+
+def test_final_list_applies_the_swaps_and_leaves_failed_labels_out(stars):
+    f, c = pd.read_csv(P / "p142_training_vars_final.csv"), pd.read_csv(P / "p142_label_check.csv").set_index("tic")
+    assert f.tic.is_unique and set(f.tic) <= set(stars.tic) and (c.final.reindex(f.tic) == "ok").all()
+    main = f[f.role == "main"]
+    eb = main.cls.str.startswith("EB_")
+    assert (eb.sum(), (~eb).sum()) == (300, 184) and (main.role_downloaded == "spare").sum() == 19
+    assert f.set_index("tic").label_period.equals(stars.set_index("tic").label_period.reindex(f.tic))

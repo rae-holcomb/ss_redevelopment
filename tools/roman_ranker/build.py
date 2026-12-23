@@ -68,6 +68,9 @@ def check_overlap(df: pd.DataFrame) -> dict:
 CLIPS = {"w5k5": dict(window=5, n_sigma=5.0), "w5k5iso": dict(window=5, n_sigma=5.0, isolated=True),
          "w5k4iso": dict(window=5, n_sigma=4.0, isolated=True), "w11k5": dict(window=11, n_sigma=5.0),
          **{f"near{k}": dict(method="neighbours", n_sigma=float(k)) for k in (3, 4, 5)}}
+# The working setting for new Roman light curves: outlier removal on (Rae, 2026-12-22, accepting 13 more bad answers where the plan allowed 12).
+# RE-EVALUATE ON REAL ROMAN DATA: the share and size of the outliers are guesses, and the gain depends on them. TESS and the pipeline defaults are unchanged.
+WORKING_FIXES = "near5"
 LONG = {"refine": dict(long_mode="refine"), "fine": dict(long_mode="fine"), "fineref": dict(long_mode="fine+refine")}
 
 
@@ -81,8 +84,8 @@ def parse_fixes(name: str) -> tuple:
     return (clip[0] if clip else None), (dict(lombscargle=long[0]) if long else None)
 
 
-def one_star(job: tuple, outdir: str, noise: str, fixes: str = "none") -> dict:
-    """Feature shard of one training light curve; the light curve is made here, in the worker."""
+def one_star(job: tuple, outdir: str, noise: str, fixes: str = WORKING_FIXES) -> dict:
+    """Feature shard of one training light curve; the light curve is made here, in the worker. ``fixes="none"`` rebuilds the tables made before 2026-12-22."""
     row, f146 = job
     clip, method_kwargs = parse_fixes(fixes)
     lc = nz.light_curve(row, f146, noise)
@@ -144,7 +147,7 @@ def main(argv=None) -> int:
     for split in N_STARS:
         rows = stars[stars.eval_set == split].to_dict("records")
         for m in MAGS:
-            run([(r, m) for r in rows], lambda j: j[0]["star_id"], partial(one_star, noise=nz.TRAINING), OUT / "tables" / f"{split}_m{m}", a.n_workers)
+            run([(r, m) for r in rows], lambda j: j[0]["star_id"], partial(one_star, noise=nz.TRAINING, fixes="none"), OUT / "tables" / f"{split}_m{m}", a.n_workers)
     return 0
 
 

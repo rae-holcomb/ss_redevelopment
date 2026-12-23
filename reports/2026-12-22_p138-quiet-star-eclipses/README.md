@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-22 · **Branch:** `claude/p138-quiet-star-eclipses-a23b35` · **Status:** draft
 
+**Decision (Rae, 2026-12-22):** all six stars left the quiet pool (2,801 pass).
+
 ## Key Question/Problem
 Our TESS training set puts spot signals into real quiet stars and uses the same stars as examples with no period. One of them turned out to be an eclipsing binary that the screening had missed.
 How did it slip through, and how many more are there among the 2,807 stars?

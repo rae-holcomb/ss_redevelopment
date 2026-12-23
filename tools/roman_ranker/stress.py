@@ -36,7 +36,7 @@ KEEP = dict(index=False, float_format="%.9g", compression=dict(method="gzip", mt
 
 def tables(condition: str, rows: pd.DataFrame, name: str, n_workers: int) -> None:
     for m in bd.MAGS:
-        bd.run([(r, m) for r in rows.to_dict("records")], lambda j: j[0]["star_id"], partial(bd.one_star, noise=condition),
+        bd.run([(r, m) for r in rows.to_dict("records")], lambda j: j[0]["star_id"], partial(bd.one_star, noise=condition, fixes="none"),
                NEW / "tables" / condition / f"{name}_m{m}", n_workers)
 
 

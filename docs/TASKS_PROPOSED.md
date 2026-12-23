@@ -909,12 +909,12 @@ collaborator's pipeline there too if available.
 - Near-equal eclipses are labelled P_orb/2, the period the light curve repeats at, with P_orb stored beside it (Rae asked for whatever matches past work; P103 counted them that way).
 
 ### P138. Eclipsing stars left in the quiet and noise lists (from P136, 2026-12-22)
-- **In progress (2026-12-22):** quiet-star recheck with a better eclipse search, run overnight; suspects go to Rae, nothing is removed automatically.
 - **Rae (2026-12-22): TIC 233738966 leaves the quiet pool, done:** `DROP_BY_HAND` in `tools/quiet_stars/spoc_list.py`, list rebuilt (2,807 pass; pool weights updated). The SPOC training trial drops it too.
 - **Rae (2026-12-22): TIC 10002408980 flagged, done** through `benchmarks/noise_exclude_extra.csv`; new clean lists and rescored `_v10` baselines.
 - **Quiet-star part done 2026-12-22 (draft, `reports/2026-12-22_p138-quiet-star-eclipses/`); Rae decides on removals.** The box search finds the eclipses, but the star keeps only one sector, often one with a single eclipse. A separate check (`claude_files/eclipse_screen.py`) flags 90 of 2,807 pool stars: 4 clear (TIC 85790810, 185014825, 33831432, 349373467), 2 doubtful (292516922, 266658981), 84 artefacts. Verdicts: `tools/quiet_stars/eclipse_verdicts.csv`. Removal is one line per star in `DROP_BY_HAND`, then `spoc_list.py list`.
 - Left: search the other SMARTS noise sources for eclipses. Put the new flag in the drive's
   `noise_source_flags.csv.gz`, which `build_train_sample.py`, `build_dev_medium_b.py` and `build_feature_tables.py` read directly.
+- **Merged; all six stars removed (Rae, 2026-12-22)** through `DROP_BY_HAND`: 2,801 stars pass. The four clear ones are still among the 1,493 training stars of the saved TESS rankers (no period was given to any of them, so no rebuild); the next training set must be drawn from the new list.
 
 ### P141. Our own TESS ranker: adopt it as the starting point, then improve it (from P99's SPOC design; direction set by Rae, 2026-12-22)
 - **First part done 2026-12-22 (draft, `reports/2026-12-22_p147-real-star-losses/`):** one own ranker per flux saved in `runs/own_ranker_v0/{sap,pdcsap}` (main checkout; rebuild with `tools/own_ranker/train.py`, ~80 s). Right / wrong on the 130: SAP 61 / 18, PDCSAP 63 / 20; on the 195: 95 / 21, 82 / 17.
@@ -931,18 +931,9 @@ collaborator's pipeline there too if available.
 - **From the design, still valid:** About 2,860 quiet stars and 8,900 signals; 250 to 2,000 training stars, and 1, 2 or 4 signals per star, 3 seeds each. About 20 min of computing per flux after 1-1.5 h of reading. Rae's local run.
 
 ### P142. Real EBs and pulsators for the SPOC training set (from P99's SPOC design, 2026-12-22; after P141, needs Rae's OK for about 2 GB)
-- **Rae (2026-12-22): draft the list now;** in progress in a session. The download waits for Rae to approve the exact list.
 - About 300 EBs and 200 pulsators with periods checked against a second source, labelled by P103's rules. Exclude all of `p135_periodic_vars.csv`, P103's test stars and the validation set.
 - **List drafted and all 606 stars downloaded (Rae's OK, 2026-12-22), files checked, `data/p142/lc`; next P171:** `datasets/proposed/p142_training_vars.csv`, `reports/2026-12-22_p142-variables-list/`.
-
-### P144. Report a TESS period only when SAP and PDCSAP agree (from P139's last tests, 2026-12-22; idea, needs Rae's OK)
-- **Measured on fresh stars 2026-12-22 (with P151, draft).** Right, of 570 stars: both agree 172 of 196, SAP only 43 of 69, PDCSAP only 19 of 26, disagree 13 of 19. Half periods are rare with our own ranker (4 of 241), so instead: "may be off by a factor of 2" for PDCSAP periods of 7 d or longer that SAP does not confirm (9 of 15 right, 5 double). Flags are for Rae to choose.
-- Seen after the fact, so it needs fresh stars. SMARTS-trained ranker at its own limit, PDCSAP alone against both within 10%, right / wrong: 195 Kepler rotators 80 / 19 to 65 / 6; 130 real rotators 64 / 15 to 43 / 6.
-  At the quiet-star limit, 21 of 1,493 quiet stars get a period in PDCSAP and none in both. Costs a fifth to a third of the right periods. It targets slow rotators that PDCSAP reports at half their period.
-- Repeat with our own rankers (P141), one per flux, on rotators not used before.
-- **Rae (2026-12-22): flag rather than withhold.** Flag PDCSAP periods near or above 10 d as possible half periods, and report periods found in only one of SAP and PDCSAP, with a flag. This replaces "report only when both agree"; the test on fresh rotators now measures how reliable each flag group is.
-- **First look (coordinator, 2026-12-22; 195 Kepler rotators, SMARTS-trained ranker at its own limit, right / wrong, from `reports/2026-12-22_p139-last-tests/data/test1/per_star.csv.gz`; these stars suggested the idea, so not a test):**
-  by reported PDCSAP period: below 8 d 59 / 8, **8-10 d 14 / 11 (6 of them half periods)**, above 10 d 7 / 0. By agreement: both agree 65 / 6, PDCSAP only 14 / 11, SAP only 16 / 3. So the half-period flag should start at about 8 d, not 10 d (threshold not decided), and SAP-only periods look worth reporting.
+- **List final (Rae, 2026-12-22):** 300 binaries and 184 pulsators, `datasets/proposed/p142_training_vars_final.csv` (P171 in `TASKS_DONE.md`). Next: use them when the full training set is built. Still open: labels of near-equal eclipses not half an orbit apart (P170) and of contact systems with unequal minima; only about 20 shallow eclipses.
 
 ### P146. Scope light curves from the Roman commissioning data (Rae, 2026-12-22; ON HOLD)
 - **On hold (Rae, 2026-12-22):** the M13 and LMC data will probably not resemble Season 1 closely. They may help us get used to the file formats, but **no ranker or training set is built on them.** If picked up again, the scope is file formats only. The notes below are kept for that.
@@ -963,11 +954,6 @@ collaborator's pipeline there too if available.
 - **Step 2:** small trials of the best two or three ideas, one at a time.
 - **Test stars first:** the 130 real rotators and 195 Kepler rotators are nearly used up. Use them for diagnosis, and propose a fresh development set of real rotators and a separate judging set before any method is tuned. The locked 30% stays locked.
 
-### P151. One ranking from SAP and PDCSAP together (from P147 step 1, 2026-12-22; recommended first trial, needs Rae's OK)
-- **Done 2026-12-22 (draft, `reports/2026-12-22_p151-two-flux-ranker/`).** 285 judging stars, right / wrong: SAP 103 / 26, PDCSAP 101 / 23, simple rule 115 / 25, new ranker 118 / 24. The ranker beats both fluxes but not clearly the simple rule, which is recommended. **Open for Rae:** adopt it, and which flags.
-- Pool the candidates of both fluxes, measure each in both, add the strengths, their ratio and whether both propose it; train on the existing fake stars (P139 tables). No download. Ceiling on the 325: +31 right over PDCSAP alone, +20 over SAP.
-- Own rankers, same period in both: 125 of 143 right, and 1 of 1,493 quiet stars. SAP only 26 of 36, PDCSAP only 10 of 23. Extends P144. Judge on P154's stars.
-
 ### P152. Features for signals that change (from P147 step 1, 2026-12-22; with or after P151)
 - Strength of the period against quiet stars of the same brightness (`tools/own_ranker/visible.py`), share of sectors that show it, agreement between single sectors. Aims at the 24 declined and 31 badly ranked PDCSAP stars; most of the declined ones are clear, evolving waves at 5-16 d.
 - Same task or separate: add second signals to the fake stars (only after the study of real two-signal stars, P174; Rae, 2026-12-22), and SAP hosts with typical noise (matched fakes have ~2.4 times the other variation of real rotators in SAP).
@@ -984,23 +970,13 @@ collaborator's pipeline there too if available.
 
 - **Result (2026-12-22, draft):** the Roman ranker reports none (81 before, 0 now, of 6,273 light curves) and keeps the true fast rotators, so a separate check is not needed for white noise. Look again with less ideal noise (P158). The hand-set checks still have the problem.
 
-### P157. Refine long periods from the Lomb-Scargle search on one Roman season (from P145, 2026-12-22)
-- The search steps by one cycle per season (`samples_per_peak=1`), so its longest interior peak is always 71 d / 3 = 23.665 d. The Roman ranker reports that exact value 46 times, 11 of them bad; 35 were never refined because the comb fit failed.
-- Test: a finer step at periods above about a tenth of the season, or a refit of the peak, on validation stars first. A change to a default needs the TESS sets too (two-set rule).
-- **Result (2026-12-22, draft, `reports/2026-12-22_p161-p157-roman-outliers-long-periods/`):** the first ACF peak lies beyond 26.0 d, so the second tooth falls past the ACF's end and the fit fails. A finer search with refined peaks (`long_mode="fine+refine"`, off by default) removes 23.665 d. On new test stars it gives
-  152 to 167 right at 10-24.8 d, but hardly any more within 10% of the equatorial period, and one value near 30 d still repeats for 5 stars. Suggested: leave off, see P167.
-
 ### P160. Tell correlated noise from rotation in Roman light curves (from P158, 2026-12-22; ON HOLD until real Roman data)
 - **On hold (Rae, 2026-12-22):** real correlated noise will probably not look like our simulated version, so this would have to be redone. Until then, treat Roman periods of about 1.5-10 d as less certain, especially for weak signals.
 - **When real light curves arrive:** (1) measure how strong the correlated noise is in quiet stars, and on what timescales; (2) check how much of it neighbouring stars share; (3) rebuild the ranker on that noise, and only then decide whether it needs a special test.
 - The one noise type that breaks the Roman ranker, even after retraining. False periods sit at 1.5-10 d, about 11 times the noise's memory, some with confidence above 0.95.
 - Ideas, on training and validation stars only: compare each candidate's ACF peaks or power with what a damped random walk fitted to the same light curve would give by chance; repeatability between the two halves of a season, or between seasons.
 - With real data: measure the correlated noise from quiet stars, and use neighbours to remove what they share.
-
-### P161. Remove outliers before the period search on Roman light curves (from P158, 2026-12-22)
-- With 0.5% / 2% of points as outliers the right period is among the candidates for 84% / 76% of visible stars, against 89%. Nothing clips them today. Test a running-median clip on validation stars; it must not cut eclipses or flares that matter. A change to a default needs the TESS sets too.
-- **Result (2026-12-22, draft, `reports/2026-12-22_p161-p157-roman-outliers-long-periods/`):** a neighbour rule (`clip_outliers(method="neighbours")`, `near5`; off by default) gives 35.6% to 38.5% right on new test stars with all five noise types, and spares fast signals, which running medians damage. Bad answers go from 69 to 82,
-  one more than the plan allowed. **Waits for Rae:** use it in the Roman scripts? Suggested yes.
+- **Also on the first real Roman light curves (Rae, 2026-12-22): re-evaluate outlier removal (P161).** Measure the real share, size and length of outliers, then compare on and off at equal bad answers.
 
 ### P162. A false period shared by many Roman stars (from P158, 2026-12-22)
 - Not covered by P158: a pattern repeating with the dither or calibration schedule would give many stars the same period. Add it as a noise source, and check whether a count of equal periods across a field catches it.
@@ -1017,21 +993,12 @@ collaborator's pipeline there too if available.
 - 22 of the 30 periods that are wrong in both SAP and PDCSAP are below 1 d, with waves of 0.01-0.07% that repeat in both light curves. On Kepler stars, 0 of 16 agreed periods below 1 d are right; on cluster stars 28 of 31.
 - Sort them into pulsation, close companion and neighbour's light: temperature and brightness, number of frequencies, pixel position of the signal, neighbours within the aperture. Then a flag, and a second look for the longer period (P153).
 
-### P165. False periods of the simple rule and the two-flux ranker on quiet stars never used in training (from P151, 2026-12-22)
-- The tune and judge sides of the P139 sky split are on Data_Vault. Build their SAP and PDCSAP tables and score once with the frozen limits (`tools/own_ranker/two_flux_frozen.json`). Expected: about 1.5% get a period.
-- **Done 2026-12-22 (in the P151 report, draft).** 770 stars, 11 expected: simple rule 9, two-flux ranker 15, SAP 6, PDCSAP 10; all within the 95% ranges. "Both agree" flag: 0 of 770. These stars have now been seen once for this.
-
 ### P166. Let the two-flux ranker see how signals change (from P151, 2026-12-22; joins P152)
 - The two-flux ranker declines clear, evolving SAP waves at 8-14 d that the simple rule reports. Add the P152 measures (share of sectors that show the period, strength against quiet stars of the same brightness) in both fluxes. Its lead over the simple rule (+4, range -8 to 15) needs more test stars or a larger gain to be proven.
 
 ### P170. Near-equal eclipses that are not half an orbit apart (from P142, 2026-12-22)
 - In the P135 test sample, 13 of 45 "near-equal" systems have catalogue eclipses more than 0.02 of an orbit away from the half-way point (11 of them more than 0.05), so the light curve does not repeat at P_orb/2, yet that is
   their label. Decide the label (suggested: P_orb), add an eclipse-phase column, and recount P135's near-equal results. P135 is a test set, so a change needs Rae's OK.
-
-### P171. Check the P142 labels in the light curves themselves (from P142, 2026-12-22; after the download)
-- **Done 2026-12-22, draft** (in the P142 report): 565 of 606 labels confirmed, 19 swaps proposed, 21 red giants on hold. Waiting for Rae on swaps and red giants.
-- The list is checked against catalogues only. Once the files are in: fold SAP and PDCSAP on the label, half and double; confirm the signal is visible, that near-equal and contact systems repeat at P_orb/2, and that the first
-  pulsation period is still the strongest. Replace failures with spares in `spare_order`. This also shows which weak signals are in the data at all.
 
 ### P172. Make the eclipse check cleaner and use it when quiet stars are added (from P138, 2026-12-22)
 - 59 of its 84 false flags are folds of ramps at the ends of data stretches. Leave folded dips within about 0.5 d of a stretch end out of the count, and mark dips where the background jumps (asteroids). Set and test it on new quiet stars, since these have been looked at.

@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-22 · **Branch:** `claude/p142-variables-list-e33b72` · **Status:** draft; download approved by Rae and complete (2026-12-22)
 
+**Decision (Rae, 2026-12-22):** the 19 swaps are made and the 21 red giants left out: `datasets/proposed/p142_training_vars_final.csv`.
+
 ## Key Question/Problem
 Our TESS ranker trains on fake spot signals in quiet stars, so it has never seen a real eclipsing binary (EB) or pulsator. Which real ones, with periods we can trust, should we download to teach it that their
 periods count too?

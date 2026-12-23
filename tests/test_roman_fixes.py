@@ -50,7 +50,7 @@ def test_no_fixes_is_the_pipeline_as_it_was(tmp_path):
     task = dict(kind="synthetic", lc=nz.light_curve(row, 19), star_id=str(row["star_id"]), context=dict(noise_tic=int(row["seed"]), label_source="romrot_ranker"))
     task["lc"].params["mission"] = bd.bft.sc.ROMAN.name
     out = []
-    for name, run in (("a", lambda d: bd.one_star((row, 19), d, "white_v0")),
+    for name, run in (("a", lambda d: bd.one_star((row, 19), d, "white_v0", "none")),
                       ("b", lambda d: bd.bft.build_one_star(task, d, bd.bft.sc.DEFAULT_PIPELINE_METHODS, bd.bft.ev.REL_TOL))):
         (tmp_path / name).mkdir()
         assert run(str(tmp_path / name))["error"] is None
@@ -150,3 +150,10 @@ def test_new_test_stars_overlap_nothing():
     s = fx.stars("ranker_test")
     o = fx.overlap()     # raises on any shared id, seed or drawn value
     assert len(s) == fx.N_TEST and s.star_id.is_unique and o["new stars"]["seeds"] == [26_000_000, 26_000_000 + fx.N_TEST - 1]
+
+
+def test_new_roman_light_curves_are_cleaned_by_default(tmp_path):
+    """Rae, 2026-12-22: outlier removal is on in the Roman scripts; to be re-evaluated on real Roman data."""
+    row = nz.v2a.load().iloc[2500].to_dict()
+    assert bd.WORKING_FIXES == "near5" and bd.one_star((row, 19), str(tmp_path), "outliers_mid")["error"] is None
+    assert pickle.loads(next(tmp_path.glob("*.pkl")).read_bytes())["star"]["n_clipped"] > 0

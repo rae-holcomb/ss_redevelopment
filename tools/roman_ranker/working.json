@@ -1,0 +1,8 @@
+{
+ "ranker": "roman_ranker_noise_v0",
+ "limits": "frozen_roman_ranker_noise_v0.json",
+ "limit": "main",
+ "light_curve_fixes": "near5",
+ "adopted": "Rae, 2026-12-22",
+ "re_evaluate": "On real Roman light curves as soon as we have them: the ranker, its limit and the outlier removal. The outlier share and size are guesses, and outlier removal gave 13 more bad answers where the plan allowed 12."
+}

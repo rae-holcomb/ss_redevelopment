@@ -101,3 +101,13 @@ def test_rank_limit_equals_confidence_limit(tc):
     quiet, real = wide(tf, qc, qc, [1] * 4, [3] * 4), wide(tf, [0.75, 0.7, 0.65], [0.75, 0.7, 0.65], [1] * 3, [3] * 3, ref=dict(sap=qc, pdcsap=qc))
     got = tf.rule_answers(real, tf.rule_limits(quiet, 2))
     assert got["SAP"].period.notna().tolist() == (real.sap_conf > tf.j2.limit(qc, 2)).tolist() == [True, False, False]
+
+
+def test_report_flags(tc):
+    tf = tc.tf
+    #            both agree, SAP only, PDCSAP long, short, nothing
+    w = wide(tf, [.9, .9, .1, .9, .1], [.9, .1, .9, .9, .1], [5, 9, 3, .5, 4], [5.1, 3, 9, .5, 8])
+    w["sap_q"], w["pdcsap_q"] = [2, 1, 900, 2, 900], [1, 900, 1, 1, 900]
+    r = tf.report(w, {k: (275, 7) if k == "agree or strong" else 0 for k in tf.RULES})
+    assert list(r.agreement) == ["both agree", "SAP only", "PDCSAP only", "both agree", ""] and list(r.flux) == ["PDCSAP", "SAP", "PDCSAP", "PDCSAP", ""]
+    assert list(r.maybe_factor_2) == [False, False, True, False, False] and list(r.below_1d) == [False, False, False, True, False]

@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-22 · **Author:** Claude session (P161, P157) · **Branch:** claude/p161-p157-roman-fixes-cd1e13 · **Status:** draft
 
+**Decision (Rae, 2026-12-22):** outlier removal is on in the Roman scripts, accepting the one-answer miss; it must be re-evaluated on real Roman data. The long-period fix stays off, and the present ranker stays.
+
 ## Key Question/Problem
 Our period search on simulated Roman light curves has two known weak spots. A few wild points hide periods it would otherwise find, and its steps at long periods are so coarse that many stars get exactly the same period, 23.665 d. Can two simple changes fix this without damaging real signals or adding false periods?
 

@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-22 · **Author:** two-flux session · **Branch:** `claude/interesting-mirzakhani-9c583c` · **Status:** draft, for Rae's review
 
+**Decision (Rae, 2026-12-22):** the simple rule and its four flags are adopted as the working TESS method; the new ranker is not.
+
 ## Key Question/Problem
 TESS gives two versions of each light curve, SAP (little cleaning) and PDCSAP (strong cleaning), and each finds rotators the other misses. Is it better to train one ranker on both, or is a simple rule on our two existing rankers enough? And how reliable is a period found in only one of them?
 

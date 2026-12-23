@@ -29,6 +29,7 @@ OUT = tr.j.RUNS / "two_flux_v0"
 FL = ("sap", "pdcsap")
 TOL = 0.1
 LIMITS = dict(main=21, strict=14, loose=59)  # quiet stars that may get a period, of 1,493
+FACTOR_2_FROM_D = 7.0
 RULES = ["SAP", "PDCSAP", "both agree", "either one", "agree or strong"]
 MATCHED = ["rank", "strength", "log_redchi", "passed_gates", "n_failed_gates", "mean_height_snr", "combined_method_strength", "n_methods_recognize_as_peak"]
 STAR = ["r_var", "flicker_std", "von_neumann_eta", "flux_std"]
@@ -211,6 +212,20 @@ def group(w: pd.DataFrame) -> np.ndarray:
     """P144's flag from the two saved rankers at their saved limits."""
     s, p = w.sap_reported.to_numpy(bool), w.pdcsap_reported.to_numpy(bool)
     return np.select([s & p & near(w.sap_period, w.pdcsap_period), s & p, s, p], ["both agree", "disagree", "SAP only", "PDCSAP only"], "none")
+
+
+def report(w: pd.DataFrame, limits: dict) -> pd.DataFrame:
+    """The working TESS method (Rae, 2026-12-22): the simple rule "agree or strong" with its flags; `limits` is two_flux_frozen.json's rule_limits["main"].
+
+    period, outcome, flux (whose period is given), agreement (`group`, at the saved single-flux limits; "none" becomes "weak": only the rule's own limits report it),
+    maybe_factor_2 (PDCSAP period of 7 d or longer that SAP does not confirm) and below_1d. All but the period are blank when nothing is reported."""
+    a = rule_answers(w, limits)["agree or strong"]
+    yes, g, sap = a.period.notna().to_numpy(), group(w), (w.sap_q < w.pdcsap_q).to_numpy()
+    a["flux"] = np.where(yes, np.where(sap, "SAP", "PDCSAP"), "")
+    a["agreement"] = np.where(yes, np.where(g == "none", "weak", g), "")
+    a["maybe_factor_2"] = yes & ~sap & (a.period >= FACTOR_2_FROM_D).to_numpy() & (g != "both agree")
+    a["below_1d"] = yes & (a.period < 1).to_numpy()
+    return a
 
 
 def group_of(P, w: pd.DataFrame) -> np.ndarray:

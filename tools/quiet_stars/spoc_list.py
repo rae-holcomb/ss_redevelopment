@@ -47,8 +47,10 @@ TOPUP_OUT = PROPOSED / "p113_spoc_topup_candidates.csv"
 QLP_TEST = DATA / "p113" / "qlp_period_test.csv"
 #: drop reason by QLP class
 DROP_QLP = {"periodic_low_amplitude": "qlp_period_in_spoc", "variable": "qlp_variable_period_in_spoc"}
-#: stars dropped by hand: the screen missed them. 233738966: 6% eclipses every 9.27 d, found by P136 (Rae, 2026-12-22)
-DROP_BY_HAND = {233738966: "eclipsing_binary"}
+#: stars dropped by hand: the screen missed them. 233738966: 6% eclipses every 9.27 d, found by P136 (Rae, 2026-12-22).
+#: The other six: found by the eclipse recheck P138 (reports/2026-12-22_p138-quiet-star-eclipses/; Rae, 2026-12-22): four with repeating dips, two with one clean dip each.
+DROP_BY_HAND = {233738966: "eclipsing_binary", 85790810: "eclipsing_binary", 185014825: "repeating_dips", 33831432: "repeating_dips",
+                349373467: "repeating_dips", 292516922: "single_dip_doubtful", 266658981: "single_dip_doubtful"}
 KEEP = ["quiet", "systematic_common_mode"]
 #: P102's common-mode cap (reports/2026-12-16_p102-quiet-stars/make_figures.py)
 CM_MAX_SHARE = {"default": 1 / 3, "cvz_multiyear": 0.5, "single_year_multi_200s": 0.5}

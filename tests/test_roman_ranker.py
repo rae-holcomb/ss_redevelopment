@@ -26,7 +26,7 @@ def test_white_noise_source_reproduces_romrot_v2a(j, m):
 def test_training_path_gives_the_scorecard_candidates(tmp_path):
     import pickle
     task = bd.bft.sc.build_romrot_tasks("romrot_v2a_m19")[900]
-    for d, fn, job in (("a", lambda j, o: bd.one_star(j, o, "white_v0"), (task["row"], 19)), ("b", bd.dev_star, task)):
+    for d, fn, job in (("a", lambda j, o: bd.one_star(j, o, "white_v0", "none"), (task["row"], 19)), ("b", bd.dev_star, task)):
         (tmp_path / d).mkdir()
         assert fn(job, str(tmp_path / d))["error"] is None
     x, y = (pickle.loads(next((tmp_path / d).glob("*.pkl")).read_bytes()) for d in "ab")

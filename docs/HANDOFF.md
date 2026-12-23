@@ -16,11 +16,13 @@ better. I would rather move to our own self-created training LCs, even if they h
 ## Do first
 **Updated 2026-12-22 (coordinator #7). Done and merged:** the full Roman scorecard (installed as baseline), our own TESS rankers with a trace of where real stars are lost (`reports/2026-12-22_p147-real-star-losses/`), and the working preliminary Roman ranker (`reports/2026-12-22_p145-roman-ranker/`, strict limit).
 The Roman ranker was then retrained on mixed noise and replaced (`reports/2026-12-22_p158-roman-ranker-noise/`, `runs/roman_ranker_noise_v0/`, strict limit), and 570 fresh TESS rotators are in `data/p147/`.
-1. **Roman: outlier removal and the coarse long-period search (P161, P157),** in progress in a session. Correlated noise (P160) is on hold until real data (Rae); shared false periods (P162) later.
-2. **One ranking from SAP and PDCSAP together (P151),** in progress in a session: develop on the 285 development stars, judge once on the 285 judging stars; then changing-spot features (P152) and slow rotators (P153).
-3. **SAP / PDCSAP flags (P144):** flag one-flux and possible half periods, don't withhold.
+1. **Working TESS method (Rae, 2026-12-22):** the simple rule on SAP and PDCSAP with four flags, `two_flux.report` (`reports/2026-12-22_p151-two-flux-ranker/`). All 570 fresh rotators and 770 unused quiet stars have now been seen once.
+2. **Working Roman setting:** `tools/roman_ranker/working.json`: the mixed-noise ranker, strict limit, outlier removal on. **Re-evaluate all of it, outlier removal included, on real Roman data (Rae).** Correlated noise (P160) waits for real data; shared false periods (P162) later.
+3. **Training stars ready:** 2,801 quiet stars after the eclipse recheck (P138), 300 real binaries and 184 pulsators (P142, `p142_training_vars_final.csv`).
+4. **In progress:** real stars with two signals (P174; no injections until Rae says so), and a butterpy pull request for Zach: proposal only, Rae reviews it, nothing is sent to his repository or to him.
+5. **Next for TESS:** changing-spot features (P152), slow rotators (P153), periods below 1 d (P164), then the full training set.
 
-Can wait: quiet-star screen fix for deep, narrow eclipses (P138; do it before a full training set), type classifier (T29), slow rotation in `unpopular` light curves (P128), RRN set-up (P111), 2-minute SPOC light curves (P143).
+Can wait: a cleaner eclipse check for new quiet stars (P172), type classifier (T29), slow rotation in `unpopular` light curves (P128), RRN set-up (P111), 2-minute SPOC light curves (P143).
 
 ## What we know that matters for this
 - **PDCSAP** keeps 0.78 of the signal at 8-12 d, 0.27 at 12-16 d, 0.22 at 16-24 d, and the ranker then reports many slow rotators at half their period, *below* 10 d. **SAP** keeps slow signals but has orbit-tied false periods near 13.7 d and finds fewer fast rotators.
@@ -30,7 +32,7 @@ Can wait: quiet-star screen fix for deep, narrow eclipses (P138; do it before a 
 - **`unpopular`:** the current version stays; TGLC is paused until Robby's pipeline arrives.
 
 ## Open with Rae
-- SAP or PDCSAP as the main light curve; whether to adopt the agreement rule after a test; when to build the full training set (about 2,800 stars).
+- When to build the full training set (about 2,800 stars).
 - **Pixel cutouts (88 GB, `data/p112/cutouts`, `data/p124/cutouts`) stay on the laptop for now (Rae, 2026-12-22).** The scheduled copy is paused, not deleted. Clean up later (`docs/DATA_LOG.md`): verified copy to Data_Vault, Rae's OK, delete, then leave links at the old paths, because `tools/lc_pilot/` reads them.
 - `data/p114` (1.3 GB of EB light curves): keep until the ranker features are built, or move.
 - About 60 reports still say "draft": the label changes only when Rae has reviewed them.
@@ -41,7 +43,7 @@ Can wait: quiet-star screen fix for deep, narrow eclipses (P138; do it before a 
 - Before archiving a session, copy ignored `runs/` and `data/` files out of its worktree and compare checksums: archiving can delete them.
 - Branches that look unmerged but need nothing: `claude/awesome-bohr-ba2494` (its P131 content is on `main` in a later version). Old ones, not reviewed by #6: `p77-noise-free-build` (one wording commit), the two SMARTS release-note branches, three `t31`/`t32` branches.
 - `project_story/PROJECT_STORY.md` is Rae's private overview, kept out of git. Never commit or publish it.
-- Next free task number: **P146**. Give parallel sessions separate number ranges.
+- Next free task number: **P177**. Give parallel sessions separate number ranges.
 
 ## Coordinator rules
 - **Role (Rae):** coordinate. Set up agent sessions for self-contained tasks, check their results against the raw tables, report in plain language.

@@ -1073,3 +1073,44 @@ Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Ra
 - `tests/test_own_ranker.py::test_limits_let_no_more_quiet_stars_through` fails in a full pytest run: `tools/own_ranker/train.py` and `tools/roman_ranker/train.py` share the module name `train`, and `test_roman_ranker.py` loads its own first. Each file passes alone. On `main` since both branches were merged.
 - Fix: load the module by file path in one of the tests, or rename one script.
 - **Fixed at merge (2026-12-22):** `tests/test_own_ranker.py` forgets the shared module names after loading; no assertion changed.
+
+### P144. Report a TESS period only when SAP and PDCSAP agree (from P139's last tests, 2026-12-22; idea, needs Rae's OK)
+- **Measured on fresh stars 2026-12-22 (with P151, draft).** Right, of 570 stars: both agree 172 of 196, SAP only 43 of 69, PDCSAP only 19 of 26, disagree 13 of 19. Half periods are rare with our own ranker (4 of 241), so instead: "may be off by a factor of 2" for PDCSAP periods of 7 d or longer that SAP does not confirm (9 of 15 right, 5 double). Flags are for Rae to choose.
+- Seen after the fact, so it needs fresh stars. SMARTS-trained ranker at its own limit, PDCSAP alone against both within 10%, right / wrong: 195 Kepler rotators 80 / 19 to 65 / 6; 130 real rotators 64 / 15 to 43 / 6.
+  At the quiet-star limit, 21 of 1,493 quiet stars get a period in PDCSAP and none in both. Costs a fifth to a third of the right periods. It targets slow rotators that PDCSAP reports at half their period.
+- Repeat with our own rankers (P141), one per flux, on rotators not used before.
+- **Rae (2026-12-22): flag rather than withhold.** Flag PDCSAP periods near or above 10 d as possible half periods, and report periods found in only one of SAP and PDCSAP, with a flag. This replaces "report only when both agree"; the test on fresh rotators now measures how reliable each flag group is.
+- **First look (coordinator, 2026-12-22; 195 Kepler rotators, SMARTS-trained ranker at its own limit, right / wrong, from `reports/2026-12-22_p139-last-tests/data/test1/per_star.csv.gz`; these stars suggested the idea, so not a test):**
+  by reported PDCSAP period: below 8 d 59 / 8, **8-10 d 14 / 11 (6 of them half periods)**, above 10 d 7 / 0. By agreement: both agree 65 / 6, PDCSAP only 14 / 11, SAP only 16 / 3. So the half-period flag should start at about 8 d, not 10 d (threshold not decided), and SAP-only periods look worth reporting.
+- **Done and adopted (Rae, 2026-12-22)** with P151: flags `agreement` (both agree, SAP only, PDCSAP only, disagree, weak), `maybe_factor_2` and `below_1d`, in `tools/own_ranker/two_flux.py::report`.
+
+### P151. One ranking from SAP and PDCSAP together (from P147 step 1, 2026-12-22; recommended first trial, needs Rae's OK)
+- **Done 2026-12-22 (draft, `reports/2026-12-22_p151-two-flux-ranker/`).** 285 judging stars, right / wrong: SAP 103 / 26, PDCSAP 101 / 23, simple rule 115 / 25, new ranker 118 / 24. The ranker beats both fluxes but not clearly the simple rule, which is recommended. **Open for Rae:** adopt it, and which flags.
+- Pool the candidates of both fluxes, measure each in both, add the strengths, their ratio and whether both propose it; train on the existing fake stars (P139 tables). No download. Ceiling on the 325: +31 right over PDCSAP alone, +20 over SAP.
+- Own rankers, same period in both: 125 of 143 right, and 1 of 1,493 quiet stars. SAP only 26 of 36, PDCSAP only 10 of 23. Extends P144. Judge on P154's stars.
+- **Merged and adopted (Rae, 2026-12-22):** the simple rule is the working TESS method, with the four flags. Code: `two_flux.report`, limits in `tools/own_ranker/two_flux_frozen.json` (`rule_limits`, main). Of its 269 periods on the 570 fresh stars, 229 are right: both agree 172 of 196, SAP only 29 of 35, PDCSAP only 14 of 16, disagree 11 of 15, weak 3 of 7; below 1 d 28 of 52, from 1 d up 201 of 217. The two-flux ranker is not adopted.
+
+### P165. False periods of the simple rule and the two-flux ranker on quiet stars never used in training (from P151, 2026-12-22)
+- The tune and judge sides of the P139 sky split are on Data_Vault. Build their SAP and PDCSAP tables and score once with the frozen limits (`tools/own_ranker/two_flux_frozen.json`). Expected: about 1.5% get a period.
+- **Done 2026-12-22 (in the P151 report, draft).** 770 stars, 11 expected: simple rule 9, two-flux ranker 15, SAP 6, PDCSAP 10; all within the 95% ranges. "Both agree" flag: 0 of 770. These stars have now been seen once for this.
+- **Merged (Rae, 2026-12-22).** Redoing it now gives fewer stars, because the doubtful stars of P138 have left the pool since.
+
+### P161. Remove outliers before the period search on Roman light curves (from P158, 2026-12-22)
+- With 0.5% / 2% of points as outliers the right period is among the candidates for 84% / 76% of visible stars, against 89%. Nothing clips them today. Test a running-median clip on validation stars; it must not cut eclipses or flares that matter. A change to a default needs the TESS sets too.
+- **Result (2026-12-22, draft, `reports/2026-12-22_p161-p157-roman-outliers-long-periods/`):** a neighbour rule (`clip_outliers(method="neighbours")`, `near5`; off by default) gives 35.6% to 38.5% right on new test stars with all five noise types, and spares fast signals, which running medians damage. Bad answers go from 69 to 82,
+  one more than the plan allowed. **Waits for Rae:** use it in the Roman scripts? Suggested yes.
+- **Merged and switched on for Roman (Rae, 2026-12-22),** accepting 13 more bad answers where the plan allowed 12: `WORKING_FIXES = "near5"` in `tools/roman_ranker/build.py`, all settings in `tools/roman_ranker/working.json`. Scripts that rebuild the older tables ask for `"none"`. TESS and the pipeline defaults are unchanged (P168).
+- **Re-evaluate on real Roman data (Rae, 2026-12-22):** the outlier share and size are guesses, and the gain depends on them. Listed with the other checks for real data in P160.
+
+### P157. Refine long periods from the Lomb-Scargle search on one Roman season (from P145, 2026-12-22)
+- The search steps by one cycle per season (`samples_per_peak=1`), so its longest interior peak is always 71 d / 3 = 23.665 d. The Roman ranker reports that exact value 46 times, 11 of them bad; 35 were never refined because the comb fit failed.
+- Test: a finer step at periods above about a tenth of the season, or a refit of the peak, on validation stars first. A change to a default needs the TESS sets too (two-set rule).
+- **Result (2026-12-22, draft, `reports/2026-12-22_p161-p157-roman-outliers-long-periods/`):** the first ACF peak lies beyond 26.0 d, so the second tooth falls past the ACF's end and the fit fails. A finer search with refined peaks (`long_mode="fine+refine"`, off by default) removes 23.665 d. On new test stars it gives
+  152 to 167 right at 10-24.8 d, but hardly any more within 10% of the equatorial period, and one value near 30 d still repeats for 5 stars. Suggested: leave off, see P167.
+- **Merged, left off (Rae, 2026-12-22).** Follow-up: P167.
+
+### P171. Check the P142 labels in the light curves themselves (from P142, 2026-12-22; after the download)
+- **Done 2026-12-22, draft** (in the P142 report): 565 of 606 labels confirmed, 19 swaps proposed, 21 red giants on hold. Waiting for Rae on swaps and red giants.
+- The list is checked against catalogues only. Once the files are in: fold SAP and PDCSAP on the label, half and double; confirm the signal is visible, that near-equal and contact systems repeat at P_orb/2, and that the first
+  pulsation period is still the strongest. Replace failures with spares in `spare_order`. This also shows which weak signals are in the data at all.
+- **Accepted (Rae, 2026-12-22):** 19 swaps made and the 21 red giants left out. Working list: `datasets/proposed/p142_training_vars_final.csv` (300 binaries, 184 pulsators, 81 spares; `skip_sectors` names the one bad file). `final_list.py` builds it.
