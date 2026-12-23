@@ -3,12 +3,13 @@
     python tools/roman_ranker/unseen.py [--wg6]     # -> runs/roman_ranker_noise_v0/answers_unseen.csv.gz
 
 Always: fast rotators, 0.03-0.1 d, from the romrot_v2a recipe. Then simple simulated pulsators and eclipsing binaries, or with --wg6 the
-development stars of the WG6 Roman-cadence set (season 1), whose files are on Data_Vault: only with permission.
+development stars of the WG6 Roman-cadence set (season 1), whose files are on Data_Vault (about 300, read in place).
 """
 from __future__ import annotations
 
 import argparse
 import sys
+import time
 from functools import partial
 from pathlib import Path
 
@@ -72,11 +73,27 @@ def sim_job(job: tuple, outdir: str) -> dict:
     return score(sim_task(*job), outdir)
 
 
+WG6_PICK = {"ECL": 50, "ELL": 50, "RRLYR": 50, "DSCT": 50, "T2CEP": 50, "CEP": 19, "HB": 30}   # stars per class, at most
+
+
+def wg6_rows() -> pd.DataFrame:
+    """Development stars, improved noise, season 1, catalogue period up to 24.8 d; a seeded random pick per class."""
+    m = pd.read_csv(sc.WG6_MANIFEST, low_memory=False)
+    m = m[(m.eval_set == "dev") & (m.season == 1) & (m.variant == "improved") & (m.P_true <= tr.P_MAX)]
+    return pd.concat([g.sample(min(n, len(g)), random_state=0) for k, n in WG6_PICK.items() for g in [m[m.cls == k]]])
+
+
 def wg6_tasks() -> list:
-    out = []
-    for t in sc.build_wg6_tasks("wg6r_contam_v0_improved_s1"):
-        c = t["meta"]
-        out.append(dict(t, true_period=float(c["P_true"]), context=dict(noise_tic=len(out), label_source="unseen", kind=c.get("cls"), mag=0)))
+    """Reads only the picked members, in this one process and into memory; nothing is extracted. Periods are the catalogue's (orbital for binaries)."""
+    from wg6 import load_wg6_roman, resampled_root
+    root, out = resampled_root(), []
+    if not root.is_dir():
+        raise SystemExit(f"{root} not found: plug in the Data_Vault drive, or run without --wg6")
+    for i, r in enumerate(wg6_rows().sort_values(["zip", "member"]).itertuples()):
+        w = load_wg6_roman(str(root / r.zip), r.member, band="F146", season=1, true_period=float(r.P_true))
+        lc = mr.RomanRotator(time=w.time, flux=w.flux, true_period=float(r.P_true), star_id=str(r.star_id),
+                             params=dict(period=float(r.P_true), period_range=None, f146=w.meta["median_mag"], sectors=[1], n_sectors=1, mission=sc.ROMAN.name))
+        out.append(dict(kind="synthetic", lc=lc, star_id=lc.star_id, context=dict(noise_tic=i, label_source="unseen", kind=r.cls, mag=w.meta["median_mag"])))
     return out
 
 
@@ -91,7 +108,10 @@ def main(argv=None) -> int:
         rows = list(ex.map(fast_row, range(N_FAST)))
     bd.run([(r, m) for r in rows for m in bd.MAGS], lambda j: f"{j[0]['star_id']}-m{j[1]}", fast_task, where / "fast", a.n_workers)
     if a.wg6:
-        bd.run(wg6_tasks(), lambda t: t["star_id"], score, where / "wg6", a.n_workers)
+        t0 = time.time()
+        jobs = wg6_tasks()
+        print(f"read {len(jobs)} WG6 stars in {time.time() - t0:.0f} s; the drive is not used after this", flush=True)
+        bd.run(jobs, lambda t: t["star_id"], score, where / "wg6", a.n_workers)
     else:
         bd.run([(k, j, m) for k in SIM for j in range(N_SIM) for m in bd.MAGS],
                lambda j: f"{j[0].replace(' ', '')}-{SEED_SIM + 1000 * list(SIM).index(j[0]) + j[1]}-m{j[2]}", sim_job, where / "sim", a.n_workers)

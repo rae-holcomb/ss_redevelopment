@@ -58,4 +58,5 @@ Fast rotators from the same recipe with periods 0.03-0.1 d (new seeds), pulsator
 Source for pulsators and binaries: the WG6 set if its files may be read (they are only on Data_Vault, which this task excludes; asked), otherwise simple simulated shapes, stated as such. Nothing is changed on the result.
 
 ## Changes
-None.
+- 2026-12-22, before any star of section 5 was scored: the coordinating session allowed about 300 WG6 files to be read from Data_Vault (read-only). So section 5 uses WG6 development stars, improved noise, season 1, catalogue period up to
+  24.8 d, a seeded random pick of at most 50 ECL, 50 ELL, 50 RRLYR, 50 DSCT, 50 T2CEP, 19 CEP and 30 HB. The simulated shapes stay in the script as the fallback.
