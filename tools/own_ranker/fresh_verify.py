@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from astropy.io import fits
 
-plan, stars = pd.read_csv(fs.OUT / "files_plan.csv"), pd.read_csv(fs.HERE / "fresh_stars.csv")
+plan, stars = pd.read_csv(fs.OUT / "files_index.csv"), pd.read_csv(fs.HERE / "fresh_stars.csv")
 bad = []
 for r in plan.itertuples():
     f = fs.OUT / r.relpath
@@ -19,6 +19,9 @@ for r in plan.itertuples():
                 assert np.isfinite(h[1].data[c]).sum() > 100, f"{c} nearly empty"
     except Exception as e:  # noqa: BLE001 - report every kind of problem
         bad.append((r.tic, r.sector, str(e)))
+full = pd.read_csv(fs.OUT / "files_plan.csv")
+n_full, n_have = full.groupby("tic").size(), plan.groupby("tic").size()
+print("stars with only some of their files:", int((n_have != n_full.loc[n_have.index]).sum()), "| still waiting:", stars[~stars.tic.isin(plan.tic)].groupby("set").size().to_dict())
 used = fs.excluded_tics()
 dev, judge = (set(stars.tic[stars.set == s]) for s in ("dev", "judge"))
 print(f"{len(plan)} files, {plan.size_bytes.sum() / 1e9:.2f} GB, {plan.tic.nunique()} stars; dev {len(dev)}, judge {len(judge)}, in both {len(dev & judge)}")

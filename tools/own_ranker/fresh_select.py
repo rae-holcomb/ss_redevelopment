@@ -42,7 +42,7 @@ def excluded_tics() -> set:
     for f in glob.glob(str(MAIN / "data/*/cutouts/log.jsonl")):
         out |= set(pd.read_json(f, lines=True).tic)
     for f in glob.glob(str(MAIN / "data/*/files_index.csv")) + glob.glob(str(MAIN / "data/p113/topup/*.csv")):
-        if "tic" in pd.read_csv(f, nrows=0):
+        if Path(f).parent != OUT and "tic" in pd.read_csv(f, nrows=0):
             out |= set(pd.read_csv(f, usecols=["tic"]).tic)
     return {int(x) for x in out if pd.notna(x)}
 
