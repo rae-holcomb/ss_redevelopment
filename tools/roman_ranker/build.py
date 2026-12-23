@@ -68,7 +68,7 @@ def check_overlap(df: pd.DataFrame) -> dict:
 CLIPS = {"w5k5": dict(window=5, n_sigma=5.0), "w5k5iso": dict(window=5, n_sigma=5.0, isolated=True),
          "w5k4iso": dict(window=5, n_sigma=4.0, isolated=True), "w11k5": dict(window=11, n_sigma=5.0),
          **{f"near{k}": dict(method="neighbours", n_sigma=float(k)) for k in (3, 4, 5)}}
-LONG = {"refine": dict(long_mode="refine"), "fine": dict(long_mode="fine")}
+LONG = {"refine": dict(long_mode="refine"), "fine": dict(long_mode="fine"), "fineref": dict(long_mode="fine+refine")}
 
 
 def parse_fixes(name: str) -> tuple:

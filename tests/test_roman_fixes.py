@@ -113,7 +113,7 @@ def longest_error(P, mode):
 
 def test_long_periods_are_no_longer_on_the_coarse_grid():
     for P in (16.0, 21.0, 27.0):
-        assert longest_error(P, None) > 0.05 and longest_error(P, "refine") < 0.04 and longest_error(P, "fine") < 0.04
+        assert longest_error(P, None) > 0.05 and longest_error(P, "refine") < 0.04 and longest_error(P, "fine") < 0.04 and longest_error(P, "fine+refine") < 0.04
 
 
 def test_refine_keeps_the_choice_of_peaks_the_short_periods_and_the_periodogram():
@@ -126,6 +126,13 @@ def test_refine_keeps_the_choice_of_peaks_the_short_periods_and_the_periodogram(
         else:
             assert (u.P0, u.strength) == (v.P0, v.strength)
     assert 27.0 * 0.9 < max(v.P0 for v in b) <= (T[-1] - T[0]) / 2
+
+
+def test_fine_and_refine_together_leaves_the_grid():
+    x = wave(27.0)
+    fine, both = (max(g.P0 for g in guess_lombscargle(T, x, None, None, n_guesses=3, long_mode=m)) for m in ("fine", "fine+refine"))
+    step = 1 / (T[-1] - T[0]) / 5
+    assert abs((1 / fine - 1 / 35.5) / step - round((1 / fine - 1 / 35.5) / step)) < 0.05 and 0 < abs(1 / both - 1 / fine) <= step
 
 
 def test_unknown_options_are_refused():

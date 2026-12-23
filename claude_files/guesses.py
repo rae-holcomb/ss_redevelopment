@@ -460,7 +460,6 @@ def guess_lombscargle(
     rank_by: str = "hybrid",
     long_mode: Optional[str] = None,
     long_frac: float = 0.1,
-    long_oversample: Optional[int] = None,
 ) -> list:
     """Propose candidate periods from peaks in the Lomb-Scargle periodogram
     of the light curve itself.
@@ -493,13 +492,13 @@ def guess_lombscargle(
     rank_by : which peaks fill the n_guesses slots: "hybrid" (default, T5:
         half by raw power, half by power over the local continuum) or
         "power" (pre-T5: top n_guesses by raw power). See _select_peaks.
-    long_mode : None (default: off, nothing changes), "refine" or "fine" (P157, Roman scripts only). With
+    long_mode : None (default: off, nothing changes), "refine", "fine" or "fine+refine" (P157, Roman scripts only). With
         samples_per_peak=1 the longest periods searched are B/2, B/3, B/4 ... (B = baseline), so a period near B/3 can be
         off by 20% and the comb fit, with 2-3 teeth, cannot correct that. Both options touch only periods above
         long_frac * B. "refine": choose the same peaks, then move each to the highest power within one frequency step
-        either side (grid long_oversample = 10 times finer); info["periodogram"] is unchanged. "fine": sample the periodogram itself
-        long_oversample = 5 times finer there and pick peaks from it (side lobes then compete for the n_guesses slots).
-    long_frac, long_oversample : see long_mode.
+        either side (grid 10 times finer); info["periodogram"] is unchanged. "fine": sample the periodogram itself
+        5 times finer there and pick peaks from it (side lobes then compete for the n_guesses slots). "fine+refine": both.
+    long_frac : see long_mode.
 
     Returns
     -------
@@ -543,8 +542,8 @@ def guess_lombscargle(
     if not _valid_period_window(min_period, max_period):
         return []
 
-    if long_mode not in (None, "refine", "fine"):
-        raise ValueError(f"long_mode must be None, 'refine' or 'fine', not {long_mode!r}")
+    if long_mode not in (None, "refine", "fine", "fine+refine"):
+        raise ValueError(f"long_mode must be None, 'refine', 'fine' or 'fine+refine', not {long_mode!r}")
 
     freq_max = 1.0 / min_period
     freq_min = 1.0 / max_period
@@ -561,10 +560,10 @@ def guess_lombscargle(
     in_range = freq <= freq_max * (1 + 1e-9)
     freq, power = freq[in_range], power[in_range]
     df = 1.0 / (baseline * samples_per_peak)  # autopower's step
-    if long_mode == "fine":
+    if long_mode in ("fine", "fine+refine"):
         k = int(np.count_nonzero(freq < 1.0 / (long_frac * baseline)))
         if k:
-            n = long_oversample or 5
+            n = 5
             f_long = freq[0] + df / n * np.arange(k * n)
             f_long = f_long[f_long <= freq_max]
             freq, power = np.r_[f_long, freq[k:]], np.r_[ls.power(f_long, assume_regular_frequency=True), power[k:]]
@@ -583,9 +582,11 @@ def guess_lombscargle(
     idx = _select_peaks(1.0 / periods_sorted, power_sorted, idx, n_guesses, rank_by=rank_by)
 
     P0, strength = periods_sorted[idx], power_sorted[idx]
-    if long_mode == "refine":
+    if long_mode in ("refine", "fine+refine"):
         P0, strength = P0.copy(), strength.copy()
-        n = long_oversample or 10
+        n = 10
+        if long_mode == "fine+refine":
+            df = df / 5  # the step of the finer periodogram
         for j in np.flatnonzero(P0 > long_frac * baseline):
             f = 1.0 / P0[j] + df / n * np.arange(-n, n + 1)
             f = f[(f >= freq_min) & (f <= freq_max)]
