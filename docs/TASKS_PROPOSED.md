@@ -909,6 +909,7 @@ collaborator's pipeline there too if available.
 - Near-equal eclipses are labelled P_orb/2, the period the light curve repeats at, with P_orb stored beside it (Rae asked for whatever matches past work; P103 counted them that way).
 
 ### P138. Eclipsing stars left in the quiet and noise lists (from P136, 2026-12-22)
+- **In progress (2026-12-22):** quiet-star recheck with a better eclipse search, run overnight; suspects go to Rae, nothing is removed automatically.
 - **Rae (2026-12-22): TIC 233738966 leaves the quiet pool, done:** `DROP_BY_HAND` in `tools/quiet_stars/spoc_list.py`, list rebuilt (2,807 pass; pool weights updated). The SPOC training trial drops it too.
 - **Rae (2026-12-22): TIC 10002408980 flagged, done** through `benchmarks/noise_exclude_extra.csv`; new clean lists and rescored `_v10` baselines.
 - Left: the quiet screen's box search counts deep, narrow eclipses as one event: fix and rerun it. Search the other SMARTS noise sources for eclipses. Put the new flag in the drive's
@@ -929,6 +930,7 @@ collaborator's pipeline there too if available.
 - **From the design, still valid:** About 2,860 quiet stars and 8,900 signals; 250 to 2,000 training stars, and 1, 2 or 4 signals per star, 3 seeds each. About 20 min of computing per flux after 1-1.5 h of reading. Rae's local run.
 
 ### P142. Real EBs and pulsators for the SPOC training set (from P99's SPOC design, 2026-12-22; after P141, needs Rae's OK for about 2 GB)
+- **Rae (2026-12-22): draft the list now;** in progress in a session. The download waits for Rae to approve the exact list.
 - About 300 EBs and 200 pulsators with periods checked against a second source, labelled by P103's rules. Exclude all of `p135_periodic_vars.csv`, P103's test stars and the validation set.
 
 ### P144. Report a TESS period only when SAP and PDCSAP agree (from P139's last tests, 2026-12-22; idea, needs Rae's OK)
@@ -964,7 +966,7 @@ collaborator's pipeline there too if available.
 
 ### P152. Features for signals that change (from P147 step 1, 2026-12-22; with or after P151)
 - Strength of the period against quiet stars of the same brightness (`tools/own_ranker/visible.py`), share of sectors that show it, agreement between single sectors. Aims at the 24 declined and 31 badly ranked PDCSAP stars; most of the declined ones are clear, evolving waves at 5-16 d.
-- Same task or separate: add second signals to the fake stars, and SAP hosts with typical noise (matched fakes have ~2.4 times the other variation of real rotators in SAP).
+- Same task or separate: add second signals to the fake stars (only after the study of real two-signal stars, P174; Rae, 2026-12-22), and SAP hosts with typical noise (matched fakes have ~2.4 times the other variation of real rotators in SAP).
 
 ### P153. A separate, flagged search for slow rotators, and for a second signal (from P147 step 1, 2026-12-22; after P151)
 - Beyond half the ACF reach: fit all sectors at once with a free level per sector, ask for 3 or more observed rotations, compare with quiet stars at the same period. 83 of 325 rotators are beyond the present limit; 22 are clearly visible, 15 of those with 3 or more rotations. Risks: drifts at 13.7 and 27 d, halved periods.
@@ -994,3 +996,8 @@ collaborator's pipeline there too if available.
 
 ### P162. A false period shared by many Roman stars (from P158, 2026-12-22)
 - Not covered by P158: a pattern repeating with the dither or calibration schedule would give many stars the same period. Add it as a noise source, and check whether a count of equal periods across a field catches it.
+
+### P174. Real TESS stars with two periodic signals: what causes them? (Rae, 2026-12-22; before adding second signals to the training stars)
+- **Rae:** likes the idea of second signals in the training stars in theory, but first wants real cases examined: how many are inherent to one star and how many are contamination from a neighbour, and what these stars have in common. Builds on D8 and D9.
+- Define a second signal (not a harmonic, alias, close pair from spot evolution, or systematic), measure how common it is in known rotators and in ordinary stars, and sort the causes: pulsation or eclipses, unresolved companion, neighbour, unknown. Pixel check on 30-50 random cases.
+- Then propose realistic rates, period ratios and strength ratios for the training set, if worth adding. Nothing is added before Rae decides.

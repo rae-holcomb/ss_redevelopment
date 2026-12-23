@@ -31,8 +31,7 @@ Can wait: quiet-star screen fix for deep, narrow eclipses (P138; do it before a 
 
 ## Open with Rae
 - SAP or PDCSAP as the main light curve; whether to adopt the agreement rule after a test; when to build the full training set (about 2,800 stars).
-- **Pixel cutouts:** a scheduled task ("Copy pixel cutouts to Data_Vault") copies 88 GB on 2026-12-23 at 00:30 (moved by Rae) and verifies every file. Check `data/cutout_copy.log` for `ALL VERIFIED`. Then ask Rae before deleting `data/p112/cutouts` and
-  `data/p124/cutouts`. After deleting, leave links to `/Volumes/Data_Vault/p112_cutouts` and `p124_cutouts` at the old paths, because `tools/lc_pilot/` reads them, and update `docs/DATA_LOG.md`.
+- **Pixel cutouts (88 GB, `data/p112/cutouts`, `data/p124/cutouts`) stay on the laptop for now (Rae, 2026-12-22).** The scheduled copy is paused, not deleted. Clean up later (`docs/DATA_LOG.md`): verified copy to Data_Vault, Rae's OK, delete, then leave links at the old paths, because `tools/lc_pilot/` reads them.
 - `data/p114` (1.3 GB of EB light curves): keep until the ranker features are built, or move.
 - About 60 reports still say "draft": the label changes only when Rae has reviewed them.
 - **Waiting on Robby** (holidays): his pipeline documentation. Blocked until then: the faint-star pipeline, its quiet-star pool and training set, the freeze, the locked validation, the full catalog.
