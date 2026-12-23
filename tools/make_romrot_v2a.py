@@ -51,7 +51,8 @@ VERSION = "romrot_v2a"
 MANIFEST = ROOT / "datasets" / "romrot_v2a.csv"
 PARTIAL = ROOT / "runs" / "romrot_v2a_build.jsonl"   # finished rows of an interrupted build
 MAGS, REACH_DAYS = v1.MAGS, v1.REACH_DAYS
-SEED = {"dev": 20_000_000, "holdout": 21_000_000}
+SEED = {"dev": 20_000_000, "holdout": 21_000_000,
+        "train": 22_000_000, "validation": 23_000_000}   # the last two: ranker stars (tools/roman_ranker), never in this set's table
 N_DEV, N_HOLDOUT = 3000, 750
 QUICK_EVERY = 10
 
@@ -88,9 +89,11 @@ def _tau_acf_predicted(decay: float, P: float, shear: float, minlat: float, maxl
         return float("nan")
 
 
-def draw_row(split: str, j: int) -> dict:
-    """Truth parameters of one star. ``rvar_u`` is the amplitude's quantile; the amplitude itself needs the star's spots."""
-    n = N_DEV if split == "dev" else N_HOLDOUT
+def draw_row(split: str, j: int, n: int | None = None) -> dict:
+    """Truth parameters of one star. ``rvar_u`` is the amplitude's quantile; the amplitude itself needs the star's spots.
+    ``n``: stars in the split, for the period strata; required for the ranker splits ("train", "validation")."""
+    if n is None:
+        n = {"dev": N_DEV, "holdout": N_HOLDOUT}[split]
     seed = SEED[split] + j
     rng = np.random.default_rng([seed, 0])
     P = _loguniform(*P_RANGE, (j + rng.uniform()) / n)
