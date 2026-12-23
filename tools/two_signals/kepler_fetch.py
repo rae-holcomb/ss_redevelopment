@@ -1,7 +1,7 @@
 """Download the Kepler long-cadence light curves of the Kepler stars with a second signal (P174; Rae's OK 2026-12-22, about 0.2 GB).
 
 Usage: python tools/two_signals/kepler_fetch.py plan   -> <main>/data/p174/kepler/files_index.csv (names and sizes, no light curves)
-       python tools/two_signals/kepler_fetch.py go     -> the files, one at a time; resumable; stops at 0.4 GB
+       python tools/two_signals/kepler_fetch.py go     -> the files, three at a time; resumable; stops at 0.4 GB
 """
 import json
 import os
@@ -9,6 +9,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
@@ -63,25 +64,43 @@ def plan():
     print(f"{len(d)} files, {d.size_bytes.sum() / 1e6:.0f} MB, {len(n)} of {len(h)} stars, {n.min()}-{n.max()} files each")
 
 
+def size(uri) -> int:
+    with urllib.request.urlopen(urllib.request.Request(FILE_URL + urllib.parse.quote(uri), method="HEAD", headers={"User-Agent": "python-urllib"}), timeout=60) as h:
+        return int(h.headers["Content-Length"])
+
+
+def download(out, limit):
+    """Every file of <out>/files_index.csv that is not there yet, three at a time; real sizes go back into the index."""
+    d = pd.read_csv(out / "files_index.csv")
+    total = [sum((out / r).stat().st_size for r in d.relpath if (out / r).exists())]
+
+    def one(r):
+        f = out / r.relpath
+        if f.exists():
+            return f.stat().st_size, ""
+        if total[0] > limit:
+            return 0, "size limit"
+        try:
+            b = get(FILE_URL + urllib.parse.quote(r.dataURI))
+            if not b.startswith(b"SIMPLE"):
+                raise OSError("not a FITS file")
+        except OSError as e:
+            return 0, str(e)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.with_suffix(".part").write_bytes(b)
+        os.replace(f.with_suffix(".part"), f)
+        total[0] += len(b)
+        return len(b), ""
+    with ThreadPoolExecutor(3) as ex:
+        res = list(ex.map(one, d.itertuples()))
+    d["size_bytes"] = [x for x, _ in res]
+    d.to_csv(out / "files_index.csv", index=False)
+    bad = [(r, e) for r, (_, e) in zip(d.relpath, res) if e]
+    print(f"{len(d) - len(bad)} of {len(d)} files, {total[0] / 1e6:.0f} MB; failed: {bad[:10]} ({len(bad)})")
+
+
 def go():
-    d, total, bad = pd.read_csv(OUT / "files_index.csv"), 0, []
-    (OUT / "lc").mkdir(exist_ok=True)
-    for r in d.itertuples():
-        f = OUT / r.relpath
-        if not f.exists():
-            if total + r.size_bytes > LIMIT:
-                sys.exit("size limit reached")
-            try:
-                b = get(FILE_URL + urllib.parse.quote(r.dataURI))
-                if not b.startswith(b"SIMPLE"):
-                    raise OSError("not a FITS file")
-            except OSError as e:
-                bad.append((f.name, str(e)))
-                continue
-            f.with_suffix(".part").write_bytes(b)
-            os.replace(f.with_suffix(".part"), f)
-        total += f.stat().st_size
-    print(f"{len(d) - len(bad)} of {len(d)} files, {total / 1e6:.0f} MB; failed: {bad}")
+    download(OUT, LIMIT)
 
 
 if __name__ == "__main__":

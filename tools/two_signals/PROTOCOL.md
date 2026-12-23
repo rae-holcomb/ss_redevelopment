@@ -53,3 +53,19 @@ Rae approved the download ("Download them"): Kepler long-cadence light curves of
 - The 6.3% rate is not changed by this check. It is reported beside it: how many of the clear Kepler-field cases stay.
 
 **Added AFTER the first Kepler result** (none of the 33 stays): a control on whether the test can find a real signal in Kepler at all. The main period itself, up to 12 d and with nothing removed, goes through the same isolation test at its TESS value, and its amplitude is compared between the two missions. No verdict or threshold was changed.
+
+## K2 recovery test (2026-12-22, fixed BEFORE any of these light curves was opened)
+Rae approved the download. **Question: when a star is known to show two periods, how often does the TESS search find the second one?** Stars: `k2_stars.csv`, 67 stars of the Pleiades, Praesepe and Taurus with two published K2 periods (Rebull et al. 2016, 2017, 2020) that our rules would call separate, a second period of 0.1-9 d, and at least 2 TESS-SPOC sectors. Validation and `judge` stars are left out before anything is listed.
+- **The search runs unchanged:** same limits k, same rules, main period = the published first one, PDCSAP the main result and SAP beside it. **Nothing may be tuned on the outcome.**
+- **Found:** a separate case that passes all rules and lies within 5% or 0.5/27 cycles per day of a published second, third or fourth period. *Found and clear:* isolation of 3 or more as well. *Another period:* a separate case that matches none of them.
+- **Is it in the TESS data at all?** *Present* = isolation of 3 or more at the published second period with only the main one removed (the Kepler-check test). Missed but present = the rules lose it. Not present = TESS does not show it, or shows it too weakly.
+- **Main number:** stars as bright and uncrowded as the 480 rotators (Tmag 8-13.5, contamination ratio below 0.2). All 67 are given beside it; most are fainter than the rotators.
+- Limits known beforehand: K2 periods are not perfect truth, spots change between the missions, and young cluster stars vary more than field stars.
+
+## Neighbour test (2026-12-22, fixed BEFORE any neighbour's data was opened)
+Rae asked whether the period is really found in the neighbour, not only lost from the main star. For every Kepler star whose Gaia neighbour has the same period:
+- **A. Kepler light curve of the neighbour itself,** where the Kepler Bonus set has one (Martinez-Palomera et al. 2023, one light curve per Gaia source, PSF photometry): same pieces and same test as the Kepler check, nothing removed. *Found* = isolation of 3 or more at P2.
+- **B. Gaia's own brightness measurements of the neighbour** (G band, DR3): two sines (the published period and its half) fitted. *Found* = they explain more than in 99% of 1,000 shuffles of the measurements among the times.
+- **C. Same clock:** the TESS signal of the main star, all sectors tied together in absolute time, at the neighbour's exact frequency. Coherence = |sum of the sectors' vectors| / sum of their lengths: 1 if every sector keeps the neighbour's beat. *Same clock* = higher than for 99% of 1,000 frequencies drawn within 0.5/27 cycles per day. The exact frequency comes from Gaia. Needs at least 3 sectors.
+- **D. Bright enough:** the share of the neighbour's light that must fall into the TESS aperture = TESS amplitude / (neighbour's amplitude x its brightness relative to the main star). Above 1 rules the neighbour out as the only source.
+- Reported for every neighbour, also where a test fails. The unnamed cases (no neighbour with that period in the catalogues) would need light curves of every star around them, a larger download that needs Rae's OK.
