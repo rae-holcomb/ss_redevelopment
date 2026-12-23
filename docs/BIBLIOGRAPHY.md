@@ -16,6 +16,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** 1,046,317 TESS periods for stars with T < 16 within 500 pc; the authors estimate 93% are rotation periods (abstract). Stricter quality layers and a half-period correction come with the tables (P79 text; not yet checked by us).
 - **Used for:** P79 and D3 (Rae, 2026-12-14): star-by-star comparison including P/2 and 2P, choosing real fast rotators, removing known rotators from the quiet-star list, and a benchmark for our catalogue. It is another pipeline's answer from the same TESS data, so it is kept apart from the independent truth in `tess_validation_v1`.
 - **Used for (P102, 2026-12-16):** the known-rotator flag (`known_rotator`) on quiet-star candidates, from **Table 2 only** (the default catalogue, `tars_table_2.csv.zip`, 136 MB; Rae's OK 2026-12-16), with its adopted period and quality flags recorded per star. Table 4 (the looser per-sector layer, 8.4 GB) was not used, so the brief's "any quality layer" is only partly met; the light-curve persistence check is the backstop for rotators only Table 4 would list. 445 more candidates (2.3%) became `variable`. Read: Zenodo `HOW_TO_USE.md` (table roles, quality columns) and the Table 2 column header.
+- **Used for (P151, 2026-12-22):** Table 2 adopted periods of the 30 fresh rotators for which both fluxes give the same wrong period: ours for 6, the known one for 8, another for 3, 13 not listed. Same TESS data, so not independent.
 
 - **Used for (P107 phase 1, 2026-12-17):** the TARS selection (T < 16, Gaia DR2 parallax > 2 mas; 7,481,412 targets, 39,061,674 star-sectors, S1-96) as the reference population of the light-curve coverage census; table 2 (Zenodo v2: TICs, parallaxes, `n_secs`/`n_sec_ratio`) for the random 20k catalog sample; `HOW_TO_USE.md` (Zenodo) for the 0.1-20 d grid and the harmonic handling. Read: Zenodo record description and `HOW_TO_USE.md`; paper body still not read.
 - **Used for (P99 SPOC design, 2026-12-22):** Table 2 periods and `median_amplitude` (percent; Sec. IV.4 of arXiv:2603.05586v2) of 538,137 stars with Tmag < 13.5, to check that the proposed ranges are wide enough. We read the amplitude as a sinusoid's (Appendix A defines the sector fit so; Table 2 does not say it) and multiply by 1.975 for a 5-95% range.
@@ -129,6 +130,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
   - P27 `tess_validation_v1`: the Kepler-field rotator block (the long-period truth, including 14 extra stars at 20–71 d in the P27 freeze) and the "no detection" pool, cleaned with Santos et al. 2019, 2021.
   - P34: amplitudes of slow rotators for `romrot_v0`.
 - **Used for (P147, 2026-12-22):** known periods and amplitudes of the 195 Kepler rotators, and counts of unused stars for the proposed test sets (P154).
+- **Used for (P151, 2026-12-22):** known periods and amplitudes of the 333 Kepler stars among the 570 fresh rotators (SAP and PDCSAP in one ranking).
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR tables (P27).
 - **Used for (P96, 2026-12-15):** Table 1 (Teff, Prot, Rper for all 34,030 stars, from VizieR J/ApJS/211/24) compared with the romrot per-type period and amplitude priors; basis for the type-free ranges proposed in P104. Read: the table and its column descriptions.
 
@@ -259,6 +261,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P140b, 2026-12-22):** second source for the periods of the Kepler stars in the PDC-loss test, and the `Fl1` column (possible close binary or pulsator) of VizieR table 3.
 - **Used for:** T9 features (G_ACF, S_ph); P27: removing stars with a Santos period from McQuillan's non-periodic pool (with Santos et al. 2021, 3,158 of 61,793 removed).
 - **Used for (P147, 2026-12-22):** the 10% period agreement and the binary / pulsator flag when counting unused Kepler rotators (P154).
+- **Used for (P151, 2026-12-22):** second source for the known periods of the fresh Kepler rotators (agreement within 10%).
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR table (P27).
 
 **Santos, A. R. G., Breton, S. N., Mathur, S., & García, R. A. 2021, ApJS, 255, 17.** "Surface Rotation and Photometric Activity for Kepler Targets. II. G and F Main-sequence Stars and Cool Subgiant Stars." [doi:10.3847/1538-4365/ac033f](https://doi.org/10.3847/1538-4365/ac033f), arXiv:2107.02217
@@ -266,7 +269,13 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P140b, 2026-12-22):** as Santos et al. 2019, with `flag1` of VizieR table 1.
 - **Used for:** P27: cleaning the non-periodic pool (as above); P34: amplitudes of slow F/G rotators for `romrot_v0`.
 - **Used for (P147, 2026-12-22):** as Santos et al. 2019, for the hotter stars (P154 counts).
+- **Used for (P151, 2026-12-22):** as Santos et al. 2019, for the hotter stars.
 - **Read:** not read beyond the VizieR table (P27). Citation verified only.
+
+**Wilson, E. B. 1927, J. Am. Stat. Assoc., 22, 209.** "Probable Inference, the Law of Succession, and Statistical Inference." [doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953) (checked on Crossref).
+- **Used:** the score interval for a proportion.
+- **Used for (P151, 2026-12-22):** 95% intervals on the share of right periods for each SAP / PDCSAP flag.
+- **Read:** not read; the formula is the standard one and the citation was verified only.
 
 ## Software
 
@@ -284,6 +293,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Chen, T., & Guestrin, C. 2016,** "XGBoost: A Scalable Tree Boosting System", in Proc. 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 785–794. [doi:10.1145/2939672.2939785](https://doi.org/10.1145/2939672.2939785), arXiv:1603.02754 (checked on Crossref and ADS). We use xgboost 3.4.1.
 - **Used:** gradient-boosted learning to rank (`rank:ndcg`, one query per star).
 - **Used for:** the candidate ranker (T11 v0, ranker v1, P62, P64; `claude_files/ranking_model.py`, `tools/train_ranker.py`); the preliminary Roman ranker (P145, 2026-12-22; `tools/roman_ranker/`).
+- **Used for (P151, 2026-12-22):** the two-flux ranker and its decline model (`tools/own_ranker/two_flux.py`).
 - **Read:** documentation. The paper is not read.
 
 **Claytor, Z. R., Lucas, M., & Llama, J. 2021, butterpy** (Zenodo, v0.1.0). [doi:10.5281/zenodo.4722052](https://doi.org/10.5281/zenodo.4722052). We use v1.1.0 (GitHub tag).
@@ -386,6 +396,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for:** P27 `tess_validation_v1` light curves (`claude_files/tess_lc.py`).
 - **Used for (P102):** quiet-star candidates' SPOC FFI light curves (`SAP_FLUX` and `PDCSAP_FLUX`; S1-S86 at MAST on 2026-12-16).
 - **Used for (P113, 2026-12-21):** the SPOC-only quiet-star list: classes from `PDCSAP_FLUX`, with `SAP_FLUX` recorded, on every SPOC FFI sector of 3,263 stars.
+- **Used for (P151, 2026-12-22):** SAP and PDCSAP of the 570 fresh rotators, all candidates measured in both.
 
 - **Used for (P107 phase 1, 2026-12-17):** TESS-SPOC coverage of the TARS population (23% of targets, 27% of catalog stars at >= 1 sector), file layout and sizes; the SPOC QUALITY bits matched against TARS cadences.
 - **Used for (P140b, 2026-12-22):** SAP and PDCSAP of 195 Kepler rotators; PDCSAP keeps 0.27 of the signal at 12-16 d and 0.22 at 16-24 d (our measurement).
@@ -544,11 +555,13 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Douglas, S. T., Agüeros, M. A., Covey, K. R., & Kraus, A. 2017, ApJ, 842, 83.** "Poking the Beehive from Space: K2 Rotation Periods for Praesepe." [doi:10.3847/1538-4357/aa6e52](https://doi.org/10.3847/1538-4357/aa6e52), arXiv:1704.04507
 - **Used:** K2 C5 Praesepe periods, most of the adopted periods in Douglas et al. 2019, Table 4.
 - **Used for:** P27 Praesepe rotators.
+- **Used for (P151, 2026-12-22):** known periods of the Praesepe stars among the fresh rotators, through Douglas et al. 2019.
 - **Read:** secondary (via Douglas et al. 2019).
 
 **Douglas, S. T., Curtis, J. L., Agüeros, M. A., Cargile, P. A., et al. 2019, ApJ, 879, 100.** "K2 Rotation Periods for Low-mass Hyads and a Quantitative Comparison of the Distribution of Slow Rotators in the Hyades and Praesepe." [doi:10.3847/1538-4357/ab2468](https://doi.org/10.3847/1538-4357/ab2468), arXiv:1905.06736
 - **Used:** Table 3 (Hyades: K2 C4/C13 periods and compiled ground periods, with a code for the adopted source) and Table 4 (Praesepe adopted periods); Gaia membership.
 - **Used for:** P27 Hyades and Praesepe rotators (`tools/validation_set/build_rotators.py`).
+- **Used for (P151, 2026-12-22):** known periods of the Hyades and Praesepe stars among the fresh rotators.
 - **Read:** the VizieR tables and their column notes (P27); the text not recorded.
 
 **Eyer, L., Audard, M., Holl, B., Rimoldini, L., et al. 2023, A&A, 674, A13.** "Gaia Data Release 3. Summary of the variability processing and analysis." [doi:10.1051/0004-6361/202244242](https://doi.org/10.1051/0004-6361/202244242), arXiv:2206.06416
@@ -593,11 +606,13 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Gillen, E., Briegal, J. T., Hodgkin, S. T., Foreman-Mackey, D., et al. 2020, MNRAS, 492, 1008.** "NGTS clusters survey – I. Rotation in the young benchmark open cluster Blanco 1." [doi:10.1093/mnras/stz3251](https://doi.org/10.1093/mnras/stz3251), arXiv:1911.09705
 - **Used:** Blanco 1 (115 Myr) adopted periods from NGTS, from GP, LS and G-ACF methods (Table 1, `Padop`).
 - **Used for:** P27 cluster rotators.
+- **Used for (P151, 2026-12-22):** known periods of the Blanco 1 stars among the fresh rotators.
 - **Read:** not recorded (P27 scoping); VizieR table.
 
 **Godoy-Rivera, D., Pinsonneault, M. H., & Rebull, L. M. 2021, ApJS, 257, 46.** "Stellar Rotation in the Gaia Era: Revised Open Clusters' Sequences." [doi:10.3847/1538-4365/ac2058](https://doi.org/10.3847/1538-4365/ac2058), arXiv:2101.01183
 - **Used:** homogeneous Gaia DR2 membership plus literature periods for benchmark clusters (table F1; probable and possible members). We take the Pleiades, NGC 2516, NGC 2547 and NGC 6811 from it.
 - **Used for:** P27 cluster rotators.
+- **Used for (P151, 2026-12-22):** known periods of the Pleiades stars among the fresh rotators.
 - **Read:** abstract (2026-12-14 backfill), plus the VizieR table (P27).
 
 **Hernandez, M. S., Schreiber, M. R., Landstreet, J. D., Bagnulo, S., et al. 2024, MNRAS, 528, 6056.** "Rotation plays a role in the generation of magnetic fields in single white dwarfs." [doi:10.1093/mnras/stae307](https://doi.org/10.1093/mnras/stae307), arXiv:2401.15158
@@ -658,6 +673,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Rebull, L. M., Stauffer, J. R., Bouvier, J., Cody, A. M., et al. 2016, AJ, 152, 113.** "Rotation in the Pleiades with K2. I. Data and First Results." [doi:10.3847/0004-6256/152/5/113](https://doi.org/10.3847/0004-6256/152/5/113), arXiv:1606.00052
 - **Used:** Pleiades K2 C4 periods (LS plus by-eye vetting), through Godoy-Rivera et al. 2021.
 - **Used for:** P27 cluster rotators.
+- **Used for (P151, 2026-12-22):** known periods of the Pleiades stars among the fresh rotators, through Godoy-Rivera et al. 2021.
 - **Read:** not recorded (P27 scoping).
 
 **Rimoldini, L., Holl, B., Gavras, P., Audard, M., et al. 2023, A&A, 674, A14.** "Gaia Data Release 3. All-sky classification of 12.4 million variable sources into 25 classes." [doi:10.1051/0004-6361/202245591](https://doi.org/10.1051/0004-6361/202245591), arXiv:2211.17238

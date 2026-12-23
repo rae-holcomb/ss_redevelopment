@@ -1,0 +1,9 @@
+set,group,n,right,share,lo,hi,half,double
+dev,PDCSAP below the start,92,78,0.848,0.761,0.907,3,0
+dev,PDCSAP at or above the start,25,23,0.92,0.75,0.978,0,2
+dev,"at or above, SAP agrees",18,18,1.0,0.824,1.0,0,0
+dev,"at or above, SAP does not agree",7,5,0.714,0.359,0.918,0,2
+judge,PDCSAP below the start,97,80,0.825,0.737,0.888,0,1
+judge,PDCSAP at or above the start,27,21,0.778,0.592,0.894,1,3
+judge,"at or above, SAP agrees",19,17,0.895,0.686,0.971,1,0
+judge,"at or above, SAP does not agree",8,4,0.5,0.215,0.785,0,3

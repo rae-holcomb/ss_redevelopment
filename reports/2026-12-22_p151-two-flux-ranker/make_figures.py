@@ -146,11 +146,11 @@ def half() -> None:
     for m, t in ((1, "right"), (.5, "half")):
         ax.plot(x, m * x, color="#999999", lw=1, zorder=0)
     ax.axhline(START, color=INK, ls="--", lw=1.2)
-    ax.text(.22, START * 1.07, f"flag from {START:g} d", fontsize=9)
+    ax.text(.22, START * 1.07, f"half-period flag from {START:g} d", fontsize=9)
     ax.set(xscale="log", yscale="log", xlabel="known period (days)", ylabel="PDCSAP period reported (days)", title="All 570 fresh stars")
     ax.set_xticks([.3, 1, 3, 10, 30], ["0.3", "1", "3", "10", "30"])
     ax.set_yticks([.3, 1, 3, 10, 30], ["0.3", "1", "3", "10", "30"])
-    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, .8))
+    ax.legend(frameon=False, loc="lower center", bbox_to_anchor=(.5, 1.06), ncol=4, fontsize=9, columnspacing=1.2, handletextpad=.3)
     h, ax = pd.read_csv(D / "half_starts.csv"), axs[1]
     for w, ls in (("development stars", "-"), ("fake signals", ":")):
         g = h[h.on == w]
@@ -158,7 +158,7 @@ def half() -> None:
             ax.plot(g.start, 100 * g[c], ls, color=col, lw=2, label=f"{t}, {w}")
     ax.axvline(START, color=INK, ls="--", lw=1.2)
     ax.set(xlabel="start of the flag (days)", ylabel="flagged (%)", ylim=(0, 103))
-    ax.legend(frameon=False, fontsize=8.5, loc="lower left")
+    ax.legend(frameon=False, fontsize=9, loc="lower center", bbox_to_anchor=(.5, 1), ncol=2)
     fig.tight_layout()
     save(fig, "fig_half")
 
@@ -169,7 +169,7 @@ def changes() -> None:
     n = kind(d[f"{NEW}|outcome"])
     for ax, base in zip(axs, dict.fromkeys(["PDCSAP", SIMPLE])):
         b = kind(d[f"{base}|outcome"])
-        y = d.amp_ppm.fillna(150) / 1e4
+        y = d.amp_ppm.fillna(pd.Series(150 * 1.9 ** np.random.default_rng(0).uniform(-1, 1, len(d)), index=d.index)) / 1e4  # cluster stars spread out for legibility
         sets = [("right in both", (n == "right") & (b == "right"), "#c9d6e6", "o", 5), ("right only with the new ranker", (n == "right") & (b != "right"), "#2a78d6", "o", 9), (f"right only with {LAB[base]}", (n != "right") & (b == "right"), "#d97a0c", "s", 8),
                 ("new wrong answer", ~n.isin(["right", "none"]) & b.isin(["right", "none"]), "#c23b22", "x", 8), ("wrong answer gone", n.isin(["right", "none"]) & ~b.isin(["right", "none"]), "#0a9a6e", "+", 10)]
         for lab, m, c, mk, s in sets:
@@ -177,7 +177,7 @@ def changes() -> None:
         ax.set(xscale="log", yscale="log", xlabel="known period (days)", title=f"New ranker against {LAB[base]}")
         ax.set_xticks([.3, 1, 3, 10, 30], ["0.3", "1", "3", "10", "30"])
         ax.legend(frameon=False, fontsize=8.5, loc="upper center", bbox_to_anchor=(.5, -.13), ncol=2)
-    axs[0].set_yticks([.015, .1, .3, 1, 3], ["cluster stars\n(size unknown)", "0.1%", "0.3%", "1%", "3%"])
+    axs[0].set_yticks([.015, .1, .3, 1, 3], ["cluster stars\n(size unknown,\nspread at random)", "0.1%", "0.3%", "1%", "3%"])
     axs[0].set_ylabel("size of the signal in Kepler")
     save(fig, "fig_changes")
 
@@ -223,9 +223,9 @@ def examples() -> None:
     import two_flux_measure as tm
     LC = tm.FRESH_LC
     d = stars("judge")
-    n, b = kind(d[f"{NEW}|outcome"]), kind(d["PDCSAP|outcome"])
+    n, b, e = (kind(d[f"{k}|outcome"]) for k in (NEW, "PDCSAP", SIMPLE))
     bad = ~n.isin(["right", "none"])
-    G = dict(gained=(n == "right") & (b != "right"), lost=(n != "right") & (b == "right"), wrong_both=d["either, saved limits, flagged|wrong_both"], half=kind(d.pdcsap_first_outcome).eq("half") & d.pdcsap_reported, new_wrong=bad & ~d[f"{NEW}|wrong_both"])
+    G = dict(gained=(n == "right") & (b != "right"), lost=(n != "right") & (e == "right"), half=kind(d.pdcsap_first_outcome).eq("half") & d.pdcsap_reported, new_wrong=bad & ~d[f"{NEW}|wrong_both"])
     for name, m in G.items():
         p = pick(d[m])
         if not len(p):
@@ -238,6 +238,38 @@ def examples() -> None:
         fig.legend([plt.Line2D([], [], color=c, lw=3) for c in ("k", "#2a78d6", COL["SAP"], COL["PDCSAP"])], ["known period", "new ranker", "SAP alone", "PDCSAP alone (dotted: declined)"], ncol=4, frameon=False, loc="lower center", bbox_to_anchor=(.5, .99))
         fig.tight_layout()
         save(fig, f"fig_ex_{name}")
+    folded()
+
+
+def folded() -> None:
+    """Judging stars whose wrong period below 1 d is found in both fluxes, folded on it; slow variation removed with a running median of about one period or 0.5 d."""
+    from kepler_measure import sectors
+    d = stars("judge")
+    m = d["either, saved limits, flagged|wrong_both"] & (d["either, saved limits, flagged|period"] < 1)
+    p = pick(d[m], 4)
+    fig, axs = plt.subplots(2, len(p), figsize=(13, 5.4), sharex=True)
+    for a, (sid, r) in zip(axs.T, p.iterrows()):
+        lc, P = pickle.load(open(LC / f"{int(r.tic)}.pkl", "rb")), r["either, saved limits, flagged|period"]
+        for ax, fl in zip(a, ("sap", "pdcsap")):
+            o = sorted(lc[fl], key=lambda s: s["t"][0])
+            t = np.concatenate([s["t"] for s in o])
+            y = []
+            for s in o:
+                f = pd.Series(s["f"] / np.median(s["f"]), index=pd.to_timedelta(s["t"], unit="D"))
+                y.append(100 * (f - f.rolling(f"{max(P, .5) * 24:.3f}h", center=True).median()).to_numpy())
+            y, ph = np.concatenate(y), (t - t[0]) / P % 1
+            b = np.floor(ph * 20).astype(int)
+            g = pd.Series(y).groupby(b)
+            mean, err = g.mean(), g.std() / np.sqrt(g.size())
+            x = (np.arange(40) + .5) / 20
+            ax.errorbar(x, np.tile(mean, 2), np.tile(err, 2), fmt="o", ms=4, color=COL["SAP" if fl == "sap" else "PDCSAP"])
+            ax.tick_params(labelsize=8)
+        a[0].set_title(f"TIC {int(r.tic)}\nknown {r.true_period:.1f} d, reported {P:.3f} d", fontsize=9)
+        a[1].set_xlabel("rotations at the reported period")
+    axs[0, 0].set_ylabel("SAP: mean change (%)")
+    axs[1, 0].set_ylabel("PDCSAP: mean change (%)")
+    fig.tight_layout()
+    save(fig, "fig_ex_short_both")
 
 
 def tables() -> None:

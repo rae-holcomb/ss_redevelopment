@@ -1,0 +1,25 @@
+{
+ "searchable": {
+  "dev": 206,
+  "judge": 197
+ },
+ "right_of_searchable": {
+  "SAP": 101,
+  "PDCSAP": 101,
+  "both agree": 98,
+  "either one": 113,
+  "agree or strong": 113,
+  "new, full": 117,
+  "new, compact": 109
+ },
+ "right_10d_or_more": {
+  "SAP": 15,
+  "PDCSAP": 6,
+  "both agree": 11,
+  "either one": 15,
+  "agree or strong": 16,
+  "new, full": 14,
+  "new, compact": 13
+ },
+ "n_10d_or_more": 140
+}

@@ -1,0 +1,31 @@
+set,source,tic,true_period,reported,strength,contratio,tars,tars_says
+judge,Pleiades,440694910,0.4722,0.3698,cluster star,0.00967,0.3703,our period
+dev,Praesepe,175233735,4.14,3.701,cluster star,0.02,3.787,our period
+judge,Kepler,138636710,4.8,0.1443,Kepler <0.1%,0.1902,,not in TARS
+judge,Kepler,158215277,5.027,5.783,Kepler 0.1-0.3%,0.005985,4.815,known period
+judge,Kepler,138153583,6.741,0.3438,Kepler <0.1%,0.04925,,not in TARS
+dev,Kepler,268060506,7.092,0.315,Kepler >0.3%,0.07516,7.305,known period
+judge,Hyades,436640602,7.49,0.4309,cluster star,0.01309,,not in TARS
+judge,Kepler,122298916,8.265,9.354,Kepler >0.3%,0.05404,,not in TARS
+dev,Praesepe,175290904,8.27,4.246,cluster star,0.1352,4.198,our period
+dev,Kepler,123313014,8.458,0.2109,Kepler >0.3%,0.03635,8.646,known period
+judge,Hyades,456892137,8.8,0.9016,cluster star,0.006799,0.9052,our period
+dev,Kepler,270614909,9.41,0.5751,Kepler <0.1%,0.08728,,not in TARS
+dev,Kepler,168814441,11.19,0.176,Kepler <0.1%,0.04983,,not in TARS
+dev,Kepler,120962988,11.2,0.2515,Kepler >0.3%,0.14,0.2517,our period
+judge,Kepler,275496272,12.24,6.172,Kepler >0.3%,0.1925,11.86,known period
+dev,Praesepe,175265714,12.29,4.168,cluster star,0.03726,12.68,known period
+judge,Kepler,407002580,14.05,0.1759,Kepler 0.1-0.3%,0.1252,,not in TARS
+dev,Kepler,123411124,15.37,8.174,Kepler 0.1-0.3%,0.06245,17.13,another
+dev,Kepler,272270711,16.27,0.1463,Kepler >0.3%,0.07246,15.63,known period
+judge,Hyades,435938788,17.14,8.494,cluster star,0.0009645,8.69,our period
+judge,Kepler,271544998,17.96,0.1827,Kepler <0.1%,0.06717,,not in TARS
+dev,Kepler,273499255,18.72,0.1685,Kepler >0.3%,0.13,15.6,another
+judge,Kepler,122224359,19.09,0.5299,Kepler 0.1-0.3%,0.02914,18.83,known period
+judge,Kepler,164527291,19.69,0.1452,Kepler 0.1-0.3%,0.1091,0.1635,another
+judge,Kepler,120253373,20.93,0.9942,Kepler >0.3%,0.09867,21.18,known period
+dev,Kepler,26538131,21.14,0.1428,Kepler <0.1%,0.01536,,not in TARS
+judge,Kepler,158272619,21.62,0.143,Kepler <0.1%,0.06662,,not in TARS
+judge,Kepler,158787121,26.92,0.2117,Kepler 0.1-0.3%,0.1404,,not in TARS
+judge,Kepler,298833502,33.56,0.1255,Kepler 0.1-0.3%,0.1148,,not in TARS
+dev,Kepler,164828465,36.15,0.1418,Kepler 0.1-0.3%,0.08671,,not in TARS
