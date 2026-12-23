@@ -1055,3 +1055,21 @@ Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Ra
 - Compare: labels as now; stars below an amplitude / noise limit labelled as having no right candidate; and leaving those stars out. The same question may apply to the TESS sets.
 - **Result (2026-12-22, draft, Roman ranker report section 7):** labels as now and "no right candidate" tie at the strict limit (1,101 and 1,100 right on validation); the second is slightly better at a loose limit. Leaving the stars out is worse. Kept labels as now.
 - **Done (2026-12-22):** labels as now, tied with "nothing right" for no-signal stars; leaving those stars out was worse. `reports/2026-12-22_p145-roman-ranker/`, section 7.
+
+### P154. Fresh real rotators: a development set and a judging set (from P147 step 1, 2026-12-22; downloaded 2026-12-22, Rae approved)
+- Two sets of 285, split at random within period bins before any light curve is read; clusters (K2 and ground periods) below 5 d, Kepler (McQuillan and Santos agree) above. Counts, sources and overlap checks in the report. Exact list and size first, then Rae's OK, then the download to `data/p147/`.
+- **Downloaded 2026-12-22:** both sets complete (285 each; 2,967 files, 1.54 GB in `data/p147/`), files checked, no light curve measured yet. Split: `tools/own_ranker/fresh_stars.csv`. **Never tune on `judge`.** 204 of 333 Kepler stars are weak (below 0.3%).
+- **Merged (Rae, 2026-12-22).** Used first by P151.
+
+### P158. Try the Roman ranker on less ideal noise before trusting its decline step (from P145, 2026-12-22)
+- **Rae (2026-12-22): agreed, this is the next Roman step.** M dwarf-like spot patterns are left out for now: not a priority to retest (P77 stage G: 100% right at 1 d and below, 84-100% at 5 d, no wrong answers; weaker at 15-40 d, noise-free).
+- It has only seen white noise. Add a noise source to `tools/roman_ranker/noise.py` with slow trends and jumps at a few plausible levels, score the frozen ranker on the validation stars with it, then retrain and compare.
+- Look at false short periods (P155), false periods beyond 24.8 d and stars with no signal. Add some stars below 0.1 d, pulsators and eclipsing binaries, which it has never seen. No real Roman data is needed.
+- **Result (2026-12-22, draft, `reports/2026-12-22_p158-roman-ranker-noise/`):** only noise correlated over 0.1-3 d fools the ranker (227 of 848 no-signal light curves get a period at the middle level, 2 on white noise). Retraining on mixed noise cuts bad answers on the test stars from 207 to 75 (strict limit) at the
+  same share of right periods, but 31 of 848 remain with correlated noise alone. Recommended: adopt the retrained ranker with the strict limit (Rae decides). False short periods (P155) stay at 0 on the test stars.
+- **Merged and adopted (Rae, 2026-12-22):** the ranker retrained on mixed noise, with its strict limit, is the working Roman ranker: models in the main checkout's `runs/roman_ranker_noise_v0/` (not in git; rebuild with `tools/roman_ranker/stress.py`), limits in `tools/roman_ranker/frozen_roman_ranker_noise_v0.json`. `roman_ranker_v0` is kept for comparison. Pipeline defaults unchanged. Next: P160, then P161, P157, P162.
+
+### P163. Two test files that fail together (from P158, 2026-12-22)
+- `tests/test_own_ranker.py::test_limits_let_no_more_quiet_stars_through` fails in a full pytest run: `tools/own_ranker/train.py` and `tools/roman_ranker/train.py` share the module name `train`, and `test_roman_ranker.py` loads its own first. Each file passes alone. On `main` since both branches were merged.
+- Fix: load the module by file path in one of the tests, or rename one script.
+- **Fixed at merge (2026-12-22):** `tests/test_own_ranker.py` forgets the shared module names after loading; no assertion changed.

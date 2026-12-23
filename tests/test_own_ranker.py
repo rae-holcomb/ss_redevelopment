@@ -10,17 +10,20 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+SHARED = ("pilot", "train", "judge")  # module names that scripts in other tools/ folders use too
+
+
 def load(name):
-    """Import one of our scripts, then forget the paths and tools/spoc_training/pilot.py: tools/quiet_stars has another `pilot`, which other tests need."""
-    path, before = list(sys.path), sys.modules.pop("pilot", None)
+    """Import one of our scripts, then forget the paths and the shared names, so neither we nor other tests get the wrong folder's module (P163)."""
+    path, before = list(sys.path), {m: sys.modules.pop(m) for m in SHARED if m in sys.modules}
     sys.path[:0] = [str(ROOT / "tools" / "own_ranker"), str(ROOT / "tools" / "spoc_training"), str(ROOT / "claude_files")]
     try:
         return importlib.import_module(name)
     finally:
         sys.path[:] = path
-        sys.modules.pop("pilot", None)
-        if before is not None:
-            sys.modules["pilot"] = before
+        for m in SHARED:
+            sys.modules.pop(m, None)
+        sys.modules.update(before)
 
 
 mt, vi = load("match"), load("visible")

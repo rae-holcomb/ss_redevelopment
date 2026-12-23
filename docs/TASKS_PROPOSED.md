@@ -970,12 +970,8 @@ collaborator's pipeline there too if available.
 - Beyond half the ACF reach: fit all sectors at once with a free level per sector, ask for 3 or more observed rotations, compare with quiet stars at the same period. 83 of 325 rotators are beyond the present limit; 22 are clearly visible, 15 of those with 3 or more rotations. Risks: drifts at 13.7 and 27 d, halved periods.
 - After a confident period below about 1 d, remove it and look again; report both (11 slow rotators have such an answer).
 
-### P154. Fresh real rotators: a development set and a judging set (from P147 step 1, 2026-12-22; downloaded 2026-12-22, Rae approved)
-- Two sets of 285, split at random within period bins before any light curve is read; clusters (K2 and ground periods) below 5 d, Kepler (McQuillan and Santos agree) above. Counts, sources and overlap checks in the report. Exact list and size first, then Rae's OK, then the download to `data/p147/`.
-- **Downloaded 2026-12-22:** both sets complete (285 each; 2,967 files, 1.54 GB in `data/p147/`), files checked, no light curve measured yet. Split: `tools/own_ranker/fresh_stars.csv`. **Never tune on `judge`.** 204 of 333 Kepler stars are weak (below 0.3%).
-
 ### P155. False short periods on slow Roman rotators (from P145, 2026-12-22)
-- **Not needed for now (2026-12-22):** the Roman ranker gives none (81 before). Check again on less ideal noise (P158).
+- **Not needed for now (2026-12-22):** the Roman ranker gives none (81 before). Still 0 on the test stars with less ideal noise (P158).
 - 84 of 100 false periods in the full Roman scorecard are below 0.35 d, 81 of them on stars slower than 1 d. The comb locks onto point-to-point noise that a slow signal lifts to high ACF values.
 - Suggested order: first see whether a Roman ranker removes them, with slow and beyond-reach stars in its training set. If not, test a check of the short-lag ACF after removing the slow trend. `romrot_v2a` has no star below 0.1 d, so a cut
   there needs fast rotators and pulsators added.
@@ -986,7 +982,13 @@ collaborator's pipeline there too if available.
 - The search steps by one cycle per season (`samples_per_peak=1`), so its longest interior peak is always 71 d / 3 = 23.665 d. The Roman ranker reports that exact value 46 times, 11 of them bad; 35 were never refined because the comb fit failed.
 - Test: a finer step at periods above about a tenth of the season, or a refit of the peak, on validation stars first. A change to a default needs the TESS sets too (two-set rule).
 
-### P158. Try the Roman ranker on less ideal noise before trusting its decline step (from P145, 2026-12-22)
-- **Rae (2026-12-22): agreed, this is the next Roman step.** M dwarf-like spot patterns are left out for now: not a priority to retest (P77 stage G: 100% right at 1 d and below, 84-100% at 5 d, no wrong answers; weaker at 15-40 d, noise-free).
-- It has only seen white noise. Add a noise source to `tools/roman_ranker/noise.py` with slow trends and jumps at a few plausible levels, score the frozen ranker on the validation stars with it, then retrain and compare.
-- Look at false short periods (P155), false periods beyond 24.8 d and stars with no signal. Add some stars below 0.1 d, pulsators and eclipsing binaries, which it has never seen. No real Roman data is needed.
+### P160. Tell correlated noise from rotation in Roman light curves (from P158, 2026-12-22)
+- The one noise type that breaks the Roman ranker, even after retraining. False periods sit at 1.5-10 d, about 11 times the noise's memory, some with confidence above 0.95.
+- Ideas, on training and validation stars only: compare each candidate's ACF peaks or power with what a damped random walk fitted to the same light curve would give by chance; repeatability between the two halves of a season, or between seasons.
+- With real data: measure the correlated noise from quiet stars, and use neighbours to remove what they share.
+
+### P161. Remove outliers before the period search on Roman light curves (from P158, 2026-12-22)
+- With 0.5% / 2% of points as outliers the right period is among the candidates for 84% / 76% of visible stars, against 89%. Nothing clips them today. Test a running-median clip on validation stars; it must not cut eclipses or flares that matter. A change to a default needs the TESS sets too.
+
+### P162. A false period shared by many Roman stars (from P158, 2026-12-22)
+- Not covered by P158: a pattern repeating with the dither or calibration schedule would give many stars the same period. Add it as a noise source, and check whether a count of equal periods across a field catches it.
