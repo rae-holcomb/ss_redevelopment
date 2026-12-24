@@ -1,0 +1,258 @@
+{
+ "dev | neighbour | reported": {
+  "signals": 10,
+  "cheap_flags": 7,
+  "geometry": 9,
+  "either": 9,
+  "outcomes": {
+   "another star's light": 9,
+   "undecided": 1
+  },
+  "true_among_named": 8,
+  "true_named_first": 3,
+  "median_named": 4.0,
+  "cheap_flags_range": [
+   0.397,
+   0.892
+  ],
+  "geometry_range": [
+   0.596,
+   0.982
+  ],
+  "either_range": [
+   0.596,
+   0.982
+  ]
+ },
+ "dev | neighbour | second": {
+  "signals": 1,
+  "cheap_flags": 1,
+  "geometry": 1,
+  "either": 1,
+  "outcomes": {
+   "another star's light": 1
+  },
+  "true_among_named": 1,
+  "true_named_first": 0,
+  "median_named": 24.0,
+  "cheap_flags_range": [
+   0.207,
+   1.0
+  ],
+  "geometry_range": [
+   0.207,
+   1.0
+  ],
+  "either_range": [
+   0.207,
+   1.0
+  ]
+ },
+ "dev | right | main of second": {
+  "signals": 10,
+  "cheap_flags": 0,
+  "geometry": 0,
+  "either": 0,
+  "outcomes": {
+   "undecided": 5,
+   "not checked": 5
+  },
+  "cheap_flags_range": [
+   0.0,
+   0.278
+  ],
+  "geometry_range": [
+   0.0,
+   0.278
+  ],
+  "either_range": [
+   0.0,
+   0.278
+  ]
+ },
+ "dev | right | reported": {
+  "signals": 114,
+  "cheap_flags": 0,
+  "geometry": 0,
+  "either": 0,
+  "outcomes": {
+   "no listed star is bright enough": 64,
+   "undecided": 47,
+   "not checked": 3
+  },
+  "cheap_flags_range": [
+   0.0,
+   0.033
+  ],
+  "geometry_range": [
+   0.0,
+   0.033
+  ],
+  "either_range": [
+   0.0,
+   0.033
+  ]
+ },
+ "dev | wrong, 1 d or longer | reported": {
+  "signals": 5,
+  "cheap_flags": 0,
+  "geometry": 0,
+  "either": 0,
+  "outcomes": {
+   "undecided": 4,
+   "not checked": 1
+  },
+  "cheap_flags_range": [
+   0.0,
+   0.434
+  ],
+  "geometry_range": [
+   0.0,
+   0.434
+  ],
+  "either_range": [
+   0.0,
+   0.434
+  ]
+ },
+ "judge | neighbour | reported": {
+  "signals": 9,
+  "cheap_flags": 4,
+  "geometry": 6,
+  "either": 6,
+  "outcomes": {
+   "another star's light": 6,
+   "undecided": 3
+  },
+  "true_among_named": 6,
+  "true_named_first": 3,
+  "median_named": 7.5,
+  "cheap_flags_range": [
+   0.189,
+   0.733
+  ],
+  "geometry_range": [
+   0.354,
+   0.879
+  ],
+  "either_range": [
+   0.354,
+   0.879
+  ]
+ },
+ "judge | other short | reported": {
+  "signals": 5,
+  "cheap_flags": 0,
+  "geometry": 0,
+  "either": 0,
+  "outcomes": {
+   "undecided": 4,
+   "no listed star is bright enough": 1
+  },
+  "cheap_flags_range": [
+   0.0,
+   0.434
+  ],
+  "geometry_range": [
+   0.0,
+   0.434
+  ],
+  "either_range": [
+   0.0,
+   0.434
+  ]
+ },
+ "judge | right | reported": {
+  "signals": 115,
+  "cheap_flags": 0,
+  "geometry": 0,
+  "either": 0,
+  "outcomes": {
+   "undecided": 67,
+   "no listed star is bright enough": 42,
+   "not checked": 6
+  },
+  "cheap_flags_range": [
+   0.0,
+   0.032
+  ],
+  "geometry_range": [
+   0.0,
+   0.032
+  ],
+  "either_range": [
+   0.0,
+   0.032
+  ]
+ },
+ "judge | wrong, 1 d or longer | reported": {
+  "signals": 11,
+  "cheap_flags": 0,
+  "geometry": 0,
+  "either": 0,
+  "outcomes": {
+   "undecided": 7,
+   "not checked": 2,
+   "no listed star is bright enough": 2
+  },
+  "cheap_flags_range": [
+   0.0,
+   0.259
+  ],
+  "geometry_range": [
+   0.0,
+   0.259
+  ],
+  "either_range": [
+   0.0,
+   0.259
+  ]
+ },
+ "second-signal check | neighbour | second": {
+  "signals": 10,
+  "cheap_flags": 8,
+  "geometry": 9,
+  "either": 9,
+  "outcomes": {
+   "another star's light": 9,
+   "undecided": 1
+  },
+  "true_among_named": 8,
+  "true_named_first": 7,
+  "median_named": 1.0,
+  "cheap_flags_range": [
+   0.49,
+   0.943
+  ],
+  "geometry_range": [
+   0.596,
+   0.982
+  ],
+  "either_range": [
+   0.596,
+   0.982
+  ]
+ },
+ "second-signal check | right | main of second": {
+  "signals": 10,
+  "cheap_flags": 0,
+  "geometry": 0,
+  "either": 0,
+  "outcomes": {
+   "undecided": 5,
+   "not checked": 5
+  },
+  "cheap_flags_range": [
+   0.0,
+   0.278
+  ],
+  "geometry_range": [
+   0.0,
+   0.278
+  ],
+  "either_range": [
+   0.0,
+   0.278
+  ]
+ }
+}

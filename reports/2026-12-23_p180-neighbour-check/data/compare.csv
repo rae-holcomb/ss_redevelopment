@@ -1,0 +1,31 @@
+tic,period,group,set,signal,field,compared,comparison,source,name,sectors,line,ratio,phase,steady,sigma
+168814441,0.17598,neighbour,dev,reported,Kepler,1,no compared star is stronger,,1.6881e+08,3,P,0.11131,-0.38696,0.45342,1.3998
+175240088,3.0555,right,dev,reported,cluster,1,undecided,,1.7524e+08,1,double,5.3438,-0.40887,1,2.8599
+175264309,4.27,right,dev,reported,cluster,1,undecided,,1.7526e+08,3,double,1.4357,0.49358,0.46865,1.7332
+175290904,4.2455,"wrong, 1 d or longer",dev,reported,cluster,1,no compared star is stronger,,1.7529e+08,3,P,0.10018,0.44408,0.49819,0.79224
+348638763,0.4021,right,dev,reported,cluster,2,undecided,,3.4864e+08,5,P,1.6019,-0.35167,0.83833,0.39785
+348638782,1.922,right,dev,reported,cluster,1,no compared star is stronger,,3.4864e+08,5,P,0.01134,-0.31028,0.43776,0.98491
+348638809,3.987,right,dev,reported,cluster,3,undecided,,3.4864e+08,5,P,0.598,0.39301,0.24158,1.3712
+348638810,1.1775,right,dev,reported,cluster,3,no compared star is stronger,,3.4864e+08,5,P,0.19752,-0.46311,0.019548,0.22644
+348769574,0.69239,right,dev,reported,cluster,1,no compared star is stronger,,3.4877e+08,4,double,0.068468,0.23352,0.34411,3.4979
+348769589,4.8024,right,dev,reported,cluster,1,no compared star is stronger,,3.4877e+08,4,P,0.29548,0.036754,0.2476,1.058
+351803465,10.012,right,dev,reported,Kepler,1,undecided,,3.518e+08,5,double,0.99623,-0.035366,0.92236,2.2698
+385552593,1.2587,right,dev,reported,cluster,1,undecided,,3.8555e+08,5,double,41.509,0.12988,0.19863,1.353
+440686116,0.78133,right,dev,reported,cluster,1,no compared star is stronger,,4.4068e+08,2,P,0.012253,0.49051,0.99353,1.2115
+440686190,2.7462,right,dev,reported,cluster,1,no compared star is stronger,,1.2576e+08,5,P,0.018558,-0.27091,0.36009,0.96649
+121660012,7.0799,right,judge,reported,Kepler,1,no compared star is stronger,,1.2166e+08,2,double,0.42546,0.42932,0.94795,2.6612
+125755119,0.48307,right,judge,reported,cluster,1,undecided,,4.4069e+08,5,double,11.197,0.40406,0.77689,5.0169
+137408433,6.9749,right,judge,reported,Kepler,1,undecided,,1.3741e+08,5,half,0.75244,-0.08485,0.43268,1.3698
+175240043,6.1233,right,judge,reported,cluster,1,undecided,,1.7524e+08,1,half,4.7945,-0.40205,1,1.9026
+175265875,14.346,"wrong, 1 d or longer",judge,reported,cluster,0,not checked,,,,,,,,
+175290894,5.0507,right,judge,reported,cluster,1,undecided,,1.7529e+08,3,P,0.7374,0.27049,0.72698,1.0863
+175291727,7.8855,right,judge,reported,cluster,1,no compared star is stronger,,1.7529e+08,3,double,0.17898,0.3579,0.90835,2.0349
+298833502,0.12549,neighbour,judge,reported,Kepler,1,no compared star is stronger,,2.9883e+08,7,P,0.09797,-0.21127,0.62178,0.81922
+348638801,1.4956,right,judge,reported,cluster,4,no compared star is stronger,,3.4864e+08,5,P,0.077964,-0.052956,0.54354,0.54873
+348638813,0.75232,right,judge,reported,cluster,3,undecided,,3.4864e+08,5,double,364.18,-0.10564,0.66755,14.578
+35206389,0.31442,right,judge,reported,cluster,1,undecided,,3.5206e+07,5,double,4.1159,-0.0077777,0.44218,2.6666
+385552619,1.815,right,judge,reported,cluster,1,no compared star is stronger,,3.8555e+08,5,half,0.023328,0.35997,0.70347,0.84302
+48506522,13.313,right,judge,reported,Kepler,0,not checked,,,,,,,,
+61145609,3.0448,right,judge,reported,cluster,1,no compared star is stronger,,6.1146e+07,5,P,0.092776,-0.46834,0.17163,4.785
+61145620,3.074,right,judge,reported,cluster,1,undecided,,6.1146e+07,5,P,11.192,0.49283,0.1998,4.4292
+168814441,11.188,right,dev,main of second,Kepler,1,undecided,,1.6881e+08,3,double,2.7035,0.22895,0.40653,2.4272

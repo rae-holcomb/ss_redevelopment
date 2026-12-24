@@ -280,6 +280,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P151, 2026-12-22):** as Santos et al. 2019, for the hotter stars.
 - **Used for (P174 stage 1, 2026-12-22):** Table 2 flags: 727 stars with multiple signals and 1,947 polluted; no periods given. Read for this: the section on flags; Table 2 from VizieR.
 - **Used for (P164, 2026-12-23):** flags for possible binaries and pulsators among Kepler stars below 1 d.
+- **Used for (P180, 2026-12-23):** VizieR table, with Santos et al. 2019 and McQuillan et al. 2014: counts of real rotators at 0.1-1 d in the Kepler field, for the test sample of P181, whose periods and variation (`Sph`) come from these tables.
 - **Read:** not read beyond the VizieR table (P27). Citation verified only.
 
 **Wilson, E. B. 1927, J. Am. Stat. Assoc., 22, 209.** "Probable Inference, the Law of Succession, and Statistical Inference." [doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953) (checked on Crossref).
@@ -509,6 +510,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 **Stassun, K. G., Oelkers, R. J., Paegert, M., Torres, G., et al. 2019, AJ, 158, 138.** "The Revised TESS Input Catalog and Candidate Target List." [doi:10.3847/1538-3881/ab3467](https://doi.org/10.3847/1538-3881/ab3467), arXiv:1905.10694
 - **Used:** Eq. 1 (T from Gaia G and BP-RP); Sec. 3.1 and Fig. 10 (the Teff-dependent radius cut that separates red giants from the target list).
 - **Used for:** the TIC reference, with Paegert et al. 2021 (as above); P102/P110: checking that a Gaia match has the right brightness, and dropping the TIC giant label (2026-12-21).
+- **Used for (P180, 2026-12-23):** Eq. 1 again, to turn Gaia magnitudes of neighbours into TESS brightness.
 - **Read:** Eq. 1 and the giant passages of Sec. 3.1 in the arXiv HTML version (2026-12-21); the rest not read.
 
 **Stumpe, M. C., Smith, J. C., Catanzarite, J. H., Van Cleve, J. E., et al. 2014, PASP, 126, 100.** "Multiscale Systematic Error Correction via Wavelet-Based Bandsplitting in Kepler Data." [doi:10.1086/674989](https://doi.org/10.1086/674989) (checked on ADS)
@@ -525,6 +527,16 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used:** sector and year lengths and orbit boundaries.
 - **Used for:** T16a coverage library and the `coverage_*` ML features (`FEATURE_DOCUMENTATION.txt` Sec. H).
 - **Read:** the file itself.
+
+**Twicken, J. D., Caldwell, D. A., Jenkins, J. M., et al. 2020,** "TESS Science Data Products Description Document: EXP-TESS-ARC-ICD-0014 Rev F", NASA Technical Memorandum NASA/TM-20205008729 (checked on ADS, 2020ntrs.rept08729T; the title page lists more authors).
+- **Used:** the light-curve columns (`SAP_BKG` is the background already taken off the aperture's flux; `MOM_CENTR1/2` the flux-weighted centre) and the aperture-mask values: 2 = optimal aperture, 4 = used in the background calculation.
+- **Used for:** P180 (2026-12-23): the TESS-SPOC entry of `claude_files/neighbour_settings.py` and the prediction of how a neighbour's light enters. How the background is averaged is not stated in the parts read; we use a plain mean (talk slides say a trimmed mean of dim pixels).
+- **Read:** the light-curve column table and the aperture-mask flag table.
+
+**NASA GSFC, Roman WFI technical page, v1.4 (March 2026),** https://science.nasa.gov/mission/roman-space-telescope/wfi-technical, and **STScI Roman documentation, "Description of the WFI",** https://roman-docs.stsci.edu.
+- **Used:** F146 image width 0.105 arcsec (FWHM, simulated near the field centre, including jitter); pixel size 0.11 arcsec.
+- **Used for:** P180 (2026-12-23): the provisional Roman entry of `neighbour_settings.py`. The check does not run for Roman yet.
+- **Read:** the NASA value through a search summary only, so **check it on the page before using it**; the STScI page through a web read.
 
 ## TESS validation set (P27)
 
@@ -1224,6 +1236,7 @@ Entries checked against ADS on 2026-12-22. See also Aigrain 2015, Boyle 2026, Do
 **Higgins, M. E., & Bell, K. J. 2023, AJ, 165, 141.** "Localizing Sources of Variability in Crowded TESS Photometry." [doi:10.3847/1538-3881/acb20c](https://doi.org/10.3847/1538-3881/acb20c), arXiv:2204.06020
 - **Used:** TESS-Localize: finds the source of a signal to better than 1/5 pixel when its amplitude is at least 5 times its error; stars more than 3 pixels outside the aperture can contaminate.
 - **Used for:** P174 stage 1 (2026-12-22): what transfers to TESS, and the pixel check in the stage 2 plan.
+- **Used for (P180, 2026-12-23):** background for the design: a signal's place found by fitting the light spread at the stars' positions. We do it with the light-curve files' centre of light and background instead of pixels; their code was not used.
 - **Read:** abstract, method and test sections.
 
 **Kostov, V. B., Powell, B. P., Rappaport, S. A., Borkovits, T., et al. 2022, ApJS, 259, 66.** "Ninety-seven Eclipsing Quadruple Star Candidates Discovered in TESS Full-frame Images." [doi:10.3847/1538-4365/ac5458](https://doi.org/10.3847/1538-4365/ac5458), arXiv:2202.05790

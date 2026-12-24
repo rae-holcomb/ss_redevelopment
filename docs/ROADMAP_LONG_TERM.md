@@ -34,6 +34,7 @@ paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by 
 ## Phase 2: breadth (what a catalog needs)
 - Rotating vs other periodic variables (T29), see below.
 - Largest ranker losses (P66, P67); period uncertainty from spot lifetime (P84); catalog quality flags, including a known-systematic-period flag.
+- **Whose signal is it, for faint stars too (P191; Rae, 2026-12-23):** today's neighbour check covers only bright TESS-SPOC stars. Extend it, possibly as a likelihood for target, neighbour or blend, and per light-curve source.
 - Optional: detecting differential rotation (F1).
 
 ## Phase 3: tune, validate, freeze
@@ -43,6 +44,7 @@ paper(s) and a Roman GBTDS Season 1 rotators paper. **Deadline:** deployable by 
   "Performance changes"). Also sets the catalog compute budget.
 - TESS validation on the locked 30% (once, at the end); outside catalogs (TARS etc.); the holdout only with Rae's word; final Roman scorecards and
   the multi-season yield estimate.
+- **Before the freeze:** an answer for faint stars in the neighbour check (P191). "Not checked" for all of them is not acceptable in the final product (Rae, 2026-12-23).
 - **Freeze a method version** that the papers and catalogs cite.
 
 ## Phase 4: catalog production

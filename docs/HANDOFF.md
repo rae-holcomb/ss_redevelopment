@@ -19,8 +19,8 @@ The Roman ranker was then retrained on mixed noise and replaced (`reports/2026-1
 1. **Working TESS method (Rae, 2026-12-22):** the simple rule on SAP and PDCSAP with four flags, `two_flux.report` (`reports/2026-12-22_p151-two-flux-ranker/`). All 570 fresh rotators and 770 unused quiet stars have now been seen once.
 2. **Working Roman setting:** `tools/roman_ranker/working.json`: the mixed-noise ranker, strict limit, outlier removal on. **Re-evaluate all of it, outlier removal included, on real Roman data (Rae).** Correlated noise (P160) waits for real data; shared false periods (P162) later.
 3. **Training stars ready:** 2,801 quiet stars after the eclipse recheck (P138), 300 real binaries and 184 pulsators (P142, `p142_training_vars_final.csv`).
-4. **Merged 2026-12-23:** second signals stay out of training for now (P174); most wrong periods below 1 d are a neighbour's light (P164). **Waiting for Rae:** the neighbour check built on our own analysis (P180), and a butterpy pull request for Zach: proposal only, Rae reviews it, nothing is sent to his repository or to him.
-5. **Next for TESS:** changing-spot features (P152), slow rotators (P153), the neighbour check (P180), then the full training set.
+4. **Merged 2026-12-23:** second signals stay out of training for now (P174); most wrong periods below 1 d are a neighbour's light (P164). The neighbour check built on our own analysis is merged as an optional, unconnected remark for TESS-SPOC stars down to Tmag 13.5 (`claude_files/neighbour_check.py`, P180, P181). **Return to it for faint stars, Roman and Robby's light curves before anything ships (P191, Rae).** **Waiting for Rae:** a butterpy pull request for Zach: proposal only, Rae reviews it, nothing is sent to his repository or to him.
+5. **Next for TESS:** changing-spot features (P152, running), an end-to-end dry run from star IDs to catalog (P187, running), slow rotators (P153), then the full training set.
 
 Can wait: a cleaner eclipse check for new quiet stars (P172), type classifier (T29), slow rotation in `unpopular` light curves (P128), RRN set-up (P111), 2-minute SPOC light curves (P143).
 
@@ -43,7 +43,7 @@ Can wait: a cleaner eclipse check for new quiet stars (P172), type classifier (T
 - Before archiving a session, copy ignored `runs/` and `data/` files out of its worktree and compare checksums: archiving can delete them.
 - Branches that look unmerged but need nothing: `claude/awesome-bohr-ba2494` (its P131 content is on `main` in a later version). Old ones, not reviewed by #6: `p77-noise-free-build` (one wording commit), the two SMARTS release-note branches, three `t31`/`t32` branches.
 - `project_story/PROJECT_STORY.md` is Rae's private overview, kept out of git. Never commit or publish it.
-- Next free task number: **P181**. Give parallel sessions separate number ranges.
+- Next free task number: **P192**. Give parallel sessions separate number ranges.
 
 ## Coordinator rules
 - **Role (Rae):** coordinate. Set up agent sessions for self-contained tasks, check their results against the raw tables, report in plain language.

@@ -1131,3 +1131,21 @@ Headline metric: `correct` (the diffrot band is wide here). Full scorecard is Ra
 - 22 of the 30 periods that are wrong in both SAP and PDCSAP are below 1 d, with waves of 0.01-0.07% that repeat in both light curves. On Kepler stars, 0 of 16 agreed periods below 1 d are right; on cluster stars 28 of 31.
 - Sort them into pulsation, close companion and neighbour's light: temperature and brightness, number of frequencies, pixel position of the signal, neighbours within the aperture. Then a flag, and a second look for the longer period (P153).
 - **Merged (Rae, 2026-12-23), the flag split is not adopted:** the neighbour check must rest on our own analysis (P180, D9). Still open: how to count the three cluster stars with more than one published period, and red giants in the quiet pool (P178).
+
+### P180. Neighbour check built on our own analysis (Rae, 2026-12-23; replaces the catalogue flags of P164; design notes in D9)
+- **Rae's requirements:** no reliance on published variables; separable, so single-star runs are never held up; search distance set per mission, not a fixed radius.
+- **Three parts:** (1) cheap flags from the light-curve file alone (P179); (2) helper functions for one star, using a catalogue, the user's light curves or pixels, optional;
+  (3) a layer after a full run that measures the signal at P, P/2 and 2P in the neighbours and names the likely source. "Not checked" and "no source found" are never reported as "clean".
+- **Settings (Rae agreed, 2026-12-23):** a separate section that only this check reads, `mission.py` stays small. Per mission: pixel size, spread of a star's light. Per light-curve source
+  (SPOC, QLP, our own, Roman products): how the light was collected, where the background was measured, which position and background columns exist. Fixed contamination distances and
+  star-specific facts stay out. A missing setting gives "not checked", never the TESS value. Settle the entries while testing on TESS; Roman entries are provisional until real data.
+- **Test:** on the known cases of P164 and P174 with data already on disk; catalogues and Kepler are the answer key only. Needs fast rotators in crowded fields that are not in clusters. Any download is priced and asked for first.
+- **First round done (2026-12-23), waits for Rae:** `reports/2026-12-23_p180-neighbour-check/`, code `claude_files/neighbour_check.py` and `neighbour_settings.py`, not connected to anything. Judging half: geometry test 15 of 19
+  neighbour cases, cheap flags 12, no right signal of 125 flagged. Part 3 (comparison of stars) could not be tested: no true source has a TESS light curve on disk. Next: P181-P183.
+- **Merged (Rae, 2026-12-23) as an optional check, not connected to the working method.** Open parts: P182, P183 and P191 (faint stars and other light curves, before release).
+
+### P181. Test the neighbour check on real fast rotators in a crowded field (from P180, 2026-12-23)
+- The missing control: weak signals that really belong to the star, in the crowded Kepler field, outside clusters. Kepler measured 144 stars brighter than Kp = 14 at 0.1-1 d (Santos et al. 2019, 2021), 71 of them with the same period in McQuillan et al. 2014.
+- About 50 stars, TESS-SPOC, roughly 0.13 GB (**ask Rae first**). Count right signals flagged with the frozen limits, and test the possible new outcome "the star itself fits best" (score below -9), which was noticed after the count. Leave out stars used in P154 and P140.
+- **Done 2026-12-23. Rae: keep the check as an optional, unconnected remark for stars brighter than Tmag 13.5** (`faintest_tested`; fainter reads "not checked"). Result: 2 of 40 weak real signals wrongly flagged (1-17%), "unclear" by the rule set beforehand; 0 of 24 down to Tmag 13.5, 2 of 16 fainter. A partial count (2 of 30) was seen first. "The star itself fits best" would cover 22 of 38 undecided signals.
+- **Merged (Rae, 2026-12-23).** The limit at Tmag 13.5 is a stopgap, not the final answer: see P191.

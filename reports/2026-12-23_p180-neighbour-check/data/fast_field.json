@@ -1,0 +1,32 @@
+{
+ "santos_below_1d": 444,
+ "brighter_than_Kp14": 144,
+ "same_in_mcquillan": 71,
+ "brighter_than_Kp13p5": 91,
+ "columns": [
+  "flag1",
+  "flag2",
+  "flag3",
+  "flag4",
+  "flag5",
+  "Fl1",
+  "Fl2",
+  "Fl3",
+  "Fl4",
+  "Fl5"
+ ],
+ "flag1": {
+  "1.0": 96,
+  "nan": 48
+ },
+ "Fl1": {
+  "nan": 123,
+  "1.0": 21
+ },
+ "KCat": {
+  "3.0": 107,
+  "nan": 22,
+  "1.0": 8,
+  "2.0": 7
+ }
+}

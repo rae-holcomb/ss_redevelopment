@@ -1,0 +1,124 @@
+{
+ "stars": 50,
+ "no_files_yet": 13,
+ "not_seen": 7,
+ "all": {
+  "signals": 30,
+  "checked": 30,
+  "flagged": 2,
+  "flagged_range": [
+   0.018,
+   0.213
+  ],
+  "cheap_flags": 0,
+  "geometry": 2,
+  "outcomes": {
+   "undecided": 28,
+   "another star's light": 2
+  },
+  "undecided": 28,
+  "own_fits_best": 15
+ },
+ "weak": {
+  "signals": 24,
+  "checked": 24,
+  "flagged": 2,
+  "flagged_range": [
+   0.023,
+   0.258
+  ],
+  "cheap_flags": 0,
+  "geometry": 2,
+  "outcomes": {
+   "undecided": 22,
+   "another star's light": 2
+  },
+  "undecided": 22,
+  "own_fits_best": 11
+ },
+ "brighter_than_13p5": {
+  "signals": 17,
+  "checked": 17,
+  "flagged": 0,
+  "flagged_range": [
+   0.0,
+   0.184
+  ],
+  "cheap_flags": 0,
+  "geometry": 0,
+  "outcomes": {
+   "undecided": 17
+  },
+  "undecided": 17,
+  "own_fits_best": 13
+ },
+ "fainter_than_13p5": {
+  "signals": 13,
+  "checked": 13,
+  "flagged": 2,
+  "flagged_range": [
+   0.043,
+   0.422
+  ],
+  "cheap_flags": 0,
+  "geometry": 2,
+  "outcomes": {
+   "undecided": 11,
+   "another star's light": 2
+  },
+  "undecided": 11,
+  "own_fits_best": 2
+ },
+ "confirmed": {
+  "signals": 9,
+  "checked": 9,
+  "flagged": 0,
+  "flagged_range": [
+   0.0,
+   0.299
+  ],
+  "cheap_flags": 0,
+  "geometry": 0,
+  "outcomes": {
+   "undecided": 9
+  },
+  "undecided": 9,
+  "own_fits_best": 6
+ },
+ "weak_confirmed": {
+  "signals": 6,
+  "checked": 6,
+  "flagged": 0,
+  "flagged_range": [
+   0.0,
+   0.39
+  ],
+  "cheap_flags": 0,
+  "geometry": 0,
+  "outcomes": {
+   "undecided": 6
+  },
+  "undecided": 6,
+  "own_fits_best": 3
+ },
+ "stress, all sectors": {
+  "tests": 30,
+  "above_limit": 2,
+  "largest": [
+   15.75,
+   9.43,
+   2.13
+  ],
+  "median_neighbours": 395.5
+ },
+ "stress, one sector": {
+  "tests": 175,
+  "above_limit": 14,
+  "largest": [
+   276.73,
+   75.07,
+   40.34
+  ],
+  "median_neighbours": 442.0
+ }
+}

@@ -1015,12 +1015,24 @@ collaborator's pipeline there too if available.
 - The shift of the light's centre (`MOM_CENTR`) and the share of a wave made by the background correction (`SAP_BKG`) need no catalogue and no pixels. Test them as ranker inputs or flags at all periods. A better background estimate for our own light curves would avoid the upside-down signals altogether.
 - Part of P180 (its cheap bottom-layer flags).
 
-### P180. Neighbour check built on our own analysis (Rae, 2026-12-23; replaces the catalogue flags of P164; design notes in D9)
-- **Rae's requirements:** no reliance on published variables; separable, so single-star runs are never held up; search distance set per mission, not a fixed radius.
-- **Three parts:** (1) cheap flags from the light-curve file alone (P179); (2) helper functions for one star, using a catalogue, the user's light curves or pixels, optional;
-  (3) a layer after a full run that measures the signal at P, P/2 and 2P in the neighbours and names the likely source. "Not checked" and "no source found" are never reported as "clean".
-- **Settings (Rae agreed, 2026-12-23):** a separate section that only this check reads, `mission.py` stays small. Per mission: pixel size, spread of a star's light. Per light-curve source
-  (SPOC, QLP, our own, Roman products): how the light was collected, where the background was measured, which position and background columns exist. Fixed contamination distances and
-  star-specific facts stay out. A missing setting gives "not checked", never the TESS value. Settle the entries while testing on TESS; Roman entries are provisional until real data.
-- **Test:** on the known cases of P164 and P174 with data already on disk; catalogues and Kepler are the answer key only. Needs fast rotators in crowded fields that are not in clusters. Any download is priced and asked for first.
-- Not started; waits for Rae's go-ahead.
+### P182. Cleaner background and pixels for the open cases of the neighbour check (from P180, 2026-12-23)
+- All five missed cases have weak waves and a noisy `SAP_BKG`. First, free of cost: remove outliers from the background, fit all sectors with one phase, set a stricter limit for single-sector stars. Develop on the dev half only; the judging half is used up.
+- Also from P181: both wrong flags come from the light model failing in crowded fields around faint stars (it misses the measured centre of light by 0.2-2.6 pixels). Say "not checked" when it misses by more than a limit set on dev, and ask for three or more sectors. The P181 stars are for judging only.
+- Then pixels, if still needed: 24 open cases, two sectors each, 15x15 pixels, 0.42 GB (all sectors 2.5 GB; **ask Rae first**). They would also give light curves at the neighbours' positions, which part 3 needs.
+
+### P183. Neighbour check for QLP and our own light curves (from P180, 2026-12-23)
+- QLP files have the background and the centre of light but normalised fluxes and no pixel mask, so the check now says "not checked". Find out how QLP scales its background and turn its aperture ring (header `BESTAP`) into a mask. Our own light curves can simply write out their masks: decide this before the extraction is fixed.
+
+### P191. Whose signal is it, for faint stars and other light curves (Rae, 2026-12-23; must be answered before the catalogs or the tool ship)
+- **Rae:** the check merged on 2026-12-23 (P180, P181) "is an improvement for now, but when the final product ships I don't just want to throw up our hands and give up on fainter stars". Expect to return to the question when we work on fainter
+  sources and with other light-curve pipelines (Roman, Robby's). Today everything fainter than Tmag 13.5 reads "not checked", and so do QLP and Roman.
+- **Rae's idea, a compromise to explore:** estimate how likely the signal is to come from the target star, a neighbour, or another star blended with it, in place of a yes / no / undecided verdict.
+- **How that could look (coordinator, not decided):**
+  - Compare "the target made it" with "neighbour i made it" for every listed star, using the measured centre of light, background share and signal size with their errors; add "something else, not listed or not separable", so the numbers are
+    never forced onto the listed stars. The light model's own error has to be included: its failure in crowded fields around faint stars caused both wrong flags in P181, and would otherwise give confident wrong probabilities.
+  - Weights before looking at the light: brightness ratio, distance, and how common such signals are for each kind of star. State them, and show how much the answer depends on them.
+  - Stars closer than the instrument can separate stay one "blend" with a shared probability.
+  - Check the calibration: of the signals given 80%, about 80% should be right. This needs many more known cases, faint ones included, than the 30 neighbour cases and 40 weak rotators we have; those are used up for judging.
+  - A probability must be able to say "we can't tell", and a star without the needed measurements still reads "not checked", never "clean".
+- **When:** (1) before faint TESS stars enter a catalog run; (2) when a light-curve source is chosen or changes (P111, P183): each needs its own light model, settings and test; (3) for Roman when real light curves exist, since crowding there is far worse.
+- **Useful before that:** P182 (cleaner background, "not checked" where the light model fails, then pixels) and P183 (write out the pixel masks of our own light curves, and ask Robby whether his can carry centre of light and background).
