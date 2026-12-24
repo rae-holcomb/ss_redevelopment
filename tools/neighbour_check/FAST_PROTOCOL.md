@@ -42,3 +42,10 @@ This sample cannot show that it is **safe**, because it holds no neighbour cases
 
 ## 6. What this can't show
 Kepler can also pick up a neighbour, mostly within a few arcsec. The neighbour cases and these stars still differ in brightness and temperature. About 50 stars can exclude a false-alarm rate above roughly 7%, not above 1%.
+
+## Amendment 1 (2026-12-23, AFTER the first count; no limit or rule changes)
+- **The count was made on an incomplete download.** It stopped at the approved 0.13 GB because files of late sectors are larger than estimated: 209 of 297 files, 36 stars complete, 1 partly, 13 without files. The check was started before this was noticed. Result: 2 of 30 flagged, "unclear".
+- If the rest is downloaded, the same rules are applied to all stars, and both counts are reported.
+- The first output listed the 13 stars without files as "not seen"; they now have their own line.
+- The split at Tmag 13.5 (faintest star of P180) was added after the count.
+- Gaia's variable tables are missing from the answer key: the archive did not answer.

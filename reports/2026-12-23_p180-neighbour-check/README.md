@@ -23,7 +23,9 @@ Of the 125 right signals, 11 have too few cycles to be tested; the other 114 wer
 
 **Not blind:** these stars and their causes were known before. Contaminated signals are also much weaker than the right ones, so the test on real, weak, fast rotators is still missing.
 
-**I recommend** going on with the geometry test as an optional check that adds a remark. It is not connected to anything yet. **You need to decide** on that, and on a download of about 0.13 GB for the missing test.
+**Follow-up on weak, real, fast rotators (P181, same day, unfinished):** of 30 such signals seen in TESS, the check wrongly blames a neighbour for **2 (7%, range 2-21%)**. By the rule fixed beforehand that is "unclear", not a pass. Both are fainter than any star of the first round; among the 17 stars of the old brightness range it is 0. See "Test on real fast rotators".
+
+**I recommend** keeping the check unconnected, using it only down to Tmag 13.5 for now, and finishing the test sample. **You need to decide** on 52 MB more of light curves.
 
 ## Task and goals
 First round of P180 in `docs/TASKS_PROPOSED.md`, design notes in D9. No goal in `goals.json` applies and the working method is unchanged, so there is no scorecard to compare. Not used: validation stars, holdouts, fake signals, new light curves or pixels.
@@ -101,14 +103,44 @@ The code works on made-up arrays, but real data could not test it:
 - On 25 right signals it says 11 times "no compared star is stronger" and 14 times "undecided". It never blames a neighbour.
 - **Most sources are too faint for a normal run.** For TESS this part needs light curves extracted at the neighbours' positions.
 
+## Test on real fast rotators (P181)
+Rae approved about 50 stars and 0.13 GB. Plan, star list and code were committed before the download (`tools/neighbour_check/FAST_PROTOCOL.md`, commit ae518ca); limits and check are unchanged.
+
+**Stars:** the 50 weakest signals among the unused Kepler stars with a period of 0.1-1 d (Santos et al.) and two or more TESS-SPOC sectors. My proposal below assumed that stars brighter than Kp = 14 have such files; only 33 do. So I dropped that cut, which brought in fainter stars.
+
+**The download stopped at the approved size.** Files of late sectors are about three times larger than my estimate. 209 of 297 files are here (131 MB): 36 stars complete, 1 partly, 13 without files. They were fetched in order of TIC number, so the gap has nothing to do with the signal.
+
+| | Seen in TESS | Wrongly flagged | 95% range |
+|---|---|---|---|
+| **All** | **30** | **2** | **2-21%** |
+| Wave below 0.5% | 24 | 2 | 2-26% |
+| Same period in McQuillan et al. | 9 | 0 | below 30% |
+| Brighter than Tmag 13.5, as in the first round (split made after the count) | 17 | 0 | below 18% |
+| Fainter (split made after the count) | 13 | 2 | 4-42% |
+
+In 7 more stars the signal is too weak to be seen in TESS, so there is nothing to check. The cheap flags flag none. The rule was: 0-1 flagged passes, 2-3 is unclear, 4 or more fails. **The missing stars can no longer turn this into a pass, only into a fail or a narrower range.**
+
+![fast scores](figures/fig_fast_scores.png)
+**The more neighbours are bright enough, the higher the score** (rank correlation 0.8). With 50 to 300 candidates one of them often fits a little better by luck. Both flagged stars are of this kind: 2 of the 9 stars with 50 or more candidates.
+
+![fast flagged](figures/fast_flagged.png)
+Middle: a source that fits puts every sector on the grey cross.
+- **TIC 158495696** (Tmag 15.3, score 8.0): two noisy sectors, one of which happens to disagree with the star.
+- **TIC 139154287** (Tmag 14.0, score 9.5): a clear signal, but neither the star nor any neighbour fits; they miss by up to 2.4 pixels. The light model itself fails here, and the check should say so instead of listing 169 stars.
+- No published variable near either star has the same period (VSX, ZTF and the other tables; Gaia's own variable tables did not answer that day). So I count both as wrong flags.
+
+**A higher limit alone would cost real cases:** 5 caught neighbour cases of the first round score between 5 and 10.4. Better ideas, to be set on development stars only: demand that the best source really fits, raise the limit with the number of candidates, ask for three or more sectors.
+
+**"The star itself fits best" (score below -9):** 15 of 28 undecided signals would get it, just over the half I had asked for; 13 of 17 bright stars, 2 of 11 faint ones. That makes it useful for bright stars. This sample can't show that it is safe, because it has no neighbour cases.
+
 ## What this doesn't show
-- **Real, weak, fast rotators.** All 28 right periods below 1 d are bright signals in clusters, and nearly all neighbour cases are in the crowded Kepler field. The 40 right judging signals in the Kepler field show that crowding alone does not trigger the test, but their waves are mostly larger.
+- **Real, weak, fast rotators, in the first round.** (Now tested in part, see above.) All 28 right periods below 1 d are bright signals in clusters, and nearly all neighbour cases are in the crowded Kepler field. The 40 right judging signals in the Kepler field show that crowding alone does not trigger the test, but their waves are mostly larger.
 - **Stars closer than about 10 arcsec** can't be told apart. They are left out of the list.
 - **Light more than 6 pixels from its star** is not modelled, so very bright stars farther out are missed.
 - **A precise catch rate.** With only 19 judging cases the ranges in the first table are wide.
 
 ## Proposal for the next step
-**1. A fair test sample: real fast rotators in the same crowded field, outside clusters.** Kepler, with pixels five times smaller, measured 444 of its stars at 0.1-1 d (Santos et al.); 144 are brighter than Kp = 14, and for 71 of those a second study finds the same period. Many are probably close binaries, which is fine here: the signal is still the star's own. At the 5.6 sectors and 0.45 MB per file of our other Kepler stars, 71 stars are about 0.18 GB and 50 stars about 0.13 GB.
+**1. A fair test sample (done in part since, see above; the numbers here were too hopeful): real fast rotators in the same crowded field, outside clusters.** Kepler, with pixels five times smaller, measured 444 of its stars at 0.1-1 d (Santos et al.); 144 are brighter than Kp = 14, and for 71 of those a second study finds the same period. Many are probably close binaries, which is fine here: the signal is still the star's own. At the 5.6 sectors and 0.45 MB per file of our other Kepler stars, 71 stars are about 0.18 GB and 50 stars about 0.13 GB.
 
 **2. Pixels for the open cases** (15 x 15 pixels; none is on disk, checked in `docs/DATA_LOG.md`):
 
@@ -123,10 +155,11 @@ The code works on made-up arrays, but real data could not test it:
 Sizes are scaled from measured 50 x 50 cutouts; nothing was downloaded. Two sectors per star would be enough to start.
 
 ## Open questions for Rae
-1. **Go on with the geometry test as an optional remark?** *Recommend yes,* built as now, and not connected to the working method until the sample above has been tested.
-2. **Download 50 real fast rotators from the Kepler field (about 0.13 GB)?** *Recommend yes, before any pixels.* It answers the main doubt.
-3. **Pixels for the 24 open cases, two sectors each (0.42 GB)?** *Recommend waiting* until the background noise is cleaned up, which costs nothing and may solve some of them.
-4. **Should "the star itself fits best" become its own outcome?** *Recommend yes,* if it holds on the new sample.
+1. **Download the remaining 88 files of the fast-rotator sample (about 52 MB, `data/p181`)?** *Recommend yes.* It adds up to 13 stars and tells "unclear" from "fails".
+2. **Go on with the geometry test as an optional remark?** *Recommend yes, but only down to Tmag 13.5 and not connected yet.* Fainter stars should read "not checked" until the limits have been set for them.
+3. **Improve it for stars with many candidates?** *Recommend yes,* as part of P182, on development stars. The new stars were used for judging, so they can't also set limits.
+4. **Pixels for the 24 open cases, two sectors each (0.42 GB)?** *Recommend waiting* until the background noise is cleaned up, which costs nothing.
+5. **Should "the star itself fits best" become its own outcome?** *Recommend yes for stars brighter than Tmag 13.5,* worded as "fits best", never as "clean".
 
 ## Reproduce
 ```bash
@@ -138,7 +171,11 @@ nice -n 15 $PY $T/measure.py judge               # 7 s; refuses to run twice
 $PY $T/outcomes.py $R/data && nice -n 15 $PY $T/stress.py $R/data && nice -n 15 $PY $T/compare.py $R/data
 $PY $T/long_key.py $R/data && $PY $T/price.py $R/data && $PY $R/make_figures.py
 ```
-Every signal with its outcome: `data/graded.csv`. Counts in the tables: `data/headline.csv`, `data/summary.json`.
+Fast rotators (P181), after `fast_fetch.py list`, `plan` and `go`:
+```bash
+nice -n 15 $PY $T/fast_measure.py $R/data && $PY $T/fast_key.py $R/data && $PY $R/make_fast_figures.py   # 20 s
+```
+Every signal with its outcome: `data/graded.csv`, `data/fast_outcomes.csv`. Counts in the tables: `data/headline.csv`, `data/summary.json`.
 
 ## Citations
 Locating a signal from TESS pixels: Higgins & Bell 2023. Aperture and background pixel marks: Twicken et al. 2020. Gaia to TESS brightness: Stassun et al. 2019. Positions: Gaia DR3 (Vallenari et al. 2023). Fast Kepler rotators: McQuillan et al. 2014, Santos et al. 2019, 2021. Roman numbers: NASA and STScI instrument pages. All in `docs/BIBLIOGRAPHY.md`.

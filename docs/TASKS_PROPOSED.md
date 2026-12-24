@@ -1029,9 +1029,11 @@ collaborator's pipeline there too if available.
 ### P181. Test the neighbour check on real fast rotators in a crowded field (from P180, 2026-12-23)
 - The missing control: weak signals that really belong to the star, in the crowded Kepler field, outside clusters. Kepler measured 144 stars brighter than Kp = 14 at 0.1-1 d (Santos et al. 2019, 2021), 71 of them with the same period in McQuillan et al. 2014.
 - About 50 stars, TESS-SPOC, roughly 0.13 GB (**ask Rae first**). Count right signals flagged with the frozen limits, and test the possible new outcome "the star itself fits best" (score below -9), which was noticed after the count. Leave out stars used in P154 and P140.
+- **First count 2026-12-23 (Rae's OK for the download):** 2 of 30 weak real signals wrongly flagged (range 2-21%), "unclear" by the rule set beforehand; 0 of 17 down to Tmag 13.5, 2 of 13 fainter. Both have 50 or more candidate neighbours. Unfinished: 88 files (52 MB) wait for Rae.
 
 ### P182. Cleaner background and pixels for the open cases of the neighbour check (from P180, 2026-12-23)
 - All five missed cases have weak waves and a noisy `SAP_BKG`. First, free of cost: remove outliers from the background, fit all sectors with one phase, set a stricter limit for single-sector stars. Develop on the dev half only; the judging half is used up.
+- Also from P181: with 50 or more able neighbours one fits better by luck. Demand that the best source really fits, raise the limit with the number of candidates, ask for three or more sectors. The P181 stars are for judging only.
 - Then pixels, if still needed: 24 open cases, two sectors each, 15x15 pixels, 0.42 GB (all sectors 2.5 GB; **ask Rae first**). They would also give light curves at the neighbours' positions, which part 3 needs.
 
 ### P183. Neighbour check for QLP and our own light curves (from P180, 2026-12-23)

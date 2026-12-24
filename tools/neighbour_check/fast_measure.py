@@ -32,6 +32,7 @@ c.files = files  # measure.one and stress.one read the light curves through this
 
 
 def one(r: dict) -> tuple:
+    r = dict(r, n_files=len(files(r["tic"])))
     S = [s for s in (nc.read_sector(f, me.SPOC) for f in files(r["tic"])) if nc.usable(s, 1.05 * r["P_known"])]
     if not S:
         return dict(r, seen=False, beats=0, period=np.nan), None, []
@@ -61,7 +62,7 @@ if __name__ == "__main__":
     t = pd.DataFrame([y for x in r for y in x[2]])
     t.to_csv(folder / "fast_stress.csv", index=False, float_format="%.6g")
     s = q[q.seen]
-    S = dict(stars=len(q), not_seen=int((~q.seen).sum()), all=count(s), weak=count(s[s["size"] < WEAK]), confirmed=count(s[s.confirmed]), weak_confirmed=count(s[s.confirmed & (s["size"] < WEAK)]))
+    S = dict(stars=len(q), no_files_yet=int((q.n_files == 0).sum()), not_seen=int((~q.seen & (q.n_files > 0)).sum()), all=count(s), weak=count(s[s["size"] < WEAK]), brighter_than_13p5=count(s[s.Tmag < 13.5]), fainter_than_13p5=count(s[s.Tmag >= 13.5]), confirmed=count(s[s.confirmed]), weak_confirmed=count(s[s.confirmed & (s["size"] < WEAK)]))
     for n, k in (("all sectors", t.used == "all sectors"), ("one sector", t.used != "all sectors")):
         S["stress, " + n] = dict(tests=int(k.sum()), above_limit=int((t.score[k] > oc.LIMITS["score"]).sum()), largest=t.score[k].nlargest(3).round(2).tolist(), median_neighbours=float(t.n_neighbours[k].median()))
     json.dump(S, open(folder / "fast_summary.json", "w"), indent=1)

@@ -280,7 +280,7 @@ Papers, software and data with insights we use, for citing in the eventual paper
 - **Used for (P151, 2026-12-22):** as Santos et al. 2019, for the hotter stars.
 - **Used for (P174 stage 1, 2026-12-22):** Table 2 flags: 727 stars with multiple signals and 1,947 polluted; no periods given. Read for this: the section on flags; Table 2 from VizieR.
 - **Used for (P164, 2026-12-23):** flags for possible binaries and pulsators among Kepler stars below 1 d.
-- **Used for (P180, 2026-12-23):** VizieR table, with Santos et al. 2019 and McQuillan et al. 2014: counts of real rotators at 0.1-1 d in the Kepler field, for the proposed test sample (P181).
+- **Used for (P180, 2026-12-23):** VizieR table, with Santos et al. 2019 and McQuillan et al. 2014: counts of real rotators at 0.1-1 d in the Kepler field, for the test sample of P181, whose periods and variation (`Sph`) come from these tables.
 - **Read:** not read beyond the VizieR table (P27). Citation verified only.
 
 **Wilson, E. B. 1927, J. Am. Stat. Assoc., 22, 209.** "Probable Inference, the Law of Succession, and Statistical Inference." [doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953) (checked on Crossref).
