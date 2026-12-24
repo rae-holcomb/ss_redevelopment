@@ -16,7 +16,7 @@ import kepler_fetch as kf  # noqa: E402
 
 OUT = c.MAIN / "data" / "p181"
 STARS = c.HERE / "fast_stars.csv"
-LIMIT = 130_000_000
+LIMIT = 184_000_000  # 130 MB approved first, then the last 88 files (51.6 MB), Rae 2026-12-23
 CACHE = c.MAIN / "data/p140/catalog_cache"
 TABLES = {"McQuillan 2014": "7763b4eb3fad5eb1", "Santos 2021": "d6c032f0fef5a6fe", "Santos 2019": "55ee1e18e9af58c2"}
 

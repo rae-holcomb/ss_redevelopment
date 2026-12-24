@@ -53,3 +53,6 @@ Kepler can also pick up a neighbour, mostly within a few arcsec. The neighbour c
 ## Amendment 2 (2026-12-23, AFTER the partial count; no limit, rule or count changes)
 - The partial count (37 stars with data) was seen before the sample was complete. It stays in the report next to the full one.
 - The flagged stars were examined for the cause (`fast_places.csv`, one figure each). This is explanation only: they stay flagged.
+
+## Final count (2026-12-23, all 297 files, same rules)
+50 stars with data, 40 seen in TESS, 2 flagged: "unclear". The partial count of amendment 1 (2 of 30) was seen first; `fast_outcomes_partial.csv` and `fast_summary_partial.json` keep it.
