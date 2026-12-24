@@ -50,6 +50,7 @@ def count(d: pd.DataFrame) -> dict:
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
     d = pd.read_csv(c.HERE / "fast_stars.csv")
+    d = d.rename(columns=dict(n_used="n_files_planned", n_sectors="n_sectors_available"))  # n_files: on disk; n_sectors: measured
     d = d.assign(star_id="TIC" + d.tic.astype(str), P_known=d.Prot, outcome="Kepler period", signal="Kepler rotation", group="right", set="fast rotators", field="Kepler", source="Kepler")
     with ProcessPoolExecutor(6, initializer=determinism.init_worker) as ex:
         r = list(ex.map(one, d.to_dict("records")))

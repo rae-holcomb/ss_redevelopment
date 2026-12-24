@@ -108,7 +108,7 @@ Rae approved about 50 stars and 0.13 GB. Plan, star list and code were committed
 
 **Stars:** the 50 weakest signals among the unused Kepler stars with a period of 0.1-1 d (Santos et al.) and two or more TESS-SPOC sectors. My proposal below assumed that stars brighter than Kp = 14 have such files; only 33 do. So I dropped that cut, which brought in fainter stars.
 
-**The download stopped at the approved size.** Files of late sectors are about three times larger than my estimate. 209 of 297 files are here (131 MB): 36 stars complete, 1 partly, 13 without files. They were fetched in order of TIC number, so the gap has nothing to do with the signal.
+**The download stopped at the approved size.** Files of late sectors are about three times larger than my estimate. 209 of 297 files are here (131 MB): 36 stars complete, 1 partly, 13 without files. They were fetched in order of TIC number, so the gap has nothing to do with the signal. **The check was run before I noticed this, so the result below is a partial first look at the 37 stars with data.**
 
 | | Seen in TESS | Wrongly flagged | 95% range |
 |---|---|---|---|
