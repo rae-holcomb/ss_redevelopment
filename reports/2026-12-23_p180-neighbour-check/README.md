@@ -25,7 +25,7 @@ Of the 125 right signals, 11 have too few cycles to be tested; the other 114 wer
 
 **Follow-up on weak, real, fast rotators (P181, same day):** of 40 such signals seen in TESS, the check wrongly blames a neighbour for **2 (5%, range 1-17%)**. By the rule fixed beforehand that is "unclear", not a pass. In both, my model of the light in a crowded field fails; the signal itself comes from the star. Both are fainter than any star of the first round; among the 24 stars of the old brightness range it is 0. See "Test on real fast rotators".
 
-**I recommend** keeping the check unconnected, using it only down to Tmag 13.5 for now, and letting it say "not checked" where its light model fails. **You need to decide** whether to go on like that.
+**I recommend** keeping the check unconnected, using it only down to Tmag 13.5 for now, and letting it say "not checked" where its light model fails. Rae agreed to the first two on 2026-12-23; the other questions are open.
 
 ## Task and goals
 First round of P180 in `docs/TASKS_PROPOSED.md`, design notes in D9. No goal in `goals.json` applies and the working method is unchanged, so there is no scorecard to compare. Not used: validation stars, holdouts, fake signals, new light curves or pixels.
@@ -182,7 +182,7 @@ In plain words: for weak signals a single sector blames a neighbour wrongly abou
 Sizes are scaled from measured 50 x 50 cutouts; nothing was downloaded. Two sectors per star would be enough to start.
 
 ## Open questions for Rae
-1. **Go on with the geometry test as an optional remark?** *Recommend yes, but only down to Tmag 13.5 and not connected yet.* Fainter stars should read "not checked" until the limits have been set for them.
+1. ~~Go on with the geometry test as an optional remark?~~ **Decided (Rae, 2026-12-23): yes, for stars brighter than Tmag 13.5, not connected to the pipeline.** Fainter stars read "not checked": `verdict(..., source=...)` applies the limit, stored as `faintest_tested` in `neighbour_settings.py`. The counts in this report were made without it.
 2. **Let the check say "not checked" where its light model fails?** *Recommend yes,* as part of P182, on development stars. The new stars were used for judging, so they can't also set limits.
 3. **Pixels for the 24 open cases, two sectors each (0.42 GB)?** *Recommend waiting* until the background noise is cleaned up, which costs nothing.
 4. **Should "the star itself fits best" become its own outcome?** *Recommend yes for stars brighter than Tmag 13.5,* worded as "fits best", never as "clean".

@@ -1029,7 +1029,7 @@ collaborator's pipeline there too if available.
 ### P181. Test the neighbour check on real fast rotators in a crowded field (from P180, 2026-12-23)
 - The missing control: weak signals that really belong to the star, in the crowded Kepler field, outside clusters. Kepler measured 144 stars brighter than Kp = 14 at 0.1-1 d (Santos et al. 2019, 2021), 71 of them with the same period in McQuillan et al. 2014.
 - About 50 stars, TESS-SPOC, roughly 0.13 GB (**ask Rae first**). Count right signals flagged with the frozen limits, and test the possible new outcome "the star itself fits best" (score below -9), which was noticed after the count. Leave out stars used in P154 and P140.
-- **Done 2026-12-23, waiting for Rae:** 2 of 40 weak real signals wrongly flagged (1-17%), "unclear" by the rule set beforehand; 0 of 24 down to Tmag 13.5, 2 of 16 fainter. A partial count (2 of 30) was seen first. "The star itself fits best" would cover 22 of 38 undecided signals.
+- **Done 2026-12-23. Rae: keep the check as an optional, unconnected remark for stars brighter than Tmag 13.5** (`faintest_tested`; fainter reads "not checked"). Result: 2 of 40 weak real signals wrongly flagged (1-17%), "unclear" by the rule set beforehand; 0 of 24 down to Tmag 13.5, 2 of 16 fainter. A partial count (2 of 30) was seen first. "The star itself fits best" would cover 22 of 38 undecided signals.
 
 ### P182. Cleaner background and pixels for the open cases of the neighbour check (from P180, 2026-12-23)
 - All five missed cases have weak waves and a noisy `SAP_BKG`. First, free of cost: remove outliers from the background, fit all sectors with one phase, set a stricter limit for single-sector stars. Develop on the dev half only; the judging half is used up.

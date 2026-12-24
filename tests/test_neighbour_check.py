@@ -104,3 +104,14 @@ def test_comparison_of_stars_uses_flux_not_relative_size():
 
 def test_magnitude_reach():
     assert nc.faintest_needed(0.015, 10.0) == pytest.approx(15.0)
+
+
+def test_stars_fainter_than_the_tested_range_are_not_checked():
+    S = [sector(FIELD, 1, 0.1, n=n, seed=n) for n in (1, 2)]
+    f, t = nc.cheap_flags(S, 0.4, SPOC, LIMITS), nc.could_produce(S, 0.4, FIELD, SPOC)
+    assert nc.verdict(f, t, 20.0, source=SPOC)["outcome"] == nc.NEIGHBOUR  # magnitude 10
+    faint = nc.verdict(f, t, 20.0, source=SPOC, mag=13.6)
+    assert faint["outcome"] == nc.NOT_CHECKED and "13.5" in faint["why"] and faint["sources"] == []
+    assert nc.verdict(f, t, 20.0, source=SPOC, mag=13.5)["outcome"] == nc.NEIGHBOUR
+    assert nc.verdict(f, source=SPOC)["outcome"] == nc.NOT_CHECKED  # brightness not known
+    assert nc.verdict(f, t, 20.0, source=ns.SOURCES["Roman"])["outcome"] == nc.NOT_CHECKED

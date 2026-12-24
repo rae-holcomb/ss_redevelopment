@@ -230,11 +230,19 @@ def off_star_score(table: pd.DataFrame) -> float:
     return float(table.misfit.iloc[0] - o.misfit.min()) if len(o) else 0.0
 
 
-def verdict(flags: dict, table: pd.DataFrame = None, score_limit: float = None, complete: bool = True) -> dict:
+def verdict(flags: dict, table: pd.DataFrame = None, score_limit: float = None, complete: bool = True, source: ns.Source = None, mag: float = None) -> dict:
     """One outcome for the star. `complete`: the list of stars reaches faint enough for this signal (``faintest_needed``).
 
+    source : give it to keep to the brightness range the check was tested in; the star's `mag` is taken from `table` unless given. Without `source` there is no such limit
+        (the P180 and P181 counts were made that way).
     sources : row numbers of the possible sources in `table`, best first.
     """
+    if source is not None:
+        mag = table.mag.iloc[0] if mag is None and table is not None and len(table) else mag
+        if source.faintest_tested is None or mag is None or not np.isfinite(mag):
+            return dict(outcome=NOT_CHECKED, why="brightness of the star, or the range the check was tested in, is not known", sources=[])
+        if mag > source.faintest_tested:
+            return dict(outcome=NOT_CHECKED, why=f"fainter than magnitude {source.faintest_tested:g}, where the check is not reliable yet", sources=[])
     if flags.get("flag") == NOT_CHECKED:
         return dict(outcome=NOT_CHECKED, why=flags["why"], sources=[])
     flagged = flags.get("flag") in ("off the star", "background light")

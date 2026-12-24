@@ -32,6 +32,7 @@ class Source:
     aperture : "mask" (an image of flagged pixels in the file) or None when the pixels used are not given per star.
     aperture_bit, background_bit : the values that mark aperture and background pixels in that image.
     background_in_aperture : True when the background column is the total already subtracted from the aperture's flux, in the same unit.
+    faintest_tested : magnitude (the telescope's band) down to which the check may be used; fainter stars read "not checked".
     """
     name: str
     mission: str
@@ -40,6 +41,7 @@ class Source:
     aperture_bit: Optional[int] = None
     background_bit: Optional[int] = None
     background_in_aperture: Optional[bool] = None
+    faintest_tested: Optional[float] = None
     provisional: bool = True
     where_from: str = ""
 
@@ -57,6 +59,7 @@ SOURCES = {s.name: s for s in (
     Source("TESS-SPOC", "TESS",
            dict(time="TIME", flux="SAP_FLUX", background="SAP_BKG", centre_col="MOM_CENTR1", centre_row="MOM_CENTR2", pointing_col="POS_CORR1", pointing_row="POS_CORR2", quality="QUALITY"),
            aperture="mask", aperture_bit=2, background_bit=4, background_in_aperture=True, provisional=False,
+           faintest_tested=13.5,  # Rae, 2026-12-23: no right signal flagged above this brightness (0 of 24 weak fast rotators), 2 of 16 below it (P181)
            where_from="TESS Science Data Products Description Document Rev F: light-curve columns and aperture mask flags"),
     # QLP flux and background are divided by a level that the file does not give, and its aperture is a ring around the star (header BESTAP), not a mask
     Source("QLP", "TESS", dict(time="TIME", flux="SAP_FLUX", background="SAP_BKG", centre_col="SAP_X", centre_row="SAP_Y", quality="QUALITY"),
