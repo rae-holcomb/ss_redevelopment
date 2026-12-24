@@ -1033,7 +1033,7 @@ collaborator's pipeline there too if available.
 
 ### P182. Cleaner background and pixels for the open cases of the neighbour check (from P180, 2026-12-23)
 - All five missed cases have weak waves and a noisy `SAP_BKG`. First, free of cost: remove outliers from the background, fit all sectors with one phase, set a stricter limit for single-sector stars. Develop on the dev half only; the judging half is used up.
-- Also from P181: with 50 or more able neighbours one fits better by luck. Demand that the best source really fits, raise the limit with the number of candidates, ask for three or more sectors. The P181 stars are for judging only.
+- Also from P181: both wrong flags come from the light model failing in crowded fields around faint stars (it misses the measured centre of light by 0.2-2.6 pixels). Say "not checked" when it misses by more than a limit set on dev, and ask for three or more sectors. The P181 stars are for judging only.
 - Then pixels, if still needed: 24 open cases, two sectors each, 15x15 pixels, 0.42 GB (all sectors 2.5 GB; **ask Rae first**). They would also give light curves at the neighbours' positions, which part 3 needs.
 
 ### P183. Neighbour check for QLP and our own light curves (from P180, 2026-12-23)

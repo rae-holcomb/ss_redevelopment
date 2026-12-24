@@ -49,3 +49,7 @@ Kepler can also pick up a neighbour, mostly within a few arcsec. The neighbour c
 - The first output listed the 13 stars without files as "not seen"; they now have their own line.
 - The split at Tmag 13.5 (faintest star of P180) was added after the count.
 - Gaia's variable tables are missing from the answer key: the archive did not answer.
+
+## Amendment 2 (2026-12-23, AFTER the partial count; no limit, rule or count changes)
+- The partial count (37 stars with data) was seen before the sample was complete. It stays in the report next to the full one.
+- The flagged stars were examined for the cause (`fast_places.csv`, one figure each). This is explanation only: they stay flagged.

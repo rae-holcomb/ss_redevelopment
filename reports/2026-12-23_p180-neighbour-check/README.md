@@ -23,7 +23,7 @@ Of the 125 right signals, 11 have too few cycles to be tested; the other 114 wer
 
 **Not blind:** these stars and their causes were known before. Contaminated signals are also much weaker than the right ones, so the test on real, weak, fast rotators is still missing.
 
-**Follow-up on weak, real, fast rotators (P181, same day, unfinished):** of 30 such signals seen in TESS, the check wrongly blames a neighbour for **2 (7%, range 2-21%)**. By the rule fixed beforehand that is "unclear", not a pass. Both are fainter than any star of the first round; among the 17 stars of the old brightness range it is 0. See "Test on real fast rotators".
+**Follow-up on weak, real, fast rotators (P181, same day, unfinished):** of 30 such signals seen in TESS, the check wrongly blames a neighbour for **2 (7%, range 2-21%)**. By the rule fixed beforehand that is "unclear", not a pass. In both, my model of the light in a crowded field fails; the signal itself comes from the star. Both are fainter than any star of the first round; among the 17 stars of the old brightness range it is 0. See "Test on real fast rotators".
 
 **I recommend** keeping the check unconnected, using it only down to Tmag 13.5 for now, and finishing the test sample. **You need to decide** on 52 MB more of light curves.
 
@@ -118,18 +118,46 @@ Rae approved about 50 stars and 0.13 GB. Plan, star list and code were committed
 | Brighter than Tmag 13.5, as in the first round (split made after the count) | 17 | 0 | below 18% |
 | Fainter (split made after the count) | 13 | 2 | 4-42% |
 
-In 7 more stars the signal is too weak to be seen in TESS, so there is nothing to check. The cheap flags flag none. The rule was: 0-1 flagged passes, 2-3 is unclear, 4 or more fails. **The missing stars can no longer turn this into a pass, only into a fail or a narrower range.**
+In 7 more stars the signal is too weak to be seen in TESS, so there is nothing to check. The cheap flags flag none. The rule was: 0-1 flagged passes, 2-3 is unclear, 4 or more fails. Partial and full count, side by side (**the partial one was seen first**):
+
+| | Stars with data | Seen in TESS | Wrongly flagged |
+|---|---|---|---|
+| Partial, 209 files | 37 of 50 | 30 | 2 |
+| Full, 297 files | waiting for the last 88 files (51.6 MB) | - | - |
+
+**The missing stars can no longer turn this into a pass, only into a fail or a narrower range.**
 
 ![fast scores](figures/fig_fast_scores.png)
-**The more neighbours are bright enough, the higher the score** (rank correlation 0.8). With 50 to 300 candidates one of them often fits a little better by luck. Both flagged stars are of this kind: 2 of the 9 stars with 50 or more candidates.
+**The more neighbours are bright enough, the higher the score** (rank correlation 0.8). Both flagged stars are among the 9 with 50 or more candidates.
 
-![fast flagged](figures/fast_flagged.png)
-Middle: a source that fits puts every sector on the grey cross.
-- **TIC 158495696** (Tmag 15.3, score 8.0): two noisy sectors, one of which happens to disagree with the star.
-- **TIC 139154287** (Tmag 14.0, score 9.5): a clear signal, but neither the star nor any neighbour fits; they miss by up to 2.4 pixels. The light model itself fails here, and the check should say so instead of listing 169 stars.
-- No published variable near either star has the same period (VSX, ZTF and the other tables; Gaia's own variable tables did not answer that day). So I count both as wrong flags.
+### Why the two stars were flagged: the light model fails, the star is not to blame
+![flagged 1](figures/fast_flagged_139154287.png)
+![flagged 2](figures/fast_flagged_158495696.png)
+Second panel: the measured place of the signal, straight from the files, without any light model. Third panel: how far the model misses the aperture's own centre of light, which has nothing to do with the signal.
 
-**A higher limit alone would cost real cases:** 5 caught neighbour cases of the first round score between 5 and 10.4. Better ideas, to be set on development stars only: demand that the best source really fits, raise the limit with the number of candidates, ask for three or more sectors.
+- **TIC 139154287** (Tmag 14.0, score 9.5) lies 3 arcmin from the centre of the star cluster NGC 6819, with 2,023 Gaia stars around it. The signal is clear and comes **from the star itself**, within 0.2 pixel, in all four sectors with 3 or more aperture pixels (the other two have 1 and 2 pixels, too few to measure a place). But the model subtracts so much light of neighbours that in three sectors the star's share of the light comes out negative, which is impossible, and its centre misses by 0.6-2.6 pixels.
+- **TIC 158495696** (Tmag 15.3, score 8.0) has a noisy signal and two sectors. One puts it on the star, the other 0.3 pixel away. The model misses by 0.2-0.4 pixel, two to four times the error I had allowed for.
+
+**Could Kepler's period itself belong to a neighbour?** Nothing points to it, but I can't exclude it for stars closer than about 10 arcsec, which TESS can't separate either.
+- No other Kepler rotator within 4 arcmin has the same period, half or double.
+- No published variable near either star matches (VSX, ZTF and the other tables; Gaia's own variable tables did not answer).
+- Each star has a Gaia star of similar brightness 8-9 arcsec away, about two Kepler pixels. Kepler pixels could settle this; none were downloaded.
+
+So I read both as **real failures of the check**, and both count as flagged.
+
+**This failure can be noticed by the check itself.** The files give the true centre of light. Only 3 of the 30 stars have a typical model miss above 0.3 pixel, and both flagged stars are among them. On the first round's development half (first sector of each star) no neighbour case misses by more than 0.14 pixel and 1 of 116 right answers by more than 0.3. A rule "model misses the centre of light: not checked" looks promising. I found it by looking at these stars, so it needs other stars to judge it. Nothing was changed.
+
+### Stress test: one sector alone is not enough
+Here every Gaia star nearby competes, bright enough or not, which is deliberately unfair to the star.
+- **All sectors together:** 2 of 30 pass the limit, the same two stars. No new ones appear.
+- **Each sector alone:** 14 of 175 pass it (8%, against 1.6% in the first round), from 6 stars.
+  - 4 are from TIC 139154287, the star with the broken model.
+  - 6 are from TIC 27455075, one of the weakest signals (0.03%). With all 12 sectors it is clearly the star's own (score -28).
+  - The other 4 are from 4 stars.
+
+In plain words: for weak signals a single sector blames a neighbour wrongly about once in twelve tries. Combining sectors repairs that, unless the light model itself is wrong. **A verdict from one sector should not be trusted for such stars.**
+
+**A higher limit alone would cost real cases:** 5 caught neighbour cases of the first round score between 5 and 10.4. Better ideas, to be set on development stars only: "not checked" when the light model misses the centre of light, and three or more sectors.
 
 **"The star itself fits best" (score below -9):** 15 of 28 undecided signals would get it, just over the half I had asked for; 13 of 17 bright stars, 2 of 11 faint ones. That makes it useful for bright stars. This sample can't show that it is safe, because it has no neighbour cases.
 
@@ -155,9 +183,9 @@ Middle: a source that fits puts every sector on the grey cross.
 Sizes are scaled from measured 50 x 50 cutouts; nothing was downloaded. Two sectors per star would be enough to start.
 
 ## Open questions for Rae
-1. **Download the remaining 88 files of the fast-rotator sample (about 52 MB, `data/p181`)?** *Recommend yes.* It adds up to 13 stars and tells "unclear" from "fails".
+1. **Download the remaining 88 files of the fast-rotator sample (51.6 MB, `data/p181`)?** *Recommend yes.* It adds up to 13 stars and tells "unclear" from "fails".
 2. **Go on with the geometry test as an optional remark?** *Recommend yes, but only down to Tmag 13.5 and not connected yet.* Fainter stars should read "not checked" until the limits have been set for them.
-3. **Improve it for stars with many candidates?** *Recommend yes,* as part of P182, on development stars. The new stars were used for judging, so they can't also set limits.
+3. **Let the check say "not checked" where its light model fails?** *Recommend yes,* as part of P182, on development stars. The new stars were used for judging, so they can't also set limits.
 4. **Pixels for the 24 open cases, two sectors each (0.42 GB)?** *Recommend waiting* until the background noise is cleaned up, which costs nothing.
 5. **Should "the star itself fits best" become its own outcome?** *Recommend yes for stars brighter than Tmag 13.5,* worded as "fits best", never as "clean".
 
